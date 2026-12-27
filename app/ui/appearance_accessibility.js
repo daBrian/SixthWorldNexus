@@ -25,7 +25,7 @@ window.SR5Appearance = (function() {
   };
 
   let prefs = {
-    theme: "dark",           // dark | light | high-contrast
+    theme: "dark",           // dark | light | high-contrast | e-ink
     hudStyle: "graphite",    // graphite | neo-mil | entropism | neo-kitsch | kitsch
     accent: "theme",         // theme | cyan | emerald | amber | magenta | crimson
     textScale: "normal",     // normal | large | xl
@@ -58,17 +58,19 @@ window.SR5Appearance = (function() {
     const topSel = document.getElementById("cp-theme-select");
     if (topSel && topSel.value !== styleKey) topSel.value = styleKey;
 
-    root.classList.remove("swn-theme-dark", "swn-theme-light", "swn-theme-hc", "dark");
+    root.classList.remove("swn-theme-dark", "swn-theme-light", "swn-theme-hc", "swn-theme-eink", "dark");
     if (prefs.theme === "light") {
       root.classList.add("swn-theme-light");
     } else if (prefs.theme === "high-contrast") {
       root.classList.add("dark", "swn-theme-hc");
+    } else if (prefs.theme === "e-ink") {
+      root.classList.add("swn-theme-eink");
     } else {
       root.classList.add("dark", "swn-theme-dark");
     }
 
     // 2. Accent color tokens (defer to active HUD style unless user picks an override)
-    const isLight = prefs.theme === "light";
+    const isLight = prefs.theme === "light" || prefs.theme === "e-ink";
     if (prefs.accent && prefs.accent !== "theme" && ACCENTS[prefs.accent]) {
       const acc = ACCENTS[prefs.accent];
       root.style.setProperty("--md-primary", isLight ? acc.lightPrimary : acc.primary);
@@ -98,7 +100,7 @@ window.SR5Appearance = (function() {
 
     // 4. Reduced motion & Tooltips On/Off
     if (body) {
-      body.classList.toggle("swn-reduced-motion", Boolean(prefs.reducedMotion));
+      body.classList.toggle("swn-reduced-motion", Boolean(prefs.reducedMotion) || prefs.theme === "e-ink");
       body.classList.toggle("swn-tooltips-off", !prefs.tooltipsEnabled);
     }
 
@@ -134,7 +136,7 @@ window.SR5Appearance = (function() {
   }
 
   function setTheme(t) {
-    prefs.theme = ["dark", "light", "high-contrast"].includes(t) ? t : "dark";
+    prefs.theme = ["dark", "light", "high-contrast", "e-ink"].includes(t) ? t : "dark";
     savePrefs();
     applyAll();
     renderModalIfOpen();
@@ -260,7 +262,8 @@ window.SR5Appearance = (function() {
             ${[
               { id: "dark",          label: "Dark (Default)" },
               { id: "light",         label: "Executive Light" },
-              { id: "high-contrast", label: "High Contrast (AAA+)" }
+              { id: "high-contrast", label: "High Contrast (AAA+)" },
+              { id: "e-ink",         label: "E-Ink (Black & White)" }
             ].map(t => `
               <button type="button" onclick="SR5Appearance.setTheme('${t.id}')" class="md-chip ${prefs.theme === t.id ? "selected" : ""}">
                 ${t.label}
