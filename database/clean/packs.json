@@ -1,0 +1,4054 @@
+{
+  "categories": [
+    "Core Packs",
+    "Weapon and Ammo Packs",
+    "Armor Packs",
+    "Cyber Packs",
+    "Lifestyle Packs",
+    "Color Packs",
+    "Vehicle Packs",
+    "Decker Packs",
+    "Drone Packs",
+    "Magic Packs",
+    "Community Packs",
+    "Custom"
+  ],
+  "packs": [
+    {
+      "name": "Intro Runner Pack",
+      "category": "Core Packs",
+      "nuyenbp": 2,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Vest"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 1
+          },
+          {
+            "name": "Meta Link",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 100,
+            "select": "Light Pistols"
+          },
+          {
+            "name": "Glasses",
+            "category": "Vision Devices",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Mapsoft",
+            "category": "Software"
+          },
+          {
+            "name": "Certified Credstick, Standard",
+            "category": "ID/Credsticks",
+            "rating": 1
+          },
+          {
+            "name": "Restraint, Plastic",
+            "category": "Security Devices",
+            "qty": 20
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Respirator",
+            "category": "Survival Gear",
+            "rating": 1
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Colt America L36",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Knife"
+          }
+        ]
+      },
+      "id": "swn.pack.intro_runner_pack"
+    },
+    {
+      "name": "Basic Runner Pack",
+      "category": "Core Packs",
+      "nuyenbp": 5,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Vest"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 3
+          },
+          {
+            "name": "Renraku Sensei",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Micro-Transceiver",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Mapsoft",
+            "category": "Software"
+          },
+          {
+            "name": "Certified Credstick, Silver",
+            "category": "ID/Credsticks"
+          },
+          {
+            "name": "Glasses",
+            "category": "Vision Devices",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Earbuds",
+            "category": "Audio Devices",
+            "rating": 1
+          },
+          {
+            "name": "Restraint, Metal",
+            "category": "Security Devices"
+          },
+          {
+            "name": "Restraint, Plastic",
+            "category": "Security Devices",
+            "qty": 10
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Respirator",
+            "category": "Survival Gear",
+            "rating": 1
+          },
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 1
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Knife"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_runner_pack"
+    },
+    {
+      "name": "Advanced Runner Pack",
+      "category": "Core Packs",
+      "nuyenbp": 10,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Vest"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 4
+          },
+          {
+            "name": "Erika Elite",
+            "category": "Commlinks",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sim Module",
+                  "category": "Commlink Accessories"
+                },
+                {
+                  "name": "Subvocal Mic",
+                  "category": "Electronics Accessories"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Micro-Transceiver",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Tag Eraser",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Certified Credstick, Gold",
+            "category": "ID/Credsticks"
+          },
+          {
+            "name": "Mapsoft",
+            "category": "Software"
+          },
+          {
+            "name": "Contacts",
+            "category": "Vision Devices",
+            "rating": 3,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Low Light",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Flare Compensation",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Earbuds",
+            "category": "Audio Devices",
+            "rating": 3,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Select Sound Filter",
+                  "category": "Audio Enhancements",
+                  "rating": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Camera",
+            "category": "Sensor Functions",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Vision Magnification",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Restraint, Metal",
+            "category": "Security Devices"
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Flashlight, Low-light",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Climbing Gear",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Diving Gear",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Gas Mask",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Respirator",
+            "category": "Survival Gear",
+            "rating": 4
+          },
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Standard Rope (100m)",
+            "category": "Grapple Gun"
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 1
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Knife"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_runner_pack"
+    },
+    {
+      "name": "Clasic Samurai Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 2,
+      "armors": {
+        "armor": [
+          {
+            "name": "Clothing"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Datasoft",
+            "category": "Software",
+            "select": "The Art of War, The Book of Five Rings, The Tale of the Heike, and other assorted samurai writings and poetry"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Katana"
+          },
+          {
+            "name": "Sword"
+          },
+          {
+            "name": "Combat Knife"
+          },
+          {
+            "name": "Club"
+          }
+        ]
+      },
+      "id": "swn.pack.clasic_samurai_pack"
+    },
+    {
+      "name": "Up Close & Personal Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 3,
+      "gears": {
+        "gear": [
+          {
+            "name": "Throwing Knife",
+            "category": "Ammunition",
+            "qty": 4
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Combat Axe"
+          },
+          {
+            "name": "Katana"
+          },
+          {
+            "name": "Knife"
+          },
+          {
+            "name": "Knife"
+          },
+          {
+            "name": "Combat Knife"
+          },
+          {
+            "name": "Club"
+          },
+          {
+            "name": "Extendable Baton"
+          },
+          {
+            "name": "Telescoping Staff"
+          },
+          {
+            "name": "Knucks"
+          }
+        ]
+      },
+      "id": "swn.pack.up_close_personal_pack"
+    },
+    {
+      "name": "Blademaster Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Knife"
+          },
+          {
+            "name": "Knife"
+          },
+          {
+            "name": "Survival Knife"
+          },
+          {
+            "name": "Survival Knife"
+          },
+          {
+            "name": "Combat Knife"
+          },
+          {
+            "name": "Combat Knife"
+          },
+          {
+            "name": "Club"
+          },
+          {
+            "name": "Extendable Baton"
+          }
+        ]
+      },
+      "id": "swn.pack.blademaster_pack"
+    },
+    {
+      "name": "Monowhip Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 10,
+      "gears": {
+        "gear": [
+          {
+            "name": "DocWagon Contract, Basic",
+            "category": "DocWagon Contract"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Monofilament Whip"
+          }
+        ]
+      },
+      "id": "swn.pack.monowhip_pack"
+    },
+    {
+      "name": "Basic Bowman Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Arrow: Injection",
+            "category": "Ammunition",
+            "qty": 10,
+            "rating": 4,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Narcoject",
+                  "category": "Toxins"
+                }
+              ]
+            },
+            "select": "Bows"
+          },
+          {
+            "name": "Arrow: Standard",
+            "category": "Ammunition",
+            "qty": 50,
+            "rating": 4,
+            "select": "Bows"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Bow (Rating 4)"
+          },
+          {
+            "name": "Survival Knife"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_bowman_pack"
+    },
+    {
+      "name": "Advanced Bowman Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Arrow: Injection",
+            "category": "Ammunition",
+            "qty": 5,
+            "rating": 6,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Narcoject",
+                  "category": "Toxins"
+                }
+              ]
+            },
+            "select": "Bows"
+          },
+          {
+            "name": "Arrow: Standard",
+            "category": "Ammunition",
+            "qty": 50,
+            "rating": 6,
+            "select": "Bows"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Bow (Rating 6)"
+          },
+          {
+            "name": "Knife"
+          },
+          {
+            "name": "Knife"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_bowman_pack"
+    },
+    {
+      "name": "Ares Pistol Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 300,
+            "select": "Heavy Pistols"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 60,
+            "select": "Light Pistols"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Ares Predator V",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Quick-Draw Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Ares Light Fire 70",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Concealable Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.ares_pistol_pack"
+    },
+    {
+      "name": "Big Boom Pistol Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 190,
+            "select": "Heavy Pistols"
+          },
+          {
+            "name": "Ammo: Flechette Rounds",
+            "category": "Ammunition",
+            "qty": 80,
+            "select": "Heavy Pistols"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Remington Roomsweeper",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Quick-Draw Holster",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Ruger Super Warhawk",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Quick-Draw Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Speed Loader",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Speed Loader",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Speed Loader",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Speed Loader",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.big_boom_pistol_pack"
+    },
+    {
+      "name": "Browning And Beretta Pistol Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 140,
+            "select": "Heavy Pistols"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 210,
+            "select": "Light Pistols"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Browning Ultra-Power",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Quick-Draw Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Beretta 201T",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Concealable Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.browning_and_beretta_pistol_pack"
+    },
+    {
+      "name": "Colt Pistol Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 280,
+            "select": "Heavy Pistols"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 110,
+            "select": "Light Pistols"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Colt Government 2066",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Quick-Draw Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Laser Sight",
+                  "mount": [
+                    "Top/Under"
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Colt America L36",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Concealable Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.colt_pistol_pack"
+    },
+    {
+      "name": "Subtle Pistol Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Flechette Rounds",
+            "category": "Ammunition",
+            "qty": 170,
+            "select": "Heavy Pistols"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 10,
+            "select": "Holdouts"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Ares Viper Slivergun",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Concealable Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Walther Palm Pistol",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Concealable Holster",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.subtle_pistol_pack"
+    },
+    {
+      "name": "Light Security Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 280,
+            "select": "Submachine Guns"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 90,
+            "select": "Light Pistols"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "HK 227",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Fichetti Security 600",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Quick-Draw Holster",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.light_security_pack"
+    },
+    {
+      "name": "Japanacorp Light Security Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 280,
+            "select": "Submachine Guns"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 70,
+            "select": "Light Pistols"
+          },
+          {
+            "name": "Restraint, Plastic",
+            "category": "Security Devices",
+            "qty": 10
+          },
+          {
+            "name": "Ammo: Gel Rounds",
+            "category": "Ammunition",
+            "qty": 60,
+            "select": "Submachine Guns"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "SCK Model 100",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Beretta 201T",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.japanacorp_light_security_pack"
+    },
+    {
+      "name": "Smartgun Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 200,
+            "select": "Submachine Guns"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Heavy Pistols"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Ingram Smartgun X",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Ares Predator V",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.smartgun_pack"
+    },
+    {
+      "name": "Street Slugger Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Flechette Rounds",
+            "category": "Ammunition",
+            "qty": 100,
+            "select": "Shotguns"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 10,
+            "select": "Shotguns"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 100,
+            "select": "Light Pistols"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Holdouts"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Defiance T-250"
+          },
+          {
+            "name": "Colt America L36"
+          },
+          {
+            "name": "Streetline Special"
+          },
+          {
+            "name": "Knife"
+          },
+          {
+            "name": "Knucks"
+          }
+        ]
+      },
+      "id": "swn.pack.street_slugger_pack"
+    },
+    {
+      "name": "Heavy Security Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 210,
+            "select": "Assault Rifles"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "FN HAR",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Shock Pad",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.heavy_security_pack"
+    },
+    {
+      "name": "Cheap Soldier Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 300,
+            "select": "Assault Rifles"
+          },
+          {
+            "name": "Kamikaze",
+            "category": "Drugs",
+            "qty": 3
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Colt M23",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "name": "Sword"
+          }
+        ]
+      },
+      "id": "swn.pack.cheap_soldier_pack"
+    },
+    {
+      "name": "Ares Alpha Gunner Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 4,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 500,
+            "select": "Assault Rifles"
+          },
+          {
+            "name": "Ammo: APDS",
+            "category": "Ammunition",
+            "qty": 40,
+            "select": "Assault Rifles"
+          },
+          {
+            "name": "Ammo: Explosive Rounds",
+            "category": "Ammunition",
+            "qty": 120,
+            "select": "Assault Rifles"
+          },
+          {
+            "name": "Minigrenade: High Explosive",
+            "category": "Ammunition",
+            "qty": 12
+          },
+          {
+            "name": "Minigrenade: Fragmentation",
+            "category": "Ammunition",
+            "qty": 12
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Ares Alpha",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Shock Pad",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.ares_alpha_gunner_pack"
+    },
+    {
+      "name": "Sportsman Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 2,
+      "gears": {
+        "gear": [
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Arrow: Standard",
+            "category": "Ammunition",
+            "qty": 20,
+            "rating": 4,
+            "select": "Bows"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 250,
+            "select": "Sniper Rifles"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Remington 950"
+          },
+          {
+            "name": "Bow (Rating 4)"
+          },
+          {
+            "name": "Survival Knife"
+          },
+          {
+            "name": "Knife"
+          }
+        ]
+      },
+      "id": "swn.pack.sportsman_pack"
+    },
+    {
+      "name": "Tranq Darter Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Injection Darts",
+            "category": "Ammunition",
+            "qty": 10,
+            "select": "Exotic Ranged Weapons"
+          },
+          {
+            "name": "Narcoject",
+            "category": "Toxins",
+            "qty": 14
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Parashield Dart Rifle"
+          }
+        ]
+      },
+      "id": "swn.pack.tranq_darter_pack"
+    },
+    {
+      "name": "Tranq Pistol Darter Kit",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Injection Darts",
+            "category": "Ammunition",
+            "qty": 10,
+            "select": "Exotic Ranged Weapons"
+          },
+          {
+            "name": "Narcoject",
+            "category": "Toxins",
+            "qty": 14
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Parashield Dart Pistol"
+          },
+          {
+            "name": "Parashield Dart Pistol"
+          }
+        ]
+      },
+      "id": "swn.pack.tranq_pistol_darter_kit"
+    },
+    {
+      "name": "Squad Weapon Assault Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 3,
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Ingram Valiant",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Bipod",
+                  "mount": [
+                    "Under"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.squad_weapon_assault_pack"
+    },
+    {
+      "name": "Medium Machine Gunner Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 4,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 250,
+            "select": "Medium Machine Guns"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Stoner-Ares M202",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Tripod",
+                  "mount": [
+                    "Under"
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.medium_machine_gunner_pack"
+    },
+    {
+      "name": "Rocketeer Pack",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 8,
+      "gears": {
+        "gear": [
+          {
+            "name": "Rocket: Fragmentation",
+            "category": "Ammunition",
+            "qty": 5
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Aztechnology Striker"
+          },
+          {
+            "name": "Aztechnology Striker"
+          },
+          {
+            "name": "Aztechnology Striker"
+          },
+          {
+            "name": "Aztechnology Striker"
+          },
+          {
+            "name": "Aztechnology Striker"
+          }
+        ]
+      },
+      "id": "swn.pack.rocketeer_pack"
+    },
+    {
+      "name": "Box of Grenades #1",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Grenade: Fragmentation",
+            "category": "Ammunition",
+            "qty": 10
+          },
+          {
+            "name": "Grenade: High Explosive",
+            "category": "Ammunition",
+            "qty": 10
+          }
+        ]
+      },
+      "id": "swn.pack.box_of_grenades_1"
+    },
+    {
+      "name": "Box of Grenades #2",
+      "category": "Weapon and Ammo Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Grenade: Flash-Bang",
+            "category": "Ammunition",
+            "qty": 5
+          },
+          {
+            "name": "Grenade: Smoke",
+            "category": "Ammunition",
+            "qty": 10
+          },
+          {
+            "name": "Grenade: Gas",
+            "category": "Ammunition",
+            "qty": 5,
+            "gears": {
+              "gear": [
+                {
+                  "name": "CS/Tear Gas",
+                  "category": "Toxins"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Gas Mask",
+            "category": "Survival Gear",
+            "qty": 5
+          },
+          {
+            "name": "Grenade: Gas",
+            "category": "Ammunition",
+            "qty": 7,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Pepper Punch",
+                  "category": "Toxins"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Grenade: Thermal Smoke",
+            "category": "Ammunition",
+            "qty": 5
+          }
+        ]
+      },
+      "id": "swn.pack.box_of_grenades_2"
+    },
+    {
+      "name": "City Slicker Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 1,
+      "armors": {
+        "armor": [
+          {
+            "name": "Lined Coat",
+            "mods": {
+              "mod": [
+                {
+                  "name": "Chemical Protection",
+                  "rating": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Armor Clothing"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Respirator",
+            "category": "Survival Gear",
+            "rating": 3
+          }
+        ]
+      },
+      "id": "swn.pack.city_slicker_pack"
+    },
+    {
+      "name": "Go Anywhere Jacket Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 2,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Jacket",
+            "mods": {
+              "mod": [
+                {
+                  "name": "Chemical Protection",
+                  "rating": 4
+                },
+                {
+                  "name": "Fire Resistance",
+                  "rating": 4
+                },
+                {
+                  "name": "Insulation",
+                  "rating": 4
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.go_anywhere_jacket_pack"
+    },
+    {
+      "name": "Neon Nights Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 1,
+      "armors": {
+        "armor": [
+          {
+            "name": "Urban Explorer Jumpsuit",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Biomonitor",
+                  "category": "Biotech"
+                }
+              ]
+            },
+            "mods": {
+              "mod": [
+                {
+                  "name": "Electrochromic Clothing"
+                },
+                {
+                  "name": "Nonconductivity",
+                  "rating": 2
+                },
+                {
+                  "name": "Shock Frills"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Urban Explorer Jumpsuit: Helmet"
+          }
+        ]
+      },
+      "id": "swn.pack.neon_nights_pack"
+    },
+    {
+      "name": "Nightbird Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 2,
+      "armors": {
+        "armor": [
+          {
+            "name": "Chameleon Suit",
+            "mods": {
+              "mod": [
+                {
+                  "name": "Thermal Damping",
+                  "rating": 4
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Gecko Tape Gloves",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Flashlight, Low-light",
+            "category": "Survival Gear"
+          }
+        ]
+      },
+      "id": "swn.pack.nightbird_pack"
+    },
+    {
+      "name": "Stylish Suit Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 1,
+      "armors": {
+        "armor": [
+          {
+            "name": "Actioneer Business Clothes",
+            "mods": {
+              "mod": [
+                {
+                  "name": "Electrochromic Clothing"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.stylish_suit_pack"
+    },
+    {
+      "name": "Tacticool Helmet Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 3,
+      "armors": {
+        "armor": [
+          {
+            "name": "Helmet",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Low Light",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Smartlink",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Micro-Transceiver",
+                  "category": "Communications and Countermeasures"
+                },
+                {
+                  "name": "Flare Compensation",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Flashlight",
+                  "category": "Survival Gear"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Hermes Ikon",
+            "category": "Commlinks"
+          }
+        ]
+      },
+      "id": "swn.pack.tacticool_helmet_pack"
+    },
+    {
+      "name": "Tusker Toughskin Pack",
+      "category": "Armor Packs",
+      "nuyenbp": 1,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Jacket",
+            "mods": {
+              "mod": [
+                {
+                  "name": "Nonconductivity",
+                  "rating": 4
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.tusker_toughskin_pack"
+    },
+    {
+      "name": "Sim-Setional Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 6,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Datajack",
+            "grade": "Standard"
+          },
+          {
+            "name": "Olfactory Booster",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Taste Booster",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Simrig",
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.sim_setional_pack"
+    },
+    {
+      "name": "Basic Combat Eyes Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 4,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Cybereyes Basic System",
+            "rating": 1,
+            "grade": "Standard",
+            "cyberwares": {
+              "cyberware": [
+                {
+                  "name": "Smartlink"
+                }
+              ]
+            },
+            "gears": {
+              "gear": [
+                {
+                  "name": "Camera",
+                  "category": "Vision Devices",
+                  "rating": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.basic_combat_eyes_pack"
+    },
+    {
+      "name": "Advanced Combat Eyes Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 7,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Cybereyes Basic System",
+            "rating": 2,
+            "grade": "Standard",
+            "cyberwares": {
+              "cyberware": [
+                {
+                  "name": "Smartlink"
+                },
+                {
+                  "name": "Flare Compensation"
+                },
+                {
+                  "name": "Low-Light Vision"
+                },
+                {
+                  "name": "Thermographic Vision"
+                }
+              ]
+            },
+            "gears": {
+              "gear": [
+                {
+                  "name": "Camera",
+                  "category": "Vision Devices",
+                  "rating": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_combat_eyes_pack"
+    },
+    {
+      "name": "Eagle Eyes Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 7,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Cybereyes Basic System",
+            "rating": 1,
+            "grade": "Standard",
+            "cyberwares": {
+              "cyberware": [
+                {
+                  "name": "Vision Enhancement",
+                  "rating": 2
+                },
+                {
+                  "name": "Vision Magnification"
+                }
+              ]
+            },
+            "gears": {
+              "gear": [
+                {
+                  "name": "Camera",
+                  "category": "Vision Devices",
+                  "rating": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.eagle_eyes_pack"
+    },
+    {
+      "name": "Rabbit Ears Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 9,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Cyberears",
+            "rating": 1,
+            "grade": "Standard",
+            "cyberwares": {
+              "cyberware": [
+                {
+                  "name": "Select Sound Filter",
+                  "rating": 2
+                },
+                {
+                  "name": "Audio Enhancement",
+                  "rating": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.rabbit_ears_pack"
+    },
+    {
+      "name": "Bulletproof Jeff Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 12,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Bone Lacing (Aluminum)",
+            "grade": "Standard"
+          },
+          {
+            "name": "Dermal Plating",
+            "rating": 2,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.bulletproof_jeff_pack"
+    },
+    {
+      "name": "Basic Razorboi Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 2,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Hand Razors",
+            "grade": "Standard"
+          },
+          {
+            "name": "Hand Razors",
+            "grade": "Standard"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Cybertechnology"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Hand Razors"
+          },
+          {
+            "name": "Hand Razors"
+          },
+          {
+            "name": "Katana"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_razorboi_pack"
+    },
+    {
+      "name": "Advanced Razorboi Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 6,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Spurs",
+            "grade": "Standard"
+          },
+          {
+            "name": "Spurs",
+            "grade": "Standard"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Cybertechnology"
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 2
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Katana"
+          },
+          {
+            "name": "Spurs"
+          },
+          {
+            "name": "Spurs"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_razorboi_pack"
+    },
+    {
+      "name": "Basic Speedboost Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 20,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Datajack",
+            "grade": "Standard"
+          },
+          {
+            "name": "Wired Reflexes",
+            "rating": 1,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_speedboost_pack"
+    },
+    {
+      "name": "Advanced Speedboost Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 75,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Datajack",
+            "grade": "Standard"
+          },
+          {
+            "name": "Wired Reflexes",
+            "rating": 2,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_speedboost_pack"
+    },
+    {
+      "name": "Basic Vatjob Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 14,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Dermal Plating",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Muscle Replacement",
+            "rating": 1,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_vatjob_pack"
+    },
+    {
+      "name": "Advanced Vatjob Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 28,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Dermal Plating",
+            "rating": 2,
+            "grade": "Standard"
+          },
+          {
+            "name": "Muscle Replacement",
+            "rating": 2,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_vatjob_pack"
+    },
+    {
+      "name": "Basic Rigger Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 28,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Control Rig",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Reaction Enhancers",
+            "rating": 1,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_rigger_pack"
+    },
+    {
+      "name": "Advanced Rigger Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 52,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Control Rig",
+            "rating": 2,
+            "grade": "Standard"
+          },
+          {
+            "name": "Reaction Enhancers",
+            "rating": 2,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_rigger_pack"
+    },
+    {
+      "name": "Street Samurai Classic Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 100,
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Cybereyes Basic System",
+            "rating": 2,
+            "grade": "Standard",
+            "cyberwares": {
+              "cyberware": [
+                {
+                  "name": "Smartlink"
+                },
+                {
+                  "name": "Flare Compensation"
+                },
+                {
+                  "name": "Low-Light Vision"
+                },
+                {
+                  "name": "Thermographic Vision"
+                }
+              ]
+            },
+            "gears": {
+              "gear": [
+                {
+                  "name": "Camera",
+                  "category": "Vision Devices",
+                  "rating": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "Datajack",
+            "grade": "Standard"
+          },
+          {
+            "name": "Wired Reflexes",
+            "rating": 2,
+            "grade": "Standard"
+          },
+          {
+            "name": "Dermal Plating",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Muscle Replacement",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Spurs",
+            "grade": "Standard"
+          },
+          {
+            "name": "Spurs",
+            "grade": "Standard"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Cybertechnology"
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 2
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Katana"
+          },
+          {
+            "name": "Spurs"
+          },
+          {
+            "name": "Spurs"
+          },
+          {
+            "name": "Spurs"
+          },
+          {
+            "name": "Spurs"
+          }
+        ]
+      },
+      "id": "swn.pack.street_samurai_classic_pack"
+    },
+    {
+      "name": "Bioware Cat Pack(Catgirl pack)",
+      "category": "Cyber Packs",
+      "nuyenbp": 14,
+      "biowares": {
+        "bioware": [
+          {
+            "name": "Cat's Eyes",
+            "grade": "Standard"
+          },
+          {
+            "name": "Enhanced Articulation",
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.bioware_cat_pack_catgirl_pack"
+    },
+    {
+      "name": "Bio-Computer Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 41,
+      "biowares": {
+        "bioware": [
+          {
+            "name": "Cerebral Booster",
+            "rating": 2,
+            "grade": "Standard"
+          },
+          {
+            "name": "Mnemonic Enhancer",
+            "rating": 2,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "cyberwares": {
+        "cyberware": [
+          {
+            "name": "Datajack",
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.bio_computer_pack"
+    },
+    {
+      "name": "Bioware Company Man Pack",
+      "category": "Cyber Packs",
+      "nuyenbp": 50,
+      "biowares": {
+        "bioware": [
+          {
+            "name": "Bone Density Augmentation",
+            "rating": 1,
+            "grade": "Standard"
+          },
+          {
+            "name": "Synaptic Booster",
+            "rating": 1,
+            "grade": "Standard"
+          }
+        ]
+      },
+      "id": "swn.pack.bioware_company_man_pack"
+    },
+    {
+      "name": "Basic Cyberdeck Programs Pack",
+      "category": "Decker Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Software"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Hardware"
+          },
+          {
+            "name": "Broken Sony CIY-720",
+            "category": "Cyberdecks"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_cyberdeck_programs_pack"
+    },
+    {
+      "name": "Bug-out Bag",
+      "category": "Lifstyle Packs",
+      "nuyenbp": 2,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Clothing"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 1
+          },
+          {
+            "name": "Sony Emperor",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Holdouts"
+          },
+          {
+            "name": "Restraint, Metal",
+            "category": "Security Devices"
+          },
+          {
+            "name": "Datachip",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Security Tags",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Long Haul",
+            "category": "Drugs",
+            "qty": 2
+          },
+          {
+            "name": "Certified Credstick, Standard",
+            "category": "ID/Credsticks"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Streetline Special"
+          },
+          {
+            "name": "Knife",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.bug_out_bag"
+    },
+    {
+      "name": "Cocktail Kid Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Disposable Syringe",
+            "category": "Biotech",
+            "qty": 10
+          },
+          {
+            "name": "Jazz",
+            "category": "Drugs",
+            "qty": 10
+          },
+          {
+            "name": "Long Haul",
+            "category": "Drugs",
+            "qty": 5
+          },
+          {
+            "name": "Kamikaze",
+            "category": "Drugs",
+            "qty": 5
+          },
+          {
+            "name": "Zen",
+            "category": "Drugs",
+            "qty": 20
+          },
+          {
+            "name": "Novacoke",
+            "category": "Drugs",
+            "qty": 20
+          }
+        ]
+      },
+      "id": "swn.pack.cocktail_kid_pack"
+    },
+    {
+      "name": "Drone Mechanic Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Aeronautics Mechanic"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Electronic Warfare"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Automotive Mechanic"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Nautical Mechanic"
+          }
+        ]
+      },
+      "id": "swn.pack.drone_mechanic_pack"
+    },
+    {
+      "name": "Mechanic Shop Pack",
+      "category": "Color Packs",
+      "nuyenbp": 3,
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Automotive Mechanic"
+          },
+          {
+            "name": "Tool Shop",
+            "category": "Tools",
+            "select": "Automotive Mechanic"
+          },
+          {
+            "name": "Shopsoft",
+            "category": "Software",
+            "select": "Car Parts"
+          },
+          {
+            "name": "Knowsoft",
+            "category": "Skillsofts",
+            "rating": 1,
+            "select": "Car Makes and Models"
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Chemsuit",
+            "category": "Survival Gear",
+            "rating": 1
+          },
+          {
+            "name": "Respirator",
+            "category": "Survival Gear",
+            "rating": 1
+          }
+        ]
+      },
+      "id": "swn.pack.mechanic_shop_pack"
+    },
+    {
+      "name": "Eavesdropper Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Data Tap",
+            "category": "Communications and Countermeasures",
+            "qty": 5
+          },
+          {
+            "name": "Camera, Micro",
+            "category": "Vision Devices",
+            "qty": 5,
+            "rating": 1
+          }
+        ]
+      },
+      "id": "swn.pack.eavesdropper_pack"
+    },
+    {
+      "name": "Surveillance Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Binoculars, Optical",
+            "category": "Vision Devices",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Vision Magnification",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Binoculars",
+            "category": "Vision Devices",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Vision Magnification",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Low Light",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Camera",
+            "category": "Vision Devices",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Vision Magnification",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Camera, Micro",
+            "category": "Vision Devices",
+            "rating": 1
+          },
+          {
+            "name": "Directional Microphone",
+            "category": "Sensor Functions",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Select Sound Filter",
+                  "category": "Audio Enhancements",
+                  "rating": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "Laser Microphone",
+            "category": "Sensor Functions",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Audio Enhancement",
+                  "category": "Audio Enhancements",
+                  "rating": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.surveillance_pack"
+    },
+    {
+      "name": "Breaking and Entering Pack",
+      "category": "Color Packs",
+      "nuyenbp": 3,
+      "gears": {
+        "gear": [
+          {
+            "name": "Autopicker",
+            "category": "Breaking and Entering Gear",
+            "rating": 4
+          },
+          {
+            "name": "Keycard Copier",
+            "category": "Breaking and Entering Gear",
+            "rating": 5
+          },
+          {
+            "name": "Sequencer",
+            "category": "Breaking and Entering Gear",
+            "rating": 4
+          }
+        ]
+      },
+      "id": "swn.pack.breaking_and_entering_pack"
+    },
+    {
+      "name": "Jammer Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Jammer, Area",
+            "category": "Communications and Countermeasures",
+            "rating": 4
+          },
+          {
+            "name": "Bug Scanner",
+            "category": "Communications and Countermeasures",
+            "rating": 5
+          },
+          {
+            "name": "Tag Eraser",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "White Noise Generator",
+            "category": "Communications and Countermeasures",
+            "rating": 5
+          }
+        ]
+      },
+      "id": "swn.pack.jammer_pack"
+    },
+    {
+      "name": "Medic Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 6
+          },
+          {
+            "name": "Biomonitor",
+            "category": "Biotech"
+          },
+          {
+            "name": "Medkit Supplies",
+            "category": "Biotech",
+            "qty": 2
+          }
+        ]
+      },
+      "id": "swn.pack.medic_pack"
+    },
+    {
+      "name": "Medical Patches Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Slap Patch, Antidote Patch",
+            "category": "Biotech",
+            "qty": 5,
+            "rating": 4
+          },
+          {
+            "name": "Slap Patch, Stim Patch",
+            "category": "Biotech",
+            "rating": 4
+          },
+          {
+            "name": "Slap Patch, Tranq Patch",
+            "category": "Biotech",
+            "qty": 4,
+            "rating": 5
+          },
+          {
+            "name": "Slap Patch, Trauma Patch",
+            "category": "Biotech"
+          }
+        ]
+      },
+      "id": "swn.pack.medical_patches_pack"
+    },
+    {
+      "name": "Mountaineering Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Climbing Gear",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Magnesium Torch",
+            "category": "Survival Gear",
+            "qty": 5
+          },
+          {
+            "name": "Micro Flare Launcher",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Micro Flares",
+            "category": "Survival Gear",
+            "qty": 3
+          },
+          {
+            "name": "Rappelling Gloves",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Grapple Gun",
+            "category": "Grapple Gun",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Microwire (100m)",
+                  "category": "Grapple Gun",
+                  "qty": 4
+                }
+              ]
+            }
+          },
+          {
+            "name": "Standard Rope (100m)",
+            "category": "Grapple Gun"
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 2
+          }
+        ]
+      },
+      "id": "swn.pack.mountaineering_pack"
+    },
+    {
+      "name": "Infiltration Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Disguise"
+          },
+          {
+            "name": "Lockpick Set",
+            "category": "Breaking and Entering Gear"
+          },
+          {
+            "name": "Contacts",
+            "category": "Vision Devices",
+            "rating": 2,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Low Light",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Flashlight, Low-light",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Datachip",
+            "category": "RFID Tags",
+            "qty": 20
+          },
+          {
+            "name": "Stealth Tags",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Restraint, Plastic",
+            "category": "Security Devices",
+            "qty": 10
+          },
+          {
+            "name": "Micro-Transceiver",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Camera",
+            "category": "Vision Devices",
+            "rating": 1
+          }
+        ]
+      },
+      "id": "swn.pack.infiltration_pack"
+    },
+    {
+      "name": "Demolitionist Pack",
+      "category": "Color Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Demolitions"
+          },
+          {
+            "name": "Commercial Explosive",
+            "category": "Explosives",
+            "qty": 12,
+            "rating": 5
+          },
+          {
+            "name": "Detonator, Blasting Cap",
+            "category": "Explosives",
+            "qty": 8
+          }
+        ]
+      },
+      "id": "swn.pack.demolitionist_pack"
+    },
+    {
+      "name": "Racing Bike Pack",
+      "category": "Vehicle Packs",
+      "nuyenbp": 5,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Clothing"
+          },
+          {
+            "name": "Helmet"
+          },
+          {
+            "name": "Helmet"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Mapsoft",
+            "category": "Software",
+            "select": "City Streets"
+          },
+          {
+            "name": "Shopsoft",
+            "category": "Software",
+            "select": "Motorcycles and Motorcycle Parts"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Automotive Mechanic"
+          }
+        ]
+      },
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "Suzuki Mirage (Racing Bike)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.racing_bike_pack"
+    },
+    {
+      "name": "Off Road Pack",
+      "category": "Vehicle Packs",
+      "nuyenbp": 20,
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "Toyota Gopher (Heavy-Duty Pickup)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Yamaha Growler (Off-Road Bike)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.off_road_pack"
+    },
+    {
+      "name": "Basic Decker Pack",
+      "category": "Decker Packs",
+      "nuyenbp": 62,
+      "gears": {
+        "gear": [
+          {
+            "name": "Hermes Chariot",
+            "category": "Cyberdecks"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Hardware"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Software"
+          }
+        ]
+      },
+      "id": "swn.pack.basic_decker_pack"
+    },
+    {
+      "name": "Advanced Decker Pack",
+      "category": "Decker Packs",
+      "nuyenbp": 100,
+      "gears": {
+        "gear": [
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Hardware"
+          },
+          {
+            "name": "Tool Kit",
+            "category": "Tools",
+            "select": "Software"
+          },
+          {
+            "name": "Sony CIY-720",
+            "category": "Cyberdecks"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_decker_pack"
+    },
+    {
+      "name": "Advanced Cyberdeck Programs Pack",
+      "category": "Decker Packs",
+      "nuyenbp": 1,
+      "gears": {
+        "gear": [
+          {
+            "name": "Armor",
+            "category": "Hacking Programs"
+          },
+          {
+            "name": "Biofeedback",
+            "category": "Hacking Programs"
+          },
+          {
+            "name": "Blackout",
+            "category": "Hacking Programs"
+          },
+          {
+            "name": "Guard",
+            "category": "Hacking Programs"
+          },
+          {
+            "name": "Hammer",
+            "category": "Hacking Programs"
+          },
+          {
+            "name": "Mugger",
+            "category": "Hacking Programs"
+          },
+          {
+            "name": "Shell",
+            "category": "Hacking Programs"
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_cyberdeck_programs_pack"
+    },
+    {
+      "name": "Basic Spy Drone Pack",
+      "category": "Drone Packs",
+      "nuyenbp": 2,
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "Shiawase Kanmushi (Microdrone)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 3
+                },
+                {
+                  "name": "Low Light",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Select Sound Filter",
+                  "category": "Audio Enhancements",
+                  "rating": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.basic_spy_drone_pack"
+    },
+    {
+      "name": "Advanced Spy Drone Pack",
+      "category": "Drone Packs",
+      "nuyenbp": 11,
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "Lockheed Optic-X2 (Small)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 3,
+                  "gears": {
+                    "gear": [
+                      {
+                        "name": "Camera",
+                        "category": "Sensor Functions",
+                        "rating": 2,
+                        "gears": {
+                          "gear": [
+                            {
+                              "name": "Vision Enhancement",
+                              "category": "Vision Enhancements",
+                              "rating": 1
+                            },
+                            {
+                              "name": "Vision Magnification",
+                              "category": "Vision Enhancements"
+                            }
+                          ]
+                        }
+                      },
+                      {
+                        "name": "Directional Microphone",
+                        "category": "Sensor Functions",
+                        "rating": 1,
+                        "gears": {
+                          "gear": [
+                            {
+                              "name": "Select Sound Filter",
+                              "category": "Audio Enhancements",
+                              "rating": 1
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_spy_drone_pack"
+    },
+    {
+      "name": "Basic Combat Drone Pack",
+      "category": "Drone Packs",
+      "nuyenbp": 3,
+      "gears": {
+        "gear": [
+          {
+            "name": "Ammo: Regular Ammo",
+            "category": "Ammunition",
+            "qty": 170,
+            "select": "Submachine Guns"
+          }
+        ]
+      },
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "GM-Nissan Doberman (Medium)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 3
+                }
+              ]
+            },
+            "weapons": {
+              "weapon": [
+                {
+                  "name": "Colt Cobra TZ-120"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.basic_combat_drone_pack"
+    },
+    {
+      "name": "Advanced Combat Drone Pack",
+      "category": "Drone Packs",
+      "nuyenbp": 14,
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "Steel Lynx Combat Drone (Large)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 3,
+                  "gears": {
+                    "gear": [
+                      {
+                        "name": "Low Light",
+                        "category": "Vision Enhancements"
+                      },
+                      {
+                        "name": "Smartlink",
+                        "category": "Vision Enhancements"
+                      },
+                      {
+                        "name": "Thermographic Vision",
+                        "category": "Vision Enhancements"
+                      }
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.advanced_combat_drone_pack"
+    },
+    {
+      "name": "Runnerhub Basic Gear Pack",
+      "category": "Community Packs",
+      "nuyenbp": 21,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Jacket"
+          },
+          {
+            "name": "Helmet"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Hermes Ikon",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Meta Link",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Trodes",
+            "category": "Electronics Accessories"
+          },
+          {
+            "name": "Micro-Transceiver",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Camera, Micro",
+            "category": "Vision Devices",
+            "rating": 1
+          },
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 4,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Fake License",
+                  "category": "ID/Credsticks",
+                  "rating": 4
+                },
+                {
+                  "name": "Fake License",
+                  "category": "ID/Credsticks",
+                  "rating": 4
+                },
+                {
+                  "name": "Fake License",
+                  "category": "ID/Credsticks",
+                  "rating": 4
+                }
+              ]
+            }
+          },
+          {
+            "name": "Ammo: APDS",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Machine Pistols"
+          },
+          {
+            "name": "Ammo: Stick-n-Shock",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Machine Pistols"
+          },
+          {
+            "name": "Certified Credstick, Silver",
+            "category": "ID/Credsticks"
+          },
+          {
+            "name": "Certified Credstick, Standard",
+            "category": "ID/Credsticks",
+            "qty": 5
+          },
+          {
+            "name": "Contacts",
+            "category": "Vision Devices",
+            "rating": 3,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Flare Compensation",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Vision Magnification",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Glasses",
+            "category": "Vision Devices",
+            "rating": 4,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Vision Enhancement",
+                  "category": "Vision Enhancements",
+                  "rating": 3
+                },
+                {
+                  "name": "Thermographic Vision",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Earbuds",
+            "category": "Audio Devices",
+            "rating": 3,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Select Sound Filter",
+                  "category": "Audio Enhancements",
+                  "rating": 1
+                },
+                {
+                  "name": "Audio Enhancement",
+                  "category": "Audio Enhancements",
+                  "rating": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Datachip",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Standard Tags",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Stealth Tags",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Restraint, Metal",
+            "category": "Security Devices"
+          },
+          {
+            "name": "Restraint, Plastic",
+            "category": "Security Devices",
+            "qty": 10
+          },
+          {
+            "name": "Slap Patch, Trauma Patch",
+            "category": "Biotech"
+          },
+          {
+            "name": "Slap Patch, Stim Patch",
+            "category": "Biotech",
+            "qty": 2,
+            "rating": 6
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 3
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 6
+          },
+          {
+            "name": "Bug Scanner",
+            "category": "Communications and Countermeasures",
+            "rating": 6
+          },
+          {
+            "name": "Tag Eraser",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Long Haul",
+            "category": "Drugs"
+          },
+          {
+            "name": "Standard Rope (100m)",
+            "category": "Grapple Gun"
+          },
+          {
+            "name": "Survival Kit",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Gas Mask",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Crowbar",
+            "category": "Breaking and Entering Gear"
+          },
+          {
+            "name": "Miniwelder",
+            "category": "Breaking and Entering Gear"
+          }
+        ]
+      },
+      "lifestyles": {
+        "lifestyle": {
+          "baselifestyle": "Low",
+          "months": 1
+        }
+      },
+      "vehicles": {
+        "vehicle": [
+          {
+            "name": "Chrysler-Nissan Jackrabbit (Subcompact)",
+            "gears": {
+              "gear": [
+                {
+                  "name": "Sensor Array",
+                  "category": "Sensors",
+                  "rating": 2
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Steyr TMP",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Silencer",
+                  "mount": [
+                    "Barrel"
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.runnerhub_basic_gear_pack"
+    },
+    {
+      "name": "Runnerhub Pennypincher Pack",
+      "category": "Community Packs",
+      "nuyenbp": 5,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Jacket"
+          },
+          {
+            "name": "Helmet"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Renraku Sensei",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Trodes",
+            "category": "Electronics Accessories"
+          },
+          {
+            "name": "Meta Link",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Micro-Transceiver",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Camera, Micro",
+            "category": "Vision Devices",
+            "rating": 1
+          },
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 3,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Fake License",
+                  "category": "ID/Credsticks",
+                  "rating": 3
+                },
+                {
+                  "name": "Fake License",
+                  "category": "ID/Credsticks",
+                  "rating": 3
+                }
+              ]
+            }
+          },
+          {
+            "name": "Ammo: APDS",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Machine Pistols"
+          },
+          {
+            "name": "Ammo: Stick-n-Shock",
+            "category": "Ammunition",
+            "qty": 30,
+            "select": "Machine Pistols"
+          },
+          {
+            "name": "Certified Credstick, Silver",
+            "category": "ID/Credsticks"
+          },
+          {
+            "name": "Certified Credstick, Standard",
+            "category": "ID/Credsticks",
+            "qty": 5
+          },
+          {
+            "name": "Contacts",
+            "category": "Vision Devices",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Earbuds",
+            "category": "Audio Devices",
+            "rating": 1,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Select Sound Filter",
+                  "category": "Audio Enhancements",
+                  "rating": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "Datachip",
+            "category": "RFID Tags",
+            "qty": 4
+          },
+          {
+            "name": "Standard Tags",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Stealth Tags",
+            "category": "RFID Tags",
+            "qty": 3
+          },
+          {
+            "name": "Slap Patch, Trauma Patch",
+            "category": "Biotech"
+          },
+          {
+            "name": "Slap Patch, Stim Patch",
+            "category": "Biotech",
+            "rating": 6
+          }
+        ]
+      },
+      "lifestyles": {
+        "lifestyle": {
+          "baselifestyle": "Low",
+          "months": 1
+        }
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Steyr TMP",
+            "accessories": {
+              "accessory": [
+                {
+                  "name": "Silencer",
+                  "mount": [
+                    "Barrel"
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                },
+                {
+                  "name": "Spare Clip",
+                  "mount": [
+                    null
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "id": "swn.pack.runnerhub_pennypincher_pack"
+    },
+    {
+      "name": "ShadowNET starter pack",
+      "category": "Community Packs",
+      "nuyenbp": 10,
+      "armors": {
+        "armor": [
+          {
+            "name": "Armor Jacket"
+          },
+          {
+            "name": "Ballistic Mask"
+          }
+        ]
+      },
+      "gears": {
+        "gear": [
+          {
+            "name": "Renraku Sensei",
+            "category": "Commlinks"
+          },
+          {
+            "name": "Fake SIN",
+            "category": "ID/Credsticks",
+            "rating": 4
+          },
+          {
+            "name": "AR Gloves",
+            "category": "Electronics Accessories"
+          },
+          {
+            "name": "Trodes",
+            "category": "Electronics Accessories"
+          },
+          {
+            "name": "Subvocal Mic",
+            "category": "Electronics Accessories"
+          },
+          {
+            "name": "Earbuds",
+            "category": "Audio Devices",
+            "rating": 2,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Audio Enhancement",
+                  "category": "Audio Enhancements",
+                  "rating": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Contacts",
+            "category": "Vision Devices",
+            "rating": 3,
+            "gears": {
+              "gear": [
+                {
+                  "name": "Image Link",
+                  "category": "Vision Enhancements"
+                },
+                {
+                  "name": "Vision Enhancement",
+                  "category": "Vision Enhancements",
+                  "rating": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Data Tap",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Tag Eraser",
+            "category": "Communications and Countermeasures"
+          },
+          {
+            "name": "Standard Tags",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Datachip",
+            "category": "RFID Tags",
+            "qty": 10
+          },
+          {
+            "name": "Certified Credstick, Standard",
+            "category": "ID/Credsticks",
+            "qty": 10,
+            "rating": 1
+          },
+          {
+            "name": "Crowbar",
+            "category": "Breaking and Entering Gear"
+          },
+          {
+            "name": "Flashlight",
+            "category": "Survival Gear"
+          },
+          {
+            "name": "Restraint, Plasteel",
+            "category": "Security Devices",
+            "qty": 5
+          },
+          {
+            "name": "Hold-Fast Adhesive Spray",
+            "category": "Tools of the Trade",
+            "qty": 2
+          },
+          {
+            "name": "Ultra-Glide Industrial Lubricant (liter)",
+            "category": "Tools of the Trade",
+            "qty": 2
+          },
+          {
+            "name": "Telescoping Mirror on a Stick",
+            "category": "Tools of the Trade"
+          },
+          {
+            "name": "Medkit",
+            "category": "Biotech",
+            "rating": 3
+          },
+          {
+            "name": "Slap Patch, Stim Patch",
+            "category": "Biotech",
+            "qty": 2,
+            "rating": 6
+          },
+          {
+            "name": "Slap Patch, Trauma Patch",
+            "category": "Biotech"
+          }
+        ]
+      },
+      "weapons": {
+        "weapon": [
+          {
+            "name": "Survival Knife"
+          },
+          {
+            "name": "Savalette Guardian"
+          },
+          {
+            "name": "Hold-Fast Sprayer"
+          }
+        ]
+      },
+      "id": "swn.pack.shadownet_starter_pack"
+    }
+  ]
+}

@@ -4,6 +4,127 @@
  * Exposed globally on window.SR5HostMindmap (loaded before ui/gm_host_builder.js).
  */
 window.SR5HostMindmap = (function() {
+  const OFFSET_STORAGE_KEY = "swn_host_mindmap_offsets_v1";
+  const lastRenderCtx = new Map();
+  let savedOffsets = {};
+  try {
+    const raw = localStorage.getItem(OFFSET_STORAGE_KEY);
+    if (raw) savedOffsets = JSON.parse(raw) || {};
+  } catch (_) {}
+
+  function saveOffsets() {
+    try { localStorage.setItem(OFFSET_STORAGE_KEY, JSON.stringify(savedOffsets)); } catch (_) {}
+  }
+
+  function getNodeOffset(hostKey, nid) {
+    const entry = savedOffsets[hostKey] && savedOffsets[hostKey][nid];
+    if (!entry) return { dx: 0, dy: 0 };
+    return {
+      dx: Number.isFinite(Number(entry.dx)) ? Math.round(Number(entry.dx)) : 0,
+      dy: Number.isFinite(Number(entry.dy)) ? Math.round(Number(entry.dy)) : 0
+    };
+  }
+
+  function refreshViewportLive(canvasId, hostKey) {
+    const ctx = lastRenderCtx.get(hostKey);
+    const vp = document.getElementById(`${canvasId}-vp`);
+    if (!ctx || !vp) return;
+    const built = buildInnerSvg(ctx.h, ctx.opts, hostKey);
+    vp.innerHTML = built.innerSvg;
+  }
+
+  function resetLayout(hostKey) {
+    if (hostKey && savedOffsets[hostKey]) delete savedOffsets[hostKey];
+    else if (!hostKey) savedOffsets = {};
+    saveOffsets();
+    if (hostKey) refreshViewportLive("swn-host-mindmap", hostKey);
+    if (window.AppStore && typeof window.AppStore.update === "function") {
+      window.AppStore.update(() => {});
+    }
+  }
+
+  function bindHostNodeDrag(canvasId, hostKey) {
+    const stage = document.getElementById(`${canvasId}-stage`);
+    const svg = document.getElementById(canvasId);
+    const vp = document.getElementById(`${canvasId}-vp`);
+    if (!stage || !svg || !vp) return;
+
+    if (stage.dataset.hostDragBound === "1") return;
+    stage.dataset.hostDragBound = "1";
+
+    let drag = null;
+    let dragRaf = 0;
+    const toWorld = (ev) => {
+      const ctm = vp.getScreenCTM?.();
+      if (!ctm || typeof svg.createSVGPoint !== "function") return { x: 0, y: 0 };
+      const pt = svg.createSVGPoint();
+      pt.x = ev.clientX;
+      pt.y = ev.clientY;
+      const wpt = pt.matrixTransform(ctm.inverse());
+      return { x: wpt.x, y: wpt.y };
+    };
+
+    stage.addEventListener("pointerdown", (ev) => {
+      if (ev.button !== 0 && ev.pointerType === "mouse") return;
+      const nodeEl = ev.target?.closest ? ev.target.closest("[data-swn-node]") : null;
+      if (!nodeEl) return;
+      const nid = nodeEl.getAttribute("data-swn-node");
+      const activeHostKey = stage.dataset.hostKey || hostKey;
+      if (!nid) return;
+      ev.stopPropagation();
+      const start = toWorld(ev);
+      const cur = getNodeOffset(activeHostKey, nid);
+      drag = {
+        nid, hostKey: activeHostKey, pointerId: ev.pointerId,
+        startX: start.x, startY: start.y,
+        origDx: cur.dx, origDy: cur.dy,
+        moved: false
+      };
+      try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
+    }, true);
+
+    stage.addEventListener("pointermove", (ev) => {
+      if (!drag || ev.pointerId !== drag.pointerId) return;
+      const pos = toWorld(ev);
+      const ddx = pos.x - drag.startX;
+      const ddy = pos.y - drag.startY;
+      if (Math.abs(ddx) > 4 || Math.abs(ddy) > 4) {
+        drag.moved = true;
+        ev.stopPropagation();
+        ev.preventDefault();
+      }
+      if (!drag.moved) return;
+      const tx = Math.round(Math.max(-420, Math.min(420, drag.origDx + ddx)));
+      const ty = Math.round(Math.max(-320, Math.min(320, drag.origDy + ddy)));
+      if (!savedOffsets[drag.hostKey]) savedOffsets[drag.hostKey] = {};
+      savedOffsets[drag.hostKey][drag.nid] = { dx: tx, dy: ty };
+      const activeKey = drag.hostKey;
+      if (!dragRaf) {
+        dragRaf = requestAnimationFrame(() => {
+          dragRaf = 0;
+          refreshViewportLive(canvasId, activeKey);
+        });
+      }
+    }, true);
+
+    const endDrag = (ev) => {
+      if (!drag || ev.pointerId !== drag.pointerId) return;
+      if (dragRaf) { cancelAnimationFrame(dragRaf); dragRaf = 0; }
+      try { stage.releasePointerCapture(ev.pointerId); } catch (_) {}
+      if (drag.moved) {
+        ev.stopPropagation();
+        refreshViewportLive(canvasId, drag.hostKey);
+        const suppressClick = (ce) => { ce.stopPropagation(); ce.preventDefault(); };
+        stage.addEventListener("click", suppressClick, { capture: true, once: true });
+        setTimeout(() => stage.removeEventListener("click", suppressClick, { capture: true }), 100);
+        saveOffsets();
+      }
+      drag = null;
+    };
+    stage.addEventListener("pointerup", endDrag, true);
+    stage.addEventListener("pointercancel", endDrag, true);
+  }
+
   const esc = (s) => (window.escHtml
     ? window.escHtml(s)
     : String(s ?? "")
@@ -27,10 +148,11 @@ window.SR5HostMindmap = (function() {
     `;
   }
 
-  function renderNodeSvg(h, opts) {
+  function buildInnerSvg(h, opts, hostKey) {
     const o = opts || {};
     const hosts = Array.isArray(o.hosts) ? o.hosts : [];
     const selectedNode = o.selectedNode || null;
+    const off = (nid) => getNodeOffset(hostKey, nid);
 
     const subs   = h.subsystems || [];
     const devs   = h.slavedDevices || [];
@@ -75,9 +197,9 @@ window.SR5HostMindmap = (function() {
     const leftGapW = Math.max(46, 20 + orderedDevs.length * 8);
     const subX = devX + devW + leftGapW, subW = 154;
     const midLeftGapW = Math.max(58, 26 + (subs.length + upperSubFileCount + lowerSubFileCount) * 8);
-    const coreX = subX + subW + midLeftGapW, coreW = 168, coreH = 104;
+    const baseCoreX = subX + subW + midLeftGapW, coreW = 168, coreH = 104;
     const midRightGapW = Math.max(66, 26 + orderedFiles.length * 9);
-    const fileX = coreX + coreW + midRightGapW, fileW = 246;
+    const fileX = baseCoreX + coreW + midRightGapW, fileW = 246;
 
     const topLanesCount = coreDirectDevCount + upperSubFileCount;
     const topCorridorH = Math.max(38, 22 + topLanesCount * 11);
@@ -86,7 +208,11 @@ window.SR5HostMindmap = (function() {
     const rowCount = Math.max(3, subs.length, orderedDevs.length, orderedFiles.length);
     const contentTopY = topCorridorH + 26;
     const bandH = Math.max(185, rowCount * 46);
-    const coreY = Math.round(contentTopY + bandH / 2 - coreH / 2);
+    const baseCoreY = Math.round(contentTopY + bandH / 2 - coreH / 2);
+
+    const coreOff = off("core");
+    const coreX = baseCoreX + coreOff.dx;
+    const coreY = baseCoreY + coreOff.dy;
     const coreCx = coreX + coreW / 2;
     const coreCy = coreY + coreH / 2;
 
@@ -96,7 +222,7 @@ window.SR5HostMindmap = (function() {
     const totalH = hasBottomRow ? (bottomY + 56) : (lowerCorridorTop + lowerCorridorH + 20);
 
     const icAreaEnd = ics.length > 0 ? (20 + ics.length * 116) : 0;
-    const linkStartX = Math.max(coreX + coreW + 16, icAreaEnd + 28);
+    const linkStartX = Math.max(baseCoreX + coreW + 16, icAreaEnd + 28);
     const linkAreaEnd = linked.length > 0 ? (linkStartX + linked.length * 162 + 16) : 0;
     const totalW = Math.max(fileX + fileW + 20, linkAreaEnd, icAreaEnd + 24);
 
@@ -115,8 +241,10 @@ window.SR5HostMindmap = (function() {
     const subAnchors = {};
     const subSpacing = Math.max(48, Math.floor(bandH / Math.max(1, subs.length)));
     subs.forEach((s, i) => {
-      const y = contentTopY + i * subSpacing;
-      subAnchors[s.id] = { y, cy: y + 17, s, idx: i };
+      const so = off(`sub_${i}`);
+      const x = subX + so.dx;
+      const y = contentTopY + i * subSpacing + so.dy;
+      subAnchors[s.id] = { x, y, cy: y + 17, dx: so.dx, dy: so.dy, s, idx: i };
     });
 
     const subNodesSvg = subs.map((s, i) => {
@@ -127,48 +255,56 @@ window.SR5HostMindmap = (function() {
       const secTag = s.linkedSec ? ` [${s.linkedSec.slice(0, 4).toUpperCase()}]` : "";
       const dmgTag = s.matrixDmg > 0 ? ` !${s.matrixDmg}` : "";
       const hBox = 34;
-      const pts = `${subX + 12},${a.y} ${subX + subW - 12},${a.y} ${subX + subW},${a.cy} ${subX + subW - 12},${a.y + hBox} ${subX + 12},${a.y + hBox} ${subX},${a.cy}`;
+      const sx = a.x;
+      const pts = `${sx + 12},${a.y} ${sx + subW - 12},${a.y} ${sx + subW},${a.cy} ${sx + subW - 12},${a.y + hBox} ${sx + 12},${a.y + hBox} ${sx},${a.cy}`;
       const targetY = coreCy + (i - (subs.length - 1) / 2) * Math.min(16, Math.floor(64 / Math.max(1, subs.length)));
-      const laneX = coreX - 14 - (subs.length - 1 - i) * 8;
+      const laneX = (a.dx === 0 && coreOff.dx === 0)
+        ? (coreX - 14 - (subs.length - 1 - i) * 8)
+        : Math.round((sx + subW + coreX) / 2);
       addCable(
-        [[subX + subW, a.cy], [laneX, a.cy], [laneX, targetY], [coreX, targetY]],
+        [[sx + subW, a.cy], [laneX, a.cy], [laneX, targetY], [coreX, targetY]],
         { stroke: col, opacity: (isSel || hasMarkedChild) ? "1" : "0.78", width: (isSel || hasMarkedChild) ? "2.4" : "1.6", dash: "" }
       );
       return `
-        <g data-swn-node="sub_${i}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" onclick="SR5GMHostBuilder.selectNode('sub', ${i})">
+        <g data-swn-node="sub_${i}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" style="touch-action: none;" onclick="SR5GMHostBuilder.selectNode('sub', ${i})">
           <polygon points="${pts}" fill="${isSel ? '#0B5C6E' : '#292D36'}" stroke="${isSel ? '#FFFFFF' : col}" stroke-width="${isSel ? '2.2' : '1.5'}" />
-          <text x="${subX + subW / 2}" y="${a.y + 15}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="sans-serif" font-weight="bold">${esc(trim(s.name, 16))}</text>
-          <text x="${subX + subW / 2}" y="${a.y + 27}" text-anchor="middle" fill="${col}" font-size="8.8" font-family="monospace">${esc(s.status.toUpperCase())}${esc(secTag)}${esc(dmgTag)}</text>
+          <text x="${sx + subW / 2}" y="${a.y + 15}" text-anchor="middle" fill="#FFFFFF" font-size="10" font-family="JetBrains Mono, monospace" font-weight="bold">${esc(trim(s.name, 16))}</text>
+          <text x="${sx + subW / 2}" y="${a.y + 27}" text-anchor="middle" fill="${col}" font-size="8.8" font-family="monospace">${esc(s.status.toUpperCase())}${esc(secTag)}${esc(dmgTag)}</text>
         </g>
       `;
     }).join("");
 
     let coreDevLane = 0;
     const devNodesSvg = orderedDevs.map(({ d, origIdx }, pos) => {
-      const y = contentTopY + pos * 44;
+      const doff = off(`dev_${origIdx}`);
+      const dx0 = devX + doff.dx;
+      const y = contentTopY + pos * 44 + doff.dy;
       const cy = y + 15;
       const isSel = selectedNode?.type === "dev" && selectedNode.idx === origIdx;
       const col = statusColor(d.status);
       const tgtSub = subAnchors[d.subsystemId];
-      const busX = devX + devW + 12 + pos * 8;
       if (tgtSub) {
+        const busX = (doff.dx === 0 && tgtSub.dx === 0)
+          ? (devX + devW + 12 + pos * 8)
+          : Math.round((dx0 + devW + tgtSub.x) / 2);
         addCable(
-          [[devX + devW, cy], [busX, cy], [busX, tgtSub.cy], [subX, tgtSub.cy]],
+          [[dx0 + devW, cy], [busX, cy], [busX, tgtSub.cy], [tgtSub.x, tgtSub.cy]],
           { stroke: col, opacity: (isSel || d.status === "Marked") ? "1" : "0.75", width: d.status === "Marked" ? "2.4" : "1.5", dash: "5 3" }
         );
       } else {
-        const laneY = 16 + coreDevLane * 11;
+        const busX = dx0 + devW + 12 + pos * 8;
+        const laneY = Math.min(16 + coreDevLane * 11, cy - 12, coreY - 12);
         const entryX = coreX + 26 + coreDevLane * 12;
         coreDevLane++;
         addCable(
-          [[devX + devW, cy], [busX, cy], [busX, laneY], [entryX, laneY], [entryX, coreY]],
+          [[dx0 + devW, cy], [busX, cy], [busX, laneY], [entryX, laneY], [entryX, coreY]],
           { stroke: col, opacity: (isSel || d.status === "Marked") ? "1" : "0.75", width: d.status === "Marked" ? "2.4" : "1.5", dash: "5 3" }
         );
       }
       return `
-        <g data-swn-node="dev_${origIdx}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" onclick="SR5GMHostBuilder.selectNode('dev', ${origIdx})">
-          <rect x="${devX}" y="${y}" width="${devW}" height="30" rx="7" fill="${isSel ? '#0B5C6E' : '#1F2229'}" stroke="${isSel ? '#FFFFFF' : col}" stroke-width="${isSel ? '2.2' : '1.3'}" />
-          <text x="${devX + 8}" y="${y + 19}" fill="#E2E2E9" font-size="10" font-family="monospace">${esc(trim(d.name, 20))}${d.matrixDmg > 0 ? ' !' + d.matrixDmg : ''}</text>
+        <g data-swn-node="dev_${origIdx}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" style="touch-action: none;" onclick="SR5GMHostBuilder.selectNode('dev', ${origIdx})">
+          <rect x="${dx0}" y="${y}" width="${devW}" height="30" rx="7" fill="${isSel ? '#0B5C6E' : '#1F2229'}" stroke="${isSel ? '#FFFFFF' : col}" stroke-width="${isSel ? '2.2' : '1.3'}" />
+          <text x="${dx0 + 8}" y="${y + 19}" fill="#E2E2E9" font-size="10" font-family="monospace">${esc(trim(d.name, 20))}${d.matrixDmg > 0 ? ' !' + d.matrixDmg : ''}</text>
         </g>
       `;
     }).join("");
@@ -177,7 +313,9 @@ window.SR5HostMindmap = (function() {
     let lowerLane = 0;
     let coreFileLane = 0;
     const fileNodesSvg = orderedFiles.map(({ f, origIdx }, pos) => {
-      const y = contentTopY + pos * 44;
+      const foff = off(`file_${origIdx}`);
+      const fx0 = fileX + foff.dx;
+      const y = contentTopY + pos * 44 + foff.dy;
       const cy = y + 15;
       const hBox = 30;
       const isSel = selectedNode?.type === "file" && selectedNode.idx === origIdx;
@@ -187,39 +325,41 @@ window.SR5HostMindmap = (function() {
 
       if (tgtSub && tier === 0) {
         const laneY = 16 + (coreDirectDevCount + upperLane) * 11;
-        const leftUpX = subX + subW + 10 + upperLane * 8;
-        const rightDropX = fileX - 14 - upperLane * 9;
+        const leftUpX = tgtSub.x + subW + 10 + upperLane * 8;
+        const rightDropX = fx0 - 14 - upperLane * 9;
         upperLane++;
         addCable(
-          [[subX + subW, tgtSub.cy], [leftUpX, tgtSub.cy], [leftUpX, laneY], [rightDropX, laneY], [rightDropX, cy], [fileX, cy]],
+          [[tgtSub.x + subW, tgtSub.cy], [leftUpX, tgtSub.cy], [leftUpX, laneY], [rightDropX, laneY], [rightDropX, cy], [fx0, cy]],
           { stroke: col, opacity: isSel ? "1" : "0.78", width: isSel ? "2.2" : "1.5", dash: "" }
         );
       } else if (tgtSub && tier === 2) {
         const laneY = lowerCorridorTop + 8 + lowerLane * 11;
-        const leftDnX = subX + subW + 10 + (upperSubFileCount + lowerLane) * 8;
-        const rightUpX = fileX - 14 - (upperSubFileCount + coreFileCount + lowerLane) * 9;
+        const leftDnX = tgtSub.x + subW + 10 + (upperSubFileCount + lowerLane) * 8;
+        const rightUpX = fx0 - 14 - (upperSubFileCount + coreFileCount + lowerLane) * 9;
         lowerLane++;
         addCable(
-          [[subX + subW, tgtSub.cy], [leftDnX, tgtSub.cy], [leftDnX, laneY], [rightUpX, laneY], [rightUpX, cy], [fileX, cy]],
+          [[tgtSub.x + subW, tgtSub.cy], [leftDnX, tgtSub.cy], [leftDnX, laneY], [rightUpX, laneY], [rightUpX, cy], [fx0, cy]],
           { stroke: col, opacity: isSel ? "1" : "0.78", width: isSel ? "2.2" : "1.5", dash: "" }
         );
       } else {
         const startY = coreCy + (coreFileLane - (coreFileCount - 1) / 2) * Math.min(16, Math.floor(60 / Math.max(1, coreFileCount)));
-        const midX = coreX + coreW + 16 + coreFileLane * 9;
+        const midX = (foff.dx === 0 && coreOff.dx === 0)
+          ? (coreX + coreW + 16 + coreFileLane * 9)
+          : Math.round((coreX + coreW + fx0) / 2);
         coreFileLane++;
         addCable(
-          [[coreX + coreW, startY], [midX, startY], [midX, cy], [fileX, cy]],
+          [[coreX + coreW, startY], [midX, startY], [midX, cy], [fx0, cy]],
           { stroke: col, opacity: isSel ? "1" : "0.78", width: isSel ? "2.2" : "1.5", dash: "" }
         );
       }
 
-      const pts = `${fileX},${y} ${fileX + fileW - 11},${y} ${fileX + fileW},${y + 11} ${fileX + fileW},${y + hBox} ${fileX},${y + hBox}`;
-      const fold = `M ${fileX + fileW - 11} ${y} V ${y + 11} H ${fileX + fileW}`;
+      const pts = `${fx0},${y} ${fx0 + fileW - 11},${y} ${fx0 + fileW},${y + 11} ${fx0 + fileW},${y + hBox} ${fx0},${y + hBox}`;
+      const fold = `M ${fx0 + fileW - 11} ${y} V ${y + 11} H ${fx0 + fileW}`;
       return `
-        <g data-swn-node="file_${origIdx}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" onclick="SR5GMHostBuilder.selectNode('file', ${origIdx})">
+        <g data-swn-node="file_${origIdx}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" style="touch-action: none;" onclick="SR5GMHostBuilder.selectNode('file', ${origIdx})">
           <polygon points="${pts}" fill="${isSel ? '#5C4200' : '#1F2229'}" stroke="${isSel ? '#FFFFFF' : col}" stroke-width="${isSel ? '2.2' : '1.4'}" />
           <path d="${fold}" fill="none" stroke="${col}" stroke-width="1.2" />
-          <text x="${fileX + 10}" y="${y + 19}" fill="#E2E2E9" font-size="10" font-family="monospace">${esc(trim(f.name, 23))}${f.dataBomb > 0 ? ' [B' + f.dataBomb + ']' : ''}</text>
+          <text x="${fx0 + 10}" y="${y + 19}" fill="#E2E2E9" font-size="10" font-family="monospace">${esc(trim(f.name, 23))}${f.dataBomb > 0 ? ' [B' + f.dataBomb + ']' : ''}</text>
         </g>
       `;
     }).join("");
@@ -228,20 +368,21 @@ window.SR5HostMindmap = (function() {
     const icTrunkX = coreCx - 26;
     let icNodesSvg = "";
     if (ics.length > 0) {
-      const firstIcCx = 20 + 54;
-      const lastIcCx  = 20 + (ics.length - 1) * 116 + 54;
-      const busMinX = Math.min(icTrunkX, firstIcCx);
-      const busMaxX = Math.max(icTrunkX, lastIcCx);
+      const icGeom = ics.map((ic, i) => {
+        const io = off(`ic_${i}`);
+        const x = 20 + i * 116 + io.dx, y = bottomY + io.dy, w = 108, hBox = 32;
+        return { ic, i, x, y, w, hBox, cx: x + w / 2, cy: y + hBox / 2 };
+      });
+      const busMinX = Math.min(icTrunkX, ...icGeom.map(g => g.cx));
+      const busMaxX = Math.max(icTrunkX, ...icGeom.map(g => g.cx));
       addCable([[icTrunkX, coreY + coreH], [icTrunkX, icBusY]], { stroke: "#FFB4AB", opacity: "0.65", width: "1.6", dash: "" });
       addCable([[busMinX, icBusY], [busMaxX, icBusY]], { stroke: "#FFB4AB", opacity: "0.65", width: "1.6", dash: "" });
-      icNodesSvg = ics.map((ic, i) => {
-        const x = 20 + i * 116, w = 108, hBox = 32;
-        const cx = x + w / 2, cy = bottomY + hBox / 2;
+      icNodesSvg = icGeom.map(({ ic, i, x, y, w, hBox, cx, cy }) => {
         const isSel = selectedNode?.type === "ic" && selectedNode.idx === i;
-        const pts = `${x + 12},${bottomY} ${x + w - 12},${bottomY} ${x + w},${cy} ${x + w - 12},${bottomY + hBox} ${x + 12},${bottomY + hBox} ${x},${cy}`;
-        addCable([[cx, icBusY], [cx, bottomY]], { stroke: "#FFB4AB", opacity: isSel ? "1" : "0.65", width: isSel ? "2.2" : "1.5", dash: "" });
+        const pts = `${x + 12},${y} ${x + w - 12},${y} ${x + w},${cy} ${x + w - 12},${y + hBox} ${x + 12},${y + hBox} ${x},${cy}`;
+        addCable([[cx, icBusY], [cx, y]], { stroke: "#FFB4AB", opacity: isSel ? "1" : "0.65", width: isSel ? "2.2" : "1.5", dash: "" });
         return `
-          <g data-swn-node="ic_${i}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" onclick="SR5GMHostBuilder.selectNode('ic', ${i})">
+          <g data-swn-node="ic_${i}" class="cursor-pointer ${isSel ? 'is-selected' : ''}" style="touch-action: none;" onclick="SR5GMHostBuilder.selectNode('ic', ${i})">
             <polygon points="${pts}" fill="${isSel ? '#8C1D18' : '#292D36'}" stroke="${isSel ? '#FFFFFF' : '#FFB4AB'}" stroke-width="${isSel ? '2.2' : '1.4'}" />
             <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="#FFEAE8" font-size="9.5" font-family="monospace" font-weight="bold">#${i + 1} ${esc(trim(ic.replace(" IC", ""), 9))}</text>
           </g>
@@ -252,19 +393,20 @@ window.SR5HostMindmap = (function() {
     let linkedNodesSvg = "";
     if (linked.length > 0) {
       const linkTrunkX = coreCx + 26;
-      const firstLCx = linkStartX + 76;
-      const lastLCx  = linkStartX + (linked.length - 1) * 162 + 76;
-      const busMinX = Math.min(linkTrunkX, firstLCx);
-      const busMaxX = Math.max(linkTrunkX, lastLCx);
+      const linkGeom = linked.map((lh, i) => {
+        const lo = off(`link_${i}`);
+        const x = linkStartX + i * 162 + lo.dx, y = bottomY + lo.dy, w = 152, hBox = 32;
+        return { lh, i, x, y, w, hBox, cx: x + w / 2, cy: y + hBox / 2 };
+      });
+      const busMinX = Math.min(linkTrunkX, ...linkGeom.map(g => g.cx));
+      const busMaxX = Math.max(linkTrunkX, ...linkGeom.map(g => g.cx));
       addCable([[linkTrunkX, coreY + coreH], [linkTrunkX, icBusY]], { stroke: "#7AD4E6", opacity: "0.82", width: "1.8", dash: "6 3" });
       addCable([[busMinX, icBusY], [busMaxX, icBusY]], { stroke: "#7AD4E6", opacity: "0.82", width: "1.8", dash: "6 3" });
-      linkedNodesSvg = linked.map((lh, i) => {
-        const x = linkStartX + i * 162, w = 152, hBox = 32;
-        const cx = x + w / 2, cy = bottomY + hBox / 2;
-        const pts = `${x + 12},${bottomY} ${x + w},${bottomY} ${x + w - 12},${bottomY + hBox} ${x},${bottomY + hBox}`;
-        addCable([[cx, icBusY], [cx, bottomY]], { stroke: "#7AD4E6", opacity: "0.82", width: "1.8", dash: "6 3" });
+      linkedNodesSvg = linkGeom.map(({ lh, i, x, y, w, hBox, cx, cy }) => {
+        const pts = `${x + 12},${y} ${x + w},${y} ${x + w - 12},${y + hBox} ${x},${y + hBox}`;
+        addCable([[cx, icBusY], [cx, y]], { stroke: "#7AD4E6", opacity: "0.82", width: "1.8", dash: "6 3" });
         return `
-          <g data-swn-node="link_${i}" class="cursor-pointer" onclick="SR5GMHostBuilder.jumpToLinkedHost('${esc(lh.id)}')">
+          <g data-swn-node="link_${i}" class="cursor-pointer" style="touch-action: none;" onclick="SR5GMHostBuilder.jumpToLinkedHost('${esc(lh.id)}')">
             <polygon points="${pts}" fill="#004E5C" stroke="#7AD4E6" stroke-width="1.8" />
             <text x="${cx}" y="${cy + 3.5}" text-anchor="middle" fill="#E6FAFF" font-size="9.5" font-family="monospace" font-weight="bold">&rarr; ${esc(trim(lh.name, 12))} (R${lh.rating})</text>
           </g>
@@ -347,24 +489,40 @@ window.SR5HostMindmap = (function() {
       ${icNodesSvg}
       ${linkedNodesSvg}
 
-      <g data-swn-node="core">
+      <g data-swn-node="core" style="touch-action: none;">
         <polygon points="${corePts}" fill="#0B5C6E" stroke="${hasMarkedSlave ? '#F0C06E' : '#7AD4E6'}" stroke-width="${hasMarkedSlave ? '3' : '2.2'}" />
         <text x="${coreCx}" y="${coreY + 22}" text-anchor="middle" fill="#E6FAFF" font-size="10" font-family="monospace" font-weight="bold">HOST CORE // R${h.rating}</text>
-        <text x="${coreCx}" y="${coreY + 42}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-family="sans-serif" font-weight="bold">${esc(trim(h.name, 17))}</text>
+        <text x="${coreCx}" y="${coreY + 42}" text-anchor="middle" fill="#FFFFFF" font-size="11.5" font-family="JetBrains Mono, monospace" font-weight="bold">${esc(trim(h.name, 17))}</text>
         <text x="${coreCx}" y="${coreY + 61}" text-anchor="middle" fill="#B8EEFA" font-size="10.5" font-family="monospace">A:${h.asdf.attack} S:${h.asdf.sleaze} D:${h.asdf.dataProc} F:${h.asdf.firewall}</text>
         <text x="${coreCx}" y="${coreY + 78}" text-anchor="middle" fill="#FFE09E" font-size="9.5" font-family="monospace">IC ${h.rating * 2}d6 | WAN ${h.rating + h.asdf.firewall}d6</text>
         ${hasMarkedSlave ? `<text x="${coreCx}" y="${coreY + 94}" text-anchor="middle" fill="#F0C06E" font-size="9.5" font-family="monospace" font-weight="bold">! WAN MARK ON HOST !</text>` : `<text x="${coreCx}" y="${coreY + 94}" text-anchor="middle" fill="#B8EEFA" font-size="9" font-family="monospace">Dynamic Channel Map</text>`}
       </g>
     `;
 
+    return { innerSvg, totalW, totalH };
+  }
+
+  function renderNodeSvg(h, opts) {
     const canvasId = "swn-host-mindmap";
+    const hostKey = String(h.id || h.name || "default");
+    lastRenderCtx.set(hostKey, { h, opts });
+    const { innerSvg, totalW, totalH } = buildInnerSvg(h, opts, hostKey);
+    const safeHostKey = esc(hostKey).replace(/'/g, "\\'");
     if (window.SR5SvgCanvas) {
-      setTimeout(() => window.SR5SvgCanvas.mount(canvasId), 0);
+      setTimeout(() => {
+        window.SR5SvgCanvas.mount(canvasId);
+        const stEl = document.getElementById(`${canvasId}-stage`);
+        if (stEl) stEl.dataset.hostKey = hostKey;
+        bindHostNodeDrag(canvasId, hostKey);
+      }, 0);
       return `
         <div class="space-y-2">
-          ${renderNodeLegend()}
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex-1 min-w-0">${renderNodeLegend()}</div>
+            <button type="button" onclick="SR5HostMindmap.resetLayout('${safeHostKey}')" class="md-btn-outlined py-1 px-2.5 text-xs shrink-0" title="Reset all Host Mindmap nodes to default auto-layout">Reset Auto-Layout</button>
+          </div>
           ${window.SR5SvgCanvas.renderShell(canvasId, innerSvg, {
-            title: `Matrix Host Map // ${h.name} (Drag anywhere to pan, wheel to zoom)`,
+            title: `Matrix Host Map // ${h.name} (Drag nodes to arrange • Drag canvas to pan • Wheel to zoom)`,
             height: 400,
             contentWidth: totalW,
             contentHeight: totalH
@@ -380,5 +538,5 @@ window.SR5HostMindmap = (function() {
     `;
   }
 
-  return { renderNodeLegend, renderNodeSvg };
+  return { renderNodeLegend, renderNodeSvg, resetLayout };
 })();

@@ -5,6 +5,7 @@
  */
 
 import { createEngine } from "./core/anchor_resolver.js";
+import { formatLegalityIssueEn } from "./legality_messages_en.js";
 import {
   GAMEPLAY_LEVELS,
   METATYPE_ATTRIBUTES,
@@ -149,13 +150,27 @@ const AMMO_MODIFIERS = {
 function applyAmmoToDamage(rawDamage, ammoMod) {
   const str = String(rawDamage || "8P").trim();
   const m = /^(\d+)\s*([PS])(?:\(([^)]+)\))?(.*)$/i.exec(str);
-  if (!m) return str;
-  const baseDv = parseInt(m[1], 10) || 0;
-  const finalDv = Math.max(0, baseDv + Number(ammoMod?.dvMod || 0));
-  const finalTrack = ammoMod?.trackOverride || m[2].toUpperCase();
-  const finalElem = ammoMod?.element || m[3] || "";
-  const suffix = m[4] || "";
-  return `${finalDv}${finalTrack}${finalElem ? `(${finalElem})` : ""}${suffix}`;
+  if (m) {
+    const baseDv = parseInt(m[1], 10) || 0;
+    const finalDv = Math.max(0, baseDv + Number(ammoMod?.dvMod || 0));
+    const finalTrack = ammoMod?.trackOverride || m[2].toUpperCase();
+    const finalElem = ammoMod?.element || m[3] || "";
+    const suffix = m[4] || "";
+    return `${finalDv}${finalTrack}${finalElem ? `(${finalElem})` : ""}${suffix}`;
+  }
+  // Formel-DV för t.ex. bågar/kastvapen: (STR+2)P, (STR)P, {STR}+2P
+  const fm = /^(?:\(\s*STR\s*([+-]\s*\d+)?\s*\)|\{STR\}\s*([+-]\s*\d+)?)\s*([PS])(?:\(([^)]+)\))?(.*)$/i.exec(str);
+  if (fm) {
+    const rawOff = (fm[1] || fm[2] || "").replace(/\s+/g, "");
+    const baseOff = rawOff ? (parseInt(rawOff, 10) || 0) : 0;
+    const finalOff = baseOff + Number(ammoMod?.dvMod || 0);
+    const finalTrack = ammoMod?.trackOverride || fm[3].toUpperCase();
+    const finalElem = ammoMod?.element || fm[4] || "";
+    const suffix = fm[5] || "";
+    const expr = finalOff === 0 ? "(STR)" : (finalOff > 0 ? `(STR+${finalOff})` : `(STR${finalOff})`);
+    return `${expr}${finalTrack}${finalElem ? `(${finalElem})` : ""}${suffix}`;
+  }
+  return str;
 }
 
 function buildBoundInstances(c, v2Augs, v2Qualities, limbSummaries, swarmCount) {
@@ -184,7 +199,50 @@ function buildBoundInstances(c, v2Augs, v2Qualities, limbSummaries, swarmCount) 
       pushInst(`${baseId}__mbw_rea`, "RUL-CF-WIRE-MBW-REA", { rating: Math.min(3, rating) });
     } else if (/damage\s*compensator/i.test(nm)) {
       pushInst(`${baseId}__dc`, "RUL-VIT-CORE-BIO-DAMAGE-COMPENSATOR", { rating });
+    } else if (/bone\s*lacing\s*\(?\s*plastic/i.test(nm)) {
+      pushInst(`${baseId}__bl_p_arm`, "RUL-CYB-CORE-BONE-LACING-PLASTIC-ARM", {});
+      pushInst(`${baseId}__bl_p_dv`, "RUL-COM-CORE-CYB-BONE-LACING-PLASTIC-DV", {});
+    } else if (/bone\s*lacing\s*\(?\s*alum/i.test(nm)) {
+      pushInst(`${baseId}__bl_a_arm`, "RUL-CYB-CORE-BONE-LACING-ALUM-ARM", {});
+      pushInst(`${baseId}__bl_a_dv`, "RUL-COM-CORE-CYB-BONE-LACING-ALUM-DV", {});
+    } else if (/bone\s*lacing\s*\(?\s*titan/i.test(nm)) {
+      pushInst(`${baseId}__bl_t_arm`, "RUL-CYB-CORE-BONE-LACING-TITAN-ARM", {});
+      pushInst(`${baseId}__bl_t_dv`, "RUL-COM-CORE-CYB-BONE-LACING-TITAN-DV", {});
+    } else if (/bone\s*density\s*augmentation/i.test(nm)) {
+      pushInst(`${baseId}__bda_res`, "RUL-VIT-CORE-BIO-BONE-DENSITY-RES", { rating });
+      pushInst(`${baseId}__bda_dv`, "RUL-COM-CORE-BIO-BONE-DENSITY-DV", { rating });
+    } else if (/\breakt\b/i.test(nm)) {
+      pushInst(`${baseId}__reakt_def`, "RUL-CF-WIRE-REAKT-DEFENSE", {});
+    } else if (/synaptic\s*acceleration/i.test(nm)) {
+      pushInst(`${baseId}__synacc_def`, "RUL-CF-WIRE-SYNAPTIC-ACCEL-DEFENSE", {});
+      pushInst(`${baseId}__synacc_init`, "RUL-CF-WIRE-SYNAPTIC-ACCEL-INIT-BASE", {});
+      pushInst(`${baseId}__synacc_dice`, "RUL-CF-WIRE-SYNAPTIC-ACCEL-INIT-DICE", {});
     }
+  }
+
+  const hasLightningReflexes = (v2Qualities || []).some((q) => /lightning\s*reflexes/i.test(String(q?.name || "")));
+  if (hasLightningReflexes) {
+    pushInst("qual_lightning_reflexes_def", "RUL-RF-S2-LIGHTNING-REFLEXES-DEFENSE", {});
+    pushInst("qual_lightning_reflexes_init", "RUL-RF-S2-LIGHTNING-REFLEXES-INIT", {});
+    pushInst("qual_lightning_reflexes_dice", "RUL-RF-S2-LIGHTNING-REFLEXES-DICE", {});
+  }
+
+  const hasRiggerCocoon = Boolean(c.inRiggerCocoon)
+    || (Array.isArray(c.vehicles) && c.vehicles.some((v) =>
+      v && typeof v === "object" && (
+        Boolean(v.inRiggerCocoon)
+        || (Array.isArray(v.installedMods) && v.installedMods.some((m) => /rigger\s*cocoon/i.test(String(m?.name || m || ""))))
+      )
+    ))
+    || (Array.isArray(c.gear) && c.gear.some((g) => /rigger\s*cocoon/i.test(String(g?.name || g?.id || ""))));
+  if (hasRiggerCocoon) {
+    pushInst("r5_rigger_cocoon_res", "RUL-R5-MOD-RIGGER-COCOON-RESIST", {});
+  }
+
+  const activeMentor = c.mentorSpirit || c.mentor || null;
+  const mentorName = typeof activeMentor === "string" ? activeMentor : String(activeMentor?.name || activeMentor?.id || "");
+  if (/^oak$/i.test(mentorName.trim())) {
+    pushInst("mentor_oak_dmg_res", "RUL-FA-MENTOR-OAK-DAMAGE-RESIST", {});
   }
 
   const hasRedliner = (v2Qualities || []).some((q) => /redliner/i.test(String(q?.name || "")));
@@ -251,6 +309,43 @@ function normalizeGradeKey(gradeRaw) {
     .replace(/ware$/i, "");
 }
 
+function extractBonusArmorScalar(raw) {
+  if (raw === null || raw === undefined) return 0;
+  if (Array.isArray(raw)) {
+    return raw.reduce((sum, item) => sum + extractBonusArmorScalar(item), 0);
+  }
+  if (typeof raw === "object") {
+    const inner = raw._val ?? raw.val ?? raw["#text"] ?? 0;
+    return extractBonusArmorScalar(inner);
+  }
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : 0;
+}
+
+function getUnifiedAdeptPowers(c) {
+  const primary = Array.isArray(c?.powers) ? c.powers : [];
+  const legacy = Array.isArray(c?.adeptPowers) ? c.adeptPowers : [];
+  if (primary.length === 0) return legacy;
+  if (legacy.length === 0) return primary;
+  const seen = new Set();
+  const out = [];
+  const keyOf = (p) => {
+    if (typeof p === "string") return p.trim().toLowerCase();
+    const nm = String(p?.name || p?.id || "").trim().toLowerCase();
+    const tgt = String(p?.selectedTarget || p?.extra || p?.target || "").trim().toLowerCase();
+    const rat = Number(p?.rating ?? p?.level ?? 1);
+    return `${nm}|${tgt}|${rat}`;
+  };
+  for (const p of [...primary, ...legacy]) {
+    if (!p) continue;
+    const k = keyOf(p);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    out.push(p);
+  }
+  return out;
+}
+
 function resolveMetatypeFromRegistry(metatypeName, registry) {
   const fallbackName = metatypeName || "Human";
   if (!registry || !registry.isReady || typeof registry.getCollection !== "function") {
@@ -258,7 +353,9 @@ function resolveMetatypeFromRegistry(metatypeName, registry) {
       metatypeName: fallbackName,
       baseMetatypeName: fallbackName,
       metavariantOptions: [],
-      racialQualities: []
+      racialQualities: [],
+      armorBonus: /^troll\b/i.test(String(fallbackName).trim()) ? 1 : 0,
+      lifestyleCostPct: /^troll\b/i.test(String(fallbackName).trim()) ? 100 : (/^dwarf\b/i.test(String(fallbackName).trim()) ? 20 : 0)
     };
   }
 
@@ -297,11 +394,23 @@ function resolveMetatypeFromRegistry(metatypeName, registry) {
     .map((q) => (typeof q === "string" ? q : (q?.name || q?.["#text"] || "")))
     .filter(Boolean);
 
+  const rawArmorBonus = sourceObj?.bonus?.armor !== undefined
+    ? sourceObj.bonus.armor
+    : baseMeta?.bonus?.armor;
+  const armorBonus = extractBonusArmorScalar(rawArmorBonus);
+
+  const rawLifestyleCostPct = sourceObj?.bonus?.lifestylecost !== undefined
+    ? sourceObj.bonus.lifestylecost
+    : baseMeta?.bonus?.lifestylecost;
+  const lifestyleCostPct = extractBonusArmorScalar(rawLifestyleCostPct);
+
   return {
     metatypeName: fallbackName,
     baseMetatypeName: baseName,
     metavariantOptions,
-    racialQualities
+    racialQualities,
+    armorBonus,
+    lifestyleCostPct
   };
 }
 
@@ -353,9 +462,15 @@ function ensureArraySafe(val, registry) {
 function resolveLifeModules(rawLifeModules, registry) {
   const attrBonuses = { BOD: 0, AGI: 0, REA: 0, STR: 0, WIL: 0, LOG: 0, INT: 0, CHA: 0, EDG: 0 };
   const skillBonuses = {};
+  const skillGroupBonuses = {};
   const skillNames = [];
   const grantedKnowledgeSkills = [];
   const grantedQualities = [];
+  const grantedContacts = [];
+  const grantedSpecializations = [];
+  let freeNegativeQualities = 0;
+  let freePositiveQualities = 0;
+  let nuyenBonus = 0;
   let totalKarmaCost = 0;
   const resolvedModules = [];
 
@@ -396,6 +511,16 @@ function resolveLifeModules(rawLifeModules, registry) {
           }
         }
       }
+      if (bNode.skillgrouplevel) {
+        for (const sg of ensureArraySafe(bNode.skillgrouplevel, registry)) {
+          const grpName = String(sg?.name || "").trim();
+          const v = Number(sg?.val ?? 1);
+          if (grpName && v) {
+            skillGroupBonuses[grpName] = (skillGroupBonuses[grpName] || 0) + v;
+            summaryGrants.push(`+${v} ${grpName} (Group)`);
+          }
+        }
+      }
       if (bNode.knowledgeskilllevel) {
         for (const kl of ensureArraySafe(bNode.knowledgeskilllevel, registry)) {
           const kName = kl?.name || (kl?.options ? "Language Choice" : "Knowledge");
@@ -407,10 +532,73 @@ function resolveLifeModules(rawLifeModules, registry) {
       }
       if (bNode.qualitylevel) {
         for (const ql of ensureArraySafe(bNode.qualitylevel, registry)) {
-          const qName = typeof ql === "object" ? (ql.group || ql.name || ql._val || "Quality") : ql;
+          // Föredra kvalitetsnamn framför kategori/grupp (fixar 4D-bugg)
+          const qName = typeof ql === "object" ? (ql.name || ql._val || ql.group || "Quality") : ql;
           const qRating = typeof ql === "object" ? Number(ql.val ?? ql.rating ?? 1) : 1;
           grantedQualities.push({ name: qName, rating: qRating, fromLifeModule: lm.name });
           summaryGrants.push(`Quality: ${qName}${qRating > 1 ? ` R${qRating}` : ""}`);
+        }
+      }
+      if (bNode.addqualities) {
+        const aqNodes = ensureArraySafe(bNode.addqualities, registry);
+        for (const aq of aqNodes) {
+          const rawList = aq?.addquality !== undefined ? ensureArraySafe(aq.addquality, registry) : [aq];
+          for (const qItem of rawList) {
+            const qName = typeof qItem === "string" ? qItem.trim() : String(qItem?.name || qItem?._val || "").trim();
+            const qRating = typeof qItem === "object" ? Number(qItem?.rating ?? qItem?.val ?? 1) : 1;
+            if (qName) {
+              grantedQualities.push({ name: qName, rating: qRating, fromLifeModule: lm.name });
+              summaryGrants.push(`Quality: ${qName}`);
+            }
+          }
+        }
+      }
+      if (bNode.freenegativequalities !== undefined) {
+        const v = Number(bNode.freenegativequalities || 0);
+        if (Number.isFinite(v) && v !== 0) {
+          freeNegativeQualities += v;
+          summaryGrants.push(`Free Negative Qualities: ${v}`);
+        }
+      }
+      if (bNode.freepositivequalities !== undefined) {
+        const v = Number(bNode.freepositivequalities || 0);
+        if (Number.isFinite(v) && v !== 0) {
+          freePositiveQualities += v;
+          summaryGrants.push(`Free Positive Qualities: ${v}`);
+        }
+      }
+      if (bNode.nuyenamt !== undefined) {
+        const v = Number(bNode.nuyenamt || 0);
+        if (Number.isFinite(v) && v !== 0) {
+          nuyenBonus += v;
+          summaryGrants.push(`+${v}¥`);
+        }
+      }
+      if (bNode.addcontact) {
+        for (const ct of ensureArraySafe(bNode.addcontact, registry)) {
+          if (!ct || typeof ct !== "object") continue;
+          const conn = Number(ct.connection ?? 1);
+          const loy = Number(ct.loyalty ?? 1);
+          grantedContacts.push({
+            name: ct.name || `Contact (${lm.name})`,
+            connection: conn,
+            loyalty: loy,
+            fromLifeModule: lm.name
+          });
+          summaryGrants.push(`Contact (C${conn}/L${loy})`);
+        }
+      }
+      if (bNode.addskillspecialization) {
+        for (const sp of ensureArraySafe(bNode.addskillspecialization, registry)) {
+          if (!sp || typeof sp !== "object") continue;
+          const skillsArr = ensureArraySafe(sp.skill, registry).map((s) => String(s || "").trim()).filter(Boolean);
+          const specsArr = ensureArraySafe(sp.spec, registry).map((s) => String(s || "").trim()).filter(Boolean);
+          for (const sk of skillsArr) {
+            for (const sc of specsArr) {
+              grantedSpecializations.push({ skill: sk, spec: sc, fromLifeModule: lm.name });
+              summaryGrants.push(`Spec: ${sk} (${sc})`);
+            }
+          }
         }
       }
     }
@@ -427,7 +615,21 @@ function resolveLifeModules(rawLifeModules, registry) {
     });
   }
 
-  return { attrBonuses, skillBonuses, skillNames, grantedKnowledgeSkills, grantedQualities, totalKarmaCost, resolvedModules };
+  return {
+    attrBonuses,
+    skillBonuses,
+    skillGroupBonuses,
+    skillNames,
+    grantedKnowledgeSkills,
+    grantedQualities,
+    grantedContacts,
+    grantedSpecializations,
+    freeNegativeQualities,
+    freePositiveQualities,
+    nuyenBonus,
+    totalKarmaCost,
+    resolvedModules
+  };
 }
 
 function normalizeQualityAttrKey(raw) {
@@ -449,11 +651,55 @@ function normalizeQualityAttrKey(raw) {
   return map[s] || "";
 }
 
+function evalSimpleArithmetic(expr) {
+  const s = String(expr || "").replace(/[^0-9.+\-*/()]/g, "");
+  if (!s) return NaN;
+  let pos = 0;
+  const peek = () => s[pos];
+  const consume = () => s[pos++];
+  function parseExpr() {
+    let val = parseTerm();
+    while (pos < s.length && (peek() === "+" || peek() === "-")) {
+      const op = consume();
+      const rhs = parseTerm();
+      val = op === "+" ? (val + rhs) : (val - rhs);
+    }
+    return val;
+  }
+  function parseTerm() {
+    let val = parseFactor();
+    while (pos < s.length && (peek() === "*" || peek() === "/")) {
+      const op = consume();
+      const rhs = parseFactor();
+      val = op === "*" ? (val * rhs) : (rhs !== 0 ? (val / rhs) : 0);
+    }
+    return val;
+  }
+  function parseFactor() {
+    if (peek() === "+") { consume(); return parseFactor(); }
+    if (peek() === "-") { consume(); return -parseFactor(); }
+    if (peek() === "(") {
+      consume();
+      const val = parseExpr();
+      if (peek() === ")") consume();
+      return val;
+    }
+    const start = pos;
+    while (pos < s.length && /[0-9.]/.test(peek())) pos++;
+    return parseFloat(s.slice(start, pos));
+  }
+  const out = parseExpr();
+  return Number.isFinite(out) ? out : NaN;
+}
+
 function scaleQualityAttrNum(rawVal, rating) {
   if (rawVal === undefined || rawVal === null || rawVal === "") return 0;
   if (typeof rawVal === "number" && Number.isFinite(rawVal)) return rawVal * rating;
   const str = String(rawVal).trim();
   if (/rating/i.test(str)) {
+    const substituted = str.replace(/\brating\b/gi, String(rating));
+    const evaluated = evalSimpleArithmetic(substituted);
+    if (Number.isFinite(evaluated)) return evaluated;
     const sign = str.startsWith("-") ? -1 : 1;
     return sign * rating;
   }
@@ -502,34 +748,69 @@ function resolveQualities(rawQualities, registry, extraFreeQualities = []) {
     qualityMods.skillBonuses[k] = (qualityMods.skillBonuses[k] || 0) + d;
   };
 
-  const applyQualityBonuses = (qDef, name, rating, selectedTarget) => {
-    const b = qDef?.bonus && typeof qDef.bonus === "object" ? qDef.bonus : null;
+  const applyBonusNode = (b, effRating, selectedTarget, opts = null) => {
+    if (!b || typeof b !== "object") return false;
     let handledAttr = false;
-    if (b?.selectattribute && selectedTarget) {
+    if (b.selectattribute && selectedTarget) {
       const sa = b.selectattribute;
       addAttrMod(
         selectedTarget,
-        scaleQualityAttrNum(sa.min, rating),
-        scaleQualityAttrNum(sa.max, rating),
-        scaleQualityAttrNum(sa.val, rating)
+        scaleQualityAttrNum(sa.min, effRating),
+        scaleQualityAttrNum(sa.max, effRating),
+        scaleQualityAttrNum(sa.val, effRating)
       );
       handledAttr = true;
     }
-    if (b?.specificattribute) {
+    if (b.specificattribute) {
       const list = Array.isArray(b.specificattribute) ? b.specificattribute : [b.specificattribute];
       for (const sa of list) {
         if (!sa || !sa.name) continue;
         addAttrMod(
           sa.name,
-          scaleQualityAttrNum(sa.min, rating),
-          scaleQualityAttrNum(sa.max, rating),
-          scaleQualityAttrNum(sa.val, rating)
+          scaleQualityAttrNum(sa.min, effRating),
+          scaleQualityAttrNum(sa.max, effRating),
+          scaleQualityAttrNum(sa.val, effRating)
         );
         handledAttr = true;
       }
     }
+    if (b.specificskill) {
+      const list = Array.isArray(b.specificskill) ? b.specificskill : [b.specificskill];
+      for (const sk of list) {
+        if (!sk || !sk.name) continue;
+        const delta = extractQualityBonusScalar(sk.bonus ?? sk.val, effRating);
+        addSkillMod(sk.name, delta);
+      }
+    }
+    if (b.selectskill && selectedTarget) {
+      const delta = extractQualityBonusScalar(b.selectskill.bonus ?? b.selectskill.val, effRating);
+      addSkillMod(selectedTarget, delta);
+    }
+    if (b.conditionmonitor && typeof b.conditionmonitor === "object") {
+      qualityMods.monitors.physical += extractQualityBonusScalar(b.conditionmonitor.physical, effRating);
+      qualityMods.monitors.stun += extractQualityBonusScalar(b.conditionmonitor.stun, effRating);
+      qualityMods.monitors.overflow += extractQualityBonusScalar(b.conditionmonitor.overflow, effRating);
+    }
+    if (b.armor !== undefined) {
+      qualityMods.armor += extractQualityBonusScalar(b.armor, effRating);
+    }
+    if (b.physicallimit !== undefined) qualityMods.limits.physical += extractQualityBonusScalar(b.physicallimit, effRating);
+    if (b.mentallimit !== undefined) qualityMods.limits.mental += extractQualityBonusScalar(b.mentallimit, effRating);
+    if (b.sociallimit !== undefined) qualityMods.limits.social += extractQualityBonusScalar(b.sociallimit, effRating);
+    if (b.astrallimit !== undefined) qualityMods.limits.astral += extractQualityBonusScalar(b.astrallimit, effRating);
+    if (b.initiative !== undefined && !opts?.skipInit) qualityMods.initiative += extractQualityBonusScalar(b.initiative, effRating);
+    if (b.initiativepass !== undefined && !opts?.skipInit) qualityMods.initiativeDice += extractQualityBonusScalar(b.initiativepass, effRating);
+    if (b.notoriety !== undefined) qualityMods.notoriety += extractQualityBonusScalar(b.notoriety, effRating);
+    if (b.lifestylecost !== undefined) qualityMods.lifestyleCostPct += extractQualityBonusScalar(b.lifestylecost, effRating);
+    return handledAttr;
+  };
+
+  const applyQualityBonuses = (qDef, name, rating, selectedTarget) => {
+    const skipInit = /lightning\s*reflexes/i.test(String(name || ""));
+    const handledFirst = qDef?.firstlevelbonus ? applyBonusNode(qDef.firstlevelbonus, 1, selectedTarget, { skipInit }) : false;
+    const handledMain = qDef?.bonus ? applyBonusNode(qDef.bonus, rating, selectedTarget, { skipInit }) : false;
     // Reservmönster om registry saknas i fristående enhetstester
-    if (!handledAttr) {
+    if (!handledFirst && !handledMain) {
       const nm = String(name || "");
       if (/^exceptional\s+attribute/i.test(nm) && selectedTarget) {
         addAttrMod(selectedTarget, 0, 1, 0);
@@ -545,36 +826,6 @@ function resolveQualities(rawQualities, registry, extraFreeQualities = []) {
         for (const pk of ["BOD", "AGI", "REA", "STR"]) addAttrMod(pk, 0, -1 * rating, 0);
       }
     }
-
-    if (!b) return;
-    if (b.specificskill) {
-      const list = Array.isArray(b.specificskill) ? b.specificskill : [b.specificskill];
-      for (const sk of list) {
-        if (!sk || !sk.name) continue;
-        const delta = extractQualityBonusScalar(sk.bonus ?? sk.val, rating);
-        addSkillMod(sk.name, delta);
-      }
-    }
-    if (b.selectskill && selectedTarget) {
-      const delta = extractQualityBonusScalar(b.selectskill.bonus ?? b.selectskill.val, rating);
-      addSkillMod(selectedTarget, delta);
-    }
-    if (b.conditionmonitor && typeof b.conditionmonitor === "object") {
-      qualityMods.monitors.physical += extractQualityBonusScalar(b.conditionmonitor.physical, rating);
-      qualityMods.monitors.stun += extractQualityBonusScalar(b.conditionmonitor.stun, rating);
-      qualityMods.monitors.overflow += extractQualityBonusScalar(b.conditionmonitor.overflow, rating);
-    }
-    if (b.armor !== undefined) {
-      qualityMods.armor += extractQualityBonusScalar(b.armor, rating);
-    }
-    if (b.physicallimit !== undefined) qualityMods.limits.physical += extractQualityBonusScalar(b.physicallimit, rating);
-    if (b.mentallimit !== undefined) qualityMods.limits.mental += extractQualityBonusScalar(b.mentallimit, rating);
-    if (b.sociallimit !== undefined) qualityMods.limits.social += extractQualityBonusScalar(b.sociallimit, rating);
-    if (b.astrallimit !== undefined) qualityMods.limits.astral += extractQualityBonusScalar(b.astrallimit, rating);
-    if (b.initiative !== undefined) qualityMods.initiative += extractQualityBonusScalar(b.initiative, rating);
-    if (b.initiativepass !== undefined) qualityMods.initiativeDice += extractQualityBonusScalar(b.initiativepass, rating);
-    if (b.notoriety !== undefined) qualityMods.notoriety += extractQualityBonusScalar(b.notoriety, rating);
-    if (b.lifestylecost !== undefined) qualityMods.lifestyleCostPct += extractQualityBonusScalar(b.lifestylecost, rating);
   };
 
   const grantedFromBonus = [];
@@ -592,10 +843,9 @@ function resolveQualities(rawQualities, registry, extraFreeQualities = []) {
         if (typeof registry.getById === "function") def = registry.getById(refStr);
         if (!def && typeof registry.getByName === "function") def = registry.getByName("qualities", "qualities", refStr);
       }
-      const fallbackName = refStr === "ced3fecf-2277-4b20-b1e0-894162ca9ae2" ? "Mentor Spirit" : refStr;
       return {
         id: def?.id || (/^[0-9a-f-]{32,}$/i.test(refStr) ? refStr : undefined),
-        name: def?.name || fallbackName,
+        name: def?.name || refStr,
         def,
         selectedTarget: sel,
         rating: r,
@@ -732,16 +982,41 @@ function resolveDomainBonuses(c, registry) {
   const mods = {
     attrAug: {},
     skillBonuses: {},
+    skillCategoryBonuses: {},
     limits: { physical: 0, mental: 0, social: 0, astral: 0 },
+    limitModifiers: [],
     monitors: { physical: 0, stun: 0, overflow: 0 },
     armor: 0,
     damageResistance: 0,
+    dodge: 0,
     initiative: 0,
     initiativeDice: 0,
     matrixInitDice: 0,
     composure: 0,
+    judgeIntentions: 0,
     livingPersona: { attack: 0, sleaze: 0, dataProc: 0, firewall: 0 },
-    grantedQualities: []
+    grantedQualities: [],
+    specificPowers: [],
+    spellCategory: {},
+    spellDicePool: {},
+    spellCategoryDrain: {},
+    spellCategoryDamage: {},
+    walkMultiplierPct: 0,
+    runMultiplierPct: 0,
+    sprintBonus: 0,
+    movementReplace: [],
+    unarmedDv: 0,
+    unarmedDvPhysical: false,
+    unarmedAp: 0,
+    unarmedReach: 0,
+    recovery: { physical: 0, stun: 0, fatigueResist: 0 },
+    elementalArmor: { fire: 0, cold: 0, electricity: 0, toxin: 0, pathogen: 0 },
+    resistances: { spellResistance: 0, drainResist: 0, fadingResist: 0 },
+    essencePenaltyScaled: 0,
+    essMultipliers: { bioware: null, cyberware: null, genetech: null },
+    disabledQualities: [],
+    disabledSkills: [],
+    disabledSkillGroups: []
   };
 
   const addAttrAug = (attrKey, delta) => {
@@ -781,6 +1056,15 @@ function resolveDomainBonuses(c, registry) {
     if (b.selectskill && selectedTarget) {
       addSkill(selectedTarget, extractQualityBonusScalar(b.selectskill.bonus ?? b.selectskill.val, rating));
     }
+    if (b.skillcategory) {
+      const list = Array.isArray(b.skillcategory) ? b.skillcategory : [b.skillcategory];
+      for (const sc of list) {
+        if (sc && sc.name) {
+          const ck = String(sc.name).trim().toLowerCase();
+          mods.skillCategoryBonuses[ck] = (mods.skillCategoryBonuses[ck] || 0) + extractQualityBonusScalar(sc.bonus ?? sc.val, rating);
+        }
+      }
+    }
     if (b.conditionmonitor && typeof b.conditionmonitor === "object") {
       mods.monitors.physical += extractQualityBonusScalar(b.conditionmonitor.physical, rating);
       mods.monitors.stun += extractQualityBonusScalar(b.conditionmonitor.stun, rating);
@@ -789,14 +1073,30 @@ function resolveDomainBonuses(c, registry) {
     if (b.armor !== undefined && !opts.skipArmor) {
       mods.armor += extractQualityBonusScalar(b.armor, rating);
     }
-    if (b.damageresistance !== undefined) {
+    if (b.damageresistance !== undefined && !opts.skipDamageResist) {
       mods.damageResistance += extractQualityBonusScalar(b.damageresistance, rating);
+    }
+    if (b.dodge !== undefined && !opts.skipDodge) {
+      mods.dodge += extractQualityBonusScalar(b.dodge, rating);
     }
     if (b.physicallimit !== undefined) mods.limits.physical += extractQualityBonusScalar(b.physicallimit, rating);
     if (b.mentallimit !== undefined) mods.limits.mental += extractQualityBonusScalar(b.mentallimit, rating);
     if (b.sociallimit !== undefined) mods.limits.social += extractQualityBonusScalar(b.sociallimit, rating);
     if (b.astrallimit !== undefined) mods.limits.astral += extractQualityBonusScalar(b.astrallimit, rating);
+    if (b.limitmodifier) {
+      const list = Array.isArray(b.limitmodifier) ? b.limitmodifier : [b.limitmodifier];
+      for (const lm of list) {
+        if (lm && lm.limit) {
+          mods.limitModifiers.push({
+            limit: String(lm.limit),
+            value: extractQualityBonusScalar(lm.value ?? lm.val, rating),
+            condition: String(lm.condition || "")
+          });
+        }
+      }
+    }
     if (b.composure !== undefined) mods.composure += extractQualityBonusScalar(b.composure, rating);
+    if (b.judgeintentions !== undefined) mods.judgeIntentions += extractQualityBonusScalar(b.judgeintentions, rating);
     if (opts.includeInit) {
       if (b.initiative !== undefined) mods.initiative += extractQualityBonusScalar(b.initiative, rating);
       if (b.initiativepass !== undefined) mods.initiativeDice += extractQualityBonusScalar(b.initiativepass, rating);
@@ -810,16 +1110,132 @@ function resolveDomainBonuses(c, registry) {
       mods.livingPersona.dataProc += extractQualityBonusScalar(b.livingpersona.dataprocessing, rating);
       mods.livingPersona.firewall += extractQualityBonusScalar(b.livingpersona.firewall, rating);
     }
+    // Mentor Spirits & Foci: spellcategory, spelldicepool, spellcategorydrain, spellcategorydamage, specificpower
+    if (b.spellcategory) {
+      const list = Array.isArray(b.spellcategory) ? b.spellcategory : [b.spellcategory];
+      for (const sc of list) {
+        if (!sc) continue;
+        const cat = String(sc.name || sc.category || selectedTarget || "").trim().toLowerCase();
+        const val = extractQualityBonusScalar(sc.val ?? sc.bonus ?? rating, rating);
+        if (cat && val) mods.spellCategory[cat] = (mods.spellCategory[cat] || 0) + val;
+      }
+    }
+    if (b.spelldicepool) {
+      const list = Array.isArray(b.spelldicepool) ? b.spelldicepool : [b.spelldicepool];
+      for (const sd of list) {
+        if (!sd) continue;
+        const spName = String(sd.name || selectedTarget || "").trim().toLowerCase();
+        const val = extractQualityBonusScalar(sd.val ?? sd.bonus, rating);
+        if (spName && val) mods.spellDicePool[spName] = (mods.spellDicePool[spName] || 0) + val;
+      }
+    }
+    if (b.spellcategorydrain) {
+      const list = Array.isArray(b.spellcategorydrain) ? b.spellcategorydrain : [b.spellcategorydrain];
+      for (const sc of list) {
+        if (!sc) continue;
+        const cat = String(sc.category || sc.name || selectedTarget || "").trim().toLowerCase();
+        const val = extractQualityBonusScalar(sc.val ?? sc.bonus, rating);
+        if (cat && val) mods.spellCategoryDrain[cat] = (mods.spellCategoryDrain[cat] || 0) + val;
+      }
+    }
+    if (b.spellcategorydamage) {
+      const list = Array.isArray(b.spellcategorydamage) ? b.spellcategorydamage : [b.spellcategorydamage];
+      for (const sc of list) {
+        if (!sc) continue;
+        const cat = String(sc.category || sc.name || selectedTarget || "").trim().toLowerCase();
+        const val = extractQualityBonusScalar(sc.val ?? sc.bonus, rating);
+        if (cat && val) mods.spellCategoryDamage[cat] = (mods.spellCategoryDamage[cat] || 0) + val;
+      }
+    }
+    if (b.specificpower) {
+      const list = Array.isArray(b.specificpower) ? b.specificpower : [b.specificpower];
+      for (const sp of list) {
+        const pName = typeof sp === "string" ? sp : String(sp?.name || "").trim();
+        if (pName) mods.specificPowers.push({ name: pName, val: Number(sp?.val || 1) });
+      }
+    }
+    // Movement multipliers & replacement
+    if (b.walkmultiplier) {
+      const list = Array.isArray(b.walkmultiplier) ? b.walkmultiplier : [b.walkmultiplier];
+      for (const wm of list) mods.walkMultiplierPct += Number(wm?.percent ?? wm?.val ?? wm ?? 0);
+    }
+    if (b.runmultiplier) {
+      const list = Array.isArray(b.runmultiplier) ? b.runmultiplier : [b.runmultiplier];
+      for (const rm of list) mods.runMultiplierPct += Number(rm?.percent ?? rm?.val ?? rm ?? 0);
+    }
+    if (b.sprintbonus) {
+      const list = Array.isArray(b.sprintbonus) ? b.sprintbonus : [b.sprintbonus];
+      for (const sb of list) mods.sprintBonus += Number(sb?.val ?? sb ?? 0);
+    }
+    if (b.movementreplace) {
+      const list = Array.isArray(b.movementreplace) ? b.movementreplace : [b.movementreplace];
+      for (const mr of list) if (mr && typeof mr === "object") mods.movementReplace.push(mr);
+    }
+    // Unarmed combat modifiers
+    if (b.unarmeddv !== undefined && !opts.skipUnarmedDv) {
+      mods.unarmedDv += extractQualityBonusScalar(b.unarmeddv, rating);
+    }
+    if (Object.prototype.hasOwnProperty.call(b, "unarmeddvphysical")) {
+      mods.unarmedDvPhysical = true;
+    }
+    if (b.unarmedap !== undefined) mods.unarmedAp += extractQualityBonusScalar(b.unarmedap, rating);
+    if (b.unarmedreach !== undefined) mods.unarmedReach += extractQualityBonusScalar(b.unarmedreach, rating);
+    // Recovery & Fatigue
+    if (b.physicalcmrecovery !== undefined) mods.recovery.physical += extractQualityBonusScalar(b.physicalcmrecovery, rating);
+    if (b.stuncmrecovery !== undefined) mods.recovery.stun += extractQualityBonusScalar(b.stuncmrecovery, rating);
+    if (b.fatigueresist !== undefined) mods.recovery.fatigueResist += extractQualityBonusScalar(b.fatigueresist, rating);
+    // Elemental & Toxin/Pathogen Armor/Resist
+    if (b.firearmor !== undefined) mods.elementalArmor.fire += extractQualityBonusScalar(b.firearmor, rating);
+    if (b.coldarmor !== undefined) mods.elementalArmor.cold += extractQualityBonusScalar(b.coldarmor, rating);
+    if (b.electricityarmor !== undefined) mods.elementalArmor.electricity += extractQualityBonusScalar(b.electricityarmor, rating);
+    for (const tk of ["toxincontactresist", "toxiningestionresist", "toxininhalationresist", "toxininjectionresist"]) {
+      if (b[tk] !== undefined) mods.elementalArmor.toxin = Math.max(mods.elementalArmor.toxin, extractQualityBonusScalar(b[tk], rating));
+    }
+    for (const pk of ["pathogencontactresist", "pathogeningestionresist", "pathogeninhalationresist", "pathogeninjectionresist"]) {
+      if (b[pk] !== undefined) mods.elementalArmor.pathogen = Math.max(mods.elementalArmor.pathogen, extractQualityBonusScalar(b[pk], rating));
+    }
+    // Spell, Drain & Fading Resistance
+    if (b.spellresistance !== undefined) mods.resistances.spellResistance += extractQualityBonusScalar(b.spellresistance, rating);
+    if (b.drainresist !== undefined) mods.resistances.drainResist += extractQualityBonusScalar(b.drainresist, rating);
+    if (b.fadingresist !== undefined) mods.resistances.fadingResist += extractQualityBonusScalar(b.fadingresist, rating);
+    // Essence penalty & multipliers
+    if (b.essencepenalty !== undefined) mods.essencePenaltyScaled += Math.round(extractQualityBonusScalar(b.essencepenalty, rating) * 10000);
+    if (b.essencepenaltyt100 !== undefined) mods.essencePenaltyScaled += Math.round(extractQualityBonusScalar(b.essencepenaltyt100, rating) * 100);
+    if (b.biowareessmultiplier !== undefined) mods.essMultipliers.bioware = Number(b.biowareessmultiplier);
+    if (b.cyberwareessmultiplier !== undefined) mods.essMultipliers.cyberware = Number(b.cyberwareessmultiplier);
+    if (b.genetechessmultiplier !== undefined) mods.essMultipliers.genetech = Number(b.genetechessmultiplier);
+    // Disable constraints (validation)
+    if (b.disablequality) {
+      for (const dq of (Array.isArray(b.disablequality) ? b.disablequality : [b.disablequality])) {
+        const s = String(dq || "").trim();
+        if (s) mods.disabledQualities.push(s);
+      }
+    }
+    if (b.skilldisable) {
+      for (const ds of (Array.isArray(b.skilldisable) ? b.skilldisable : [b.skilldisable])) {
+        const s = String(ds || "").trim();
+        if (s) mods.disabledSkills.push(s);
+      }
+    }
+    if (b.skillgroupdisable) {
+      for (const dsg of (Array.isArray(b.skillgroupdisable) ? b.skillgroupdisable : [b.skillgroupdisable])) {
+        const s = String(dsg || "").trim();
+        if (s) mods.disabledSkillGroups.push(s);
+      }
+    }
   };
 
   const hasReg = Boolean(registry && registry.isReady && typeof registry.getByName === "function");
 
-  // 1. Cyberware & Bioware (armor, damageResistance, conditionmonitor, limits, skills — attribut hanteras av V2-regler)
+  // 1. Cyberware & Bioware (undvik dubbelräkning med V2-bundna regler för Bone Lacing/Density/Reakt/Synaptic Accel)
   for (const a of (Array.isArray(c.augmentations) ? c.augmentations : [])) {
     if (!a || typeof a !== "object") continue;
     const nm = String(a.name || a.id || "");
     if (!nm) continue;
     const isCyberlimb = /cyberarm|cyberleg|cyberhand|cyberfoot|cybertorso|cyberskull/i.test(nm);
+    const isBoneLacing = /bone\s*lacing/i.test(nm);
+    const isBoneDensity = /bone\s*density\s*augmentation/i.test(nm);
+    const isV2Dodge = /\breakt\b|synaptic\s*acceleration/i.test(nm);
     const rating = Math.max(1, Number(a.rating || 1));
     const target = String(a.selectedTarget || a.extra || "").trim();
     const isBio = a.type === "bioware" || /bioware|cultured/i.test(String(a.category || ""));
@@ -828,12 +1244,19 @@ function resolveDomainBonuses(c, registry) {
         || registry.getByName(isBio ? "cyberware" : "bioware", isBio ? "cyberwares" : "biowares", nm))
       : null;
     if (aDef?.bonus) {
-      applyBonusObj(aDef.bonus, rating, target, { includeAttr: false, includeInit: false, skipArmor: isCyberlimb });
+      applyBonusObj(aDef.bonus, rating, target, {
+        includeAttr: false,
+        includeInit: false,
+        skipArmor: isCyberlimb || isBoneLacing,
+        skipDamageResist: isBoneDensity,
+        skipDodge: isV2Dodge,
+        skipUnarmedDv: isBoneLacing || isBoneDensity
+      });
     }
   }
 
-  // 2. Adept Powers
-  for (const p of (Array.isArray(c.adeptPowers) ? c.adeptPowers : [])) {
+  // 2. Adept Powers (läser både c.powers och legacy c.adeptPowers deduperat — P0-1)
+  for (const p of getUnifiedAdeptPowers(c)) {
     if (!p || typeof p !== "object") continue;
     const nm = String(p.name || p.id || "");
     if (!nm) continue;
@@ -852,7 +1275,11 @@ function resolveDomainBonuses(c, registry) {
     const mTarget = typeof activeMentor === "object" ? String(activeMentor.selectedTarget || activeMentor.extra || "").trim() : "";
     const mDef = (hasReg && mName) ? registry.getByName("mentors", "mentors", mName) : null;
     if (mDef?.bonus) {
-      applyBonusObj(mDef.bonus, 1, mTarget, { includeAttr: false, includeInit: false });
+      applyBonusObj(mDef.bonus, 1, mTarget, {
+        includeAttr: false,
+        includeInit: false,
+        skipDamageResist: /^oak$/i.test(mName.trim())
+      });
     }
   }
 
@@ -865,6 +1292,73 @@ function resolveDomainBonuses(c, registry) {
     const eDef = hasReg ? registry.getByName("echoes", "echoes", eName) : null;
     if (eDef?.bonus) {
       applyBonusObj(eDef.bonus, eRating, eTarget, { includeAttr: true, includeInit: true });
+    }
+  }
+
+  // 4b. Bonded Foci (spellcategory, spelldicepool, etc.)
+  for (const f of (Array.isArray(c.foci) ? c.foci : [])) {
+    if (!f || typeof f !== "object" || f.bonded === false) continue;
+    const fName = String(f.name || f.id || "");
+    if (!fName) continue;
+    const fRating = Math.max(1, Number(f.rating || f.force || 1));
+    const fTarget = String(f.selectedTarget || f.extra || f.category || "").trim();
+    const fDef = hasReg ? registry.getByName("gear", "gears", fName) : null;
+    if (fDef?.bonus) {
+      applyBonusObj(fDef.bonus, fRating, fTarget, { includeAttr: false, includeInit: false });
+    }
+  }
+
+  // 4c. Qualities (utökade domänbonusar: spelldicepool, spellcategorydrain/damage, disablequality/skilldisable, recovery, resist)
+  for (const q of (Array.isArray(c.qualities) ? c.qualities : [])) {
+    const qName = typeof q === "string" ? q : String(q?.name || q?.id || "");
+    if (!qName) continue;
+    const qRating = Math.max(1, Number(q?.rating || 1));
+    const qTarget = typeof q === "object" ? String(q?.selectedTarget || q?.extra || "").trim() : "";
+    const qDef = hasReg ? registry.getByName("qualities", "qualities", qName) : null;
+    if (qDef?.bonus) {
+      // Attribut, limits, init, armor och skills från qualities hanteras redan av resolveQualities();
+      // här plockar vi upp domänspecifika nycklar (spell*, recovery, resist, disable*, dodge exkl. Lightning Reflexes)
+      const qSubBonus = {};
+      for (const k of [
+        "spellcategory", "spelldicepool", "spellcategorydrain", "spellcategorydamage", "specificpower",
+        "walkmultiplier", "runmultiplier", "sprintbonus", "movementreplace",
+        "unarmeddv", "unarmeddvphysical", "unarmedap", "unarmedreach",
+        "physicalcmrecovery", "stuncmrecovery", "fatigueresist",
+        "firearmor", "coldarmor", "electricityarmor",
+        "toxincontactresist", "toxiningestionresist", "toxininhalationresist", "toxininjectionresist",
+        "pathogencontactresist", "pathogeningestionresist", "pathogeninhalationresist", "pathogeninjectionresist",
+        "spellresistance", "drainresist", "fadingresist", "judgeintentions",
+        "essencepenalty", "essencepenaltyt100", "biowareessmultiplier", "cyberwareessmultiplier", "genetechessmultiplier",
+        "disablequality", "skilldisable", "skillgroupdisable", "limitmodifier", "skillcategory"
+      ]) {
+        if (qDef.bonus[k] !== undefined) qSubBonus[k] = qDef.bonus[k];
+      }
+      if (qDef.bonus.dodge !== undefined && !/lightning\s*reflexes/i.test(qName)) {
+        qSubBonus.dodge = qDef.bonus.dodge;
+      }
+      if (Object.keys(qSubBonus).length > 0) {
+        applyBonusObj(qSubBonus, qRating, qTarget, { includeAttr: false, includeInit: false, skipArmor: true });
+      }
+    }
+  }
+
+  // 4d. Equipped Armor & Armor Mods (firearmor, coldarmor, electricityarmor, toxin/pathogen resist, limitmodifier, fatigueresist)
+  const rawArmors = Array.isArray(c.armors) ? c.armors : (Array.isArray(c.armor) ? c.armor : []);
+  for (const ar of rawArmors) {
+    if (!ar || typeof ar !== "object" || ar.equipped === false) continue;
+    const arDef = hasReg ? registry.getByName("armor", "armors", ar.name || ar.id) : null;
+    if (arDef?.bonus) {
+      applyBonusObj(arDef.bonus, Number(ar.rating || 1), "", { includeAttr: false, includeInit: false, skipArmor: true });
+    }
+    const arMods = Array.isArray(ar.mods) ? ar.mods : (Array.isArray(ar.installedMods) ? ar.installedMods : []);
+    for (const am of arMods) {
+      const amName = typeof am === "string" ? am : String(am?.name || am?.id || "");
+      if (!amName) continue;
+      const amRating = Math.max(1, Number(am?.rating || 1));
+      const amDef = hasReg ? registry.getByName("armor", "mods", amName) : null;
+      if (amDef?.bonus) {
+        applyBonusObj(amDef.bonus, amRating, "", { includeAttr: false, includeInit: false, skipArmor: true });
+      }
     }
   }
 
@@ -1226,19 +1720,18 @@ function resolveAugmentationsAndLimbs(c, registry) {
 
     const rating = Math.max(1, Number.isFinite(Number(aug.rating)) ? Number(aug.rating) : 1);
 
-    let sc = 0;
+    let sc;
     if (typeof aug.baseEssenceCost === "number" && Number.isFinite(aug.baseEssenceCost)) {
       sc = aug.baseEssenceCost;
     } else if (typeof aug.ess === "number" && Number.isFinite(aug.ess)) {
       sc = Math.round(aug.ess * 10000);
-    } else if (regItem) {
-      const rawEssVal = regItem.ess ?? regItem.essence ?? 0;
-      const resolvedEss = evalChummerNumericFormula(rawEssVal, rating, 0);
-      sc = Math.max(0, Math.round(resolvedEss * 10000));
+    } else if (regItem && (regItem.ess !== undefined || regItem.essence !== undefined)) {
+      const rawEssVal = regItem.ess ?? regItem.essence;
+      const resolvedEss = evalChummerNumericFormula(rawEssVal, rating, NaN);
+      sc = Number.isFinite(resolvedEss) ? Math.round(resolvedEss * 10000) : undefined;
     } else {
-      sc = 1000;
+      sc = undefined;
     }
-    if (!Number.isFinite(sc)) sc = 0;
 
     const baseCost = evalChummerNumericFormula(aug.cost ?? regItem?.cost ?? 0, rating, 0);
     const children = Array.isArray(aug.children) ? aug.children : [];
@@ -1255,6 +1748,11 @@ function resolveAugmentationsAndLimbs(c, registry) {
       ? evalChummerNumericFormula(devRatingRaw, rating, NaN)
       : undefined;
 
+    const hasExplicitOrder = aug.installOrder !== undefined && aug.installOrder !== null && aug.installOrder !== "";
+    const parsedInstallOrder = hasExplicitOrder && Number.isFinite(Number(aug.installOrder))
+      ? Number(aug.installOrder)
+      : undefined;
+
     const baseEntry = {
       id: aug.id || ("aug-" + (idx + 1)),
       name: aug.name,
@@ -1262,24 +1760,24 @@ function resolveAugmentationsAndLimbs(c, registry) {
       grade: gradeKey,
       rating: Math.max(1, Number(aug.rating || 1)),
       baseEssenceCost: sc,
-      installOrder: aug.installOrder || (idx + 1),
+      installOrder: parsedInstallOrder,
       wireless: Boolean(aug.wireless),
       availability: Number.isFinite(availNum) ? availNum : undefined,
       deviceRating: typeof devRating === "number" ? devRating : undefined
     };
 
     const essMult = Number.isFinite(gradeMult) ? gradeMult : (DEFAULT_GRADE_MULTS[gradeKey] ?? 1);
-    const computedEssCost = Number(((sc * essMult) / 10000).toFixed(4));
+    const computedEssCost = typeof sc === "number"
+      ? (sc < 0 ? Number((sc / 10000).toFixed(4)) : Number(((sc * essMult) / 10000).toFixed(4)))
+      : null;
     augSummaries.push({
       id: baseEntry.id,
       name: baseEntry.name,
       type: baseEntry.type,
       grade: baseEntry.grade,
       essenceCost: computedEssCost,
-      installOrder: aug.installOrder !== undefined && aug.installOrder !== null && aug.installOrder !== ""
-        ? Number(aug.installOrder)
-        : null,
-      hasExplicitInstallOrder: aug.installOrder !== undefined && aug.installOrder !== null && aug.installOrder !== ""
+      installOrder: parsedInstallOrder ?? null,
+      hasExplicitInstallOrder: parsedInstallOrder !== undefined
     });
 
     const isLimb = regItem?.category === "Cyberlimb"
@@ -1323,8 +1821,11 @@ function resolveAugmentationsAndLimbs(c, registry) {
   return { v2Augs, v2Limbs, limbSummaries, augSummaries, augNuyenSpent };
 }
 
-function resolveArmoryAndGear(c, attrs, limbSummaries, skillRatings, woundPen, registry) {
+function resolveArmoryAndGear(c, attrs, limbSummaries, skillRatings, woundPen, registry, opts = {}) {
   let gearNuyenSpent = 0;
+  const qualitySkillBonuses = opts?.qualitySkillBonuses || {};
+  const domainSkillBonuses = opts?.domainSkillBonuses || {};
+  const limitsObj = opts?.limits || null;
 
   const rawWeapons = Array.isArray(c.weapons) ? c.weapons : [];
   const v2Weapons = [];
@@ -1405,14 +1906,22 @@ function resolveArmoryAndGear(c, attrs, limbSummaries, skillRatings, woundPen, r
     const finalApNum = isMelee
       ? baseApNum
       : (ammoMod.fixedApOverride !== undefined ? ammoMod.fixedApOverride : (baseApNum + ammoMod.apMod));
-    const baseAccNum = parseInt(String(wObj.accuracy ?? wDef?.accuracy ?? 5), 10) || 5;
+    const rawAccStr = String(wObj.accuracy ?? wDef?.accuracy ?? 5).trim();
+    let baseAccNum;
+    if (/^physical$/i.test(rawAccStr)) baseAccNum = limitsObj?.Physical ?? 5;
+    else if (/^mental$/i.test(rawAccStr)) baseAccNum = limitsObj?.Mental ?? 5;
+    else if (/^social$/i.test(rawAccStr)) baseAccNum = limitsObj?.Social ?? 5;
+    else if (/^astral$/i.test(rawAccStr)) baseAccNum = limitsObj?.Astral ?? 5;
+    else baseAccNum = parseInt(rawAccStr, 10) || 5;
     const finalAccNum = baseAccNum + accBonus;
     const baseRcNum = parseInt(String(wObj.rc ?? wDef?.rc ?? 0), 10) || 0;
     const finalRcNum = baseRcNum + rcAccBonus;
 
     const skillName = wObj.skill || wDef?.skill || inferSkillFromCategory(catStr);
     const skillRating = lookupSkillRating(skillRatings, skillName);
-    const dicePool = Math.max(0, attrScore + skillRating + diceBonus + woundPen);
+    const skLower = String(skillName || "").trim().toLowerCase();
+    const skillBonus = Number(qualitySkillBonuses[skLower] || 0) + Number(domainSkillBonuses[skLower] || 0);
+    const dicePool = Math.max(0, attrScore + skillRating + skillBonus + diceBonus + woundPen);
 
     const rawAmmoStr = String(wObj.ammo || wDef?.ammo || (isMelee ? "—" : "15(c)"));
     const capParsed = parseInt(rawAmmoStr, 10);
@@ -1468,6 +1977,119 @@ function resolveArmoryAndGear(c, attrs, limbSummaries, skillRatings, woundPen, r
     };
   });
 
+  // Beslut #3: Auto-populera naturalweapon (qualities/metatypes/critterpowers) och addweapon (cyberware/bioware/qualities)
+  // som skrivskyddade vapen i computedWeapons utan att duplicera manuellt tillagda vapen.
+  if (registry && registry.isReady && typeof registry.getByName === "function") {
+    const existingWepNames = new Set(computedWeapons.map((w) => String(w?.name || "").trim().toLowerCase()));
+    const pushAutoWeapon = (nwSpec, grantedBy) => {
+      if (!nwSpec || typeof nwSpec !== "object") return;
+      const wName = String(nwSpec.name || "").trim();
+      if (!wName) return;
+      const lowName = wName.toLowerCase();
+      if (existingWepNames.has(lowName)) return;
+      existingWepNames.add(lowName);
+
+      const catStr = String(nwSpec.category || nwSpec.type || "Natural Weapon");
+      const isMelee = !nwSpec.ammo || /melee|blade|club|unarmed|natural|cyberweapon|exotic melee/i.test(catStr) || String(nwSpec.type || "").toLowerCase() === "melee";
+      const skillName = String(nwSpec.useskill || nwSpec.skill || (isMelee ? "Unarmed Combat" : "Automatics")).trim();
+      const attrScore = isMelee ? (attrs.STR?.total || 0) : (attrs.AGI?.total || 0);
+      const skillRating = lookupSkillRating(skillRatings, skillName);
+      const skLower = skillName.toLowerCase();
+      const skillBonus = Number(qualitySkillBonuses[skLower] || 0) + Number(domainSkillBonuses[skLower] || 0);
+      const dicePool = Math.max(0, attrScore + skillRating + skillBonus + woundPen);
+
+      const rawAccStr = String(nwSpec.accuracy ?? "Physical").trim();
+      let accNum;
+      if (/^physical$/i.test(rawAccStr)) accNum = limitsObj?.Physical ?? 5;
+      else if (/^mental$/i.test(rawAccStr)) accNum = limitsObj?.Mental ?? 5;
+      else if (/^social$/i.test(rawAccStr)) accNum = limitsObj?.Social ?? 5;
+      else if (/^astral$/i.test(rawAccStr)) accNum = limitsObj?.Astral ?? 5;
+      else accNum = parseInt(rawAccStr, 10) || (limitsObj?.Physical ?? 5);
+
+      const apNum = parseInt(String(nwSpec.ap ?? 0), 10) || 0;
+      const reachNum = parseInt(String(nwSpec.reach ?? 0), 10) || 0;
+      const rawAmmo = String(nwSpec.ammo || (isMelee ? "—" : "10(c)"));
+      const capParsed = parseInt(rawAmmo, 10);
+      const ammoCap = isMelee ? "—" : (Number.isFinite(capParsed) && capParsed > 0 ? capParsed : 10);
+
+      computedWeapons.push({
+        name: wName,
+        type: isMelee ? "Melee" : "Ranged",
+        category: catStr,
+        skillUsed: skillName,
+        source: String(nwSpec.source || "SR5"),
+        damage: String(nwSpec.damage || "({STR})P"),
+        ap: apNum,
+        accuracy: accNum,
+        mode: isMelee ? "" : String(nwSpec.mode || "SA"),
+        rc: parseInt(String(nwSpec.rc ?? 0), 10) || 0,
+        reach: reachNum,
+        ammoCapacity: ammoCap,
+        ammoLoaded: isMelee ? 0 : (typeof ammoCap === "number" ? ammoCap : 0),
+        rangeDisplay: "",
+        dicePool,
+        ammoType: "Regular Ammo",
+        useCyberlimbIndex: null,
+        underbarrel: null,
+        readOnly: true,
+        autoPopulated: true,
+        grantedBy: String(grantedBy || "")
+      });
+    };
+
+    const collectFromDef = (def, sourceLabel) => {
+      if (!def || typeof def !== "object") return;
+      const nwList = [
+        ...ensureArraySafe(def.naturalweapons?.naturalweapon, registry),
+        ...ensureArraySafe(def.naturalweapon, registry),
+        ...ensureArraySafe(def.bonus?.naturalweapon, registry)
+      ];
+      for (const nw of nwList) pushAutoWeapon(nw, sourceLabel || def.name);
+
+      const awList = [
+        ...ensureArraySafe(def.addweapon, registry),
+        ...ensureArraySafe(def.bonus?.addweapon, registry)
+      ];
+      for (const aw of awList) {
+        const awName = typeof aw === "string" ? aw : String(aw?.name || aw?._val || "");
+        if (!awName) continue;
+        const awLow = awName.toLowerCase();
+        let wDef = registry.getByName("weapons", "weapons", awName);
+        if (!wDef && typeof registry.getCollection === "function") {
+          // Cyberweapons (t.ex. Spurs, Hand Razors) har hide: null i katalogen så de måste slås upp med includeHidden=true
+          const allWeps = registry.getCollection("weapons", "weapons", true) || [];
+          wDef = allWeps.find((x) => String(x?.name || "").trim().toLowerCase() === awLow) || null;
+        }
+        if (wDef) pushAutoWeapon(wDef, sourceLabel || def.name);
+      }
+    };
+
+    if (c.metatype) {
+      collectFromDef(registry.getByName("metatypes", "metatypes", c.metatype), c.metatype);
+    }
+    for (const q of (Array.isArray(c.qualities) ? c.qualities : [])) {
+      const qName = typeof q === "string" ? q : String(q?.name || q?.id || "");
+      if (qName) collectFromDef(registry.getByName("qualities", "qualities", qName), qName);
+    }
+    for (const aug of (Array.isArray(c.augmentations) ? c.augmentations : [])) {
+      const aName = typeof aug === "string" ? aug : String(aug?.name || aug?.id || "");
+      if (!aName) continue;
+      const def = registry.getByName("cyberware", "cyberwares", aName) || registry.getByName("bioware", "biowares", aName);
+      if (def) collectFromDef(def, aName);
+    }
+    const powerList = [
+      ...(Array.isArray(c.critterPowers) ? c.critterPowers : []),
+      ...(Array.isArray(c.powers) ? c.powers : []),
+      ...(Array.isArray(c.adeptPowers) ? c.adeptPowers : [])
+    ];
+    for (const pw of powerList) {
+      const pName = typeof pw === "string" ? pw : String(pw?.name || pw?.id || "");
+      if (!pName) continue;
+      const def = registry.getByName("critterpowers", "powers", pName) || registry.getByName("powers", "powers", pName);
+      if (def) collectFromDef(def, pName);
+    }
+  }
+
   for (const [rawKey, rawVal] of Object.entries(c.ammoStockpile || {})) {
     const qty = Math.max(0, Number(rawVal || 0));
     if (qty <= 0) continue;
@@ -1495,6 +2117,7 @@ function resolveArmoryAndGear(c, attrs, limbSummaries, skillRatings, woundPen, r
     return {
       id: arObj.id || ("arm-" + (idx + 1)),
       name: arObj.name || arDef?.name || "Armor",
+      equipped: arObj.equipped !== false,
       armorRating: Number(arObj.armorRating ?? arDef?.armor ?? 0),
       availability: Number.isFinite(availNum) ? availNum : undefined,
       capacity: Number.isFinite(capNum) ? capNum : undefined,
@@ -1586,7 +2209,7 @@ function resolveArmoryAndGear(c, attrs, limbSummaries, skillRatings, woundPen, r
   };
 }
 
-function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, wilVal, logVal, intVal, skillRatings, woundPen, registry, v2Anchors = null) {
+function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, wilVal, logVal, intVal, skillRatings, woundPen, registry, v2Anchors = null, extraMods = null) {
   let magicKarmaCost = 0;
   let extraNuyenSpent = 0;
 
@@ -1619,7 +2242,8 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
     ? (bgcLimAnchor?.status === "ok" && typeof bgcLimAnchor.value === "number" ? bgcLimAnchor.value : rawBgc)
     : 0;
 
-  const selForce = Math.max(1, Math.min(12, parseInt(c.selectedForce, 10) || 6));
+  const maxForce = Math.max(12, magEff * 2);
+  const selForce = Math.max(1, Math.min(maxForce, parseInt(c.selectedForce, 10) || 6));
   const evalDeterministicDrain = (formula, force, fetish) => {
     const raw = String(formula || "F").trim().toUpperCase().replace(/\s+/g, "");
     let dv = force;
@@ -1644,24 +2268,39 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
       ? registry.getByName("spells", "spells", spObj.name || spObj.id)
       : null;
     const castForm = spObj.castForm || "Spell";
-    const isPrepOrRit = castForm === "Preparation" || castForm === "Ritual" || /prep|ritual/i.test(castForm);
+    const isRitual = /ritual/i.test(castForm);
+    const isPrep = /prep|alchem/i.test(castForm);
+    const isPrepOrRit = isPrep || isRitual;
     if (isPrepOrRit) extraPrepsRitualsCount += 1;
     else extraSpellsCount += 1;
 
-    const skillPool = lookupSkillRating(skillRatings, "Spellcasting");
-    const pool = Math.max(0, magEff + skillPool + woundPen + sustainPenalty + bgCountModifier);
+    const castSkillName = isRitual ? "Ritual Spellcasting" : (isPrep ? "Alchemy" : "Spellcasting");
+    const castSkillKey = castSkillName.toLowerCase();
+    const spCat = spObj.category || spDef?.category || "Combat";
+    const spCatKey = String(spCat).trim().toLowerCase();
+    const spNameKey = String(spObj.name || spDef?.name || "").trim().toLowerCase();
+    const castSkillBonus = Number(extraMods?.qualitySkillBonuses?.[castSkillKey] || 0)
+      + Number(extraMods?.domainSkillBonuses?.[castSkillKey] || 0)
+      + Number(extraMods?.spellCategory?.[spCatKey] || 0)
+      + Number(extraMods?.spellDicePool?.[spNameKey] || 0);
+    const skillPool = lookupSkillRating(skillRatings, castSkillName);
+    const pool = Math.max(0, magEff + skillPool + castSkillBonus + woundPen + sustainPenalty + bgCountModifier);
 
     const dvFormula = spObj.dvFormula || spDef?.dv || "F - 2";
     const isFetish = Boolean(spObj.fetish);
-    const drainValue = evalDeterministicDrain(dvFormula, selForce, isFetish);
+    const drainMod = Number(extraMods?.spellCategoryDrain?.[spCatKey] || 0);
+    const damageMod = Number(extraMods?.spellCategoryDamage?.[spCatKey] || 0);
+    const drainValue = Math.max(2, evalDeterministicDrain(dvFormula, selForce, isFetish) + drainMod);
     const drainTrack = selForce > magEff ? "P" : "S";
 
     return {
       id: spObj.id || spDef?.id || ("sp-" + (idx + 1)),
       name: spObj.name || spDef?.name || "Spell",
-      category: spObj.category || spDef?.category || "Combat",
+      category: spCat,
       dvFormula,
       drainValue,
+      drainMod,
+      damageMod,
       drainTrack,
       forceLimit: selForce + bgCountLimitBonus,
       dicePool: pool,
@@ -1684,7 +2323,7 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
   }
 
   const ppAvailable = isMystic ? mysticPpBought : (magicType === "adept" ? magEff : 0);
-  const rawPowers = Array.isArray(c.powers) ? c.powers : [];
+  const rawPowers = getUnifiedAdeptPowers(c);
   let ppSpent = 0;
   const v2AdeptPowers = [];
 
@@ -1722,18 +2361,32 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
     };
   });
 
+  // SR5 Core s. 318 — Focus Bonding Karma-multiplikator per fokustyp
+  const resolveFocusBondMult = (fObj) => {
+    if (typeof fObj.karmaMultiplier === "number" && Number.isFinite(fObj.karmaMultiplier)) return fObj.karmaMultiplier;
+    if (typeof fObj.bondMult === "number" && Number.isFinite(fObj.bondMult)) return fObj.bondMult;
+    const label = `${String(fObj.type || "")} ${String(fObj.name || "")}`.toLowerCase();
+    if (/\bpower\b/.test(label)) return 6;
+    if (/\bweapon\b/.test(label)) return 3;
+    if (/enchant|alchem|artific|disenchant|ritual|metamagic|center|flexible|masking|shielding|spell\s*shaping/.test(label)) return 3;
+    return 2;
+  };
+
   const rawFoci = Array.isArray(c.foci) ? c.foci : [];
   let totalBondedForce = 0;
   let fociKarmaCost = 0;
   const v2Foci = rawFoci.map((f, idx) => {
     const fObj = typeof f === "string" ? { name: f } : (f || {});
     const force = Math.max(1, Number(fObj.force || fObj.rating || 1));
-    const bondMult = Number(fObj.karmaMultiplier ?? fObj.bondMult ?? 1);
-    const karmaCost = Math.round(force * bondMult);
+    const bonded = fObj.bonded !== false;
+    const bondMult = resolveFocusBondMult(fObj);
+    const karmaCost = bonded ? Math.round(force * bondMult) : 0;
     const cost = evalChummerNumericFormula(fObj.cost ?? 0, force, 0);
     const avail = typeof fObj.availability === "number" ? fObj.availability : force * 3;
-    totalBondedForce += force;
-    fociKarmaCost += karmaCost;
+    if (bonded) {
+      totalBondedForce += force;
+      fociKarmaCost += karmaCost;
+    }
     extraNuyenSpent += cost;
 
     return {
@@ -1741,6 +2394,7 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
       name: fObj.name || "Focus",
       type: fObj.type || "Sustaining",
       force: force,
+      bonded: bonded,
       karmaCost: karmaCost,
       availability: avail
     };
@@ -1763,12 +2417,17 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
     magicKarmaCost += (rawComplexForms.length - freeCfBudget) * calculateKarmaCost("complex_form");
   }
 
+  const cfSustainedCount = Math.max(0, Number(c.sustainedComplexFormsCount || 0));
+  const cfSustainPenalty = cfSustainedCount * -2;
+  const softwareSkillBonus = Number(extraMods?.qualitySkillBonuses?.software || 0)
+    + Number(extraMods?.domainSkillBonuses?.software || 0);
   const complexForms = rawComplexForms.map((cf, idx) => {
     const cfObj = typeof cf === "string" ? { name: cf } : (cf || {});
     const cfDef = (registry && registry.isReady && typeof registry.getByName === "function")
       ? registry.getByName("complexforms", "complexforms", cfObj.name || cfObj.id)
       : null;
-    const pool = Math.max(0, resEff + (lookupSkillRating(skillRatings, "Compiling") || lookupSkillRating(skillRatings, "Software")) + woundPen);
+    // SR5 Core s. 251: Threading Complex Forms rullar Software + Resonance (+ färdighetsbonusar + sustain + sår)
+    const pool = Math.max(0, resEff + lookupSkillRating(skillRatings, "Software") + softwareSkillBonus + cfSustainPenalty + woundPen);
     return {
       name: cfObj.name || cfDef?.name || "Complex Form",
       target: cfObj.target || cfDef?.target || "Device",
@@ -1802,10 +2461,10 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
   }] : [];
 
   const rawVehicles = Array.isArray(c.vehicles) ? c.vehicles : [];
-  const riggerMode = c.riggerMode || "jumped_in";
   const controlRigAug = (Array.isArray(c.augmentations) ? c.augmentations : [])
     .find((a) => /control\s*rig/i.test(String(a?.name || a?.id || "")));
   const rawControlRigRating = controlRigAug ? Math.max(1, Number(controlRigAug.rating || 1)) : 0;
+  const riggerMode = c.riggerMode || (rawControlRigRating > 0 ? "jumped_in" : "autonomous");
   const crAnchor = v2Anchors?.["ANC.RIGGING.CONTROL_RIG.DICE_BONUS"];
   const controlRigRating = crAnchor?.status === "ok" && typeof crAnchor.value === "number"
     ? crAnchor.value
@@ -1838,18 +2497,53 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
     const stats = {
       handling: vObj.stats?.handling ?? vDef?.handling ?? 4,
       speed: vObj.stats?.speed ?? vDef?.speed ?? 3,
+      accel: vObj.stats?.accel ?? vDef?.accel ?? 2,
       body: bodyNum,
       armor: vObj.stats?.armor ?? vDef?.armor ?? 0,
       pilot: pilotNum,
-      sensor: vObj.stats?.sensor ?? vDef?.sensor ?? 2
+      sensor: vObj.stats?.sensor ?? vDef?.sensor ?? 2,
+      offroadHandlingBonus: 0,
+      offroadSpeedBonus: 0,
+      offroadAccelBonus: 0
     };
+    if (registry && registry.isReady && typeof registry.getByName === "function") {
+      for (const vm of mods) {
+        const vmName = typeof vm === "string" ? vm : String(vm?.name || vm?.id || "");
+        if (!vmName) continue;
+        const vmRating = Math.max(1, Number(vm?.rating || 1));
+        const vmDef = registry.getByName("vehicles", "mods", vmName);
+        if (vmDef?.bonus) {
+          if (vmDef.bonus.offroadhandling !== undefined) stats.offroadHandlingBonus += extractQualityBonusScalar(vmDef.bonus.offroadhandling, vmRating);
+          if (vmDef.bonus.offroadspeed !== undefined) stats.offroadSpeedBonus += extractQualityBonusScalar(vmDef.bonus.offroadspeed, vmRating);
+          if (vmDef.bonus.offroadaccel !== undefined) stats.offroadAccelBonus += extractQualityBonusScalar(vmDef.bonus.offroadaccel, vmRating);
+        }
+      }
+    }
 
-    const pilotSkill = lookupSkillRating(skillRatings, "Pilot Ground Craft") || lookupSkillRating(skillRatings, "Pilot Aircraft");
+    const catText = `${String(vObj.category || vDef?.category || "")} ${String(vObj.name || vDef?.name || "")}`;
+    let pilotSkillName = "Pilot Ground Craft";
+    if (/aerospace|orbital|suborbital/i.test(catText)) pilotSkillName = "Pilot Aerospace";
+    else if (/water|boat|ship|sub|yacht|hover|aquatic|jet\s*ski/i.test(catText)) pilotSkillName = "Pilot Watercraft";
+    else if (/walker|anthro/i.test(catText)) pilotSkillName = "Pilot Walker";
+    else if (/air|rotor|vtol|heli|plane|t-bird|microdrone|minidrone|fly-spy|hornet|wasp|dalmatian|condor|noizquito/i.test(catText)) pilotSkillName = "Pilot Aircraft";
+
+    const pilotSkill = lookupSkillRating(skillRatings, pilotSkillName);
     const gunnerySkill = lookupSkillRating(skillRatings, "Gunnery");
     const activeSwarmBonus = inSwarm ? swarmBonus : 0;
-    const pilotPool = Math.max(0, pilotNum + pilotSkill + controlRigRating + activeSwarmBonus + woundPen);
-    const gunneryPool = Math.max(0, logVal + gunnerySkill + controlRigRating + activeSwarmBonus + woundPen);
-    const physicalMax = (isDrone ? 6 : 12) + Math.ceil(bodyNum / 2);
+    const conflictSelections = extraMods?.conflictSelections || {};
+    const reaVal = Number(extraMods?.reaVal ?? pilotNum);
+    const agiVal = Number(extraMods?.agiVal ?? logVal);
+    const pilotAttr = riggerMode === "jumped_in" ? reaVal : pilotNum;
+    const gunneryChoice = conflictSelections["CFL-RIG-GUNNERY-ATTRIBUTE"];
+    const gunneryAttr = gunneryChoice === "r5_rigged_log"
+      ? logVal
+      : (gunneryChoice === "raw_core_agi" ? agiVal : (riggerMode === "jumped_in" ? logVal : agiVal));
+    const droneCmChoice = conflictSelections["CFL-CROSS-DRONE-CM-CORE-VS-R5"];
+    const droneBaseCm = droneCmChoice === "r5_8_plus_half_body" ? 8 : 6;
+
+    const pilotPool = Math.max(0, pilotAttr + pilotSkill + controlRigRating + activeSwarmBonus + woundPen);
+    const gunneryPool = Math.max(0, gunneryAttr + gunnerySkill + controlRigRating + activeSwarmBonus + woundPen);
+    const physicalMax = (isDrone ? droneBaseCm : 12) + Math.ceil(bodyNum / 2);
     const physicalCurrent = Math.max(0, Number(vObj.damage || 0));
 
     v2Vehicles.push({
@@ -1945,14 +2639,14 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
 
   const deckDR = useLivingPersona
     ? Number(lpDr ?? resEff)
-    : Number(rawAssign?.deviceRating ?? deckObj?.deviceRating ?? deckObj?.devicerating ?? deckObj?.rating ?? commlinkPersona?.deviceRating ?? 3);
+    : Number(rawAssign?.deviceRating ?? deckObj?.deviceRating ?? deckObj?.devicerating ?? deckObj?.rating ?? commlinkPersona?.deviceRating ?? 0);
 
   const asdf = useLivingPersona
     ? {
-      attack: Number(lpAtk ?? resEff),
-      sleaze: Number(lpSlz ?? intVal),
-      dataProc: Number(lpDp ?? logVal),
-      firewall: Number(lpFw ?? wilVal)
+      attack: Number(lpAtk ?? resEff) + Number(extraMods?.livingPersona?.attack || 0),
+      sleaze: Number(lpSlz ?? intVal) + Number(extraMods?.livingPersona?.sleaze || 0),
+      dataProc: Number(lpDp ?? logVal) + Number(extraMods?.livingPersona?.dataProc || 0),
+      firewall: Number(lpFw ?? wilVal) + Number(extraMods?.livingPersona?.firewall || 0)
     }
     : (c.cyberdeck?.active || rawAssign
       ? {
@@ -1963,7 +2657,7 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
       }
       : (commlinkPersona
         ? { attack: commlinkPersona.attack, sleaze: commlinkPersona.sleaze, dataProc: commlinkPersona.dataProc, firewall: commlinkPersona.firewall }
-        : { attack: 6, sleaze: 5, dataProc: 4, firewall: 3 }));
+        : { attack: 0, sleaze: 0, dataProc: 0, firewall: 0 }));
 
   const hasOverclocker = (Array.isArray(c.qualities) ? c.qualities : []).some((q) => /overclocker/i.test(String(q?.name || q || "")));
   if (hasOverclocker && !useLivingPersona) {
@@ -2026,9 +2720,10 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
   };
 
   const fadingAnchor = v2Anchors?.["ANC.MATRIX.FADING.RESIST_POOL"];
-  const fadingResistPool = fadingAnchor?.status === "ok" && typeof fadingAnchor.value === "number"
+  const fadingBonus = Number(extraMods?.fadingResist || 0);
+  const fadingResistPool = (fadingAnchor?.status === "ok" && typeof fadingAnchor.value === "number"
     ? fadingAnchor.value
-    : Math.max(0, wilVal + resEff + woundPen);
+    : Math.max(0, wilVal + resEff + woundPen)) + fadingBonus;
 
   const matrixObj = {
     isTechnomancer: isTechno,
@@ -2116,10 +2811,12 @@ function resolveCareerAndReputation(c) {
   };
 }
 
-export function createV2CalculatorBridge(engine, catalogs, database) {
+export function createV2CalculatorBridge(engine, catalogs, database, activeProfile = null) {
+  const conflictSelections = activeProfile?.conflictSelections || {};
   function compute(character, registry = null) {
     const t0 = performance.now();
-    const c = character || {};
+    const missingMetatype = !character || typeof character !== "object" || !String(character.metatype || "").trim();
+    const c = (character && typeof character === "object") ? character : {};
 
     const metaInfo = resolveMetatypeFromRegistry(c.metatype || "Human", registry);
     const metaLower = String(metaInfo.baseMetatypeName || "human").toLowerCase();
@@ -2178,6 +2875,36 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
       }
     }
 
+    // Biomonitor, Pain Editor (+1 WIL, -1 INT) & Adrenaline Pump (+R STR/AGI/REA/WIL) matas in FÖRE engine.compute() (P0-4)
+    const rawAugList = Array.isArray(c.augmentations) ? c.augmentations : [];
+    const allAugAndGearNames = [
+      ...rawAugList.map((a) => ({ name: String(a?.name || a?.id || ""), rating: Number(a?.rating || 1) })),
+      ...(Array.isArray(c.gear) ? c.gear : []).map((g) => ({ name: String(g?.name || g?.id || ""), rating: Number(g?.rating || 1) }))
+    ];
+    const hasBiomonitor = allAugAndGearNames.some((x) => /biomonitor/i.test(x.name));
+    const hasPainEditor = allAugAndGearNames.some((x) => /pain\s*editor/i.test(x.name));
+    const adrenalineEntry = allAugAndGearNames.find((x) => /adrenaline\s*pump/i.test(x.name));
+    const hasAdrenalinePump = Boolean(adrenalineEntry);
+    const adrenalinePumpRating = adrenalineEntry ? Math.max(1, Math.min(3, Number(adrenalineEntry.rating || 1))) : 0;
+    const hasWoundMasker = allAugAndGearNames.some((x) => /wound\s*masker|damage\s*compensator/i.test(x.name));
+    const traumaEntry = allAugAndGearNames.find((x) => /trauma\s*damper/i.test(x.name));
+    const painOverride = c.painEditorOverride !== undefined ? c.painEditorOverride : null;
+    const painEditorActivePre = painOverride !== null
+      ? Boolean(painOverride && hasPainEditor)
+      : hasPainEditor;
+    const adrenalinePumpActive = hasAdrenalinePump && (painOverride !== null ? Boolean(painOverride) : true);
+
+    if (painEditorActivePre && hasPainEditor) {
+      domainMods.attrAug.WIL = Number(domainMods.attrAug.WIL || 0) + 1;
+      domainMods.attrAug.INT = Number(domainMods.attrAug.INT || 0) - 1;
+    }
+    if (adrenalinePumpActive && adrenalinePumpRating > 0) {
+      domainMods.attrAug.STR = Number(domainMods.attrAug.STR || 0) + adrenalinePumpRating;
+      domainMods.attrAug.AGI = Number(domainMods.attrAug.AGI || 0) + adrenalinePumpRating;
+      domainMods.attrAug.REA = Number(domainMods.attrAug.REA || 0) + adrenalinePumpRating;
+      domainMods.attrAug.WIL = Number(domainMods.attrAug.WIL || 0) + adrenalinePumpRating;
+    }
+
     const v2Attributes = {};
     let attrKarmaCostTotal = 0;
 
@@ -2224,13 +2951,14 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
           attrKarmaCostTotal += calculateAttributeKarmaCost(beforeKarma, naturalVal, 5);
         }
         const engineSpent = (minVal - 1) + lmBonus + prioSpent + karmaRanks;
+        const externalAugBonus = k === "EDG" ? 0 : (qMod.val + Number(domainMods.attrAug[k] || 0));
         v2Attributes[v2Key] = {
           base: minVal,
           spent: engineSpent,
           karmaRanks,
           natural: naturalVal,
           effective: naturalVal,
-          augBonus: 0
+          augBonus: externalAugBonus
         };
       }
     }
@@ -2270,7 +2998,6 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     const isCareer = Boolean(c.careerMode);
 
     const findAug = (re) => v2Augs.find((a) => re.test(String(a?.name || a?.id || ""))) || null;
-    const rawAugList = Array.isArray(c.augmentations) ? c.augmentations : [];
     const rawAdapsin = rawAugList.find((a) => /adapsin/i.test(String(a?.name || a?.id || ""))) || null;
     const adapsinOrder = rawAdapsin && rawAdapsin.installOrder !== undefined && rawAdapsin.installOrder !== null && rawAdapsin.installOrder !== ""
       ? Number(rawAdapsin.installOrder)
@@ -2295,15 +3022,29 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     const prePrioAlloc = resolvePriorityAllocations(v2Priorities, metaLower, magicType, levelKey);
     const preBaseNuyen = prePrioAlloc.allocations?.resourcesNuyen ?? (PRIORITY_TABLE.resources[levelKey]?.[v2Priorities.resources] || 0);
     const preNuyenBudget = preBaseNuyen + (karmaToNuyenSpent * 2000);
-    const preNuyenSpent = augNuyenSpent + preArmoryData.gearNuyenSpent + preMmvData.extraNuyenSpent;
+    const totalLifestyleCostPct = Number(qualityMods.lifestyleCostPct || 0) + Number(metaInfo.lifestyleCostPct || 0);
+    let preExtraLifestyleNuyen = 0;
+    if (totalLifestyleCostPct !== 0 && Array.isArray(preArmoryData.lifestylesDetails)) {
+      const mult = Math.max(0, 1 + totalLifestyleCostPct / 100);
+      for (const lf of preArmoryData.lifestylesDetails) {
+        const oldMonthly = Number(lf.monthlyCost || 0);
+        const newMonthly = Math.round(oldMonthly * mult);
+        const months = Math.max(1, Number(lf.months || 1));
+        preExtraLifestyleNuyen += (newMonthly - oldMonthly) * months;
+      }
+    }
+    const preNuyenSpent = augNuyenSpent + preArmoryData.gearNuyenSpent + preExtraLifestyleNuyen + preMmvData.extraNuyenSpent;
+    const preContactAvail = preChaVal * (gameplayCaps.contactMultiplier || 3);
+    const preContactOverflowKarma = Math.max(0, preArmoryData.contactPointsSpent - preContactAvail);
     const preKarmaBudget = creationMethod === "life_modules"
       ? 750
-      : (creationMethod === "karma_buy" ? 800 : (gameplayCaps.startingKarma ?? 25));
+      : ((creationMethod === "point_buy" || creationMethod === "karma_buy") ? 800 : (gameplayCaps.startingKarma ?? 25));
     const preKarmaSpent = karmaToNuyenSpent
       + attrKarmaCostTotal
       + posQualityKarma
       + martialArtsKarma
       + skillsData.skillKarmaCostTotal
+      + preContactOverflowKarma
       + preMmvData.magicKarmaCost
       + lifeModData.totalKarmaCost
       - effectiveNegGrant;
@@ -2336,6 +3077,72 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
       }
     }
 
+    const hasDni = magicType === "technomancer"
+      || rawAugList.some((a) => /datajack|control\s*rig|cyberjack|simrig/i.test(String(a?.name || a?.id || "")))
+      || (Array.isArray(c.gear) && c.gear.some((g) => /trodes|datajack/i.test(String(g?.name || g?.id || ""))))
+      || Boolean(c.cyberdeck?.name);
+    const hasOrthoskin = v2Augs.some((a) => /orthoskin/i.test(String(a?.name || a?.id || "")));
+    const parsedHeightCm = typeof c.heightCm === "number" && Number.isFinite(c.heightCm) && c.heightCm > 0
+      ? c.heightCm
+      : undefined;
+    const partialLimbCount = limbSummaries.filter((l) => !l.isFullLimb).length;
+    const cyberlimbSummary = {
+      fullLimbCount: fullCyberArmLegCount,
+      partialLimbCount
+    };
+    const buildCyberlimbBody = () => {
+      if (limbSummaries.length === 0) return { hasCyberlimb: false };
+      const slots = {
+        hasCyberlimb: true,
+        armLeftAgi: preAgiVal,
+        armRightAgi: preAgiVal,
+        legLeftAgi: preAgiVal,
+        legRightAgi: preAgiVal,
+        torsoAgi: preAgiVal,
+        skullAgi: preAgiVal
+      };
+      const unassignedArms = [];
+      const unassignedLegs = [];
+      for (const l of limbSummaries) {
+        const loc = String(l.location || l.name || "").toLowerCase();
+        const agi = Number(l.agi || preAgiVal);
+        if (/left.*arm|arm.*left/.test(loc)) slots.armLeftAgi = agi;
+        else if (/right.*arm|arm.*right/.test(loc)) slots.armRightAgi = agi;
+        else if (/left.*leg|leg.*left/.test(loc)) slots.legLeftAgi = agi;
+        else if (/right.*leg|leg.*right/.test(loc)) slots.legRightAgi = agi;
+        else if (/torso/.test(loc)) slots.torsoAgi = agi;
+        else if (/skull|head/.test(loc)) slots.skullAgi = agi;
+        else if (/arm|hand/.test(loc)) unassignedArms.push(agi);
+        else if (/leg|foot/.test(loc)) unassignedLegs.push(agi);
+      }
+      if (unassignedArms.length >= 1) slots.armLeftAgi = unassignedArms[0];
+      if (unassignedArms.length >= 2) slots.armRightAgi = unassignedArms[1];
+      if (unassignedLegs.length >= 1) slots.legLeftAgi = unassignedLegs[0];
+      if (unassignedLegs.length >= 2) slots.legRightAgi = unassignedLegs[1];
+      return slots;
+    };
+    const cyberlimbBody = buildCyberlimbBody();
+
+    const preEquippedArmors = (Array.isArray(c.armors) ? c.armors : (Array.isArray(c.armor) ? c.armor : []))
+      .filter((ar) => ar && typeof ar === "object" && ar.equipped !== false);
+    let preBaseArmor = 0;
+    let preAccArmor = 0;
+    for (const ar of preEquippedArmors) {
+      const arDef = (registry && registry.isReady && typeof registry.getByName === "function")
+        ? registry.getByName("armor", "armors", ar.name || ar.id)
+        : null;
+      const rawRating = String(ar.armorRating ?? arDef?.armor ?? "0").trim();
+      const isAcc = rawRating.startsWith("+") || /helmet|shield|forearm|ppp|gel pack/i.test(String(ar.name || ""));
+      const num = Math.max(0, parseInt(rawRating.replace(/^\+/, ""), 10) || 0);
+      if (isAcc) preAccArmor += num;
+      else preBaseArmor = Math.max(preBaseArmor, num);
+    }
+    const preLimbArmor = limbSummaries.reduce((sum, l) => sum + Number(l.armorBonus || 0), 0);
+    const v2ArmorWithFacts = [...preArmoryData.v2Armors];
+    v2ArmorWithFacts.wornRating = preBaseArmor;
+    v2ArmorWithFacts.accessoryBonus = preAccArmor;
+    v2ArmorWithFacts.cyberlimbArmorBonus = preLimbArmor;
+
     const runnerState = {
       activeMode: c.activeMode || "physical",
       character: {
@@ -2351,7 +3158,19 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
         emerged: magicType === "technomancer",
         hasSmartlink: hasCyberSmartlink || hasGearSmartlink,
         smartlinkType: hasCyberSmartlink ? "cyberware" : (hasGearSmartlink ? "gear" : "none"),
-        essence: { baseScaled: isAI ? 0 : 60000 },
+        hasDni,
+        hasOrthoskin,
+        heightCm: parsedHeightCm,
+        reputation: {
+          totalKarmaEarned: Number(careerData.totalEarnedKarma || c.careerKarmaEarned || 0),
+          streetCred: Number(careerData.reputation?.streetCred || 0),
+          notoriety: Number(careerData.reputation?.notoriety || 0),
+          publicAwareness: Number(careerData.reputation?.publicAwareness || 0)
+        },
+        cyberlimbSummary,
+        cyberlimbBody,
+        cfSlice4: c.cfSlice4 || undefined,
+        essence: { baseScaled: isAI ? 0 : (typeof c.essenceBase === "number" && Number.isFinite(c.essenceBase) ? Math.round(c.essenceBase * 10000) : 60000) },
         essenceHole: essenceHoleScaled,
         priorities: v2Priorities,
         creation: {
@@ -2384,7 +3203,7 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
         augmentations: v2Augs,
         cyberlimbs: v2Limbs,
         weapons: preArmoryData.v2Weapons,
-        armor: preArmoryData.v2Armors,
+        armor: v2ArmorWithFacts,
         gear: Array.isArray(c.gear) ? c.gear : [],
         contacts: Array.isArray(c.contacts) ? c.contacts : [],
         drones: preMmvData.v2Drones,
@@ -2488,40 +3307,15 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     const initGrade = Math.max(0, Number(c.initiateGrade || 0));
     const subGrade = Math.max(0, Number(c.submersionGrade || 0));
 
-    // Biomonitor, Pain Editor (+1 WIL, -1 INT, 0 såravdrag) & Adrenaline Pump (+R STR/AGI/REA/WIL, 0 såravdrag)
-    const allAugAndGearNames = [
-      ...rawAugList.map((a) => ({ name: String(a?.name || a?.id || ""), rating: Number(a?.rating || 1) })),
-      ...(Array.isArray(c.gear) ? c.gear : []).map((g) => ({ name: String(g?.name || g?.id || ""), rating: Number(g?.rating || 1) }))
-    ];
-    const hasBiomonitor = allAugAndGearNames.some((x) => /biomonitor/i.test(x.name));
-    const hasPainEditor = allAugAndGearNames.some((x) => /pain\s*editor/i.test(x.name));
-    const adrenalineEntry = allAugAndGearNames.find((x) => /adrenaline\s*pump/i.test(x.name));
-    const hasAdrenalinePump = Boolean(adrenalineEntry);
-    const adrenalinePumpRating = adrenalineEntry ? Math.max(1, Math.min(3, Number(adrenalineEntry.rating || 1))) : 0;
-    const hasWoundMasker = allAugAndGearNames.some((x) => /wound\s*masker|damage\s*compensator/i.test(x.name));
-    const traumaEntry = allAugAndGearNames.find((x) => /trauma\s*damper/i.test(x.name));
     const tdAnchor = anchors["ANC.CF.BIO.TRAUMA_DAMPER.WOUND_MOD_REDUCTION"];
     const traumaDamperRating = tdAnchor?.status === "ok" && typeof tdAnchor.value === "number"
       ? tdAnchor.value
       : (traumaEntry ? Math.max(1, traumaEntry.rating || 1) : 0);
     const ignoreInjAnchor = anchors["ANC.VITALITY.IGNORE_ALL_INJURY_MODIFIERS"];
-    const painOverride = c.painEditorOverride !== undefined ? c.painEditorOverride : null;
     const painEditorActive = painOverride !== null
       ? Boolean(painOverride && hasPainEditor)
       : (hasPainEditor || (ignoreInjAnchor?.status === "ok" && Boolean(ignoreInjAnchor.value)));
-    const adrenalinePumpActive = hasAdrenalinePump && (painOverride !== null ? Boolean(painOverride) : true);
     const hasAnyBio = hasBiomonitor || hasPainEditor || hasAdrenalinePump || hasWoundMasker || traumaDamperRating > 0;
-
-    if (painEditorActive && hasPainEditor) {
-      domainMods.attrAug.WIL = Number(domainMods.attrAug.WIL || 0) + 1;
-      domainMods.attrAug.INT = Number(domainMods.attrAug.INT || 0) - 1;
-    }
-    if (adrenalinePumpActive && adrenalinePumpRating > 0) {
-      domainMods.attrAug.STR = Number(domainMods.attrAug.STR || 0) + adrenalinePumpRating;
-      domainMods.attrAug.AGI = Number(domainMods.attrAug.AGI || 0) + adrenalinePumpRating;
-      domainMods.attrAug.REA = Number(domainMods.attrAug.REA || 0) + adrenalinePumpRating;
-      domainMods.attrAug.WIL = Number(domainMods.attrAug.WIL || 0) + adrenalinePumpRating;
-    }
 
     const attrs = {};
     let maxedNaturalCount = 0;
@@ -2608,13 +3402,17 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
           ? maxEnv.value
           : range[1];
         const maxVal = Math.max(attrMin, baseMaxVal + qMod.max);
-        const domAttrAug = Number(domainMods.attrAug[k] || 0);
-        const augVal = (augEnv?.status === "ok" && typeof augEnv.value === "number"
+        const baseAugVal = augEnv?.status === "ok" && typeof augEnv.value === "number"
           ? augEnv.value
-          : 0) + qMod.val + domAttrAug;
-        const totalVal = Math.max(1, (effEnv?.status === "ok" && typeof effEnv.value === "number"
-          ? effEnv.value
-          : natVal + (augVal - qMod.val - domAttrAug)) + qMod.val + domAttrAug);
+          : (k === "REA" ? 0 : (qMod.val + Number(domainMods.attrAug[k] || 0)));
+        // rule_graph/rules/attributes.json läser attributes.<k>.augBonus för alla utom REA;
+        // för REA kombineras externa bonusar (Improved Reflexes, Adrenaline Pump, droger) med +4-tak här.
+        const extraReaAug = k === "REA" ? (qMod.val + Number(domainMods.attrAug.REA || 0)) : 0;
+        const augVal = Math.min(4, baseAugVal + extraReaAug);
+        const reaDeltaApplied = k === "REA" ? (augVal - baseAugVal) : 0;
+        const totalVal = Math.max(1, effEnv?.status === "ok" && typeof effEnv.value === "number"
+          ? effEnv.value + reaDeltaApplied
+          : natVal + augVal);
 
         if (natVal >= maxVal) maxedNaturalCount += 1;
 
@@ -2657,48 +3455,7 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
       : 0;
     const woundPen = (painEditorActive || adrenalinePumpActive) ? 0 : rawWoundPen;
 
-    // Domänpooler beräknas efter engine.compute() med slutliga attrs, skillRatings och V2 woundPen (BUG-P1-03 & BUG-P1-04)
-    const armoryData = resolveArmoryAndGear(c, attrs, limbSummaries, skillsData.skillRatings, woundPen, registry);
-    const mmvData = resolveMagicMatrixVehicles(
-      c,
-      magicType,
-      selectedSpec,
-      attrs.MAG.total,
-      attrs.RES.total,
-      attrs.WIL.total,
-      attrs.LOG.total,
-      attrs.INT.total,
-      skillsData.skillRatings,
-      woundPen,
-      registry,
-      anchors
-    );
-
-    const physLim = (anchors["ANC.DERIVED.LIMIT.PHYSICAL"]?.status === "ok" ? anchors["ANC.DERIVED.LIMIT.PHYSICAL"].value : Math.ceil((attrs.STR.total * 2 + attrs.BOD.total + attrs.REA.total) / 3)) + qualityMods.limits.physical + domainMods.limits.physical;
-    const mentLim = (anchors["ANC.DERIVED.LIMIT.MENTAL"]?.status === "ok" ? anchors["ANC.DERIVED.LIMIT.MENTAL"].value : Math.ceil((attrs.LOG.total * 2 + attrs.INT.total + attrs.WIL.total) / 3)) + qualityMods.limits.mental + domainMods.limits.mental;
-    const socLim = (anchors["ANC.DERIVED.LIMIT.SOCIAL"]?.status === "ok" ? anchors["ANC.DERIVED.LIMIT.SOCIAL"].value : Math.ceil((attrs.CHA.total * 2 + attrs.WIL.total + Math.ceil(isAI ? 0 : 6)) / 3)) + qualityMods.limits.social + domainMods.limits.social;
-    const astLim = (anchors["ANC.DERIVED.LIMIT.ASTRAL"]?.status === "ok" ? anchors["ANC.DERIVED.LIMIT.ASTRAL"].value : Math.max(mentLim, socLim)) + qualityMods.limits.astral + domainMods.limits.astral;
-    const limitsObj = { Physical: physLim, Mental: mentLim, Social: socLim, Astral: astLim };
-
-    const domReaIntDelta = Number(domainMods.attrAug.REA || 0) + Number(domainMods.attrAug.INT || 0);
-    const initBase = (anchors["ANC.DERIVED.INIT.PHYSICAL.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.PHYSICAL.BASE"].value + domReaIntDelta : (attrs.REA.total + attrs.INT.total)) + qualityMods.initiative + domainMods.initiative;
-    const rawInitDice = anchors["ANC.DERIVED.INIT.PHYSICAL.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.PHYSICAL.DICE"].value : (1 + qualityMods.initiativeDice + domainMods.initiativeDice);
-    const initDice = c.edgeBlitzActive ? 5 : rawInitDice;
-    const astralInitBase = anchors["ANC.DERIVED.INIT.ASTRAL.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.ASTRAL.BASE"].value : (attrs.INT.total * 2);
-    const astralInitDice = anchors["ANC.DERIVED.INIT.ASTRAL.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.ASTRAL.DICE"].value : 2;
-    const arInitBase = anchors["ANC.DERIVED.INIT.MATRIX_AR.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_AR.BASE"].value + domReaIntDelta : initBase;
-    const arInitDice = anchors["ANC.DERIVED.INIT.MATRIX_AR.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_AR.DICE"].value : initDice;
-    const coldInitBase = anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.BASE"].value : (mmvData.matrixObj.asdf.dataProc + attrs.INT.total);
-    const coldInitDice = (anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.DICE"].value : 3) + domainMods.matrixInitDice;
-    const hotInitBase = anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.BASE"].value : (mmvData.matrixObj.asdf.dataProc + attrs.INT.total);
-    const hotInitDice = (anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.DICE"].value : 4) + domainMods.matrixInitDice;
-
-    const liftCarryPool = anchors["ANC.DERIVED.LIFT_CARRY"]?.status === "ok" ? anchors["ANC.DERIVED.LIFT_CARRY"].value : (attrs.BOD.total + attrs.STR.total);
-    const liftKg = anchors["ANC.DERIVED.LIFT_WEIGHT_KG"]?.status === "ok" ? anchors["ANC.DERIVED.LIFT_WEIGHT_KG"].value : (attrs.STR.total * 15);
-    const carryKg = anchors["ANC.DERIVED.CARRY_WEIGHT_KG"]?.status === "ok" ? anchors["ANC.DERIVED.CARRY_WEIGHT_KG"].value : (attrs.STR.total * 10);
-    const liftCarryObj = { pool: liftCarryPool, liftKg, carryKg, display: `${carryKg}kg / ${liftKg}kg` };
-
-    // Armor & Encumbrance (BUG-P1-08 — aldrig hårdkodad 12-fallback)
+    // Armor & Encumbrance (SR5 Core s. 169: -1 på AGI och REA per 2 hela poäng över STR)
     const equippedArmors = (Array.isArray(c.armors) ? c.armors : (Array.isArray(c.armor) ? c.armor : []))
       .filter((ar) => ar && typeof ar === "object" && ar.equipped !== false);
     let calcBaseArmor = 0;
@@ -2713,47 +3470,155 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
       if (isAcc) calcAccArmor += num;
       else calcBaseArmor = Math.max(calcBaseArmor, num);
     }
+    const totalLimbArmor = limbSummaries.reduce((sum, l) => sum + Number(l.armorBonus || 0), 0);
+    const metatypeArmorBonus = Number(metaInfo.armorBonus || 0);
     const accArmorEnv = anchors["ANC.GEAR.ARMOR.ACCESSORY_ARMOR_BONUS"];
-    const accArmor = accArmorEnv?.status === "ok" && typeof accArmorEnv.value === "number" ? accArmorEnv.value : calcAccArmor;
-    const armorEnv = anchors["ANC.ARMOR.STACKED_EFFECTIVE"]?.status === "ok"
-      ? anchors["ANC.ARMOR.STACKED_EFFECTIVE"]
-      : anchors["ANC.ARMOR.EFFECTIVE"];
-    const extraArmorBonus = qualityMods.armor + domainMods.armor;
-    const armorTot = (armorEnv?.status === "ok" && typeof armorEnv.value === "number"
-      ? armorEnv.value
-      : (calcBaseArmor + accArmor)) + extraArmorBonus;
+    const accArmor = accArmorEnv?.status === "ok" && typeof accArmorEnv.value === "number" && accArmorEnv.value > 0
+      ? accArmorEnv.value
+      : calcAccArmor;
+    const stackedArmorVal = anchors["ANC.ARMOR.STACKED_EFFECTIVE"]?.status === "ok" && typeof anchors["ANC.ARMOR.STACKED_EFFECTIVE"].value === "number"
+      ? anchors["ANC.ARMOR.STACKED_EFFECTIVE"].value
+      : null;
+    const effArmorVal = anchors["ANC.ARMOR.EFFECTIVE"]?.status === "ok" && typeof anchors["ANC.ARMOR.EFFECTIVE"].value === "number"
+      ? anchors["ANC.ARMOR.EFFECTIVE"].value
+      : null;
+    const v2ArmorBase = (stackedArmorVal !== null || effArmorVal !== null)
+      ? Math.max(stackedArmorVal ?? 0, effArmorVal ?? 0)
+      : (calcBaseArmor + accArmor);
+    // ANC.ARMOR.STACKED_EFFECTIVE inkluderar redan cyberlimbArmorBonus — undvik dubbelräkning
+    const limbArmorAdd = stackedArmorVal !== null ? 0 : totalLimbArmor;
+    const extraArmorBonus = qualityMods.armor + domainMods.armor + limbArmorAdd + metatypeArmorBonus;
+    const armorTot = v2ArmorBase + extraArmorBonus;
     const encEnv = anchors["ANC.ARMOR.ENCUMBRANCE.PENALTY"];
-    const armorEncPenalty = encEnv?.status === "ok" && typeof encEnv.value === "number"
+    const calcEncPenalty = accArmor > attrs.STR.total ? -Math.floor((accArmor - attrs.STR.total) / 2) : 0;
+    const armorEncPenalty = encEnv?.status === "ok" && typeof encEnv.value === "number" && encEnv.value < 0
       ? encEnv.value
-      : (accArmor > attrs.STR.total ? -Math.floor((accArmor - attrs.STR.total) / 2) : 0);
+      : calcEncPenalty;
 
-    const walkM = anchors["ANC.DERIVED.MOVEMENT.WALK"]?.status === "ok" ? anchors["ANC.DERIVED.MOVEMENT.WALK"].value : (attrs.AGI.total * 2);
-    const runM = anchors["ANC.DERIVED.MOVEMENT.RUN"]?.status === "ok" ? anchors["ANC.DERIVED.MOVEMENT.RUN"].value : (attrs.AGI.total * 4);
+    if (armorEncPenalty < 0) {
+      attrs.AGI.total = Math.max(1, attrs.AGI.total + armorEncPenalty);
+      attrs.REA.total = Math.max(1, attrs.REA.total + armorEncPenalty);
+      attrs.AGI.encumbrancePenalty = armorEncPenalty;
+      attrs.REA.encumbrancePenalty = armorEncPenalty;
+    }
+
+    const reaPostDelta = (anchors["ANC.ATTR.REA.EFFECTIVE"]?.status === "ok" && typeof anchors["ANC.ATTR.REA.EFFECTIVE"].value === "number")
+      ? (attrs.REA.total - anchors["ANC.ATTR.REA.EFFECTIVE"].value)
+      : 0;
+    const physLim = (reaPostDelta === 0 && anchors["ANC.DERIVED.LIMIT.PHYSICAL"]?.status === "ok"
+      ? anchors["ANC.DERIVED.LIMIT.PHYSICAL"].value
+      : Math.ceil((attrs.STR.total * 2 + attrs.BOD.total + attrs.REA.total) / 3)) + qualityMods.limits.physical + domainMods.limits.physical;
+    const mentLim = (anchors["ANC.DERIVED.LIMIT.MENTAL"]?.status === "ok" ? anchors["ANC.DERIVED.LIMIT.MENTAL"].value : Math.ceil((attrs.LOG.total * 2 + attrs.INT.total + attrs.WIL.total) / 3)) + qualityMods.limits.mental + domainMods.limits.mental;
+    const socLim = (anchors["ANC.DERIVED.LIMIT.SOCIAL"]?.status === "ok" ? anchors["ANC.DERIVED.LIMIT.SOCIAL"].value : Math.ceil((attrs.CHA.total * 2 + attrs.WIL.total + Math.ceil(isAI ? 0 : 6)) / 3)) + qualityMods.limits.social + domainMods.limits.social;
+    const astLim = (anchors["ANC.MAGIC.ASTRAL.LIMIT"]?.status === "ok" ? anchors["ANC.MAGIC.ASTRAL.LIMIT"].value : Math.max(mentLim, socLim)) + qualityMods.limits.astral + domainMods.limits.astral;
+    const limitsObj = { Physical: physLim, Mental: mentLim, Social: socLim, Astral: astLim };
+
+    // Domänpooler beräknas efter engine.compute() med slutliga attrs, limits, skillRatings och V2 woundPen (BUG-P1-03 & BUG-P1-04)
+    const armoryData = resolveArmoryAndGear(c, attrs, limbSummaries, skillsData.skillRatings, woundPen, registry, {
+      qualitySkillBonuses: qualityMods.skillBonuses,
+      domainSkillBonuses: domainMods.skillBonuses,
+      limits: limitsObj
+    });
+    const mmvData = resolveMagicMatrixVehicles(
+      c,
+      magicType,
+      selectedSpec,
+      attrs.MAG.total,
+      attrs.RES.total,
+      attrs.WIL.total,
+      attrs.LOG.total,
+      attrs.INT.total,
+      skillsData.skillRatings,
+      woundPen,
+      registry,
+      anchors,
+      {
+        qualitySkillBonuses: qualityMods.skillBonuses,
+        domainSkillBonuses: domainMods.skillBonuses,
+        livingPersona: domainMods.livingPersona,
+        spellCategory: domainMods.spellCategory,
+        spellDicePool: domainMods.spellDicePool,
+        spellCategoryDrain: domainMods.spellCategoryDrain,
+        spellCategoryDamage: domainMods.spellCategoryDamage,
+        fadingResist: domainMods.resistances.fadingResist,
+        reaVal: attrs.REA.total,
+        agiVal: attrs.AGI.total,
+        conflictSelections
+      }
+    );
+
+    const initBase = (anchors["ANC.DERIVED.INIT.PHYSICAL.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.PHYSICAL.BASE"].value + reaPostDelta : (attrs.REA.total + attrs.INT.total)) + qualityMods.initiative + domainMods.initiative;
+    const rawInitDice = anchors["ANC.DERIVED.INIT.PHYSICAL.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.PHYSICAL.DICE"].value : (1 + qualityMods.initiativeDice + domainMods.initiativeDice);
+    const initDice = c.edgeBlitzActive ? 5 : rawInitDice;
+    const astralInitBase = anchors["ANC.DERIVED.INIT.ASTRAL.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.ASTRAL.BASE"].value : (attrs.INT.total * 2);
+    const astralInitDice = anchors["ANC.DERIVED.INIT.ASTRAL.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.ASTRAL.DICE"].value : 2;
+    const arInitBase = anchors["ANC.DERIVED.INIT.MATRIX_AR.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_AR.BASE"].value + reaPostDelta : initBase;
+    const arInitDice = anchors["ANC.DERIVED.INIT.MATRIX_AR.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_AR.DICE"].value : initDice;
+    const coldInitBase = anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.BASE"].value : (mmvData.matrixObj.asdf.dataProc + attrs.INT.total);
+    const coldInitDice = Math.min(5, (anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_COLD.DICE"].value : 3) + domainMods.matrixInitDice);
+    const hotInitBase = anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.BASE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.BASE"].value : (mmvData.matrixObj.asdf.dataProc + attrs.INT.total);
+    const hotInitDice = Math.min(5, (anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.DICE"]?.status === "ok" ? anchors["ANC.DERIVED.INIT.MATRIX_VR_HOT.DICE"].value : 4) + domainMods.matrixInitDice);
+
+    const liftCarryPool = anchors["ANC.DERIVED.LIFT_CARRY"]?.status === "ok" ? anchors["ANC.DERIVED.LIFT_CARRY"].value : (attrs.BOD.total + attrs.STR.total);
+    const liftKg = anchors["ANC.DERIVED.LIFT_WEIGHT_KG"]?.status === "ok" ? anchors["ANC.DERIVED.LIFT_WEIGHT_KG"].value : (attrs.STR.total * 15);
+    const carryKg = anchors["ANC.DERIVED.CARRY_WEIGHT_KG"]?.status === "ok" ? anchors["ANC.DERIVED.CARRY_WEIGHT_KG"].value : (attrs.STR.total * 10);
+    const liftCarryObj = { pool: liftCarryPool, liftKg, carryKg, display: `${carryKg}kg / ${liftKg}kg` };
+
+    const baseWalkM = anchors["ANC.DERIVED.MOVEMENT.WALK"]?.status === "ok" ? anchors["ANC.DERIVED.MOVEMENT.WALK"].value : (attrs.AGI.total * 2);
+    const baseRunM = anchors["ANC.DERIVED.MOVEMENT.RUN"]?.status === "ok" ? anchors["ANC.DERIVED.MOVEMENT.RUN"].value : (attrs.AGI.total * 4);
+    const walkM = Math.max(1, Math.round(baseWalkM * (1 + Number(domainMods.walkMultiplierPct || 0) / 100)));
+    const runM = Math.max(1, Math.round(baseRunM * (1 + Number(domainMods.runMultiplierPct || 0) / 100)));
+    const sprintBonusM = Math.max(1, 2 + Math.round(2 * Number(domainMods.sprintBonus || 0) / 100));
+
+    // Synka augSummaries[].essenceCost mot V2 scoped item-ankare (Conflict #1, Biocompatibility, Adapsin, floor 0.01)
+    const scopedEss = v2Sheet?.scoped?.["ANC.ESS.AUGMENTATION.ITEM_COST"] || {};
+    for (const aSum of augSummaries) {
+      const scopedEntry = scopedEss[aSum.id] || scopedEss[`${aSum.id}__ess`];
+      if (scopedEntry?.status === "ok" && typeof scopedEntry.value === "number" && (aSum.essenceCost === null || aSum.essenceCost >= 0)) {
+        aSum.essenceCost = Number((scopedEntry.value / 10000).toFixed(4));
+      } else if (scopedEntry && scopedEntry.status !== "ok" && (aSum.essenceCost === null || aSum.essenceCost >= 0)) {
+        aSum.essenceCost = null;
+        aSum.essenceStatus = scopedEntry.status;
+      }
+    }
 
     const essEnv = anchors["ANC.ESS.REMAINING"];
-    const essNum = essEnv?.status === "ok" && typeof essEnv.value === "number"
-      ? Number((essEnv.value / 10000).toFixed(2))
-      : (isAI ? 0 : 6.0);
+    const essenceStatus = isAI ? "ok" : (essEnv?.status || "unknown");
+    const essenceRange = (!isAI && essEnv?.provisionalRange)
+      ? {
+        min: Number((essEnv.provisionalRange.min / 10000).toFixed(4)),
+        max: Number((essEnv.provisionalRange.max / 10000).toFixed(4))
+      }
+      : null;
+    const essenceBlockers = !isAI && Array.isArray(essEnv?.blockers) ? essEnv.blockers : [];
+    const essNum = isAI
+      ? 0
+      : (essEnv?.status === "ok" && typeof essEnv.value === "number"
+        ? Number((essEnv.value / 10000).toFixed(4))
+        : null);
     const essLossEnv = anchors["ANC.ESS.TOTAL_LOSS"];
-    const essLostNum = essLossEnv?.status === "ok" && typeof essLossEnv.value === "number"
-      ? Number((essLossEnv.value / 10000).toFixed(2))
-      : Number((isAI ? 0 : (6.0 - essNum)).toFixed(2));
+    const essLostNum = isAI
+      ? 0
+      : (essLossEnv?.status === "ok" && typeof essLossEnv.value === "number"
+        ? Number((essLossEnv.value / 10000).toFixed(4))
+        : (typeof essNum === "number" ? Number((6.0 - essNum).toFixed(4)) : null));
 
-    const defPool = (anchors["ANC.COMBAT.DEFENSE.POOL"]?.status === "ok"
-      ? anchors["ANC.COMBAT.DEFENSE.POOL"].value + domReaIntDelta
-      : (attrs.REA.total + attrs.INT.total + woundPen + armorEncPenalty));
-    const domBodDelta = Number(domainMods.attrAug.BOD || 0);
-    const soakPool = (anchors["ANC.COMBAT.SOAK.POOL"]?.status === "ok"
-      ? anchors["ANC.COMBAT.SOAK.POOL"].value + domBodDelta
-      : (attrs.BOD.total + armorTot - extraArmorBonus)) + extraArmorBonus + domainMods.damageResistance;
+    const defBase = anchors["ANC.COMBAT.DEFENSE.BASE"]?.status === "ok"
+      ? anchors["ANC.COMBAT.DEFENSE.BASE"].value + reaPostDelta
+      : (attrs.REA.total + attrs.INT.total);
+    // armorEncPenalty är redan avdragen på attrs.REA.total (och därmed i reaPostDelta)
+    const defPool = Math.max(0, defBase + domainMods.dodge + woundPen);
+    const dmgResEnv = anchors["ANC.TEST.DAMAGE_RESIST"];
+    const v2DmgResBonus = dmgResEnv?.status === "ok" && typeof dmgResEnv.value === "number" ? dmgResEnv.value : 0;
+    const soakPool = attrs.BOD.total + armorTot + v2DmgResBonus + domainMods.damageResistance;
 
     // Derived social/mental & combat contracts (BUG-P1-02)
     const composurePool = (anchors["ANC.DERIVED.COMPOSURE"]?.status === "ok"
       ? anchors["ANC.DERIVED.COMPOSURE"].value
       : (attrs.CHA.total + attrs.WIL.total)) + domainMods.composure;
-    const judgeIntentionsPool = anchors["ANC.DERIVED.JUDGE_INTENTIONS"]?.status === "ok"
+    const judgeIntentionsPool = (anchors["ANC.DERIVED.JUDGE_INTENTIONS"]?.status === "ok"
       ? anchors["ANC.DERIVED.JUDGE_INTENTIONS"].value
-      : (attrs.CHA.total + attrs.INT.total);
+      : (attrs.CHA.total + attrs.INT.total)) + domainMods.judgeIntentions;
     const memoryPool = anchors["ANC.DERIVED.MEMORY"]?.status === "ok"
       ? anchors["ANC.DERIVED.MEMORY"].value
       : (attrs.LOG.total + attrs.WIL.total);
@@ -2782,19 +3647,13 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     const traditionName = c.tradition || "Hermetic";
     const tradKey = String(traditionName).trim().toLowerCase().split(/\s+/)[0];
     const drainAttrKey = TRADITION_DRAIN_ATTR[tradKey] || "LOG";
-    const drainResistPool = anchors["ANC.MAGIC.DRAIN.RESIST_POOL"]?.status === "ok"
+    const drainResistPool = (anchors["ANC.MAGIC.DRAIN.RESIST_POOL"]?.status === "ok"
       ? anchors["ANC.MAGIC.DRAIN.RESIST_POOL"].value
-      : (attrs.WIL.total + (attrs[drainAttrKey]?.total || attrs.LOG.total));
+      : (attrs.WIL.total + (attrs[drainAttrKey]?.total || attrs.LOG.total))) + domainMods.resistances.drainResist;
     mmvData.magicObj.tradition = traditionName;
     mmvData.magicObj.drainResistancePool = Math.max(0, drainResistPool);
 
     const useLivingPersona = (attrs.RES.total > 0 || isAI) && !c.cyberdeck?.active;
-    if (useLivingPersona && mmvData.matrixObj?.asdf) {
-      mmvData.matrixObj.asdf.attack = Number(mmvData.matrixObj.asdf.attack || 0) + domainMods.livingPersona.attack;
-      mmvData.matrixObj.asdf.sleaze = Number(mmvData.matrixObj.asdf.sleaze || 0) + domainMods.livingPersona.sleaze;
-      mmvData.matrixObj.asdf.dataProc = Number(mmvData.matrixObj.asdf.dataProc || 0) + domainMods.livingPersona.dataProc;
-      mmvData.matrixObj.asdf.firewall = Number(mmvData.matrixObj.asdf.firewall || 0) + domainMods.livingPersona.firewall;
-    }
     const deckNrAnchor = anchors["ANC.MATRIX.PROGRAM.NOISE_REDUCTION"];
     const hasSignalScrub = mmvData.matrixObj.programs.some((p) => p.running && /signal\s*scrub/i.test(p.name || ""));
     const deckNoiseReductionBonus = deckNrAnchor?.status === "ok" && typeof deckNrAnchor.value === "number"
@@ -2803,14 +3662,15 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     mmvData.matrixObj.useLivingPersona = useLivingPersona;
     mmvData.matrixObj.deckNoiseReductionBonus = deckNoiseReductionBonus;
 
-    // Cyberlimbs full summary (BUG-P1-10)
+    // Cyberlimbs full summary (SR5 Core s. 456: snitta cyberlemmar ihop med kvarvarande köttlemmar upp till 4)
     const hasCyberlimbs = limbSummaries.length > 0;
-    const totalLimbArmor = limbSummaries.reduce((sum, l) => sum + Number(l.armorBonus || 0), 0);
+    const meatLimbCount = Math.max(0, 4 - limbSummaries.length);
+    const totalLimbSlots = limbSummaries.length + meatLimbCount;
     const avgLimbAgi = hasCyberlimbs
-      ? Math.round(limbSummaries.reduce((sum, l) => sum + Number(l.agi || 0), 0) / limbSummaries.length)
+      ? Math.round((limbSummaries.reduce((sum, l) => sum + Number(l.agi || 0), 0) + meatLimbCount * attrs.AGI.total) / totalLimbSlots)
       : attrs.AGI.total;
     const avgLimbStr = hasCyberlimbs
-      ? Math.round(limbSummaries.reduce((sum, l) => sum + Number(l.str || 0), 0) / limbSummaries.length)
+      ? Math.round((limbSummaries.reduce((sum, l) => sum + Number(l.str || 0), 0) + meatLimbCount * attrs.STR.total) / totalLimbSlots)
       : attrs.STR.total;
     const redlinerBoxAnchor = anchors["ANC.CF.QUAL.REDLINER.PHYSICAL_BOXES_MOD"];
     const redlinerBoxesPenalty = redlinerBoxAnchor?.status === "ok" && typeof redlinerBoxAnchor.value === "number"
@@ -2831,10 +3691,42 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
       : !prioAlloc.issues.some((i) => i.code === "PRIORITY_METATYPE_DISALLOWED");
 
     const edgePushBonus = c.edgePushActive ? Number(attrs.EDG?.total || 0) : 0;
-    if (edgePushBonus > 0 && Array.isArray(armoryData.computedWeapons)) {
-      for (const w of armoryData.computedWeapons) {
-        if (typeof w.dicePool === "number") w.dicePool += edgePushBonus;
-        if (typeof w.attackPool === "number") w.attackPool += edgePushBonus;
+    if (edgePushBonus > 0) {
+      if (Array.isArray(armoryData.computedWeapons)) {
+        for (const w of armoryData.computedWeapons) {
+          if (typeof w.dicePool === "number") w.dicePool += edgePushBonus;
+          if (typeof w.attackPool === "number") w.attackPool += edgePushBonus;
+        }
+      }
+      if (Array.isArray(mmvData.magicObj?.spells)) {
+        for (const sp of mmvData.magicObj.spells) {
+          if (typeof sp.dicePool === "number") sp.dicePool += edgePushBonus;
+        }
+      }
+      if (Array.isArray(mmvData.matrixObj?.complexForms)) {
+        for (const cf of mmvData.matrixObj.complexForms) {
+          if (typeof cf.dicePool === "number") cf.dicePool += edgePushBonus;
+        }
+      }
+      if (mmvData.matrixObj?.matrixActions && typeof mmvData.matrixObj.matrixActions === "object") {
+        const actionList = Array.isArray(mmvData.matrixObj.matrixActions)
+          ? mmvData.matrixObj.matrixActions
+          : Object.values(mmvData.matrixObj.matrixActions);
+        for (const act of actionList) {
+          if (act && typeof act.pool === "number") act.pool += edgePushBonus;
+          if (act && typeof act.dicePool === "number") act.dicePool += edgePushBonus;
+        }
+      }
+      if (Array.isArray(mmvData.computedVehicles)) {
+        for (const v of mmvData.computedVehicles) {
+          if (typeof v.pilotPool === "number") v.pilotPool += edgePushBonus;
+          if (typeof v.gunneryPool === "number") v.gunneryPool += edgePushBonus;
+          if (typeof v.sensorPool === "number") v.sensorPool += edgePushBonus;
+          if (v.activePools && typeof v.activePools === "object") {
+            if (typeof v.activePools.pilotPool === "number") v.activePools.pilotPool += edgePushBonus;
+            if (typeof v.activePools.gunneryPool === "number") v.activePools.gunneryPool += edgePushBonus;
+          }
+        }
       }
     }
 
@@ -2856,8 +3748,8 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     if (qualityMods.notoriety !== 0 && careerData.reputation) {
       careerData.reputation.notoriety = Math.max(0, Number(careerData.reputation.notoriety || 0) + qualityMods.notoriety);
     }
-    if (qualityMods.lifestyleCostPct !== 0 && Array.isArray(armoryData.lifestylesDetails)) {
-      const mult = Math.max(0, 1 + qualityMods.lifestyleCostPct / 100);
+    if (totalLifestyleCostPct !== 0 && Array.isArray(armoryData.lifestylesDetails)) {
+      const mult = Math.max(0, 1 + totalLifestyleCostPct / 100);
       let extraLifestyleNuyen = 0;
       for (const lf of armoryData.lifestylesDetails) {
         const oldMonthly = Number(lf.monthlyCost || 0);
@@ -2884,15 +3776,18 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
     const specAvail = alloc.specialAttributePoints ?? 0;
     const skillAvail = alloc.skillPoints ?? (PRIORITY_TABLE.skills[v2Priorities.skills]?.skillPoints || 0);
     const skillGrpAvail = alloc.skillGroupPoints ?? (PRIORITY_TABLE.skills[v2Priorities.skills]?.skillGroupPoints || 0);
-    const knowledgeAvail = (attrs.LOG.total + attrs.INT.total) * 2;
-    const contactAvail = attrs.CHA.total * (gameplayCaps.contactMultiplier || 3);
+    const hasExtraKnowledgeHr = Array.isArray(activeProfile?.houseRules) && activeProfile.houseRules.some(
+      (hr) => hr && (hr.houseRuleId === "HR-CAMPAIGN-EXTRA-KNOWLEDGE-MULT" || hr.id === "extraKnowledgeMult")
+    );
+    const knowledgeAvail = (attrs.LOG.nat + attrs.INT.nat) * (hasExtraKnowledgeHr ? 3 : 2);
+    const contactAvail = attrs.CHA.nat * (gameplayCaps.contactMultiplier || 3);
     const contactOverflowKarma = Math.max(0, armoryData.contactPointsSpent - contactAvail);
     const baseNuyen = alloc.resourcesNuyen ?? (PRIORITY_TABLE.resources[levelKey]?.[v2Priorities.resources] || 0);
     const startingNuyen = baseNuyen + (karmaToNuyenSpent * 2000) + (isCareer ? careerData.ledgerNetNuyen : 0);
     const nuyenSpentTotal = augNuyenSpent + armoryData.gearNuyenSpent + mmvData.extraNuyenSpent;
     const baseStartingKarma = creationMethod === "life_modules"
       ? 750
-      : (creationMethod === "karma_buy" ? 800 : (gameplayCaps.startingKarma ?? 25));
+      : ((creationMethod === "point_buy" || creationMethod === "karma_buy") ? 800 : (gameplayCaps.startingKarma ?? 25));
     const startingKarma = Number(c.startingKarma ?? baseStartingKarma) + (isCareer ? careerData.totalEarnedKarma : 0);
     const totalKarmaSpent = karmaToNuyenSpent
       + attrKarmaCostTotal
@@ -2939,7 +3834,7 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
           matrixHot: `${hotInitBase} + ${hotInitDice}d6`
         },
         liftCarry: liftCarryObj,
-        movement: { walk: walkM, run: runM, sprintBonus: 2, display: `${walkM}m / ${runM}m (+2m/hit)` },
+        movement: { walk: walkM, run: runM, sprintBonus: sprintBonusM, replacements: domainMods.movementReplace, display: `${walkM}m / ${runM}m (+${sprintBonusM}m/hit)` },
         edge: {
           current: typeof c.edgeCurrent === "number" ? Math.max(0, Math.min(attrs.EDG.total, c.edgeCurrent)) : attrs.EDG.total,
           max: attrs.EDG.total,
@@ -2948,8 +3843,22 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
           blitzActive: Boolean(c.edgeBlitzActive)
         },
         limits: limitsObj,
-        conditionalLimits: [],
+        conditionalLimits: domainMods.limitModifiers,
+        recovery: { ...domainMods.recovery },
+        elementalArmor: { ...domainMods.elementalArmor },
+        resistances: { ...domainMods.resistances },
+        unarmed: {
+          dvBonus: (anchors["ANC.COMBAT.MELEE.UNARMED_DV"]?.status === "ok" && typeof anchors["ANC.COMBAT.MELEE.UNARMED_DV"].value === "number"
+            ? anchors["ANC.COMBAT.MELEE.UNARMED_DV"].value
+            : 0) + domainMods.unarmedDv,
+          isPhysical: domainMods.unarmedDvPhysical || (anchors["ANC.COMBAT.MELEE.UNARMED_DV"]?.status === "ok" && Number(anchors["ANC.COMBAT.MELEE.UNARMED_DV"].value || 0) > 0),
+          apBonus: domainMods.unarmedAp,
+          reachBonus: domainMods.unarmedReach
+        },
         monitors: { maxPhysical: physMax, maxStun: stunMax, overflow: overMax, unresolved: !isAI && (physMax === null || stunMax === null || overMax === null) },
+        essenceStatus,
+        essenceRange,
+        essenceBlockers,
         woundPenalty: woundPen,
         biomonitor: {
           hasAny: hasAnyBio,
@@ -3012,6 +3921,16 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
       lifestylesDetails: armoryData.lifestylesDetails,
       lifestyleDetails: armoryData.lifestylesDetails[0] || null,
       lifeModulesResolved: lifeModData.resolvedModules,
+      lifeModules: {
+        resolvedModules: lifeModData.resolvedModules,
+        nuyenBonus: lifeModData.nuyenBonus,
+        skillGroupBonuses: lifeModData.skillGroupBonuses,
+        grantedQualities: lifeModData.grantedQualities,
+        grantedContacts: lifeModData.grantedContacts,
+        grantedSpecializations: lifeModData.grantedSpecializations,
+        freeNegativeQualities: lifeModData.freeNegativeQualities,
+        freePositiveQualities: lifeModData.freePositiveQualities
+      },
       freeGrantedQualities: freeGrantedQualities,
       magic: mmvData.magicObj,
       matrix: mmvData.matrixObj,
@@ -3024,112 +3943,51 @@ export function createV2CalculatorBridge(engine, catalogs, database) {
         redlinerBoxesPenalty
       },
       reputation: careerData.reputation,
-      legality: {
-        isLegal: budgetCheck.issues.filter((i) => i.severity === "error").length === 0,
-        errors: budgetCheck.issues.filter((i) => i.severity === "error").map((i) => `[${i.code}] ${formatLegalityIssueEn(i)}`),
-        warnings: budgetCheck.issues.filter((i) => i.severity === "warning").map((i) => `[${i.code}] ${formatLegalityIssueEn(i)}`)
-      },
+      legality: (() => {
+        const errors = budgetCheck.issues.filter((i) => i.severity === "error").map((i) => `[${i.code}] ${formatLegalityIssueEn(i)}`);
+        if (missingMetatype) {
+          errors.unshift("[MISSING_CREATION_FACT] Missing required character fact: metatype.");
+        }
+        // Validera disablequality / skilldisable / skillgroupdisable (4D)
+        if (domainMods.disabledQualities.length > 0) {
+          const disabledSet = new Set(domainMods.disabledQualities.map((s) => s.toLowerCase()));
+          for (const q of v2Qualities) {
+            const qn = String(q?.name || "").trim();
+            const qid = String(q?.id || "").trim();
+            if (disabledSet.has(qn.toLowerCase()) || (qid && disabledSet.has(qid.toLowerCase()))) {
+              errors.push(`[DISABLED_QUALITY] Quality "${qn}" is disabled by another augmentation or quality.`);
+            }
+          }
+        }
+        if (domainMods.disabledSkills.length > 0) {
+          const disabledSk = new Set(domainMods.disabledSkills.map((s) => s.toLowerCase()));
+          for (const [skName, skRating] of Object.entries(skillsData.skillRatings || {})) {
+            if (Number(skRating || 0) > 0 && disabledSk.has(skName.toLowerCase())) {
+              errors.push(`[DISABLED_SKILL] Skill "${skName}" is disabled by an active quality or augmentation.`);
+            }
+          }
+        }
+        if (domainMods.disabledSkillGroups.length > 0) {
+          const disabledSg = new Set(domainMods.disabledSkillGroups.map((s) => s.toLowerCase()));
+          const grpObj = c.skillGroups && typeof c.skillGroups === "object" ? c.skillGroups : {};
+          for (const [gName, gVal] of Object.entries(grpObj)) {
+            if (Number(gVal || 0) > 0 && disabledSg.has(gName.toLowerCase())) {
+              errors.push(`[DISABLED_SKILL_GROUP] Skill group "${gName}" is disabled by an active quality.`);
+            }
+          }
+        }
+        return {
+          isLegal: errors.length === 0,
+          errors,
+          warnings: budgetCheck.issues.filter((i) => i.severity === "warning").map((i) => `[${i.code}] ${formatLegalityIssueEn(i)}`)
+        };
+      })(),
       anchors: anchors,
       v2Sheet: v2Sheet,
       v2RunnerState: runnerState,
       v2Engine: engine
     };
     return sheetObj;
-  }
-
-  /**
-   * Översätter svenska motorvalideringsmeddelanden till engelska för det engelskspråkiga UI:t.
-   */
-  function formatLegalityIssueEn(issue) {
-    const code = String(issue?.code || "");
-    const raw = String(issue?.message || "");
-    const d = issue?.details || {};
-
-    switch (code) {
-      case "PRIORITY_METATYPE_DISALLOWED":
-        return `Metatype "${d.metatype ?? ""}" is not allowed at Priority ${d.priority ?? ""}.`.replace('""', "selected");
-      case "PRIORITY_MAGIC_DISALLOWED":
-      case "PRIORITY_MAGIC_TYPE_DISALLOWED": {
-        const m = raw.match(/"([^"]+)"\s+är inte tillåten på Priority\s+([A-E])/i);
-        return `Magic/Resonance type "${d.magicType ?? m?.[1] ?? ""}" is not allowed at Priority ${d.priority ?? m?.[2] ?? ""}.`;
-      }
-      case "PRIORITY_DUPLICATE_LEVEL":
-        return `Priority level "${d.level ?? ""}" is assigned more than once in the Priority system.`;
-      case "PRIORITY_ATTRIBUTE_POINTS_EXCEEDED": {
-        const m = raw.match(/\((\d+)\)\s*överskrider.*?\((\d+)\)/i);
-        return m ? `Spent attribute points (${m[1]}) exceed the Priority budget (${m[2]}).` : "Spent attribute points exceed the Priority budget.";
-      }
-      case "PRIORITY_SKILL_POINTS_EXCEEDED": {
-        const m = raw.match(/\((\d+)\)\s*överskrider.*?\((\d+)\)/i);
-        return m ? `Spent skill points (${m[1]}) exceed the Priority budget (${m[2]}).` : "Spent skill points exceed the Priority budget.";
-      }
-      case "PRIORITY_SKILL_GROUP_POINTS_EXCEEDED": {
-        const m = raw.match(/\((\d+)\)\s*överskrider.*?\((\d+)\)/i);
-        return m ? `Spent skill group points (${m[1]}) exceed the Priority budget (${m[2]}).` : "Spent skill group points exceed the Priority budget.";
-      }
-      case "CHARGEN_MULTIPLE_MAX_ATTRIBUTES":
-        return "At character creation, at most one Physical or Mental attribute may be raised to its natural metatype maximum.";
-      case "UNKNOWN_METATYPE":
-        return `Unknown metatype "${d.metatype ?? ""}".`;
-      case "ESSENCE_DEPLETED":
-        return "Remaining Essence is 0 or lower — character is not playable under standard SR5 rules.";
-      case "ESSENCE_CHECK_UNKNOWN":
-        return "Cannot definitively validate Essence limit because remaining Essence is currently unknown.";
-      case "CHARGEN_AVAILABILITY_EXCEEDED": {
-        const m = raw.match(/"([^"]+)"\s*har Availability\s*(\d+).*?(\d+)/i);
-        return m ? `"${m[1]}" has Availability ${m[2]}, which exceeds the chargen cap of ${m[3]}.` : "Item exceeds the character creation Availability cap.";
-      }
-      case "CHARGEN_SKILL_CAP_EXCEEDED":
-        return "Active skill rating exceeds the character creation cap (6, or 7 with Aptitude).";
-      case "KARMA_BUDGET_EXCEEDED":
-        return "Spent Karma exceeds the available Karma budget.";
-      case "NUYEN_BUDGET_EXCEEDED":
-        return "Spent Nuyen exceeds the available Nuyen budget.";
-      case "POSITIVE_QUALITY_KARMA_EXCEEDED":
-        return "Positive Quality Karma exceeds the 25 Karma chargen limit.";
-      case "NEGATIVE_QUALITY_KARMA_EXCEEDED":
-        return "Negative Quality Karma exceeds the 25 Karma chargen limit.";
-      case "CHARGEN_KARMA_CARRYOVER_EXCEEDED":
-        return "Remaining unspent Karma exceeds the 7 Karma carryover limit into play.";
-      case "CHARGEN_NUYEN_CARRYOVER_EXCEEDED":
-        return "Remaining unspent Nuyen exceeds the 5,000¥ carryover limit into play.";
-      case "SUM_TO_TEN_INVALID":
-        return "Sum-to-Ten priorities must total exactly 10 points.";
-      case "ERR14_MAGICAL_SKILLS_AWAKENED_TYPE": {
-        const titleCase = (v) => String(v || "").replace(/_/g, " ").replace(/\b\w/g, (ch) => ch.toUpperCase());
-        const skillName = titleCase(d.skill ?? "Unknown");
-        const talentName = titleCase(d.awakenedType ?? "mundane");
-        return `${skillName} is a Magic skill and requires Adept, Aspected Magician, Magician, or Mystic Adept (current: ${talentName}; SR5 Errata p. 142).`;
-      }
-      case "ERR14_INVALID_REMOVED_AGILITY_SKILLS":
-        return `Skill "${d.skill ?? "unknown"}" was removed by official errata and is not a valid SR5 skill. (SR5 Errata p. 90)`;
-      case "ERR14_MYSTIC_ADEPT_NO_FREE_PP_ON_MAGIC_INC":
-        return "Mystic Adepts do not receive a free Power Point when raising Magic (Adepts only; Official SR5 Errata p. 279).";
-      case "ERR14_MYSTIC_ADEPT_PP_KARMA_5":
-        return `Mystic Adepts must pay 5 Karma per full Power Point (requires ${d.requiredKarma ?? 0} Karma for ${d.purchasedPp ?? 0} PP, paid ${d.karmaPaid ?? 0}; Official SR5 Errata p. 71).`;
-      case "ERR14_MONOCLE_CAPACITY_1_TO_4":
-        return `Monocle Capacity must be 1-4 per official errata (got ${d.capacity ?? "?"}; Official SR5 Errata p. 444).`;
-      default:
-        return raw
-          .replace(/är inte tillåten på/gi, "is not allowed at")
-          .replace(/kan inte kombineras med/gi, "cannot be combined with")
-          .replace(/kan inte användas samtidigt/gi, "cannot be used simultaneously")
-          .replace(/kan inte bäras tillsammans med annan rustning/gi, "cannot be worn with other armor")
-          .replace(/kan inte väljas vid chargen/gi, "cannot be selected during chargen")
-          .replace(/kan inte/gi, "cannot")
-          .replace(/får inte/gi, "may not")
-          .replace(/Magispecifika färdigheter/gi, "Magic-specific skills")
-          .replace(/kräver /gi, "requires ")
-          .replace(/överskrider/gi, "exceeds")
-          .replace(/Återstående Essence är 0 eller lägre/gi, "Remaining Essence is 0 or lower")
-          .replace(/Okänd metatyp/gi, "Unknown metatype")
-          .replace(/Prioritetsnivå/gi, "Priority level")
-          .replace(/Vid karaktärsskapande/gi, "At character creation")
-          .replace(/vid chargen/gi, "at chargen")
-          .replace(/, fick /gi, ", got ")
-          .replace(/ eller /gi, " or ")
-          .replace(/ s\. /g, " p. ");
-    }
   }
 
   function resolveAction(computedSheet, characterState, actionContext, runOptions = {}) {

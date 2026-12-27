@@ -360,6 +360,7 @@ window.SR5Workspace = (function() {
 
   // Global keyboard shortcuts for Undo/Redo & Escape
   document.addEventListener("keydown", (e) => {
+    if (e.defaultPrevented) return;
     if (e.key === "Escape") {
       closeContextMenu();
       if (drawerOpen) closeDrawer();

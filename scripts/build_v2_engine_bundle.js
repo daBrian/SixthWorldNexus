@@ -125,16 +125,29 @@ function build() {
     sources: rawGraph.sources.sources ?? rawGraph.sources
   };
 
-  const entryFile = path.join(ROOT, "engine", "v2_calculator_bridge.js");
-  const modules = collectModulesTopologically(entryFile);
+  const entryFiles = [
+    path.join(ROOT, "engine", "v2_calculator_bridge.js"),
+    path.join(ROOT, "engine", "core", "event_reducer.js"),
+    path.join(ROOT, "engine", "gm_overwatch", "dice_roller.js"),
+    path.join(ROOT, "engine", "gm_overwatch", "security_projection.js"),
+    path.join(ROOT, "engine", "gm_overwatch", "sr5_calendar.js"),
+    path.join(ROOT, "engine", "migration", "migrate_character.js"),
+    path.join(ROOT, "engine", "import", "chum5_translator.js")
+  ];
+  const visited = new Set();
+  const modules = [];
+  for (const ef of entryFiles) {
+    collectModulesTopologically(ef, visited, modules);
+  }
   const bundledModules = modules.map(transformModuleForInlineBundle).join("\n\n");
 
   const outputCode = [
     "/**",
     " * Sixth World Nexus (v2) - Standalone Deterministic Calculator Bundle",
-    " * Exponerar window.SR5Calculator.compute() direkt till V1:s AppStore.",
+    " * Exponerar window.SR5Calculator.compute() samt window.SR5V2 (reducer, tärningsmotor, GM-projektion, kalender, migrering & .chum5).",
     " */",
     "(function() {",
+    "  const structuredClone = typeof globalThis.structuredClone === \"function\" ? globalThis.structuredClone : (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));",
     "  const __swn_modules = Object.create(null);",
     bundledModules,
     "  const { createEngine } = __swn_modules[\"engine/core/anchor_resolver.js\"];",
@@ -144,7 +157,16 @@ function build() {
     "  const defaultProfile = " + JSON.stringify(multProfile).replace(/</g, "\\u003c") + ";",
     "",
     "  let activeEngine = createEngine(defaultProfile, catalogs);",
-    "  let bridge = createV2CalculatorBridge(activeEngine, catalogs, window.SR5_MASTER_DB || window.SR5_DATABASE || null);",
+    "  let bridge = createV2CalculatorBridge(activeEngine, catalogs, window.SR5_MASTER_DB || window.SR5_DATABASE || null, defaultProfile);",
+    "",
+    "  window.SR5V2 = {",
+    "    eventReducer: __swn_modules[\"engine/core/event_reducer.js\"],",
+    "    diceRoller: __swn_modules[\"engine/gm_overwatch/dice_roller.js\"],",
+    "    securityProjection: __swn_modules[\"engine/gm_overwatch/security_projection.js\"],",
+    "    calendar: __swn_modules[\"engine/gm_overwatch/sr5_calendar.js\"],",
+    "    migrateCharacter: __swn_modules[\"engine/migration/migrate_character.js\"].migrateCharacter,",
+    "    chum5Translator: __swn_modules[\"engine/import/chum5_translator.js\"]",
+    "  };",
     "",
     "  window.SR5Calculator = {",
     "    compute(character, registry) {",
@@ -155,7 +177,7 @@ function build() {
     "    },",
     "    rebuildWithProfile(newProfile) {",
     "      activeEngine = createEngine(newProfile, catalogs);",
-    "      bridge = createV2CalculatorBridge(activeEngine, catalogs, window.SR5_MASTER_DB || window.SR5_DATABASE || null);",
+    "      bridge = createV2CalculatorBridge(activeEngine, catalogs, window.SR5_MASTER_DB || window.SR5_DATABASE || null, newProfile);",
     "    },",
     "    getDefaultProfile() {",
     "      return JSON.parse(JSON.stringify(defaultProfile));",

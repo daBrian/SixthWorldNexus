@@ -32,7 +32,16 @@ window.SR5BoundEntitiesView = (function() {
     const cr = reg.getByName("critters", "metatypes", name);
     if (!cr || !cr.powers?.power) return [];
     const arr = typeof reg.ensureArray === "function" ? reg.ensureArray(cr.powers.power) : [].concat(cr.powers.power);
-    return arr.map(p => (typeof p === "object" ? String(p._val || p.name || "") : String(p || ""))).filter(Boolean).slice(0, 6);
+    return arr.map(p => {
+      const rawName = typeof p === "object" ? String(p._val || p.name || "") : String(p || "");
+      if (!rawName) return "";
+      const cp = reg.getByName("critterpowers", "powers", rawName);
+      if (cp && (cp.type || cp.action)) {
+        const meta = [cp.type, cp.action].filter(Boolean).join("/");
+        return meta ? `${rawName} (${meta})` : rawName;
+      }
+      return rawName;
+    }).filter(Boolean).slice(0, 6);
   }
 
   function togglePanel() {
@@ -167,21 +176,21 @@ window.SR5BoundEntitiesView = (function() {
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                           <button type="button" onclick="SR5BoundEntitiesView.toggleFlag('spirits', ${idx}, 'bound')" class="md-chip py-0 px-2 text-[11px] ${sp.bound ? 'selected' : ''}" style="height:22px;">${sp.bound ? 'Bound' : 'Unbound'}</button>
-                          <button type="button" onclick="SR5BoundEntitiesView.removeEntity('spirits', ${idx})" class="md-icon-btn w-6 h-6 text-xs">&times;</button>
+                          <button aria-label="Remove" type="button" onclick="SR5BoundEntitiesView.removeEntity('spirits', ${idx})" class="md-icon-btn w-6 h-6 text-xs">&times;</button>
                         </div>
                       </div>
                       <div class="flex flex-wrap items-center justify-between gap-2">
                         <div class="flex items-center gap-1">
                           <span>Services:</span>
-                          <button type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'services', -1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                          <button aria-label="Decrease" type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'services', -1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                           <span class="w-6 text-center font-bold">${Number(sp.services || 0)}</span>
-                          <button type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'services', 1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                          <button aria-label="Increase" type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'services', 1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                         </div>
                         <div class="flex items-center gap-1" data-tip="Spirit Edge pool (Floor(Force/2) = ${maxEdge}).">
                           <span>Edge:</span>
-                          <button type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'edgeUsed', 1, 0, ${maxEdge})" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                          <button aria-label="Decrease" type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'edgeUsed', 1, 0, ${maxEdge})" class="md-icon-btn w-6 h-6 text-xs">-</button>
                           <span class="w-8 text-center font-bold">${edgeLeft}/${maxEdge}</span>
-                          <button type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'edgeUsed', -1, 0, ${maxEdge})" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                          <button aria-label="Increase" type="button" onclick="SR5BoundEntitiesView.modCounter('spirits', ${idx}, 'edgeUsed', -1, 0, ${maxEdge})" class="md-icon-btn w-6 h-6 text-xs">+</button>
                         </div>
                       </div>
                       ${pwrs.length ? `<div class="md-body-sm">Powers: ${esc(pwrs.join(", "))}</div>` : ''}
@@ -205,14 +214,14 @@ window.SR5BoundEntitiesView = (function() {
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                           <button type="button" onclick="SR5BoundEntitiesView.toggleFlag('sprites', ${idx}, 'registered')" class="md-chip py-0 px-2 text-[11px] ${sr.registered ? 'selected' : ''}" style="height:22px;">${sr.registered ? 'Registered' : 'Compiled'}</button>
-                          <button type="button" onclick="SR5BoundEntitiesView.removeEntity('sprites', ${idx})" class="md-icon-btn w-6 h-6 text-xs">&times;</button>
+                          <button aria-label="Remove" type="button" onclick="SR5BoundEntitiesView.removeEntity('sprites', ${idx})" class="md-icon-btn w-6 h-6 text-xs">&times;</button>
                         </div>
                       </div>
                       <div class="flex items-center gap-1">
                         <span>Tasks:</span>
-                        <button type="button" onclick="SR5BoundEntitiesView.modCounter('sprites', ${idx}, 'tasks', -1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                        <button aria-label="Decrease" type="button" onclick="SR5BoundEntitiesView.modCounter('sprites', ${idx}, 'tasks', -1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                         <span class="w-6 text-center font-bold">${Number(sr.tasks || 0)}</span>
-                        <button type="button" onclick="SR5BoundEntitiesView.modCounter('sprites', ${idx}, 'tasks', 1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                        <button aria-label="Increase" type="button" onclick="SR5BoundEntitiesView.modCounter('sprites', ${idx}, 'tasks', 1, 0, 20)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                       </div>
                     </div>
                   `;

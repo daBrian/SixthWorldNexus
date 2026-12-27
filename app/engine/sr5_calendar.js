@@ -6,8 +6,8 @@
  */
 window.SR5Calendar = (function() {
   const STORAGE_KEY = "swn_calendar_v1";
-  const MIN_MS = Date.UTC(2075, 0, 1, 0, 0, 0);
-  const MAX_MS = Date.UTC(2080, 11, 31, 23, 0, 0);
+  const MIN_MS = Date.UTC(2040, 0, 1, 0, 0, 0);
+  const MAX_MS = Date.UTC(2090, 11, 31, 23, 0, 0);
   const DEFAULT_MS = Date.UTC(2075, 2, 10, 8, 0, 0); // Mon 2075-03-10 08:00
 
   const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -29,6 +29,7 @@ window.SR5Calendar = (function() {
 
   let curMs = DEFAULT_MS;
   let lastPaidMonthKey = "2075-03";
+  let customEvents = [];
   const listeners = [];
 
   function clampMs(ms) {
@@ -54,17 +55,21 @@ window.SR5Calendar = (function() {
         if (typeof parsed.lastPaidMonthKey === "string" && /^\d{4}-\d{2}$/.test(parsed.lastPaidMonthKey)) {
           lastPaidMonthKey = parsed.lastPaidMonthKey;
         }
+        if (Array.isArray(parsed.customEvents)) {
+          customEvents = parsed.customEvents.filter(e => e && typeof e.isoDate === "string" && typeof e.title === "string");
+        }
       }
     } catch (_) {
       curMs = DEFAULT_MS;
       lastPaidMonthKey = "2075-03";
+      customEvents = [];
     }
   }
 
   function save() {
     try {
       if (typeof localStorage === "undefined" || !localStorage) return;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ms: curMs, lastPaidMonthKey }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ms: curMs, lastPaidMonthKey, customEvents }));
     } catch (_) {}
   }
 
@@ -77,6 +82,10 @@ window.SR5Calendar = (function() {
   }
 
   function getMoonPhase(ms) {
+    const v2Cal = window.SR5V2?.calendar;
+    if (v2Cal && typeof v2Cal.getMoonPhase === "function") {
+      return v2Cal.getMoonPhase(ms);
+    }
     // Synodic month = 29.530588853 days; reference New Moon: 2075-01-17 00:00 UTC
     const refMs = Date.UTC(2075, 0, 17, 0, 0, 0);
     const synodicDays = 29.530588853;
@@ -87,6 +96,10 @@ window.SR5Calendar = (function() {
   }
 
   function getSeason(month) {
+    const v2Cal = window.SR5V2?.calendar;
+    if (v2Cal && typeof v2Cal.getSeason === "function") {
+      return v2Cal.getSeason(month);
+    }
     if (month === 12 || month <= 2) return "Winter";
     if (month <= 5) return "Spring";
     if (month <= 8) return "Summer";
@@ -94,6 +107,10 @@ window.SR5Calendar = (function() {
   }
 
   function getState() {
+    const v2Cal = window.SR5V2?.calendar;
+    if (v2Cal && typeof v2Cal.formatCalendarState === "function") {
+      return { ...v2Cal.formatCalendarState(curMs, lastPaidMonthKey) };
+    }
     const d = new Date(curMs);
     const year = d.getUTCFullYear();
     const month = d.getUTCMonth() + 1;
@@ -175,22 +192,76 @@ window.SR5Calendar = (function() {
   }
 
   function getMonthGrid(year, month) {
-    const y = Math.max(2075, Math.min(2080, parseInt(year, 10) || 2075));
+    const y = Math.max(2040, Math.min(2090, parseInt(year, 10) || 2075));
     const m = Math.max(1, Math.min(12, parseInt(month, 10) || 1));
     const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const cells = [];
     for (let day = 1; day <= daysInMonth; day++) {
       const dt = new Date(Date.UTC(y, m - 1, day, 12, 0, 0));
       const mmdd = `${pad2(m)}-${pad2(day)}`;
+      const iso = `${y}-${pad2(m)}-${pad2(day)}`;
       cells.push({
         day,
-        isoDate: `${y}-${pad2(m)}-${pad2(day)}`,
+        isoDate: iso,
         weekdayIdx: dt.getUTCDay(),
         weekday: WEEKDAYS[dt.getUTCDay()],
-        event: ANNUAL_EVENTS[mmdd] || ""
+        event: ANNUAL_EVENTS[mmdd] || "",
+        customEvents: customEvents.filter(e => e.isoDate === iso)
       });
     }
     return cells;
+  }
+
+  function buildMonthGrid(year, month) {
+    const curIso = getState().isoDate;
+    const v2Cal = window.SR5V2?.calendar;
+    let grid;
+    if (v2Cal && typeof v2Cal.buildMonthGrid === "function") {
+      grid = v2Cal.buildMonthGrid(year, month, curIso);
+    } else {
+      const y = Math.max(2040, Math.min(2090, parseInt(year, 10) || 2075));
+      const m = Math.max(1, Math.min(12, parseInt(month, 10) || 1));
+      const firstDow = new Date(Date.UTC(y, m - 1, 1, 12, 0, 0)).getUTCDay();
+      const leadingBlanks = (firstDow + 6) % 7;
+      const days = getMonthGrid(y, m).map(c => ({
+        day: c.day,
+        isoDate: c.isoDate,
+        isToday: c.isoDate === curIso,
+        isRentDay: c.day === 1,
+        moonPhase: getMoonPhase(Date.UTC(y, m - 1, c.day, 12, 0, 0)),
+        isFullMoon: false,
+        isNewMoon: false,
+        sixthWorldEvent: c.event
+      }));
+      grid = { year: y, month: m, monthName: MONTHS[m - 1], leadingBlanks, days };
+    }
+    return {
+      ...grid,
+      days: grid.days.map(d => ({
+        ...d,
+        customEvents: customEvents.filter(e => e.isoDate === d.isoDate)
+      }))
+    };
+  }
+
+  function addCustomEvent(isoDate, title) {
+    const cleanDate = String(isoDate || "").trim();
+    const cleanTitle = String(title || "").trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(cleanDate) || !cleanTitle) return false;
+    customEvents.push({ id: "ce_" + Date.now() + "_" + Math.floor(Math.random() * 1000), isoDate: cleanDate, title: cleanTitle });
+    notify();
+    return true;
+  }
+
+  function removeCustomEvent(id) {
+    const prev = customEvents.length;
+    customEvents = customEvents.filter(e => e.id !== id);
+    if (customEvents.length !== prev) notify();
+  }
+
+  function getCustomEvents(isoDate) {
+    if (!isoDate) return customEvents.slice();
+    return customEvents.filter(e => e.isoDate === isoDate);
   }
 
   function subscribe(fn) {
@@ -206,6 +277,10 @@ window.SR5Calendar = (function() {
   return {
     getState,
     getCurrentDate,
+    buildMonthGrid,
+    addCustomEvent,
+    removeCustomEvent,
+    getCustomEvents,
     advanceHours,
     advanceMonths,
     setDate,

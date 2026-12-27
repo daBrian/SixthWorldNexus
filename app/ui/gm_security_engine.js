@@ -77,6 +77,9 @@ window.SR5GMSecurityEngine = (function() {
 
   function rerender() {
     save();
+    if (window.SR5TableSync && window.SR5TableSync.getStatus?.().role === "gm") {
+      window.SR5TableSync.broadcastGmSnapshot();
+    }
     if (window.AppStore && typeof window.AppStore.update === "function") {
       window.AppStore.update(() => {});
     }
@@ -182,6 +185,15 @@ window.SR5GMSecurityEngine = (function() {
       secState.htrArrived = false;
     }
     addLog(secState.htrDispatched ? `HTR Dispatched (${formatCountdown(secState.htrTurnsLeft)})` : "HTR Dispatch stood down");
+    rerender();
+  }
+
+  function resetHtr() {
+    const z = ZONES[secState.zone] || ZONES.AA;
+    secState.htrDispatched = false;
+    secState.htrArrived = false;
+    secState.htrTurnsLeft = z.htrMins > 0 ? z.htrMins * 20 : 0;
+    addLog(`HTR Countdown reset to standby (${z.htrMins > 0 ? formatCountdown(secState.htrTurnsLeft) : "Zone Z"}).`);
     rerender();
   }
 
@@ -336,7 +348,7 @@ window.SR5GMSecurityEngine = (function() {
                 ${Object.entries(ZONES).map(([code, info]) => `<option value="${code}" ${secState.zone === code ? 'selected' : ''}>${esc(info.label)}</option>`).join("")}
               </select>
             </div>
-            <div class="md-card-inner p-2.5 flex items-center justify-around text-center mono">
+            <div class="md-card-inner p-2.5 grid grid-cols-2 sm:grid-cols-4 gap-3 text-center mono">
               <div><div class="md-overline text-[10px]">Guard PR</div><b class="text-sm">${z.guardPR}</b></div>
               <div><div class="md-overline text-[10px]">Host</div><b class="text-sm" style="color: var(--md-primary);">R${secState.hostRating}</b></div>
               <div><div class="md-overline text-[10px]">Ward</div><b class="text-sm" style="color: var(--md-tertiary);">F${secState.wardForce}</b></div>
@@ -376,9 +388,12 @@ window.SR5GMSecurityEngine = (function() {
                   </div>
                   <h3 class="md-title">HTR Arrival Countdown</h3>
                 </div>
-                <button type="button" onclick="SR5GMSecurityEngine.toggleHtrDispatch()" ${secState.zone === 'Z' ? 'disabled' : ''} class="${secState.htrDispatched ? 'md-btn-error' : 'md-btn-tonal'} py-1 px-3 text-xs disabled:opacity-40">
-                  ${secState.zone === 'Z' ? 'No HTR (Zone Z)' : (secState.htrDispatched ? 'Stand Down' : 'Dispatch HTR')}
-                </button>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="SR5GMSecurityEngine.resetHtr()" class="md-btn-outlined py-1 px-2.5 text-xs" title="Reset HTR dispatch and restore base zone ETA">Reset</button>
+                  <button type="button" onclick="SR5GMSecurityEngine.toggleHtrDispatch()" ${secState.zone === 'Z' ? 'disabled' : ''} class="${secState.htrDispatched ? 'md-btn-error' : 'md-btn-tonal'} py-1 px-3 text-xs disabled:opacity-40">
+                    ${secState.zone === 'Z' ? 'No HTR (Zone Z)' : (secState.htrDispatched ? 'Stand Down' : 'Dispatch HTR')}
+                  </button>
+                </div>
               </div>
 
               <div class="${secState.htrArrived ? 'md-badge-error' : 'md-card-inner'} p-4 text-center mono space-y-1">
@@ -477,10 +492,12 @@ window.SR5GMSecurityEngine = (function() {
 
   return {
     ZONES,
+    getState: () => secState,
     setFacilityName,
     setZone,
     setStage,
     escalate,
+    resetHtr,
     toggleCountermeasure,
     setCountermeasureState,
     toggleHtrDispatch,

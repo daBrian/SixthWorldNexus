@@ -881,6 +881,22 @@ function resolveNumericAnchor({
 
   // Steg 7 (kortslutande koll): om en entydig hard_override gäller kan den åsidosätta hela beräkningen
   if (byOp.hard_override.length > 0) {
+    const roundingObj = anchor.rounding ?? { mode: "none", step: 1 };
+    const roundVal = (ratVal) =>
+      roundingObj && roundingObj.mode !== "none"
+        ? applyRoundingRational(ratVal, roundingObj, scale)
+        : numericToBoundary(ratVal);
+    const roundRange = (iv) => {
+      if (!iv || isUnbounded(iv)) return null;
+      if (roundingObj && roundingObj.mode !== "none") {
+        return makeInterval(
+          applyRoundingRational(iv.min, roundingObj, scale),
+          applyRoundingRational(iv.max, roundingObj, scale)
+        );
+      }
+      return rangeToBoundary(iv);
+    };
+
     const houseOverrides = byOp.hard_override.filter((o) => o.rule._sourceType === "house_rule");
     const winners =
       houseOverrides.length > 0 &&
@@ -899,12 +915,14 @@ function resolveNumericAnchor({
           blockers: evalRes.blockers
         });
       }
+      const roundedRange = evalRes.status === "unresolved" ? roundRange(evalRes.provisionalRange) : null;
+      const collapsedOk = evalRes.status === "unresolved" && roundedRange && isCollapsed(roundedRange);
       return finalizeNumericEnvelope(buildEnvelope({
         anchorId: anchor.anchorId,
-        status: evalRes.status,
-        value: evalRes.status === "ok" ? numericToBoundary(evalRes.value) : null,
+        status: collapsedOk ? "ok" : evalRes.status,
+        value: evalRes.status === "ok" ? roundVal(evalRes.value) : (collapsedOk ? roundedRange.min : null),
         precisionScale: scale,
-        provisionalRange: rangeToBoundary(evalRes.provisionalRange),
+        provisionalRange: collapsedOk ? null : roundedRange,
         overrideTag: winner.rule._overrideTag ?? null,
         trace: [
           {
@@ -913,7 +931,7 @@ function resolveNumericAnchor({
             value: toTraceValue(evalRes)
           }
         ],
-        blockers: evalRes.blockers
+        blockers: collapsedOk ? [] : evalRes.blockers
       }));
     }
 
@@ -930,11 +948,11 @@ function resolveNumericAnchor({
       });
     }
     const mergedOverrideTag = winners.reduce((acc, w) => mergeOverrideTag(acc, w.rule._overrideTag), null);
-    if (vals.every((v) => v.status === "ok" && ratCmp(v.value, vals[0].value) === 0)) {
+    if (vals.every((v) => v.status === "ok" && roundVal(v.value) === roundVal(vals[0].value))) {
       return finalizeNumericEnvelope(buildEnvelope({
         anchorId: anchor.anchorId,
         status: "ok",
-        value: numericToBoundary(vals[0].value),
+        value: roundVal(vals[0].value),
         precisionScale: scale,
         overrideTag: mergedOverrideTag,
         trace: winners.map((w, i) => ({
@@ -949,7 +967,7 @@ function resolveNumericAnchor({
       anchorId: anchor.anchorId,
       status: "unresolved",
       precisionScale: scale,
-      provisionalRange: rangeToBoundary(ivUnion(candidateIvs)),
+      provisionalRange: roundRange(ivUnion(candidateIvs)),
       overrideTag: mergedOverrideTag,
       blockers: [
         ...vals.flatMap((v) => (v.status === "unresolved" ? v.blockers : [])),
@@ -1369,6 +1387,38 @@ function resolveNonNumericAnchor({
     });
   }
 
+  // Hjälpare för icke-numeriska effekter med statiskt value eller deklarativ valueExpr (fail-closed)
+  const evaluateNonNumericEffect = (effect, facts) => {
+    if (effect.valueExpr === undefined) {
+      return { status: "ok", value: effect.value, blockers: [] };
+    }
+    const refs = extractAstReferences(effect.valueExpr);
+    const unknownBlockers = refs.facts
+      .filter((factKey) => isMissing(resolveFactPath(facts, factKey)))
+      .map((factKey) => ({ kind: "missing_fact", factKey, prompt: null }));
+    let hasUnknown = unknownBlockers.length > 0;
+    let hasUnresolved = false;
+    const unresolvedBlockers = [];
+    for (const refId of refs.anchors) {
+      const env = resolvedAnchors[refId];
+      if (env?.status === "unknown") {
+        hasUnknown = true;
+        unknownBlockers.push(...(env.blockers ?? []));
+      }
+      if (env?.status === "unresolved") {
+        hasUnresolved = true;
+        unresolvedBlockers.push(...(env.blockers ?? []));
+      }
+    }
+    if (hasUnknown) return { status: "unknown", value: null, blockers: unknownBlockers };
+    if (hasUnresolved) return { status: "unresolved", value: null, blockers: unresolvedBlockers };
+    return {
+      status: "ok",
+      value: evaluateAst(effect.valueExpr, { facts, anchors: resolvedAnchors }),
+      blockers: []
+    };
+  };
+
   // Steg 7: hard_override. Flera overrides avgörs som för numeriska ankarpunkter:
   // husregel med house_rule_wins vinner, samstämmiga värden ger ok, annars unresolved.
   const overrides = matched.filter((m) => m.rule.effect.operation === "hard_override");
@@ -1379,7 +1429,28 @@ function resolveNonNumericAnchor({
       houseOverrides.some((h) => h.rule.effect.resolutionPolicy === "house_rule_wins")
         ? houseOverrides
         : overrides;
-    const distinctOverrideValues = [...new Set(winners.map((w) => w.rule.effect.value))];
+    const evals = winners.map((w) => ({
+      item: w,
+      res: evaluateNonNumericEffect(w.rule.effect, w.facts)
+    }));
+    if (evals.some((e) => e.res.status === "unknown")) {
+      return buildEnvelope({
+        anchorId: anchor.anchorId,
+        status: "unknown",
+        precisionScale: 1,
+        blockers: evals.filter((e) => e.res.status === "unknown").flatMap((e) => e.res.blockers)
+      });
+    }
+    if (evals.some((e) => e.res.status === "unresolved")) {
+      return buildEnvelope({
+        anchorId: anchor.anchorId,
+        status: "unresolved",
+        value: null,
+        trace,
+        blockers: evals.filter((e) => e.res.status === "unresolved").flatMap((e) => e.res.blockers)
+      });
+    }
+    const distinctOverrideValues = [...new Set(evals.map((e) => e.res.value))];
 
     if (distinctOverrideValues.length === 1) {
       return buildEnvelope({
@@ -1389,7 +1460,7 @@ function resolveNonNumericAnchor({
         overrideTag: winners.reduce((acc, w) => mergeOverrideTag(acc, w.rule._overrideTag), null),
         trace: [
           ...trace,
-          ...winners.map((w) => ({ step: "hard_override", ruleId: w.rule.ruleId, value: w.rule.effect.value }))
+          ...evals.map((e) => ({ step: "hard_override", ruleId: e.item.rule.ruleId, value: e.res.value }))
         ]
       });
     }
@@ -1482,7 +1553,29 @@ function resolveNonNumericAnchor({
     return buildEnvelope({ anchorId: anchor.anchorId, status: "ok", value: baseVal, trace });
   }
 
-  const distinctValues = [...new Set(policySetters.map((p) => p.rule.effect.value))];
+  const policyEvals = policySetters.map((p) => ({
+    item: p,
+    res: evaluateNonNumericEffect(p.rule.effect, p.facts)
+  }));
+  if (policyEvals.some((e) => e.res.status === "unknown")) {
+    return buildEnvelope({
+      anchorId: anchor.anchorId,
+      status: "unknown",
+      precisionScale: 1,
+      blockers: policyEvals.filter((e) => e.res.status === "unknown").flatMap((e) => e.res.blockers)
+    });
+  }
+  if (policyEvals.some((e) => e.res.status === "unresolved")) {
+    return buildEnvelope({
+      anchorId: anchor.anchorId,
+      status: "unresolved",
+      value: null,
+      trace,
+      blockers: policyEvals.filter((e) => e.res.status === "unresolved").flatMap((e) => e.res.blockers)
+    });
+  }
+
+  const distinctValues = [...new Set(policyEvals.map((e) => e.res.value))];
   if (distinctValues.length === 1) {
     overrideTag = policySetters.reduce((acc, p) => mergeOverrideTag(acc, p.rule._overrideTag), null);
     return buildEnvelope({
@@ -1492,10 +1585,10 @@ function resolveNonNumericAnchor({
       overrideTag,
       trace: [
         ...trace,
-        ...policySetters.map((p) => ({
+        ...policyEvals.map((e) => ({
           step: "set_policy",
-          ruleId: p.rule.ruleId,
-          value: p.rule.effect.value
+          ruleId: e.item.rule.ruleId,
+          value: e.res.value
         }))
       ]
     });
@@ -1664,11 +1757,17 @@ function executeAnchors({
         boundInstancesByRuleId
       });
 
+      const gmModTarget =
+        typeof actionContext?.gmModifier === "object" && actionContext.gmModifier !== null
+          ? actionContext.gmModifier.targetAnchorId
+          : actionContext?.targetAnchorId;
       const gmMod =
         evaluationMode === "action_context" &&
-        actionContext?.gmModifier &&
-        (actionContext.gmModifier.targetAnchorId === undefined ||
-          actionContext.gmModifier.targetAnchorId === anchor.anchorId)
+        actionContext?.gmModifier !== undefined &&
+        actionContext?.gmModifier !== null &&
+        (gmModTarget !== undefined
+          ? gmModTarget === anchor.anchorId
+          : entries.length === 1)
           ? typeof actionContext.gmModifier === "number"
             ? actionContext.gmModifier
             : actionContext.gmModifier.value

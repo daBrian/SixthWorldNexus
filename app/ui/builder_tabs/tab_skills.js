@@ -182,7 +182,21 @@ window.SR5BuilderTabs.skills = function renderSkillsTab(state, sheet) {
                       <div class="flex items-center gap-1">
                         <button onclick="${useKarma ? `SR5OmniBuilder.modSkillKarma('${safeSk}', -1)` : `SR5OmniBuilder.modSkill('${safeSk}', -1)`}" ${(!state.careerMode && grpRank > 0 && (useKarma ? kRanks <= 0 : indiv <= 0)) || (useKarma ? kRanks <= 0 : indiv <= 0) ? 'disabled' : ''} class="md-icon-btn w-6 h-6 text-xs disabled:opacity-30" title="${useKarma ? 'Refund Karma rank' : 'Decrease Skill Point'}">-</button>
                         <span class="w-6 text-center font-bold" style="color: ${total > 0 ? 'var(--md-primary)' : 'var(--md-on-surface-variant)'};">${total}</span>
-                        <button onclick="${useKarma ? `SR5OmniBuilder.modSkillKarma('${safeSk}', 1)` : `SR5OmniBuilder.modSkill('${safeSk}', 1)`}" ${(!state.careerMode && (grpRank > 0 || atChargenCap)) ? `disabled title="${grpRank > 0 ? 'Cannot break Skill Group in Chargen' : `Chargen cap ${chargenCap}`}"` : `title="${useKarma ? 'Raise with Karma' : 'Increase Skill Point'}"`} class="md-icon-btn w-6 h-6 text-xs disabled:opacity-30">+</button>
+                        ${(() => {
+                          const catLow = String(sk.category || "").toLowerCase();
+                          const needsMag = catLow === "magical" && Number(sheet.attrs?.MAG?.total || 0) <= 0;
+                          const needsRes = catLow === "resonance" && Number(sheet.attrs?.RES?.total || 0) <= 0;
+                          const lockedByTalent = needsMag || needsRes;
+                          const incDisabled = lockedByTalent || (!state.careerMode && (grpRank > 0 || atChargenCap));
+                          const incTitle = needsMag
+                            ? "Requires Magic > 0"
+                            : (needsRes
+                              ? "Requires Resonance > 0"
+                              : (!state.careerMode && grpRank > 0
+                                ? "Cannot break Skill Group in Chargen"
+                                : (!state.careerMode && atChargenCap ? `Chargen cap ${chargenCap}` : (useKarma ? "Raise with Karma" : "Increase Skill Point"))));
+                          return `<button onclick="${useKarma ? `SR5OmniBuilder.modSkillKarma('${safeSk}', 1)` : `SR5OmniBuilder.modSkill('${safeSk}', 1)`}" ${incDisabled ? 'disabled' : ''} title="${incTitle}" class="md-icon-btn w-6 h-6 text-xs disabled:opacity-30">+</button>`;
+                        })()}
                         <span class="w-10 text-right text-xs font-bold" style="color: ${total > 0 ? 'var(--md-primary)' : 'var(--md-on-surface-variant)'};">${pool}d6</span>
                       </div>
                       ${((!state.careerMode && grpRank > 0) || freeTal > 0 || kRanks > 0) ? `

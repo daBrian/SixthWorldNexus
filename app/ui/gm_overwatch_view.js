@@ -9,42 +9,45 @@ window.SR5GMOverwatch = (function() {
   const ACTIVE_GM_KEY = "chummernext_gm_active_v1";
   const ENCOUNTERS_KEY = "chummernext_gm_encounters_v1";
 
-  const DEFAULT_COMBATANTS = [
-    { id: 101, name: "Razor (Street Sam)", type: "PC", initScore: 23, startInit: 23, baseInit: "13+3d6", pool: 16, armor: 14, physDmg: 0, maxPhys: 12, stunDmg: 0, maxStun: 10, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [] },
-    { id: 102, name: "ZeroCool (Decker VR)", type: "PC", plane: "matrix", initScore: 26, startInit: 26, baseInit: "13+4d6", pool: 15, armor: 9, physDmg: 0, maxPhys: 10, stunDmg: 0, maxStun: 10, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [] },
-    { id: 103, name: "Knight Errant HTR Lead (PR 5)", type: "NPC", initScore: 19, startInit: 19, baseInit: "11+2d6", pool: 14, armor: 15, physDmg: 3, maxPhys: 11, stunDmg: 0, maxStun: 10, acted: false, fullDef: false, expanded: false, notes: "Carries Ares Alpha + Smoke Grenades", stats: null, powers: [] }
-  ];
+  const DEFAULT_COMBATANTS = [];
 
   const GM_VIEWS = {
     gm: {
       title: "GM Mode",
       kicker: "ACTIVE TABLETOP COMMAND",
       tabs: [
-        { id: "tracker",  label: "Combat Tracker" },
-        { id: "security", label: "Security & HTR" },
-        { id: "chase",    label: "Chase & Vehicles" },
-        { id: "npcs",     label: "NPC Library" }
+        { id: "tracker",       label: "Combat Tracker" },
+        { id: "secret_matrix", label: "Secret Roll Matrix" },
+        { id: "security",      label: "Security & HTR" },
+        { id: "chase",         label: "Chase & Vehicles" },
+        { id: "npcs",          label: "NPC Library" }
       ]
     },
     run_planner: {
       title: "Run Planner",
       kicker: "MISSION PREP & BLUEPRINTS",
       tabs: [
-        { id: "missions",  label: "Mission Files" },
-        { id: "locations", label: "Locations" },
-        { id: "hosts",     label: "Matrix Hosts" },
-        { id: "run_gen",   label: "Run Generator" }
+        { id: "missions",       label: "Mission Files" },
+        { id: "site_map",       label: "Site Map" },
+        { id: "security_audit", label: "Security & B&E" },
+        { id: "evidence",       label: "Evidence Board" },
+        { id: "locations",      label: "Locations" },
+        { id: "hosts",          label: "Matrix Hosts" },
+        { id: "run_gen",        label: "Run Generator" },
+        { id: "audit",          label: "Team Power Audit" },
+        { id: "debrief",        label: "Post-Run Debrief" }
       ]
     },
     group_overview: {
       title: "Group Overview",
       kicker: "TEAM & CAMPAIGN LOGISTICS",
       tabs: [
-        { id: "audit",    label: "Team Power Audit" },
-        { id: "ledger",   label: "Group Fund & Ledger" },
-        { id: "downtime", label: "Downtime & Extended Tests" },
-        { id: "network",  label: "Contact Network" },
-        { id: "journal",  label: "Session Journal" }
+        { id: "downtime",        label: "Downtime & Extended Tests" },
+        { id: "ledger",          label: "Group Fund & Ledger" },
+        { id: "safehouse",       label: "Safehouses & Heat" },
+        { id: "network",         label: "Contact Network" },
+        { id: "player_evidence", label: "Evidence Board" },
+        { id: "journal",         label: "Session Journal" }
       ]
     },
     world_overview: {
@@ -52,6 +55,8 @@ window.SR5GMOverwatch = (function() {
       kicker: "SIXTH WORLD INTEL & RULES",
       tabs: [
         { id: "dossiers",  label: "Faction & NPC Dossiers" },
+        { id: "wiki",      label: "Shadow Wiki" },
+        { id: "chronicle", label: "Chronicle & Memorial" },
         { id: "rules",     label: "Campaign & House Rules" },
         { id: "world_ref", label: "Zones & World Ref" }
       ]
@@ -68,7 +73,7 @@ window.SR5GMOverwatch = (function() {
   function renderScopedSubNav(viewId, activeTab) {
     const cfg = GM_VIEWS[viewId] || GM_VIEWS.gm;
     return `
-      <div class="md-card p-3 mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="md-card p-2.5 mb-4 flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="text-sm font-bold truncate">${cfg.title}</span>
         </div>
@@ -80,6 +85,10 @@ window.SR5GMOverwatch = (function() {
               ${activeTab === t.id ? '<span>&#10003;</span>' : ''}<span>${t.label}</span>
             </button>
           `).join("")}
+          ${viewId === "gm" ? `
+            <button type="button" onclick="SR5TableSync.openModal()" class="md-btn-outlined py-1 px-2.5 text-xs">Table Sync</button>
+            <button type="button" onclick="SR5TableSync.openTableModeWindow()" class="md-btn-tonal py-1 px-2.5 text-xs">Player TV HUD</button>
+          ` : ""}
         </div>
       </div>
     `;
@@ -131,7 +140,7 @@ window.SR5GMOverwatch = (function() {
 
         <div class="swn-grid-2">
           <div class="md-card p-5 space-y-2.5 text-xs">
-            <span class="md-overline">SIN &amp; Legality Quick-Ref (SR5 p. 363)</span>
+            <span class="md-overline">SIN &amp; Legality Quick-Ref</span>
             <div class="md-card-inner p-3 space-y-1">
               <div><b>Fake SIN Verification:</b> Scanner Rating &times; 2 vs Fake SIN Rating (Threshold = Scanner Hits).</div>
               <div><b>Glitch / Fail:</b> Ties = suspicious delay; Scanner wins = <b>SIN Burned</b> + security alert!</div>
@@ -153,7 +162,7 @@ window.SR5GMOverwatch = (function() {
 
   let gmState = {
     subTab: "tracker",
-    viewTabs: { gm: "tracker", run_planner: "missions", group_overview: "audit", world_overview: "dossiers" },
+    viewTabs: { gm: "tracker", run_planner: "missions", group_overview: "downtime", world_overview: "dossiers" },
     combatTurn: 1,
     currentPass: 1,
     critterSearch: "",
@@ -192,6 +201,9 @@ window.SR5GMOverwatch = (function() {
 
   function rerender() {
     saveStorage();
+    if (window.SR5TableSync && window.SR5TableSync.getStatus?.().role === "gm") {
+      window.SR5TableSync.broadcastGmSnapshot();
+    }
     AppStore.update(() => {});
   }
 
@@ -260,7 +272,7 @@ window.SR5GMOverwatch = (function() {
 
   function renderView(viewId, state, sheet) {
     const vKey = GM_VIEWS[viewId] ? viewId : "gm";
-    gmState.viewTabs = gmState.viewTabs || { gm: "tracker", run_planner: "missions", group_overview: "audit", world_overview: "dossiers" };
+    gmState.viewTabs = gmState.viewTabs || { gm: "tracker", run_planner: "missions", group_overview: "downtime", world_overview: "dossiers" };
     const cfg = GM_VIEWS[vKey];
     let subTab = gmState.viewTabs[vKey] || cfg.tabs[0].id;
     if (!cfg.tabs.some(t => t.id === subTab)) subTab = cfg.tabs[0].id;
@@ -278,10 +290,23 @@ window.SR5GMOverwatch = (function() {
     if (subTab === "hosts" && window.SR5GMHostBuilder) return subNavHtml + window.SR5GMHostBuilder.renderPanel(gmState);
     if (subTab === "dossiers" && window.SR5GMDossiers) return subNavHtml + window.SR5GMDossiers.renderPanel(gmState);
     if (subTab === "missions" && window.SR5GMMissionBriefing) return subNavHtml + window.SR5GMMissionBriefing.renderPanel(gmState);
+    if (subTab === "site_map" && window.SR5GMMissionBriefing) return subNavHtml + window.SR5GMMissionBriefing.renderSiteMapPanel(gmState);
     if (subTab === "network" && window.SR5CampaignContactsMap) return subNavHtml + window.SR5CampaignContactsMap.renderPanel();
     if (subTab === "downtime" && window.SR5CampaignDowntime) return subNavHtml + window.SR5CampaignDowntime.renderPanel();
     if (subTab === "ledger" && window.SR5CampaignLedger) return subNavHtml + window.SR5CampaignLedger.renderPanel();
     if (subTab === "journal" && window.SR5CampaignJournal) return subNavHtml + window.SR5CampaignJournal.renderPanel();
+    if (subTab === "secret_matrix" && window.SR5GMSecretMatrix) return subNavHtml + window.SR5GMSecretMatrix.renderPanel();
+    if (subTab === "security_audit") {
+      const a = window.SR5SecurityCheckpointAudit ? window.SR5SecurityCheckpointAudit.renderPanel() : "";
+      const b = window.SR5BreachingToolkit ? window.SR5BreachingToolkit.renderPanel() : "";
+      return subNavHtml + `<div class="space-y-4">${a}${b}</div>`;
+    }
+    if (subTab === "evidence" && window.SR5EvidenceBoard) return subNavHtml + window.SR5EvidenceBoard.renderPanel({ mode: "gm" });
+    if (subTab === "player_evidence" && window.SR5EvidenceBoard) return subNavHtml + window.SR5EvidenceBoard.renderPanel({ mode: "player" });
+    if (subTab === "debrief" && window.SR5PostRunDebrief) return subNavHtml + window.SR5PostRunDebrief.renderPanel();
+    if (subTab === "safehouse" && window.SR5LifestyleAdvanced) return subNavHtml + window.SR5LifestyleAdvanced.renderPanel();
+    if (subTab === "wiki" && window.SR5CampaignWiki) return subNavHtml + window.SR5CampaignWiki.renderPanel();
+    if (subTab === "chronicle" && window.SR5CampaignChronicle) return subNavHtml + window.SR5CampaignChronicle.renderPanel();
     if (subTab === "run_gen") {
       return subNavHtml + `<div class="w-full">${window.SR5RunGenerator ? window.SR5RunGenerator.renderPanel() : '<div class="md-card p-5 md-body-sm">Run Generator not loaded.</div>'}</div>`;
     }
@@ -341,9 +366,36 @@ window.SR5GMOverwatch = (function() {
               <button onclick="SR5GMOverwatch.nextPass()" class="md-btn-filled">Next Pass (-10)</button>
               <button onclick="SR5GMOverwatch.newCombatTurn()" class="md-btn-tonal">Next Turn (#${gmState.combatTurn + 1})</button>
               <button onclick="SR5GMOverwatch.resetCombat()" class="md-btn-outlined">Reset Turn #1</button>
-              <button onclick="SR5GMOverwatch.clearNPCs()" class="md-btn-error">Clear NPCs</button>
+              <button onclick="SR5GMOverwatch.clearNPCs()" class="md-btn-outlined">Clear NPCs</button>
+              <button onclick="SR5GMOverwatch.clearAllCombatants()" class="md-btn-error">Clear All</button>
             </div>
           </div>
+
+          <!-- F-06: PERSISTENT ALERT LEVEL & HTR ETA BAR ON COMBAT TRACKER -->
+          ${(() => {
+            const sec = window.SR5GMSecurityEngine?.getState?.();
+            if (!sec) return "";
+            const stageNames = ["ALL CLEAR", "SUSPICIOUS", "PASSIVE ALERT", "ACTIVE ALERT", "LOCKDOWN / HTR"];
+            const stIdx = Math.max(0, Math.min(4, Number(sec.alertStage || 0)));
+            if (stIdx === 0 && !sec.htrDispatched && !sec.htrArrived) return "";
+            const turns = Math.max(0, Number(sec.htrTurnsLeft || 0));
+            const secs = turns * 3;
+            const etaTxt = sec.htrArrived ? "HTR ON SITE" : (sec.htrDispatched ? `HTR ETA: ${turns}T (${Math.floor(secs / 60)}m ${secs % 60}s)` : `Zone ${sec.zone || "?"} Standby`);
+            const badgeCls = (stIdx >= 3 || sec.htrArrived) ? "md-badge-error" : "md-badge-tertiary";
+            return `
+              <div class="${badgeCls} px-3 py-2 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs mono">
+                <div class="flex flex-wrap items-center gap-2 font-bold">
+                  <span>ALERT L${stIdx}: ${stageNames[stIdx]}</span>
+                  <span>|</span>
+                  <span>${etaTxt}</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  ${stIdx < 3 ? `<button type="button" onclick="SR5GMSecurityEngine.setStage(${stIdx + 1})" class="md-btn-outlined py-0.5 px-2 text-[11px]">Escalate &rarr;</button>` : ""}
+                  <button type="button" onclick="SR5GMOverwatch.setGmSubTab('security')" class="md-btn-outlined py-0.5 px-2 text-[11px]">Security &amp; HTR</button>
+                </div>
+              </div>
+            `;
+          })()}
 
           <!-- UNIFIED PLANE FILTER BAR (MERGES COMBAT TRACKER & TRI-PLANE) -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
@@ -367,6 +419,9 @@ window.SR5GMOverwatch = (function() {
           </div>
 
           <!-- 3-LANE TRI-PLANE OVERVIEW STRIP (MEATSPACE | ASTRAL | MATRIX) -->
+          <datalist id="gm-db-weapons-list">
+            ${(window.SR5Registry?.getCollection?.("weapons", "weapons") || []).map(w => `<option value="${escHtml(w.name)}"></option>`).join("")}
+          </datalist>
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2 text-xs mono">
             ${[
               { id: "meatspace", label: "MEATSPACE", col: "var(--cp-focus, var(--md-primary))" },
@@ -377,7 +432,7 @@ window.SR5GMOverwatch = (function() {
               const isActiveLane = planeFilter === lane.id;
               return `
                 <div class="md-card-inner p-2.5 space-y-1.5" style="border-top: 2px solid ${lane.col}; ${isActiveLane ? `outline: 1px solid ${lane.col};` : ''}">
-                  <button type="button" onclick="SR5GMOverwatch.setPlaneFilter('${isActiveLane ? 'all' : lane.id}')" class="w-full flex items-center justify-between bg-transparent border-0 p-0 cursor-pointer text-inherit">
+                  <button type="button" onclick="SR5GMOverwatch.setPlaneFilter('${isActiveLane ? 'all' : lane.id}')" class="w-full min-h-[24px] flex items-center justify-between bg-transparent border-0 p-0 cursor-pointer text-inherit">
                     <span class="font-bold text-[11px]" style="color: ${lane.col};">${lane.label}</span>
                     <span class="opacity-75 text-[11px]">${items.length}</span>
                   </button>
@@ -397,6 +452,11 @@ window.SR5GMOverwatch = (function() {
           </div>
 
           <!-- QUICK ADD CUSTOM COMBATANT -->
+          ${window.SR5LeadershipCommand ? window.SR5LeadershipCommand.renderQuickBar({
+            leaderName: "GM / Team Leader",
+            targets: gmState.combatants.map(c => ({ id: String(c.id), name: c.name }))
+          }) : ""}
+          ${window.SR5GMGruntSquads ? window.SR5GMGruntSquads.renderPanel(gmState.combatants) : ""}
           <div class="md-card-inner p-3 flex flex-wrap items-center gap-2.5 text-xs">
             <span class="md-overline">Quick Add:</span>
             <input type="text" placeholder="Combatant name..." value="${escHtml(gmState.customName)}" oninput="SR5GMOverwatch.setCust('customName', this.value)" class="md-input flex-1 min-w-[140px] py-1.5" />
@@ -443,7 +503,7 @@ window.SR5GMOverwatch = (function() {
                   </div>
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 md-body-sm mono mt-1.5 text-xs">
                     <span>Pool <b style="color: var(--md-primary);">${effPool}d6</b> <span class="opacity-75">(Base ${c.pool})</span></span>
-                    <span>Armor <b style="color: var(--md-tertiary);">${c.armor || 12}</b></span>
+                    <span>Armor <b style="color: var(--md-tertiary);">${c.armor ?? 0}</b></span>
                     <span>Init <b class="opacity-90">${c.baseInit || '--'}</b></span>
                     ${pwrCount > 0 ? `<span><b>${pwrCount} Powers</b></span>` : ''}
                   </div>
@@ -451,6 +511,44 @@ window.SR5GMOverwatch = (function() {
               </div>
               <button onclick="SR5GMOverwatch.removeCombatant(${c.id})" title="Remove Combatant" class="md-icon-btn w-8 h-8 text-xs shrink-0">X</button>
             </div>
+
+            <!-- COMPACT WEAPONS PREVIEW ON CARD (auto-hydrerar äldre sparade kombattanter utan weapons[]) -->
+            ${(() => {
+              if (!Array.isArray(c.weapons)) {
+                if (c.type === "PC") {
+                  const matchPc = Object.values(AppStore.roster || {}).find(r => r && r.name === c.name)
+                    || (AppStore.state?.name === c.name ? AppStore.state : null);
+                  if (matchPc && window.SR5Calculator) {
+                    c.weapons = extractPcWeapons(window.SR5Calculator.compute(matchPc));
+                  }
+                } else {
+                  c.weapons = inferNpcDefaultWeapons(c.name, c.pool);
+                }
+              }
+              return Array.isArray(c.weapons) && c.weapons.length > 0 ? `
+              <div class="flex flex-wrap items-center gap-1.5 mono text-[11px]">
+                <span class="md-overline text-[10px]">Weapons:</span>
+                ${c.weapons.slice(0, 3).map((w, wIdx) => {
+                  const maxA = Number(w.ammoMax || 0);
+                  const curA = maxA > 0 ? Math.max(0, Number(w.ammoCur ?? maxA)) : 0;
+                  const ammoCtrl = maxA > 0
+                    ? `<span class="inline-flex items-center gap-0.5 ml-1 pl-1.5 border-l md-divider">
+                        <span style="color:${curA === 0 ? 'var(--md-error)' : 'var(--md-tertiary)'}; font-weight:700;">${curA}/${maxA}</span>
+                        <button type="button" onclick="SR5GMOverwatch.modCombatantAmmo(${c.id}, ${wIdx}, -1)" ${curA <= 0 ? 'disabled' : ''} class="md-icon-btn px-1 text-[10px] disabled:opacity-30" style="min-height:20px;height:20px;" title="Fire 1 round">-1</button>
+                        ${/bf|fa|sa/i.test(String(w.mode || "")) && maxA >= 3 ? `<button type="button" onclick="SR5GMOverwatch.modCombatantAmmo(${c.id}, ${wIdx}, -3)" ${curA < 3 ? 'disabled' : ''} class="md-icon-btn px-1 text-[10px] disabled:opacity-30" style="min-height:20px;height:20px;" title="Fire 3-round burst">-3</button>` : ""}
+                        <button type="button" onclick="SR5GMOverwatch.reloadCombatantAmmo(${c.id}, ${wIdx})" ${curA >= maxA ? 'disabled' : ''} class="md-icon-btn px-1 text-[10px] disabled:opacity-30" style="min-height:20px;height:20px;${curA === 0 ? 'color:var(--md-error);' : ''}" title="Reload magazine (${maxA})" aria-label="Reload">&#8635;</button>
+                      </span>`
+                    : "";
+                  return `
+                  <span class="md-card-inner px-2 py-0.5 rounded inline-flex flex-wrap items-center gap-1">
+                    <b>${escHtml(w.name)}</b> <span style="color:var(--md-primary);">${Number(w.pool || c.pool || 0)}d6</span> &bull; <span style="color:var(--md-error);">${escHtml(w.dv || "—")}</span> AP ${escHtml(w.ap ?? 0)}${w.mode ? ` &bull; ${escHtml(w.mode)}` : ""}${ammoCtrl}
+                  </span>
+                `;
+                }).join("")}
+                ${c.weapons.length > 3 ? `<span class="md-body-sm">+${c.weapons.length - 3} more</span>` : ""}
+              </div>
+            ` : "";
+            })()}
 
             <!-- ACTION BUTTONS: CLEAN 2x2 GRID ON MOBILE, INLINE ON DESKTOP -->
             <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
@@ -497,7 +595,7 @@ window.SR5GMOverwatch = (function() {
                       ` : ''}
                       ${pwrCount > 0 ? `
                         <div class="space-y-1.5">
-                          <div class="md-overline">Critter &amp; Spirit Powers (from critterpowers.xml)</div>
+                          <div class="md-overline">Critter &amp; Spirit Powers</div>
                           <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5">
                             ${c.powers.map(pw => `
                               <div class="md-card-inner px-3 py-1.5 text-xs">
@@ -508,6 +606,30 @@ window.SR5GMOverwatch = (function() {
                           </div>
                         </div>
                       ` : ''}
+                      <div class="space-y-1.5">
+                        <div class="md-overline">Weapons &amp; Loadout (${(c.weapons || []).length})</div>
+                        ${(c.weapons || []).length ? `
+                          <div class="grid grid-cols-1 md:grid-cols-2 gap-1.5 mono text-xs">
+                            ${c.weapons.map((w, wIdx) => `
+                              <div class="md-card-inner px-2.5 py-1.5 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                  <div class="font-semibold truncate">${escHtml(w.name)}</div>
+                                  <div class="text-[11px] opacity-85">Pool <b style="color:var(--md-primary);">${Number(w.pool || c.pool || 0)}d6</b> | DV <b style="color:var(--md-error);">${escHtml(w.dv || "—")}</b> | AP <b>${escHtml(w.ap ?? 0)}</b>${w.mode ? ` | ${escHtml(w.mode)}` : ""}</div>
+                                </div>
+                                <button type="button" onclick="SR5GMOverwatch.removeCombatantWeapon(${c.id}, ${wIdx})" class="md-icon-btn w-6 h-6 text-[10px] shrink-0" aria-label="Remove weapon">X</button>
+                              </div>
+                            `).join("")}
+                          </div>
+                        ` : '<div class="md-body-sm text-xs">No weapons listed yet.</div>'}
+                        <div class="flex flex-wrap items-center gap-1.5 mono text-xs">
+                          <input id="gm-wep-name-${String(c.id).replace('.', '_')}" list="gm-db-weapons-list" type="text" placeholder="SR5 Weapon (e.g. Ares Alpha)" class="md-input flex-1 min-w-[130px] py-1 px-2 text-xs" />
+                          <input id="gm-wep-pool-${String(c.id).replace('.', '_')}" type="number" value="${Number(c.pool || 10)}" class="md-input w-14 py-1 px-1 text-center text-xs" title="Dice Pool" />
+                          <input id="gm-wep-dv-${String(c.id).replace('.', '_')}" type="text" value="8P" placeholder="DV" class="md-input w-16 py-1 px-1 text-center text-xs" title="Damage Value" />
+                          <input id="gm-wep-ap-${String(c.id).replace('.', '_')}" type="text" value="-1" placeholder="AP" class="md-input w-14 py-1 px-1 text-center text-xs" title="Armor Penetration" />
+                          <input id="gm-wep-mode-${String(c.id).replace('.', '_')}" type="text" value="SA" placeholder="Mode" class="md-input w-16 py-1 px-1 text-center text-xs" title="Mode / Reach" />
+                          <button type="button" onclick="SR5GMOverwatch.addCombatantWeapon(${c.id})" class="md-btn-tonal py-1 px-2.5 text-xs">+ Weapon</button>
+                        </div>
+                      </div>
                       <div>
                         <label class="md-overline block mb-1">GM Tactical Notes</label>
                         <input type="text" value="${(c.notes || '').replace(/"/g, '&quot;')}" onchange="SR5GMOverwatch.setNotes(${c.id}, this.value)"
@@ -517,7 +639,7 @@ window.SR5GMOverwatch = (function() {
                   ` : ''}
                 </div>
               `;
-            }).join("") || '<div class="md-body-sm p-2">Combat list is empty. Sync a PC sheet or spawn enemies from the right!</div>'}
+            }).join("") || '<div class="md-body-sm p-2">Combat list is empty. Sync a PC sheet or spawn enemies from the Encounter Spawner.</div>'}
           </div>
         </section>
 
@@ -596,7 +718,7 @@ window.SR5GMOverwatch = (function() {
                       <span class="font-semibold truncate">${escHtml(k)}</span>
                       <div class="flex gap-1 shrink-0">
                         <button onclick="SR5GMOverwatch.loadEncounterByIdx(${eIdx})" class="md-btn-tonal py-0.5 px-2.5 text-xs">Load</button>
-                        <button onclick="SR5GMOverwatch.deleteEncounterByIdx(${eIdx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" onclick="SR5GMOverwatch.deleteEncounterByIdx(${eIdx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
                   `).join("")}
@@ -614,17 +736,17 @@ window.SR5GMOverwatch = (function() {
               <div class="md-card-inner p-2.5 flex items-center justify-between">
                 <div><div class="font-semibold">Matrix Noise</div><div class="md-body-sm">Matrix tests</div></div>
                 <div class="flex items-center gap-1.5 mono">
-                  <button onclick="SR5GMOverwatch.modEnv('noise', -1)" class="md-icon-btn w-7 h-7">-</button>
+                  <button aria-label="Decrease" onclick="SR5GMOverwatch.modEnv('noise', -1)" class="md-icon-btn w-7 h-7">-</button>
                   <span class="w-8 text-center font-bold" style="color: var(--md-primary);">-${gmState.env.noise}</span>
-                  <button onclick="SR5GMOverwatch.modEnv('noise', 1)" class="md-icon-btn w-7 h-7">+</button>
+                  <button aria-label="Increase" onclick="SR5GMOverwatch.modEnv('noise', 1)" class="md-icon-btn w-7 h-7">+</button>
                 </div>
               </div>
               <div class="md-card-inner p-2.5 flex items-center justify-between">
                 <div><div class="font-semibold">Background Count</div><div class="md-body-sm">Magic &amp; Foci</div></div>
                 <div class="flex items-center gap-1.5 mono">
-                  <button onclick="SR5GMOverwatch.modEnv('bgCount', -1)" class="md-icon-btn w-7 h-7">-</button>
+                  <button aria-label="Decrease" onclick="SR5GMOverwatch.modEnv('bgCount', -1)" class="md-icon-btn w-7 h-7">-</button>
                   <span class="w-8 text-center font-bold" style="color: var(--md-tertiary);">-${gmState.env.bgCount}</span>
-                  <button onclick="SR5GMOverwatch.modEnv('bgCount', 1)" class="md-icon-btn w-7 h-7">+</button>
+                  <button aria-label="Increase" onclick="SR5GMOverwatch.modEnv('bgCount', 1)" class="md-icon-btn w-7 h-7">+</button>
                 </div>
               </div>
               <div class="md-card-inner p-2.5 flex items-center justify-between gap-2">
@@ -685,6 +807,107 @@ window.SR5GMOverwatch = (function() {
     gmState.combatants.push({ id: Date.now() + Math.random(), name: gmState.customName || (type + " Combatant"), type, initScore: ini, startInit: ini, baseInit: "Manual", pool: parseInt(gmState.customPool, 10) || 10, armor: 12, physDmg: 0, maxPhys: 10, stunDmg: 0, maxStun: 10, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [] });
     rerender();
   }
+  function extractPcWeapons(sheet) {
+    return (sheet?.computedWeapons || []).map(w => {
+      const cap = typeof w.ammoCapacity === "number" ? w.ammoCapacity : (parseInt(String(w.ammoCapacity || 0), 10) || 0);
+      const cur = typeof w.ammoLoaded === "number" ? w.ammoLoaded : cap;
+      return {
+        name: w.name || "Weapon",
+        pool: Number(w.dicePool || 0),
+        dv: String(w.damage || "—"),
+        ap: w.ap ?? 0,
+        mode: w.mode || (w.reach ? `Reach ${w.reach}` : "Melee"),
+        ammoMax: cap,
+        ammoCur: cur
+      };
+    });
+  }
+
+  function inferNpcDefaultWeapons(name, pool) {
+    const nm = String(name || "").toLowerCase();
+    const p = Number(pool || 10);
+    if (/red samurai/i.test(nm)) {
+      return [
+        { name: "Ares Alpha", pool: p, dv: "11P", ap: -2, mode: "SA/BF/FA", ammoMax: 42, ammoCur: 42 },
+        { name: "Katana", pool: Math.max(8, p - 1), dv: "9P", ap: -3, mode: "Reach 1", ammoMax: 0, ammoCur: 0 },
+        { name: "Ares Predator V", pool: Math.max(6, p - 2), dv: "8P", ap: -1, mode: "SA", ammoMax: 15, ammoCur: 15 }
+      ];
+    }
+    if (/htr|swat|elite/i.test(nm)) {
+      return [
+        { name: "Ares Alpha", pool: p, dv: "11P", ap: -2, mode: "SA/BF/FA", ammoMax: 42, ammoCur: 42 },
+        { name: "Ares Predator V", pool: Math.max(6, p - 2), dv: "8P", ap: -1, mode: "SA", ammoMax: 15, ammoCur: 15 }
+      ];
+    }
+    if (/corp\s*sec|knight errant|lone star|guard|patrol/i.test(nm)) {
+      return [
+        { name: "Defiance T-250", pool: p, dv: "10P", ap: -1, mode: "SS/SA", ammoMax: 5, ammoCur: 5 },
+        { name: "Ares Predator V", pool: Math.max(6, p - 1), dv: "8P", ap: -1, mode: "SA", ammoMax: 15, ammoCur: 15 }
+      ];
+    }
+    if (/ganger|street|thug|go-gang/i.test(nm)) {
+      return [
+        { name: "Browning Ultra-Power", pool: p, dv: "8P", ap: -1, mode: "SA", ammoMax: 10, ammoCur: 10 },
+        { name: "Combat Knife", pool: Math.max(5, p - 1), dv: "6P", ap: -3, mode: "Melee", ammoMax: 0, ammoCur: 0 }
+      ];
+    }
+    if (/host ic|\bic\b/i.test(nm)) {
+      return [{ name: "Matrix Attack / IC Payload", pool: p, dv: "Matrix", ap: 0, mode: "Matrix", ammoMax: 0, ammoCur: 0 }];
+    }
+    return [{ name: "Sidearm / Primary", pool: p, dv: "8P", ap: -1, mode: "SA", ammoMax: 15, ammoCur: 15 }];
+  }
+
+  function modCombatantAmmo(id, wIdx, delta) {
+    const c = gmState.combatants.find(x => x.id === id);
+    const w = c?.weapons?.[wIdx];
+    if (!w || !w.ammoMax) return;
+    w.ammoCur = Math.max(0, Math.min(Number(w.ammoMax), Number(w.ammoCur ?? w.ammoMax) + Number(delta || 0)));
+    rerender();
+  }
+
+  function reloadCombatantAmmo(id, wIdx) {
+    const c = gmState.combatants.find(x => x.id === id);
+    const w = c?.weapons?.[wIdx];
+    if (!w || !w.ammoMax) return;
+    w.ammoCur = Number(w.ammoMax);
+    rerender();
+  }
+
+  function addCombatantWeapon(id) {
+    const c = gmState.combatants.find(x => x.id === id);
+    if (!c) return;
+    const key = String(id).replace(".", "_");
+    const name = String(document.getElementById(`gm-wep-name-${key}`)?.value || "").trim();
+    if (!name) return;
+    const pool = parseInt(document.getElementById(`gm-wep-pool-${key}`)?.value, 10) || Number(c.pool || 10);
+    const dbWep = window.SR5Registry?.getByName?.("weapons", "weapons", name);
+    if (dbWep) {
+      const isMelee = String(dbWep.type || "").toLowerCase() === "melee" || (!dbWep.mode && !dbWep.ammo);
+      const ammoMax = isMelee ? 0 : (parseInt(String(dbWep.ammo || ""), 10) || 15);
+      const dv = window.fmtXmlText ? window.fmtXmlText(dbWep.damage || "8P") : String(dbWep.damage || "8P");
+      const mode = isMelee ? (dbWep.reach ? `Reach ${dbWep.reach}` : "Melee") : String(dbWep.mode || "SA");
+      c.weapons = Array.isArray(c.weapons) ? c.weapons : [];
+      c.weapons.push({ name: dbWep.name, pool, dv, ap: dbWep.ap ?? 0, mode, ammoMax, ammoCur: ammoMax });
+      rerender();
+      return;
+    }
+    const dv = String(document.getElementById(`gm-wep-dv-${key}`)?.value || "8P").trim();
+    const ap = String(document.getElementById(`gm-wep-ap-${key}`)?.value || "0").trim();
+    const mode = String(document.getElementById(`gm-wep-mode-${key}`)?.value || "SA").trim();
+    const isMelee = /melee|reach/i.test(mode);
+    const ammoMax = isMelee ? 0 : (/fa|bf/i.test(mode) ? 30 : 15);
+    c.weapons = Array.isArray(c.weapons) ? c.weapons : [];
+    c.weapons.push({ name, pool, dv, ap, mode, ammoMax, ammoCur: ammoMax });
+    rerender();
+  }
+
+  function removeCombatantWeapon(id, wIdx) {
+    const c = gmState.combatants.find(x => x.id === id);
+    if (!c || !Array.isArray(c.weapons)) return;
+    c.weapons.splice(wIdx, 1);
+    rerender();
+  }
+
   function syncAllRosterPCs() {
     const rosterEntries = Object.values(AppStore.roster || {});
     for (const rChar of rosterEntries) {
@@ -699,7 +922,8 @@ window.SR5GMOverwatch = (function() {
         physDmg: rChar.damage?.physical || 0, maxPhys: sheet.derived.monitors.maxPhysical,
         stunDmg: rChar.damage?.stun || 0, maxStun: sheet.derived.monitors.maxStun,
         woundOffset: sheet.derived?.biomonitor?.cmThresholdOffset || 0,
-        acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: []
+        acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [],
+        weapons: extractPcWeapons(sheet)
       });
     }
     rerender();
@@ -711,7 +935,7 @@ window.SR5GMOverwatch = (function() {
   function syncActiveRunner() {
     const state = AppStore.state, sheet = window.SR5Calculator.compute(state);
     const ini = sheet.derived.initiative.score + (sheet.derived.initiative.dice * 3);
-    gmState.combatants.push({ id: Date.now() + Math.random(), name: state.name, type: "PC", initScore: ini, startInit: ini, baseInit: sheet.derived.initiative.display, pool: sheet.computedWeapons[0]?.dicePool || 12, armor: sheet.derived.armor.total, physDmg: state.damage?.physical || 0, maxPhys: sheet.derived.monitors.maxPhysical, stunDmg: state.damage?.stun || 0, maxStun: sheet.derived.monitors.maxStun, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [] });
+    gmState.combatants.push({ id: Date.now() + Math.random(), name: state.name, type: "PC", initScore: ini, startInit: ini, baseInit: sheet.derived.initiative.display, pool: sheet.computedWeapons[0]?.dicePool || 12, armor: sheet.derived.armor.total, physDmg: state.damage?.physical || 0, maxPhys: sheet.derived.monitors.maxPhysical, stunDmg: state.damage?.stun || 0, maxStun: sheet.derived.monitors.maxStun, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [], weapons: extractPcWeapons(sheet) });
     rerender();
   }
   function setInit(id, val) { const c = gmState.combatants.find(x => x.id === id); if (c) { const v = parseInt(val, 10) || 0; c.initScore = v; if (gmState.currentPass === 1) c.startInit = v; rerender(); } }
@@ -721,13 +945,42 @@ window.SR5GMOverwatch = (function() {
   function setNotes(id, val) { const c = gmState.combatants.find(x => x.id === id); if (c) { c.notes = val; saveStorage(); } }
   function removeCombatant(id) { gmState.combatants = gmState.combatants.filter(x => x.id !== id); rerender(); }
   function clearNPCs() { gmState.combatants = gmState.combatants.filter(x => x.type === "PC"); rerender(); }
+  function clearAllCombatants() { gmState.combatants = []; gmState.combatTurn = 1; gmState.currentPass = 1; rerender(); }
   function modDmg(id, track, d) { const c = gmState.combatants.find(x => x.id === id); if (c) { c[track] = Math.max(0, c[track] + d); rerender(); } }
   function nextPass() { gmState.currentPass++; gmState.combatants.forEach(c => { c.initScore = Math.max(0, c.initScore - 10); c.acted = false; }); rerender(); }
-  function newCombatTurn() { gmState.combatTurn++; gmState.currentPass = 1; gmState.combatants.forEach(c => { c.initScore = c.startInit ?? c.initScore; c.acted = false; c.fullDef = false; }); if (window.SR5GMSecurityEngine) window.SR5GMSecurityEngine.onCombatTurnAdvance(); rerender(); }
+  function newCombatTurn() {
+    gmState.combatTurn++;
+    gmState.currentPass = 1;
+    gmState.combatants.forEach(c => { c.initScore = c.startInit ?? c.initScore; c.acted = false; c.fullDef = false; });
+    if (window.SR5GMSecurityEngine) window.SR5GMSecurityEngine.onCombatTurnAdvance();
+    if (window.SR5LeadershipCommand) window.SR5LeadershipCommand.onCombatTurnAdvance();
+    if (window.SR5ChemTracker) {
+      const triggered = window.SR5ChemTracker.onCombatTurnAdvance() || [];
+      if (triggered.length && window.SR5Toast?.info) {
+        window.SR5Toast.info(`Toxin Onset: ${triggered.map(t => t.name).join(", ")}`);
+      }
+    }
+    if (window.SR5BiomonitorStatus) {
+      const alerts = window.SR5BiomonitorStatus.onCombatTurnAdvance() || [];
+      if (alerts.length && window.SR5Toast?.info) {
+        window.SR5Toast.info(alerts.join(" | "));
+      }
+    }
+    if (window.SR5MatrixDeckStudio?.launchNextHostIc && window.SR5GMHostBuilder?.getActiveHost) {
+      const activeHost = window.SR5GMHostBuilder.getActiveHost();
+      if (activeHost && activeHost.autoLaunchIc) {
+        const launched = window.SR5MatrixDeckStudio.launchNextHostIc(activeHost);
+        if (launched?.launched && window.SR5Toast?.info) {
+          window.SR5Toast.info(`Host IC Launched: ${launched.icName}`);
+        }
+      }
+    }
+    rerender();
+  }
   function resetCombat() { gmState.combatTurn = 1; gmState.currentPass = 1; gmState.combatants.forEach(c => { c.initScore = c.startInit ?? 15; c.acted = false; c.fullDef = false; }); rerender(); }
   function setForce(v) { gmState.selectedForce = Math.max(1, Math.min(15, parseInt(v, 10) || 6)); rerender(); }
   function searchCritter(q) { gmState.critterSearch = q; rerender(); }
-  function spawnQuickGrunt(name, initScore, pool, armor, maxPhys, maxStun = 10, isGrunt = false) { gmState.combatants.push({ id: Date.now() + Math.random(), name, type: "NPC", initScore, startInit: initScore, baseInit: "Avg " + initScore, pool, armor, physDmg: 0, maxPhys, stunDmg: 0, maxStun, isGrunt, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [] }); rerender(); }
+  function spawnQuickGrunt(name, initScore, pool, armor, maxPhys, maxStun = 10, isGrunt = false) { gmState.combatants.push({ id: Date.now() + Math.random(), name, type: "NPC", initScore, startInit: initScore, baseInit: "Avg " + initScore, pool, armor, physDmg: 0, maxPhys, stunDmg: 0, maxStun, isGrunt, acted: false, fullDef: false, expanded: false, notes: "", stats: null, powers: [], weapons: inferNpcDefaultWeapons(name, pool) }); rerender(); }
   function spawnHostIC() {
     const r = Math.max(1, Math.min(12, parseInt(gmState.hostRating, 10) || 6));
     const dp = r + 2;
@@ -752,7 +1005,7 @@ window.SR5GMOverwatch = (function() {
     gmState.combatants.push({
       id: Date.now() + Math.random(), name: isSpirit ? (cr.name + " (Force " + f + ")") : cr.name, type: "NPC",
       initScore: ini, startInit: ini, baseInit: `${initBase}+${iniDice}d6`, pool: isSpirit ? (stats.AGI + f) : (stats.AGI + Math.max(3, stats.INT)),
-      armor: isSpirit ? f * 2 : Number(cr.armor || 4),
+      armor: isSpirit ? f * 2 : Number(cr.armor ?? 4),
       physDmg: 0, maxPhys: 8 + Math.ceil(stats.BOD / 2), stunDmg: 0, maxStun: 8 + Math.ceil(stats.WIL / 2),
       acted: false, fullDef: false, expanded: true, notes: `${cr.source || 'SR5'} p.${cr.page || '?'}`, stats, powers
     });
@@ -818,11 +1071,11 @@ window.SR5GMOverwatch = (function() {
       startInit: baseNum,
       baseInit: initStr,
       pool: Number(card.topPool || 12),
-      armor: Number(card.armor || 12),
-      physDmg: Number(card.tracks?.physDmg || 0),
-      maxPhys: Number(card.tracks?.physMax || 10),
-      stunDmg: Number(card.tracks?.stunDmg || 0),
-      maxStun: Number(card.tracks?.stunMax || 10),
+      armor: Number(card.armor ?? 12),
+      physDmg: Number(card.tracks?.physDmg ?? 0),
+      maxPhys: Number(card.tracks?.physMax ?? 10),
+      stunDmg: Number(card.tracks?.stunDmg ?? 0),
+      maxStun: Number(card.tracks?.stunMax ?? 10),
       acted: false,
       fullDef: false,
       expanded: false,
@@ -891,21 +1144,22 @@ window.SR5GMOverwatch = (function() {
       startInit: Number(npc.initScore || 12),
       baseInit: npc.baseInit || ("Avg " + (npc.initScore || 12)),
       pool: Number(npc.pool || 10),
-      armor: Number(npc.armor || 12),
+      armor: Number(npc.armor ?? 12),
       physDmg: 0,
-      maxPhys: Number(npc.maxPhys || 10),
+      maxPhys: Number(npc.maxPhys ?? 10),
       stunDmg: 0,
-      maxStun: Number(npc.maxStun || 10),
+      maxStun: Number(npc.maxStun ?? 10),
       isGrunt: Boolean(npc.isGrunt),
       acted: false,
       fullDef: false,
       expanded: false,
       notes: npc.notes || "",
       stats: null,
-      powers: []
+      powers: [],
+      weapons: Array.isArray(npc.weapons) && npc.weapons.length > 0 ? npc.weapons : inferNpcDefaultWeapons(npc.name, npc.pool)
     });
     rerender();
   }
 
-  return { getState, renderView, setViewTab, setTrackerView, setPlaneFilter, setEnvField, setCritterCat, GM_VIEWS, applyLocationEnv, setGmSubTab, setPlane, spawnNpcEntry, addSyncedCombatant, render, setCust, addCustom, syncActiveRunner, syncAllRosterPCs, toggleGruntMode, setInit, interrupt, toggleActed, toggleExpand, setNotes, removeCombatant, clearNPCs, modDmg, nextPass, newCombatTurn, resetCombat, setForce, searchCritter, spawnQuickGrunt, spawnHostIC, spawnCritter, saveEncounter, loadEncounterByIdx, deleteEncounterByIdx, modEnv, previewHostRating, setHostRating };
+  return { getState, renderView, setViewTab, setTrackerView, setPlaneFilter, setEnvField, setCritterCat, GM_VIEWS, applyLocationEnv, setGmSubTab, setPlane, spawnNpcEntry, addSyncedCombatant, addCombatantWeapon, removeCombatantWeapon, modCombatantAmmo, reloadCombatantAmmo, render, setCust, addCustom, syncActiveRunner, syncAllRosterPCs, toggleGruntMode, setInit, interrupt, toggleActed, toggleExpand, setNotes, removeCombatant, clearNPCs, clearAllCombatants, modDmg, nextPass, newCombatTurn, resetCombat, setForce, searchCritter, spawnQuickGrunt, spawnHostIC, spawnCritter, saveEncounter, loadEncounterByIdx, deleteEncounterByIdx, modEnv, previewHostRating, setHostRating };
 })();

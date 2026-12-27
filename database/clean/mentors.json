@@ -1,0 +1,3768 @@
+{
+  "mentors": [
+    {
+      "id": "swn.mentor.bear",
+      "name": "Bear",
+      "advantage": "+2 Damage Resistance (See SR5 p.321.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.321.",
+      "bonus": {
+        "damageresistance": 2
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Health spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Rapid Healing",
+            "bonus": {
+              "specificpower": {
+                "name": "Rapid Healing",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 321
+    },
+    {
+      "id": "swn.mentor.cat",
+      "name": "Cat",
+      "advantage": "Mentor advantage (See SR5 p.321.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.321.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Gymnastics Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Gymnastics",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 dice on Sneaking Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Sneaking",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice for Illusion spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: 2 free levels of Light Body",
+            "bonus": {
+              "specificpower": {
+                "name": "Light Body",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 321
+    },
+    {
+      "id": "swn.mentor.dog",
+      "name": "Dog",
+      "advantage": "+2 Tracking (See SR5 p.321.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.321.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Tracking",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free Improved Sense powers",
+            "bonus": {
+              "specificpower": [
+                {
+                  "name": "Improved Sense"
+                },
+                {
+                  "name": "Improved Sense"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 321
+    },
+    {
+      "id": "swn.mentor.dragonslayer",
+      "name": "Dragonslayer",
+      "advantage": "Mentor advantage (See SR5 p.321.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.321.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Social Active"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Combat spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Enhanced Accuracy and Danger Sense",
+            "bonus": {
+              "specificpower": [
+                {
+                  "name": "Enhanced Accuracy (skill)",
+                  "val": 1
+                },
+                {
+                  "name": "Danger Sense",
+                  "val": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 321
+    },
+    {
+      "id": "swn.mentor.eagle",
+      "name": "Eagle",
+      "advantage": "+2 Perception (See SR5 p.322.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.322.",
+      "bonus": {
+        "addqualities": {
+          "addquality": [
+            {
+              "_val": "Allergy (Common, Mild)",
+              "select": "Pollutants"
+            }
+          ]
+        },
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice summoning spirits of air",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Air"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Combat Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Combat Sense",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 322
+    },
+    {
+      "id": "swn.mentor.fire_bringer",
+      "name": "Fire-Bringer",
+      "advantage": "Mentor advantage (See SR5 p.322.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.322.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Artisan Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Artisan",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 dice on Alchemy Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Alchemy",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice for Spells, Preparations, and Spell Rituals in the Manipulation category.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: 1 free level of Improved Ability on a non-combat skill",
+            "bonus": {
+              "specificpower": {
+                "name": "Improved Ability (skill)",
+                "val": 1,
+                "bonusoverride": {
+                  "selectskill": {
+                    "_attrs": {
+                      "minimumrating": 1
+                    },
+                    "val": "Rating",
+                    "skillcategories": {
+                      "category": [
+                        "Physical Active",
+                        "Social Active",
+                        "Technical Active",
+                        "Vehicle Active"
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 322
+    },
+    {
+      "id": "swn.mentor.mountain",
+      "name": "Mountain",
+      "advantage": "+2 Survival (See SR5 p.322.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.322.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Survival",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Counterspelling and anchored rituals",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Counterspelling",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Mystic Armor",
+            "bonus": {
+              "specificpower": {
+                "name": "Mystic Armor",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 322
+    },
+    {
+      "id": "swn.mentor.rat",
+      "name": "Rat",
+      "advantage": "+2 Sneaking (See SR5 p.323.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.323.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Sneaking",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 to Alchemy for harvesting, and you may use any reagents"
+          },
+          {
+            "name": "Adept: 2 free levels of Natural Immunity",
+            "bonus": {
+              "specificpower": {
+                "name": "Natural Immunity",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 323
+    },
+    {
+      "id": "swn.mentor.raven",
+      "name": "Raven",
+      "advantage": "+2 Con (See SR5 p.323.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.323.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Manipulation spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Free Traceless Walk and 1 level of Voice Control",
+            "bonus": {
+              "specificpower": [
+                {
+                  "name": "Traceless Walk"
+                },
+                {
+                  "name": "Voice Control",
+                  "val": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 323
+    },
+    {
+      "id": "swn.mentor.sea",
+      "name": "Sea",
+      "advantage": "+2 Swimming (See SR5 p.323.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.323.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Swimming",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice summoning Spirits of Water",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Water"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Improved Ability on an athletic skill",
+            "bonus": {
+              "specificpower": {
+                "name": "Improved Ability (skill)",
+                "val": 1,
+                "bonusoverride": {
+                  "selectskill": {
+                    "_attrs": {
+                      "skillcategory": "Physical Active",
+                      "minimumrating": 1
+                    },
+                    "val": "Rating"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 323
+    },
+    {
+      "id": "swn.mentor.seducer",
+      "name": "Seducer",
+      "advantage": "+2 Con (See SR5 p.323.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.323.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Illusion spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Improved Ability for a skill in the Acting or Influence skill group",
+            "bonus": {
+              "specificpower": {
+                "name": "Improved Ability (skill)",
+                "val": 1,
+                "bonusoverride": {
+                  "selectskill": {
+                    "_attrs": {
+                      "skillgroup": "Acting,Influence",
+                      "minimumrating": 1
+                    },
+                    "val": "Rating"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 323
+    },
+    {
+      "id": "swn.mentor.shark",
+      "name": "Shark",
+      "advantage": "+2 Unarmed Combat (See SR5 p.323.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.323.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Unarmed Combat",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Combat spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Free Killing Hands",
+            "bonus": {
+              "specificpower": {
+                "name": "Killing Hands"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 323
+    },
+    {
+      "id": "swn.mentor.snake",
+      "name": "Snake",
+      "advantage": "+2 Arcana (See SR5 p.324.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.324.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Arcana",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Kinesics",
+            "bonus": {
+              "specificpower": {
+                "name": "Kinesics",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 324
+    },
+    {
+      "id": "swn.mentor.thunderbird",
+      "name": "Thunderbird",
+      "advantage": "+2 Intimidation (See SR5 p.324.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.324.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Intimidation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for summoning Spirits of Air",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Air"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Critical Strike",
+            "bonus": {
+              "specificpower": {
+                "name": "Critical Strike",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 324
+    },
+    {
+      "id": "swn.mentor.wise_warrior",
+      "name": "Wise Warrior",
+      "advantage": "Mentor advantage (See SR5 p.324.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.324.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice for Leadership skill tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Leadership",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 dice for Instruction skill tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Instruction",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice for Combat spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: 1 free level of Improved Ability on a Combat skill",
+            "bonus": {
+              "specificpower": {
+                "name": "Improved Ability (skill)",
+                "val": 1,
+                "bonusoverride": {
+                  "selectskill": {
+                    "_attrs": {
+                      "skillcategory": "Combat Active",
+                      "minimumrating": 1
+                    },
+                    "val": "Rating"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 324
+    },
+    {
+      "id": "swn.mentor.wolf",
+      "name": "Wolf",
+      "advantage": "+2 Tracking (See SR5 p.324.)",
+      "disadvantage": "Mentor disadvantage — see SR5 p.324.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Tracking",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Combat spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Attribute Boost (Agility)",
+            "bonus": {
+              "specificpower": {
+                "name": "Attribute Boost",
+                "val": 2,
+                "bonusoverride": {
+                  "selectattribute": {
+                    "attribute": [
+                      "AGI"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 324
+    },
+    {
+      "id": "swn.mentor.berserker",
+      "name": "Berserker",
+      "advantage": "Mentor advantage (See SG p.199.)",
+      "disadvantage": "Mentor disadvantage — see SG p.199.",
+      "bonus": {
+        "composure": 2
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Physical-type Combat Spells",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Spellcasting",
+                  "bonus": 2,
+                  "condition": "Physical Combat"
+                },
+                {
+                  "name": "Ritual Spellcasting",
+                  "bonus": 2,
+                  "condition": "Physical Combat"
+                },
+                {
+                  "name": "Alchemy",
+                  "bonus": 2,
+                  "condition": "Physical Combat"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Mystic Armor",
+            "bonus": {
+              "specificpower": {
+                "name": "Mystic Armor",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Pain Resistance",
+            "bonus": {
+              "specificpower": {
+                "name": "Pain Resistance",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Mystic Armor and Pain Resistance",
+            "bonus": {
+              "specificpower": [
+                {
+                  "name": "Pain Resistance",
+                  "val": 1
+                },
+                {
+                  "name": "Mystic Armor",
+                  "val": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 199
+    },
+    {
+      "id": "swn.mentor.chaos",
+      "name": "Chaos",
+      "advantage": "+2 Con (See SG p.200.)",
+      "disadvantage": "Mentor disadvantage — see SG p.200.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Illusion Spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Improved Potential",
+            "bonus": {
+              "selectpowers": {
+                "selectpower": {
+                  "_attrs": {
+                    "limittopowers": "Improved Potential (Social),Improved Potential (Physical),Improved Potential (Mental)"
+                  },
+                  "val": 1,
+                  "ignorerating": true
+                }
+              },
+              "specificpower": {
+                "name": "Improved Potential (Chaos Mentor)"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 200
+    },
+    {
+      "id": "swn.mentor.peacemaker",
+      "name": "Peacemaker",
+      "advantage": "+2 Negotiation (See SG p.200.)",
+      "disadvantage": "Mentor disadvantage — see SG p.200.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Negotiation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection Spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Enhanced Perception",
+            "bonus": {
+              "specificpower": {
+                "name": "Enhanced Perception",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 200
+    },
+    {
+      "id": "swn.mentor.oracle",
+      "name": "Oracle",
+      "advantage": "+2 Arcana (See SG p.200.)",
+      "disadvantage": "Mentor disadvantage — see SG p.200.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Arcana",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection Spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Free Astral Perception",
+            "bonus": {
+              "specificpower": {
+                "name": "Astral Perception"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 200
+    },
+    {
+      "id": "swn.mentor.doom",
+      "name": "Doom",
+      "advantage": "Mentor advantage (See SG p.86.)",
+      "disadvantage": "Mentor disadvantage — see SG p.86.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 to Demolitions",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Demolitions",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 to a Combat Skill",
+            "bonus": {
+              "selectskill": {
+                "_attrs": {
+                  "skillcategory": "Combat Active"
+                },
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice for Combat spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: free Killing Hands",
+            "bonus": {
+              "specificpower": {
+                "name": "Killing Hands"
+              }
+            }
+          }
+        ]
+      },
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Twisted Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 86
+    },
+    {
+      "id": "swn.mentor.disease",
+      "name": "Disease",
+      "advantage": "Mentor advantage (See SG p.86.)",
+      "disadvantage": "Mentor disadvantage — see SG p.86.",
+      "bonus": {
+        "toxincontactresist": 2,
+        "toxiningestionresist": 2,
+        "toxininhalationresist": 2,
+        "toxininjectionresist": 2,
+        "pathogencontactresist": 2,
+        "pathogeningestionresist": 2,
+        "pathogeninhalationresist": 2,
+        "pathogeninjectionresist": 2
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Summoning or Binding Plague Spirits",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Plague Spirit"
+                },
+                {
+                  "name": "Binding",
+                  "bonus": 2,
+                  "condition": "Plague Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Free Plague Cloud",
+            "bonus": {
+              "specificpower": {
+                "name": "Plague Cloud"
+              }
+            }
+          }
+        ]
+      },
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Twisted Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 86
+    },
+    {
+      "id": "swn.mentor.mutation",
+      "name": "Mutation",
+      "advantage": "Mentor advantage (See SG p.86.)",
+      "disadvantage": "Mentor disadvantage — see SG p.86.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Physical Active"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Health Spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Attribute Boost",
+            "bonus": {
+              "specificpower": {
+                "name": "Attribute Boost",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Twisted Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 86
+    },
+    {
+      "id": "swn.mentor.pollution",
+      "name": "Pollution",
+      "advantage": "Mentor advantage (See SG p.86.)",
+      "disadvantage": "Mentor disadvantage — see SG p.86.",
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for summoning or binding toxic spirits",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Toxic Spirits"
+                },
+                {
+                  "name": "Binding",
+                  "bonus": 2,
+                  "condition": "Toxic Spirits"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Free Toxic Strike",
+            "bonus": {
+              "specificpower": {
+                "name": "Toxic Strike"
+              }
+            }
+          }
+        ]
+      },
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Twisted Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 86
+    },
+    {
+      "id": "swn.mentor.great_mother",
+      "name": "Great Mother",
+      "advantage": "Mentor advantage (See SASS p.33.)",
+      "disadvantage": "Mentor disadvantage — see SASS p.33.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 to First Aid",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "First Aid",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 to Medicine",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Medicine",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice for Health spells, preparations and rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: 1 free level of Rapid Healing",
+            "bonus": {
+              "specificpower": {
+                "name": "Rapid Healing",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SASS",
+      "page": 33
+    },
+    {
+      "id": "swn.mentor.the_adversary",
+      "name": "The Adversary",
+      "advantage": "+2 Demolitions (See HT p.136.)",
+      "disadvantage": "Mentor disadvantage — see HT p.136.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Demolitions",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Counterspelling and Disenchanting",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Counterspelling",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Iron Will",
+            "bonus": {
+              "specificpower": {
+                "name": "Iron Will",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "HT",
+      "page": 136
+    },
+    {
+      "id": "swn.mentor.alligator",
+      "name": "Alligator",
+      "advantage": "+2 Intimidation (See HT p.137.)",
+      "disadvantage": "Mentor disadvantage — see HT p.137.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Intimidation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for conjuring Spirits of Water.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Conjuring",
+                  "bonus": 2,
+                  "condition": "Spirits of Water"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice for conjuring Spirits of Man.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Conjuring",
+                  "bonus": 2,
+                  "condition": "Spirits of Man"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Free Inertia Strike",
+            "bonus": {
+              "specificpower": {
+                "name": "Inertia Strike"
+              }
+            }
+          }
+        ]
+      },
+      "source": "HT",
+      "page": 137
+    },
+    {
+      "id": "swn.mentor.bat",
+      "name": "Bat",
+      "advantage": "+2 Navigation (See HT p.137.)",
+      "disadvantage": "Mentor disadvantage — see HT p.137.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Navigation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 dice for conjuring spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Conjuring",
+                  "bonus": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Free Motion Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Motion Sense"
+              }
+            }
+          }
+        ]
+      },
+      "source": "HT",
+      "page": 137
+    },
+    {
+      "id": "swn.mentor.monkey",
+      "name": "Monkey",
+      "advantage": "+2 Gymnastics (See HT p.137.)",
+      "disadvantage": "Mentor disadvantage — see HT p.137.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Gymnastics",
+            "bonus": 2,
+            "condition": "Climbing"
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Spells, Preparations, and Rituals of the Manipulation type.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Hang Time.",
+            "bonus": {
+              "specificpower": {
+                "name": "Hang Time",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "HT",
+      "page": 137
+    },
+    {
+      "id": "swn.mentor.coyote",
+      "name": "Coyote",
+      "advantage": "+2 Con (See SFCC p.24.)",
+      "disadvantage": "Mentor disadvantage — see SFCC p.24.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 to all Manipulation and Illusion spell tests, Preparations, and Rituals.",
+            "bonus": {
+              "spellcategory": [
+                {
+                  "name": "Manipulation",
+                  "val": 1
+                },
+                {
+                  "name": "Illusion",
+                  "val": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Danger Sense level 2.",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SFCC",
+      "page": 24
+    },
+    {
+      "id": "swn.mentor.oak_shb",
+      "name": "Oak (SHB)",
+      "advantage": "Mentor advantage (See SHB2 p.179.)",
+      "disadvantage": "Mentor disadvantage — see SHB2 p.179.",
+      "bonus": {
+        "memory": 2
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection spells.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Mystic Armor.",
+            "bonus": {
+              "specificpower": {
+                "name": "Mystic Armor",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SHB2",
+      "page": 179
+    },
+    {
+      "id": "swn.mentor.artist",
+      "name": "Artist",
+      "advantage": "Mentor advantage (See SHB2 p.179.)",
+      "disadvantage": "Mentor disadvantage — see SHB2 p.179.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "limittoskill": "Artisan,Forgery"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Illusion spells.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Improved Potential.",
+            "bonus": {
+              "selectpowers": {
+                "selectpower": {
+                  "_attrs": {
+                    "limittopowers": "Improved Potential (Social),Improved Potential (Physical),Improved Potential (Mental)"
+                  },
+                  "val": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SHB2",
+      "page": 179
+    },
+    {
+      "id": "swn.mentor.smith",
+      "name": "Smith",
+      "advantage": "Mentor advantage (See SHB2 p.179.)",
+      "disadvantage": "Mentor disadvantage — see SHB2 p.179.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "limittoskill": "Artisan,Alchemy"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for summoning Spirits of Fire.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Fire"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Enhanced Accuracy (skill)",
+            "bonus": {
+              "specificpower": [
+                {
+                  "name": "Enhanced Accuracy (skill)",
+                  "val": 1
+                },
+                {
+                  "name": "Enhanced Accuracy (skill)",
+                  "val": 1
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": "SHB2",
+      "page": 179
+    },
+    {
+      "id": "swn.mentor.gambler",
+      "name": "Gambler",
+      "advantage": "Mentor advantage (See SHB2 p.179.)",
+      "disadvantage": "Mentor disadvantage — see SHB2 p.179.",
+      "bonus": {
+        "addqualities": {
+          "addquality": [
+            "Distinctive Style"
+          ]
+        },
+        "selectskill": {
+          "_attrs": {
+            "limittoskill": "Palming,Etiquette"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Manipulation Spells.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Danger Sense.",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SHB2",
+      "page": 179
+    },
+    {
+      "id": "swn.mentor.boar",
+      "name": "Boar",
+      "advantage": "Mentor advantage (See HS p.41.)",
+      "disadvantage": "Mentor disadvantage — see HS p.41.",
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 to the number of services gained when successfully summoning a spirit"
+          },
+          {
+            "name": "Adept: Gains Rooting (2) power for free.",
+            "bonus": {
+              "addqualities": {
+                "addquality": [
+                  "Home Ground"
+                ]
+              },
+              "specificpower": {
+                "name": "Rooting",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 41
+    },
+    {
+      "id": "swn.mentor.giraffe",
+      "name": "Giraffe",
+      "advantage": "Mentor advantage (See HS p.42.)",
+      "disadvantage": "Mentor disadvantage — see HS p.42.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Assensing Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Assensing",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 on Judge Intentions Tests",
+            "bonus": {
+              "judgeintentions": 2
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 to Conjuring skill tests of air spirits"
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: 2 free levels of Piercing Senses",
+            "bonus": {
+              "specificpower": {
+                "name": "Piercing Senses",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 42
+    },
+    {
+      "id": "swn.mentor.dolphin",
+      "name": "Dolphin",
+      "advantage": "Mentor advantage (See HS p.43.)",
+      "disadvantage": "Mentor disadvantage — see HS p.43.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Artisan tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Artisan",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 on Pilot Watercraft Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Pilot Watercraft",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 for health spells, preparations, and spell rituals.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: Gain Flexibility (2) power for free",
+            "bonus": {
+              "specificpower": {
+                "name": "Flexibility",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 43
+    },
+    {
+      "id": "swn.mentor.whale",
+      "name": "Whale",
+      "advantage": "Mentor advantage (See HS p.43.)",
+      "disadvantage": "Mentor disadvantage — see HS p.43.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Swimming tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Swimming",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 on Pilot Watercraft Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Pilot Watercraft",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 to Conjuring skill tests for spirits of water"
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: Receive 2 ranks in Iron Lungs or free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Iron Lungs",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 43
+    },
+    {
+      "id": "swn.mentor.horse",
+      "name": "Horse",
+      "advantage": "Mentor advantage (See HS p.46.)",
+      "disadvantage": "Mentor disadvantage — see HS p.46.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Running tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Running",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 on Pilot Ground Craft Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Pilot Ground Craft",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: Reduce Drain Value from Reckless Summoning by 1"
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: May learn to use the Movement critter power as a metamagic (self only, 3 times a day)"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 46
+    },
+    {
+      "id": "swn.mentor.raccoon",
+      "name": "Raccoon",
+      "advantage": "+2 Palming (See HS p.46.)",
+      "disadvantage": "Mentor disadvantage — see HS p.46.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Palming",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Spells, Preparations, and Spell Rituals in the Manipulation category.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 Improved Sense powers",
+            "bonus": {
+              "specificpower": [
+                {
+                  "name": "Improved Sense"
+                },
+                {
+                  "name": "Improved Sense"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 46
+    },
+    {
+      "id": "swn.mentor.spider",
+      "name": "Spider",
+      "advantage": "+2 Computer (See HS p.47.)",
+      "disadvantage": "Mentor disadvantage — see HS p.47.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Computer",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Illusion spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Hang time (2)",
+            "bonus": {
+              "specificpower": {
+                "name": "Hang Time",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 47
+    },
+    {
+      "id": "swn.mentor.goddess",
+      "name": "Goddess",
+      "advantage": "+2 Instruction (See BOTL p.129.)",
+      "disadvantage": "Mentor disadvantage — see BOTL p.129.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Instruction",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Ritual Spellcasting Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Ritual Spellcasting",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Authoritative Tone",
+            "bonus": {
+              "specificpower": {
+                "name": "Authoritative Tone",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "BOTL",
+      "page": 129
+    },
+    {
+      "id": "swn.mentor.lion",
+      "name": "Lion",
+      "advantage": "Mentor advantage (See BOTL p.132.)",
+      "disadvantage": "Mentor disadvantage — see BOTL p.132.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "limittoskill": "Survival,Running,Tracking"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice to Combat Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Attribute Boost (Strength)",
+            "bonus": {
+              "specificpower": {
+                "name": "Attribute Boost",
+                "val": 2,
+                "bonusoverride": {
+                  "selectattribute": {
+                    "attribute": [
+                      "STR"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "BOTL",
+      "page": 132
+    },
+    {
+      "id": "swn.mentor.raven_alt",
+      "name": "Raven (Alt)",
+      "advantage": "Mentor advantage (See BOTL p.121.)",
+      "disadvantage": "Mentor disadvantage — see BOTL p.121.",
+      "bonus": {
+        "skillcategory": [
+          {
+            "name": "Academic",
+            "bonus": 2
+          },
+          {
+            "name": "Interest",
+            "bonus": 2
+          },
+          {
+            "name": "Language",
+            "bonus": 2
+          },
+          {
+            "name": "Professional",
+            "bonus": 2
+          },
+          {
+            "name": "Street",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice to Detection Spells, Preparations, and Rituals.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Magician: +2 dice to summoning spirits if summoner also has Code of Honor: Harmony with Nature, The Shaman's Code and bargains with the summoned spirit.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Enhanced Perception.",
+            "bonus": {
+              "specificpower": {
+                "name": "Enhanced Perception",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "BOTL",
+      "page": 121
+    },
+    {
+      "id": "swn.mentor.dove",
+      "name": "Dove",
+      "advantage": "+2 Negotiation (See FA p.94.)",
+      "disadvantage": "Mentor disadvantage — see FA p.94.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Negotiation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 dice pool modifier for casting Health spells, +1 dice pool modifier to summon air spirits",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 1
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Enhanced Perception.",
+            "bonus": {
+              "specificpower": {
+                "name": "Enhanced Perception",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 94
+    },
+    {
+      "id": "swn.mentor.planar_entity",
+      "name": "Planar Entity",
+      "advantage": "Mentor advantage (See FA p.95.)",
+      "disadvantage": "Mentor disadvantage — see FA p.95.",
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: Determined by spirit type and gamemaster approval.",
+            "bonus": ""
+          },
+          {
+            "name": "Adept: Determined by spirit type and gamemaster approval.",
+            "bonus": ""
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 95
+    },
+    {
+      "id": "swn.mentor.arcana",
+      "name": "Arcana",
+      "advantage": "Mentor advantage (See FA p.95.)",
+      "disadvantage": "Mentor disadvantage — see FA p.95.",
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 dice pool modifier for casting Detection spells, an additional +2 dice pool modifier to cast Clairvoyance spells.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 1
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Danger Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 95
+    },
+    {
+      "id": "swn.mentor.holy_text",
+      "name": "Holy Text",
+      "advantage": "Mentor advantage (See FA p.95.)",
+      "disadvantage": "Mentor disadvantage — see FA p.95.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "knowledgeskills": true,
+            "prompt": "Holy Text"
+          },
+          "val": 4,
+          "applytorating": true
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when using the Banishing skill.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Banishing",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice pool modifier when casting Health spells.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Mystic Armor or Empathic Healing (choose one).",
+            "bonus": {
+              "selectpowers": {
+                "selectpower": {
+                  "_attrs": {
+                    "limittopowers": "Mystic Armor,Empathic Healing"
+                  },
+                  "val": 1
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 95
+    },
+    {
+      "id": "swn.mentor.death",
+      "name": "Death",
+      "advantage": "Mentor advantage (See FA p.96.)",
+      "disadvantage": "Mentor disadvantage — see FA p.96.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "knowledgeskills": true,
+            "limittoskill": "Anatomy,Disease,Infected,Undead"
+          },
+          "val": 4,
+          "applytorating": true
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting the spells Death Touch, Manaball, Manabolt, One Less, Slaughter, Slay.",
+            "bonus": {
+              "spelldicepool": [
+                {
+                  "id": "swn.spell.death_touch",
+                  "val": 2
+                },
+                {
+                  "id": "swn.spell.manabolt",
+                  "val": 2
+                },
+                {
+                  "id": "swn.spell.manaball",
+                  "val": 2
+                },
+                {
+                  "id": "swn.spell.one_less_metatype_species",
+                  "val": 2
+                },
+                {
+                  "id": "swn.spell.slay_metatype_species",
+                  "val": 2
+                },
+                {
+                  "id": "swn.spell.slaughter_metatype_species",
+                  "val": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Killing Hands",
+            "bonus": {
+              "specificpower": {
+                "name": "Killing Hands"
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Plague Cloud",
+            "bonus": {
+              "specificpower": {
+                "name": "Plague Cloud"
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 96
+    },
+    {
+      "id": "swn.mentor.war",
+      "name": "War",
+      "advantage": "Mentor advantage (See FA p.97.)",
+      "disadvantage": "Mentor disadvantage — see FA p.97.",
+      "bonus": {
+        "skillcategorykarmacost": {
+          "name": "Combat Active",
+          "val": -1,
+          "min": 3,
+          "condition": "career"
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Combat Spells, Preparations, and Rituals.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Critical Strike.",
+            "bonus": {
+              "specificpower": {
+                "name": "Critical Strike"
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 97
+    },
+    {
+      "id": "swn.mentor.tohu_wa_bohu",
+      "name": "Tohu Wa-Bohu",
+      "advantage": "Mentor advantage (See FA p.97.)",
+      "disadvantage": "Mentor disadvantage — see FA p.97.",
+      "bonus": {
+        "addqualities": {
+          "addquality": [
+            "Driven"
+          ]
+        },
+        "selectskill": {
+          "_attrs": {
+            "limittoskill": "Demolitions,Intimidation"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: Gain the Witness My Hate quality for free.",
+            "bonus": {
+              "addqualities": {
+                "addquality": [
+                  "Witness My Hate"
+                ]
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain the Adept Accident power for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Adept Accident"
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 97
+    },
+    {
+      "id": "swn.mentor.green_man",
+      "name": "Green Man",
+      "advantage": "+2 Negotiation (See FA p.98.)",
+      "disadvantage": "Mentor disadvantage — see FA p.98.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Negotiation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier to summon Plant Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Plant Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Rooting.",
+            "bonus": {
+              "specificpower": {
+                "name": "Rooting",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 98
+    },
+    {
+      "id": "swn.mentor.sun",
+      "name": "Sun",
+      "advantage": "Mentor advantage (See FA p.98.)",
+      "disadvantage": "Mentor disadvantage — see FA p.98.",
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Sun- or Fire-based spells.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Spellcasting",
+                  "bonus": 2,
+                  "condition": "Sun"
+                },
+                {
+                  "name": "Spellcasting",
+                  "bonus": 2,
+                  "condition": "Fire"
+                },
+                {
+                  "name": "Ritual Spellcasting",
+                  "bonus": 2,
+                  "condition": "Sun"
+                },
+                {
+                  "name": "Ritual Spellcasting",
+                  "bonus": 2,
+                  "condition": "Fire"
+                },
+                {
+                  "name": "Alchemy",
+                  "bonus": 2,
+                  "condition": "Sun"
+                },
+                {
+                  "name": "Alchemy",
+                  "bonus": 2,
+                  "condition": "Fire"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain 3 free levels of Temperature Tolerance",
+            "bonus": {
+              "specificpower": {
+                "name": "Temperature Tolerance",
+                "val": 3
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 98
+    },
+    {
+      "id": "swn.mentor.dark_king",
+      "name": "Dark King",
+      "advantage": "+2 Intimidation (See FA p.98.)",
+      "disadvantage": "Mentor disadvantage — see FA p.98.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Intimidation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice to Contractual Rituals.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Ritual Spellcasting",
+                  "bonus": 2,
+                  "condition": "Contractual"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain Spirit Ram for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Spirit Ram",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 98
+    },
+    {
+      "id": "swn.mentor.moon",
+      "name": "Moon",
+      "advantage": "+2 Negotiation (See FA p.98.)",
+      "disadvantage": "Mentor disadvantage — see FA p.98.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Negotiation",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Illusion and transformation-focused Manipulation Spells, Preparations, and Spell Rituals.",
+            "bonus": {
+              "spellcategory": [
+                {
+                  "name": "Manipulation",
+                  "val": 2
+                },
+                {
+                  "name": "Illusion",
+                  "val": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain 3 levels of Stillness for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Stillness",
+                "val": 3
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 98
+    },
+    {
+      "id": "swn.mentor.oak",
+      "name": "Oak",
+      "advantage": "+1 Damage Resistance (See FA p.99.)",
+      "disadvantage": "Mentor disadvantage — see FA p.99.",
+      "bonus": {
+        "damageresistance": 1
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool bonus when summoning Plant Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Plant Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice pool bonus when summoning Air Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Air"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain 2 levels of Stillness for free",
+            "bonus": {
+              "specificpower": {
+                "name": "Stillness",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "BOD",
+                "natural": null,
+                "total": 4
+              },
+              {
+                "name": "STR",
+                "natural": null,
+                "total": 4
+              }
+            ]
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 99
+    },
+    {
+      "id": "swn.mentor.stag",
+      "name": "Stag",
+      "advantage": "+2 Blades (See FA p.99.)",
+      "disadvantage": "Mentor disadvantage — see FA p.99.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Blades",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 to summoning Earth Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Earth"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain +2 levels of Light Body for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Light Body",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 99
+    },
+    {
+      "id": "swn.mentor.great_mother_alt",
+      "name": "Great Mother (alt)",
+      "advantage": "Mentor advantage (See FA p.99.)",
+      "disadvantage": "Mentor disadvantage — see FA p.99.",
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 for health Spells, Preparations, and Spell Rituals.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain Empathic Healing for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Empathic Healing"
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 99
+    },
+    {
+      "id": "swn.mentor.spider_alt",
+      "name": "Spider (Alt)",
+      "advantage": "+2 Stealth group (See FA p.100.)",
+      "disadvantage": "Mentor disadvantage — see FA p.100.",
+      "bonus": {
+        "skillgroup": [
+          {
+            "name": "Stealth",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Manipulation Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Spirit Claw (although in this case, it manifests as a fang).",
+            "bonus": {
+              "specificpower": {
+                "name": "Spirit Claw",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 100
+    },
+    {
+      "id": "swn.mentor.wolf_alt",
+      "name": "Wolf (Alt)",
+      "advantage": "+1 Sneaking; +1 Perception; +1 Survival; +1 Tracking (See FA p.100.)",
+      "disadvantage": "Mentor disadvantage — see FA p.100.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Sneaking",
+            "bonus": 1
+          },
+          {
+            "name": "Perception",
+            "bonus": 1
+          },
+          {
+            "name": "Survival",
+            "bonus": 1
+          },
+          {
+            "name": "Tracking",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 dice pool modifier when casting Combat Spells, Preparations, and Rituals.",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 1
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Danger Sense.",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 100
+    },
+    {
+      "id": "swn.mentor.rat_alt",
+      "name": "Rat (Alt)",
+      "advantage": "+1 Sneaking; +1 Perception (See FA p.100.)",
+      "disadvantage": "Mentor disadvantage — see FA p.100.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Sneaking",
+            "bonus": 1
+          },
+          {
+            "name": "Perception",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 dice pool modifier when casting Health Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 1
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Analytics.",
+            "bonus": {
+              "specificpower": {
+                "name": "Analytics",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 100
+    },
+    {
+      "id": "swn.mentor.eurasian_jay",
+      "name": "Eurasian Jay",
+      "advantage": "+1 Palming; +1 Perception (See SAG p.120.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.120.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Palming",
+            "bonus": 1
+          },
+          {
+            "name": "Perception",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Illusion Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Magician: +2 dice pool modifier when casting Manipulation Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Voice Control.",
+            "bonus": {
+              "specificpower": {
+                "name": "Voice Control",
+                "val": 1
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Danger Sense.",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 120
+    },
+    {
+      "id": "swn.mentor.squirrel",
+      "name": "Squirrel",
+      "advantage": "+2 Gymnastics; +2 Gymnastics; +2 Gymnastics (See SAG p.121.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.121.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Gymnastics",
+            "bonus": 2,
+            "condition": "Balance"
+          },
+          {
+            "name": "Gymnastics",
+            "bonus": 2,
+            "condition": "Climbing"
+          },
+          {
+            "name": "Gymnastics",
+            "bonus": 2,
+            "condition": "Jumping"
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Detection Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Light Body.",
+            "bonus": {
+              "specificpower": {
+                "name": "Light Body",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 121
+    },
+    {
+      "id": "swn.mentor.fox",
+      "name": "Fox",
+      "advantage": "+2 Perception (See SAG p.121.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.121.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Illusion Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Combat Sense.",
+            "bonus": {
+              "specificpower": {
+                "name": "Combat Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 121
+    },
+    {
+      "id": "swn.mentor.tide",
+      "name": "Tide",
+      "advantage": "+2 Ritual Spellcasting (See SAG p.121.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.121.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Ritual Spellcasting",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice summoning Spirits of Water or Earth (The type of spirit for which this bonus applies changes every 6 hours).",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Water (High Tide)"
+                },
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Earth (Low Tide)"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Heightened Concentration.",
+            "bonus": {
+              "specificpower": {
+                "name": "Heightened Concentration",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 121
+    },
+    {
+      "id": "swn.mentor.heinzelmannchen",
+      "name": "Heinzelmännchen",
+      "advantage": "+1 Artisan (See SAG p.121.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.121.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Artisan",
+            "bonus": 1
+          }
+        ],
+        "skillgrouplevel": {
+          "name": "Engineering",
+          "val": 1
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Manipulation Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Improved Ability (Artisan or a skill from the Engineering group).",
+            "bonus": {
+              "specificpower": {
+                "name": "Improved Ability (skill)",
+                "val": 1,
+                "bonusoverride": {
+                  "selectskill": {
+                    "_attrs": {
+                      "limittoskill": "Artisan,Aeronautics Mechanic,Automotive Mechanic,Industrial Mechanic,Nautical Mechanic",
+                      "minimumrating": 1
+                    },
+                    "val": "Rating"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 121
+    },
+    {
+      "id": "swn.mentor.groundhog",
+      "name": "Groundhog",
+      "advantage": "+1 Perception; +1 Etiquette (See SAG p.122.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.122.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": 1
+          },
+          {
+            "name": "Etiquette",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Detection Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 2 free levels of Attribute Boost (Reaction).",
+            "bonus": {
+              "specificpower": {
+                "name": "Attribute Boost",
+                "val": 2,
+                "bonusoverride": {
+                  "selectattribute": {
+                    "attribute": [
+                      "REA"
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain the Motion Sense power for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Motion Sense"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 122
+    },
+    {
+      "id": "swn.mentor.seal",
+      "name": "Seal",
+      "advantage": "Mentor advantage (See SAG p.122.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.122.",
+      "bonus": {
+        "judgeintentions": 2
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice summoning Spirits of Water.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Water"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice pool modifier when casting Illusion Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Illusion",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain the Astral Perception Power for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Astral Perception"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 122
+    },
+    {
+      "id": "swn.mentor.pig",
+      "name": "Pig",
+      "advantage": "+2 Con (See SAG p.122.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.122.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice pool modifier when casting Manipulation Spells, Preparations, and Rituals",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain 1 free level of Improved Ability for a skill from the Influence or Acting group.",
+            "bonus": {
+              "specificpower": {
+                "name": "Improved Ability (skill)",
+                "val": 1,
+                "bonusoverride": {
+                  "selectskill": {
+                    "_attrs": {
+                      "limittoskill": "Con,Impersonation,Performance,Etiquette,Leadership,Negotiation",
+                      "minimumrating": 1
+                    },
+                    "val": "Rating"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 122
+    },
+    {
+      "id": "swn.mentor.capricorn",
+      "name": "Capricorn",
+      "advantage": "+2 Gymnastics (See SAG p.123.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.123.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Gymnastics",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice summoning Spirits of Earth.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Earth"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Hang Time.",
+            "bonus": {
+              "specificpower": {
+                "name": "Hang Time",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 123
+    },
+    {
+      "id": "swn.mentor.wild_hunt",
+      "name": "Wild Hunt",
+      "advantage": "Mentor advantage (See SAG p.123.)",
+      "disadvantage": "Mentor disadvantage — see SAG p.123.",
+      "choices": {
+        "choice": [
+          {
+            "name": "+2 dice on Pilot Ground Craft Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Pilot Ground Craft",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "name": "+2 dice on Intimidation Tests",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Intimidation",
+                  "bonus": 2
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice summoning spirits of man.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Man"
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice summoning guardian spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Guardian Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: Gain the Berserk power for free.",
+            "bonus": {
+              "specificpower": {
+                "name": "Berserk"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 123
+    },
+    {
+      "id": "swn.mentor.guanyin",
+      "name": "Guanyin",
+      "advantage": "+2 First Aid (See BTB p.139.)",
+      "disadvantage": "Mentor disadvantage — see BTB p.139.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "First Aid",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Health spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Health",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Free Empathic Healing power",
+            "bonus": {
+              "specificpower": {
+                "name": "Empathic Healing"
+              }
+            }
+          }
+        ]
+      },
+      "source": "BTB",
+      "page": 139
+    },
+    {
+      "id": "swn.mentor.architect",
+      "name": "Architect",
+      "advantage": "+2 Leadership (See SOTG p.29.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.29.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Leadership",
+            "bonus": 2
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Manipulation spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Manipulation",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 free levels of Analytics",
+            "bonus": {
+              "specificpower": {
+                "name": "Analytics",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 29
+    },
+    {
+      "id": "swn.mentor.german_shepherd",
+      "name": "German Shepherd",
+      "advantage": "+1 Leadership; +1 Perception (See SOTG p.29.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.29.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Leadership",
+            "bonus": 1
+          },
+          {
+            "name": "Perception",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 die for Combat and Detection spells",
+            "bonus": {
+              "spellcategory": [
+                {
+                  "name": "Combat",
+                  "val": 1
+                },
+                {
+                  "name": "Detection",
+                  "val": 1
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 2 levels of Danger Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 29
+    },
+    {
+      "id": "swn.mentor.doberman",
+      "name": "Doberman",
+      "advantage": "+1 Perception (See SOTG p.29.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.29.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": 1
+          }
+        ],
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Combat Active"
+          },
+          "val": 1
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Magician: +2 dice for Combat spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Combat",
+                "val": 2
+              }
+            }
+          },
+          {
+            "_attrs": {
+              "set": 2
+            },
+            "name": "Adept: 1 free level of Combat Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Combat Sense",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 29
+    },
+    {
+      "id": "swn.mentor.weimaraner",
+      "name": "Weimaraner",
+      "advantage": "+1 Running; +1 Tracking (See SOTG p.31.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.31.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Running",
+            "bonus": 1
+          },
+          {
+            "name": "Tracking",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Enhanced Perception",
+            "bonus": {
+              "specificpower": {
+                "name": "Enhanced Perception",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 31
+    },
+    {
+      "id": "swn.mentor.badger",
+      "name": "Badger",
+      "advantage": "Mentor advantage (See SOTG p.31.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.31.",
+      "bonus": {
+        "addqualities": {
+          "addquality": [
+            "Perceptive",
+            "Perceptive"
+          ]
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +1 die for Counterspelling and Combat Spells",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Counterspelling",
+                  "val": 1
+                }
+              ],
+              "spellcategory": {
+                "name": "Combat",
+                "val": 1
+              }
+            }
+          },
+          {
+            "name": "Adept: 2 levels of Danger Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Danger Sense",
+                "val": 2
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 31
+    },
+    {
+      "id": "swn.mentor.mystic_guardian",
+      "name": "Mystic Guardian",
+      "advantage": "Mentor advantage (See SOTG p.31.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.31.",
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "limittoskill": "Blades,Clubs,Exotic Melee Weapon,Unarmed Combat"
+          },
+          "val": 2
+        }
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for summoning Guardian Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Guardian Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice for summoning Spirits of Beasts.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Beasts"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Magic Sense",
+            "bonus": {
+              "specificpower": {
+                "name": "Magic Sense",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 31
+    },
+    {
+      "id": "swn.mentor.little_red_riding_hood",
+      "name": "Little Red Riding Hood",
+      "advantage": "+2 Con; +-1 Perception (See SOTG p.32.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.32.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": 2
+          },
+          {
+            "name": "Perception",
+            "bonus": -1,
+            "condition": "Unknown Areas"
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice to Contractual Rituals",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Ritual Spellcasting",
+                  "bonus": 2,
+                  "condition": "Contractual"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: Gain the Linguist quality for free",
+            "bonus": {
+              "addqualities": {
+                "addquality": [
+                  "Linguist"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 32
+    },
+    {
+      "id": "swn.mentor.treasure_hunter",
+      "name": "Treasure Hunter",
+      "advantage": "+1 Navigation; +1 Locksmith (See SOTG p.32.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.32.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Navigation",
+            "bonus": 1
+          },
+          {
+            "name": "Locksmith",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for Detection spells",
+            "bonus": {
+              "spellcategory": {
+                "name": "Detection",
+                "val": 2
+              }
+            }
+          },
+          {
+            "name": "Adept: Gain Three-Dimensional Memory for free",
+            "bonus": {
+              "specificpower": {
+                "name": "Three-Dimensional Memory"
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 32
+    },
+    {
+      "id": "swn.mentor.brother_in_arms",
+      "name": "Brother in Arms",
+      "advantage": "+1 Etiquette; +1 Instruction (See SOTG p.32.)",
+      "disadvantage": "Mentor disadvantage — see SOTG p.32.",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Etiquette",
+            "bonus": 1
+          },
+          {
+            "name": "Instruction",
+            "bonus": 1
+          }
+        ]
+      },
+      "choices": {
+        "choice": [
+          {
+            "name": "Magician: +2 dice for summoning Guardian Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Guardian Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice for summoning Task Spirits.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Task Spirit"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Magician: +2 dice for summoning Spirits of Man.",
+            "bonus": {
+              "specificskill": [
+                {
+                  "name": "Summoning",
+                  "bonus": 2,
+                  "condition": "Spirits of Man"
+                }
+              ]
+            }
+          },
+          {
+            "name": "Adept: 1 free level of Mystic Armor",
+            "bonus": {
+              "specificpower": {
+                "name": "Mystic Armor",
+                "val": 1
+              }
+            }
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 32
+    }
+  ]
+}

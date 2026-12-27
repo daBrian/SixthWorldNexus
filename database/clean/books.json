@@ -1,0 +1,320 @@
+{
+  "books": [
+    {
+      "id": "swn.book.sr5",
+      "name": "Shadowrun 5th Edition Core Rulebook",
+      "code": "SR5",
+      "permanent": true
+    },
+    {
+      "id": "swn.book.rg",
+      "name": "Run & Gun",
+      "code": "RG"
+    },
+    {
+      "id": "swn.book.sg",
+      "name": "Street Grimoire",
+      "code": "SG"
+    },
+    {
+      "id": "swn.book.sge",
+      "name": "Street Grimoire Errata",
+      "code": "SGE"
+    },
+    {
+      "id": "swn.book.rf",
+      "name": "Run Faster",
+      "code": "RF"
+    },
+    {
+      "id": "swn.book.cf",
+      "name": "Chrome Flesh",
+      "code": "CF"
+    },
+    {
+      "id": "swn.book.dt",
+      "name": "Data Trails",
+      "code": "DT"
+    },
+    {
+      "id": "swn.book.dtd",
+      "name": "Data Trails (Dissonant Echoes)",
+      "code": "DTD"
+    },
+    {
+      "id": "swn.book.r5",
+      "name": "Rigger 5.0",
+      "code": "R5"
+    },
+    {
+      "id": "swn.book.ht",
+      "name": "Hard Targets",
+      "code": "HT"
+    },
+    {
+      "id": "swn.book.hs",
+      "name": "Howling Shadows",
+      "code": "HS"
+    },
+    {
+      "id": "swn.book.ca",
+      "name": "Cutting Aces",
+      "code": "CA"
+    },
+    {
+      "id": "swn.book.fa",
+      "name": "Forbidden Arcana",
+      "code": "FA"
+    },
+    {
+      "id": "swn.book.kc",
+      "name": "Kill Code",
+      "code": "KC"
+    },
+    {
+      "id": "swn.book.sl",
+      "name": "Street Lethal",
+      "code": "SL"
+    },
+    {
+      "id": "swn.book.btb",
+      "name": "Better Than Bad",
+      "code": "BTB"
+    },
+    {
+      "id": "swn.book.bb",
+      "name": "Bullets & Bandages",
+      "code": "BB"
+    },
+    {
+      "id": "swn.book.ap",
+      "name": "Assassin's Primer",
+      "code": "AP"
+    },
+    {
+      "id": "swn.book.gh3",
+      "name": "Gun H(e)aven 3",
+      "code": "GH3"
+    },
+    {
+      "id": "swn.book.ss",
+      "name": "Stolen Souls",
+      "code": "SS"
+    },
+    {
+      "id": "swn.book.tct",
+      "name": "The Complete Trog",
+      "code": "TCT"
+    },
+    {
+      "id": "swn.book.aet",
+      "name": "Aetherology",
+      "code": "AET"
+    },
+    {
+      "id": "swn.book.nf",
+      "name": "No Future",
+      "code": "NF"
+    },
+    {
+      "id": "swn.book.kk",
+      "name": "Krime Katalog",
+      "code": "KK"
+    },
+    {
+      "id": "swn.book.ssp",
+      "name": "Shadow Spells",
+      "code": "SSP"
+    },
+    {
+      "id": "swn.book.blb",
+      "name": "Bloody Business",
+      "code": "BLB"
+    },
+    {
+      "id": "swn.book.botl",
+      "name": "Book of the Lost",
+      "code": "BOTL"
+    },
+    {
+      "id": "swn.book.dtr",
+      "name": "Dark Terrors",
+      "code": "DTR"
+    },
+    {
+      "id": "swn.book.lcd",
+      "name": "Lockdown",
+      "code": "LCD"
+    },
+    {
+      "id": "swn.book.hks",
+      "name": "Hong Kong Sourcebook",
+      "code": "HKS"
+    },
+    {
+      "id": "swn.book.np",
+      "name": "Nothing Personal",
+      "code": "NP"
+    },
+    {
+      "id": "swn.book.sass",
+      "name": "Sail Away, Sweet Sister",
+      "code": "SASS"
+    },
+    {
+      "id": "swn.book.sps",
+      "name": "Splintered State",
+      "code": "SPS"
+    },
+    {
+      "id": "swn.book.sw",
+      "name": "Sprawl Wilds",
+      "code": "SW"
+    },
+    {
+      "id": "swn.book.tsg",
+      "name": "The Seattle Gambit",
+      "code": "TSG"
+    },
+    {
+      "id": "swn.book.tvg",
+      "name": "The Vladivostok Gauntlet",
+      "code": "TVG"
+    },
+    {
+      "id": "swn.book.sfb",
+      "name": "Shadows in Focus: Butte",
+      "code": "SFB"
+    },
+    {
+      "id": "swn.book.sfcc",
+      "name": "Shadows in Focus: Sioux Nation: Counting Coup",
+      "code": "SFCC"
+    },
+    {
+      "id": "swn.book.sfcr",
+      "name": "Shadows in Focus: Casablanca-Rabat",
+      "code": "SFCR"
+    },
+    {
+      "id": "swn.book.sfm",
+      "name": "Shadows in Focus: San Francisco Metroplex",
+      "code": "SFM"
+    },
+    {
+      "id": "swn.book.sfme",
+      "name": "Shadows in Focus: Metropole",
+      "code": "SFME"
+    },
+    {
+      "id": "swn.book.sfmo",
+      "name": "Shadows in Focus: Morocco",
+      "code": "SFMO"
+    },
+    {
+      "id": "swn.book.srm0803",
+      "name": "Shadowrun Missions 0803: 10 Block Tango",
+      "code": "SRM0803"
+    },
+    {
+      "id": "swn.book.srm0804",
+      "name": "Shadowrun Missions 0804: Dirty Laundry",
+      "code": "SRM0804"
+    },
+    {
+      "id": "swn.book.qsr",
+      "name": "Shadowrun Quick-Start Rules",
+      "code": "QSR"
+    },
+    {
+      "id": "swn.book.shb",
+      "name": "Schattenhandbuch (DE)",
+      "code": "SHB"
+    },
+    {
+      "id": "swn.book.shb2",
+      "name": "Schattenhandbuch 2 (DE)",
+      "code": "SHB2"
+    },
+    {
+      "id": "swn.book.shb3",
+      "name": "Schattenhandbuch 3 (DE)",
+      "code": "SHB3"
+    },
+    {
+      "id": "swn.book.shb4",
+      "name": "Schattenhandbuch 4 (DE)",
+      "code": "SHB4"
+    },
+    {
+      "id": "swn.book.2050",
+      "name": "Shadowrun 2050 (DE)",
+      "code": "2050"
+    },
+    {
+      "id": "swn.book.pbg",
+      "name": "Parabotany (DE)",
+      "code": "PBG"
+    },
+    {
+      "id": "swn.book.pgg",
+      "name": "Parageology (DE)",
+      "code": "PGG"
+    },
+    {
+      "id": "swn.book.pzg",
+      "name": "Parazoology (DE)",
+      "code": "PZG"
+    },
+    {
+      "id": "swn.book.sag",
+      "name": "State of the Art ADL (DE)",
+      "code": "SAG"
+    },
+    {
+      "id": "swn.book.hamg",
+      "name": "Datapuls Hamburg (DE)",
+      "code": "HAMG"
+    },
+    {
+      "id": "swn.book.sotg",
+      "name": "Datapuls SOTA 2080 (DE)",
+      "code": "SOTG"
+    },
+    {
+      "id": "swn.book.soxg",
+      "name": "Datapuls SOX 2080 (DE)",
+      "code": "SOXG"
+    },
+    {
+      "id": "swn.book.ge",
+      "name": "Grimmes Erwachen (DE)",
+      "code": "GE"
+    },
+    {
+      "id": "swn.book.datg",
+      "name": "Datapuls Österreich (DE)",
+      "code": "DATG"
+    },
+    {
+      "id": "swn.book.grst2019",
+      "name": "Der Almanach 2019 (DE)",
+      "code": "GRST2019"
+    },
+    {
+      "id": "swn.book.slg2",
+      "name": "Schattenload 2 (DE)",
+      "code": "SLG2"
+    },
+    {
+      "id": "swn.book.slg3",
+      "name": "Schattenload 3 (DE)",
+      "code": "SLG3"
+    },
+    {
+      "id": "swn.book.slg7",
+      "name": "Schattenload 7 (DE)",
+      "code": "SLG7"
+    }
+  ]
+}

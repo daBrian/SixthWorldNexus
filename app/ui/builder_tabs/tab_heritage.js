@@ -13,6 +13,22 @@ window.SR5BuilderTabs.heritage = function renderHeritageTab(state, sheet) {
   const fmtXml = window.fmtXmlText || (s => String(s ?? ""));
   const glvl = state.gameplayLevel || "Standard";
 
+  const CORE_METATYPES = ["human", "elf", "dwarf", "ork", "troll"];
+
+  function splitHeritageGrants(letter) {
+    const row = window.SR5Registry.getPriorityRow("Heritage", letter, glvl);
+    const mList = row && row.metatypes ? window.SR5Registry.ensureArray(row.metatypes.metatype) : [];
+    const core = [];
+    const extras = [];
+    for (const m of mList) {
+      const key = String(m.name || "").trim().toLowerCase();
+      if (CORE_METATYPES.includes(key)) core.push(m);
+      else extras.push(m);
+    }
+    core.sort((a, b) => CORE_METATYPES.indexOf(String(a.name).toLowerCase()) - CORE_METATYPES.indexOf(String(b.name).toLowerCase()));
+    return { core, extras };
+  }
+
   function describePriorityGrant(key, letter) {
     const catMap = { heritage: "Heritage", attributes: "Attributes", talent: "Talent", skills: "Skills", resources: "Resources" };
     const row = window.SR5Registry.getPriorityRow(catMap[key], letter, glvl);
@@ -26,20 +42,64 @@ window.SR5BuilderTabs.heritage = function renderHeritageTab(state, sheet) {
       return tList.map(t => t.name).join(" / ");
     }
     if (key === "heritage") {
-      const mList = row.metatypes ? window.SR5Registry.ensureArray(row.metatypes.metatype) : [];
-      return mList.map(m => `${m.name} (${m.value ?? 0} Spec)`).join(", ");
+      const { core, extras } = splitHeritageGrants(letter);
+      const coreText = core.map(m => `${m.name} (${m.value ?? 0})`).join(" \u00B7 ");
+      return extras.length > 0 ? `${coreText || "Special"} (+${extras.length} Run Faster)` : (coreText || `Priority ${letter}`);
     }
     return `Priority ${letter}`;
   }
+
+  function renderPriorityGrantBody(key, letter) {
+    if (key !== "heritage") {
+      return `<div class="md-body-sm mono" style="color: var(--md-primary);">${esc(describePriorityGrant(key, letter))}</div>`;
+    }
+    const { core, extras } = splitHeritageGrants(letter);
+    const selName = String(sheet.baseMetatypeName || state.metatype || "").trim().toLowerCase();
+    const selectedExtra = extras.find(m => String(m.name || "").trim().toLowerCase() === selName);
+    const coreLine = core.map(m => {
+      const isSel = String(m.name || "").trim().toLowerCase() === selName;
+      return isSel
+        ? `<b style="text-decoration: underline;">${esc(m.name)} (${esc(m.value ?? 0)})</b>`
+        : `${esc(m.name)} (${esc(m.value ?? 0)})`;
+    }).join(" &middot; ");
+
+    return `
+      <div class="md-body-sm mono" style="color: var(--md-primary);">
+        ${selectedExtra ? `<span class="font-bold">${esc(selectedExtra.name)} (${esc(selectedExtra.value ?? 0)} Spec)</span> <span class="opacity-50">|</span> ` : ""}
+        ${coreLine || "None"}
+        ${core.length > 0 ? ' <span class="opacity-65 text-[11px]">Spec Pts</span>' : ""}
+      </div>
+      ${extras.length > 0 ? `
+        <details class="pt-1">
+          <summary class="text-[11px] mono opacity-75 cursor-pointer select-none hover:opacity-100">+${extras.length} Run Faster / Sapients &amp; Shapeshifters</summary>
+          <div class="mt-1.5 flex flex-wrap gap-1">
+            ${extras.map(m => {
+              const isSel = String(m.name || "").trim().toLowerCase() === selName;
+              return `<span class="${isSel ? "md-badge-primary" : "md-badge-secondary"} px-1.5 py-0.5 mono text-[10px]">${esc(m.name)} (${esc(m.value ?? 0)})</span>`;
+            }).join("")}
+          </div>
+        </details>
+      ` : ""}
+    `;
+  }
+
+  const buildMethod = String(state.buildMethod || "priority").toLowerCase();
+  const isPriorityMode = buildMethod === "priority" || buildMethod === "sum10";
+  const isLifeModulesMode = buildMethod === "lifemodules";
+  const isPointBuyMode = buildMethod === "karma" || buildMethod === "pointbuy";
+  const showLifeModules = isLifeModulesMode || (Array.isArray(state.lifeModules) && state.lifeModules.length > 0);
+  const karmaRem = Number(sheet.budgets?.karma?.remainingKarma ?? 0);
+  const karmaStart = Number(sheet.budgets?.karma?.startingKarma ?? (isLifeModulesMode ? 750 : 800));
 
   return `
     <div class="space-y-5">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <div class="lg:col-span-5 md-card p-5 space-y-4">
+          ${isPriorityMode ? `
           <div class="flex items-center justify-between">
             <h3 class="md-title">Priority Matrix</h3>
             <div class="flex items-center gap-1.5">
-              <span class="mono text-xs font-semibold px-2.5 py-1 rounded-full ${sheet.sumToTenTotal === 10 ? 'md-badge-primary' : 'md-badge-error'}">Sum: ${sheet.sumToTenTotal}/10</span>
+              ${buildMethod === "sum10" ? `<span class="mono text-xs font-semibold px-2.5 py-1 rounded-full ${sheet.sumToTenTotal === 10 ? 'md-badge-primary' : 'md-badge-error'}">Sum: ${sheet.sumToTenTotal}/10</span>` : ""}
               <button onclick="AppStore.resetSection('priorities', 'Priorities')" class="md-btn-outlined py-0.5 px-2 text-xs">Reset</button>
             </div>
           </div>
@@ -63,10 +123,26 @@ window.SR5BuilderTabs.heritage = function renderHeritageTab(state, sheet) {
                     `).join("")}
                   </div>
                 </div>
-                <div class="md-body-sm mono " style="color: var(--md-primary);">${esc(describePriorityGrant(row.key, p[row.key]))}</div>
+                ${renderPriorityGrantBody(row.key, p[row.key])}
               </div>
             `).join("")}
           </div>
+          ` : `
+          <div class="flex items-center justify-between">
+            <div>
+              <span class="md-overline block">${isLifeModulesMode ? "Life Modules System" : "Karma Point Buy"}</span>
+              <h3 class="md-title">${isLifeModulesMode ? "750 Karma Life Modules" : "800 Karma Point Buy"}</h3>
+            </div>
+            <span class="mono text-xs font-bold px-2.5 py-1 rounded-full ${karmaRem < 0 ? 'md-badge-error' : 'md-badge-primary'}">${karmaRem} / ${karmaStart}K</span>
+          </div>
+          <div class="md-card-inner p-3.5 space-y-1.5 text-xs">
+            <p class="md-body-sm leading-relaxed">
+              ${isLifeModulesMode
+                ? "Priority A&ndash;E is disabled in Life Modules mode. Choose your Metatype &amp; Talent on the right, then build your chronological life stages below."
+                : "Priority A&ndash;E is disabled in Point Buy mode. Spend your 800 Karma budget directly on Metatype, Attributes, Qualities, Skills, and Nuyen."}
+            </p>
+          </div>
+          `}
 
           <div class="md-card-inner p-3.5 flex items-center justify-between gap-2">
             <div>
@@ -86,7 +162,14 @@ window.SR5BuilderTabs.heritage = function renderHeritageTab(state, sheet) {
         <div class="lg:col-span-7 md-card p-5 space-y-4">
           <h3 class="md-title">Metatype, Awakened Talent &amp; Tradition</h3>
           <div class="grid grid-cols-2 sm:grid-cols-3 2xl:grid-cols-4 gap-2 max-h-64 overflow-y-auto pr-1">
-            ${allMetas.map(m => {
+            ${[...allMetas].sort((a, b) => {
+              const ia = CORE_METATYPES.indexOf(String(a?.name || "").trim().toLowerCase());
+              const ib = CORE_METATYPES.indexOf(String(b?.name || "").trim().toLowerCase());
+              if (ia !== -1 && ib !== -1) return ia - ib;
+              if (ia !== -1) return -1;
+              if (ib !== -1) return 1;
+              return String(a?.name || "").localeCompare(String(b?.name || ""));
+            }).map(m => {
               const active = state.metatype.toLowerCase() === m.name.toLowerCase();
               return `
                 <button onclick="SR5OmniBuilder.setMetatype('${escJs(m.name)}')"
@@ -137,6 +220,7 @@ window.SR5BuilderTabs.heritage = function renderHeritageTab(state, sheet) {
               </select>
             </div>
           </div>
+          ${window.SR5AnatomyScanner ? `<div class="pt-3 border-t md-divider">${window.SR5AnatomyScanner.renderSexSelector(state)}</div>` : ""}
 
           ${(sheet.talentGrants && (sheet.talentGrants.skillQty > 0 || sheet.talentGrants.skillGroupQty > 0)) ? (() => {
             const tg = sheet.talentGrants;
@@ -174,38 +258,10 @@ window.SR5BuilderTabs.heritage = function renderHeritageTab(state, sheet) {
         </div>
       </div>
 
-      <!-- LIFE MODULES -->
-      <div class="md-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <span class="md-overline">Run Faster Pathway</span>
-            <h3 class="md-title">Life Modules (Nationality &rarr; Formative &rarr; Teen &rarr; Education &rarr; Career)</h3>
-          </div>
-          <div class="flex items-center gap-2">
-            <button onclick="AppStore.resetSection('lifeModules', 'Life Modules')" class="md-btn-outlined py-1.5 px-3 text-xs">Reset</button>
-            <button onclick="SR5OmniBuilder.openLifeModuleCatalog()" class="md-btn-filled">+ Browse 165 Life Modules</button>
-          </div>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-3 gap-3">
-          ${(sheet.lifeModulesResolved || []).map((lm, idx) => `
-            <div class="md-card-inner p-3.5 flex flex-col justify-between gap-2">
-              <div class="flex items-start justify-between gap-2">
-                <div>
-                  <div class="text-sm font-semibold">${esc(lm.name)}</div>
-                  <div class="md-body-sm mono">${esc(lm.stage)} | ${lm.karma} Karma</div>
-                </div>
-                <button onclick="SR5OmniBuilder.removeListIndex('lifeModules', ${idx})" class="md-icon-btn text-xs">X</button>
-              </div>
-              <div class="text-xs mono" style="color: var(--md-primary);">${esc(lm.grants.join(", ") || "Story / Knowledge Bonuses")}</div>
-              ${lm.versions.length > 0 ? `
-                <select onchange="SR5OmniBuilder.setLifeModuleVersion(${idx}, this.value)" class="md-select text-xs w-full">
-                  ${lm.versions.map(v => `<option value="${esc(v)}" ${lm.versionName === v ? 'selected' : ''}>${esc(v)}</option>`).join("")}
-                </select>
-              ` : ''}
-            </div>
-          `).join("") || '<div class="md-body-sm">No Life Modules added. Click "+ Browse 165 Life Modules" to add Run Faster life stages.</div>'}
-        </div>
-      </div>
+      <!-- LIFE MODULES PATHWAY (SHOWN ONLY IN LIFE MODULES CREATION SYSTEM) -->
+      ${showLifeModules ? (window.SR5LifeModulePathway
+        ? window.SR5LifeModulePathway.renderSection(state, sheet)
+        : `<div class="md-card p-5 md-body-sm">Life Modules pathway module not loaded.</div>`) : ""}
     </div>
   `;
 };

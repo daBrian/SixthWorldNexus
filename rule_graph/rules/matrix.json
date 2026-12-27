@@ -30162,6 +30162,61 @@
         "effectStacking": "exclusive",
         "effectResolutionRef": "EVD-CORE-LEAK-ERASE-MARK"
       }
+    },
+    {
+      "ruleId": "RUL-MAT-CORE-RESONANCE-CURRENT-LOSS",
+      "title": "Essence Loss Reduces Current Resonance Rating",
+      "domain": "matrix",
+      "dependsOnBooks": [],
+      "status": {
+        "specified": true,
+        "implemented": true,
+        "verified": false
+      },
+      "evidence": [
+        {
+          "evidenceId": "EVD-ERR14-RESONANCE-CURRENT-LOSS",
+          "bookId": "sr5_core_errata_2014_02_09",
+          "page": 3,
+          "relationType": "defines",
+          "targetRuleId": null
+        }
+      ],
+      "paramsSchema": null,
+      "predicate": {
+        "requiredFacts": [
+          "character.attributes.resonance.purchased"
+        ],
+        "conditionalRequiredFacts": [],
+        "expression": {
+          "gt": [
+            {
+              "fact": "character.attributes.resonance.purchased"
+            },
+            0
+          ]
+        }
+      },
+      "effect": {
+        "targetAnchorId": "ANC.MATRIX.RESONANCE.CURRENT",
+        "operation": "add_modifier",
+        "valueExpr": {
+          "mul": [
+            {
+              "anchor": "ANC.ESS.WHOLE_POINTS_LOST"
+            },
+            -1
+          ]
+        },
+        "stackingGroup": "matrix_resonance_current_essence_loss",
+        "resolutionPolicy": "additive"
+      },
+      "compatibility": {
+        "acquisition": "allowed",
+        "coexistence": "allowed",
+        "effectStacking": "additive",
+        "effectResolutionRef": "EVD-ERR14-RESONANCE-CURRENT-LOSS"
+      }
     }
   ]
 }

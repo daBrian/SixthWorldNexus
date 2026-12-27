@@ -315,8 +315,8 @@ window.SR5SyncBackup = (function() {
     const topPool = topSkills.length ? topSkills[0].p : 12;
     const initStr = d.initiative?.display || "10 + 1d6";
     const armTotal = d.armor?.total ?? 0;
-    const pMax = d.monitors?.maxPhysical || 10;
-    const sMax = d.monitors?.maxStun || 10;
+    const pMax = d.monitors?.maxPhysical ?? 10;
+    const sMax = d.monitors?.maxStun ?? 10;
     const pDmg = Number(st.damage?.physical || 0);
     const sDmg = Number(st.damage?.stun || 0);
     const edgObj = d.edge || { current: sh.attrs?.EDG?.total ?? 2, max: sh.attrs?.EDG?.total ?? 2 };
@@ -364,11 +364,11 @@ window.SR5SyncBackup = (function() {
         name: p.name || "Unnamed Runner",
         metatype: p.meta || "Human",
         talent: p.tal || "Mundane",
-        essence: p.ess ?? 6,
+        essence: p.ess ?? null,
         init: p.init || "10 + 1d6",
-        armor: p.arm || 0,
+        armor: p.arm ?? 0,
         topPool: p.pool || 12,
-        tracks: { physDmg: p.tr[0] || 0, physMax: p.tr[1] || 10, stunDmg: p.tr[2] || 0, stunMax: p.tr[3] || 10 },
+        tracks: { physDmg: p.tr[0] ?? 0, physMax: p.tr[1] ?? 10, stunDmg: p.tr[2] ?? 0, stunMax: p.tr[3] ?? 10 },
         attributes: p.attributes || null
       };
     }
@@ -392,6 +392,16 @@ window.SR5SyncBackup = (function() {
         }
       }
     } catch (_) {}
+    if (window.SR5StorageDB?.keysSync && window.SR5StorageDB?.getSync) {
+      try {
+        for (const k of window.SR5StorageDB.keysSync()) {
+          if (isManagedStorageKey(k)) {
+            const v = window.SR5StorageDB.getSync(k);
+            if (v !== null && v !== undefined) extra[k] = v;
+          }
+        }
+      } catch (_) {}
+    }
     return extra;
   }
 
@@ -399,7 +409,11 @@ window.SR5SyncBackup = (function() {
     if (!extra || typeof extra !== "object") return;
     Object.entries(extra).forEach(([k, v]) => {
       if (isManagedStorageKey(k) && v !== null && v !== undefined) {
-        try { localStorage.setItem(k, typeof v === "string" ? v : JSON.stringify(v)); } catch (_) {}
+        const strVal = typeof v === "string" ? v : JSON.stringify(v);
+        try { localStorage.setItem(k, strVal); } catch (_) {}
+        if (window.SR5StorageDB?.setSync) {
+          try { window.SR5StorageDB.setSync(k, strVal); } catch (_) {}
+        }
       }
     });
   }
@@ -490,8 +504,8 @@ window.SR5SyncBackup = (function() {
     const arm = d.armor?.total ?? 0;
     const def = d.defensePool ?? 0;
     const soak = d.soakPool ?? 0;
-    const pMax = d.monitors?.maxPhysical || 10;
-    const sMax = d.monitors?.maxStun || 10;
+    const pMax = d.monitors?.maxPhysical ?? 10;
+    const sMax = d.monitors?.maxStun ?? 10;
     const pDmg = Number(st.damage?.physical || 0);
     const sDmg = Number(st.damage?.stun || 0);
 
@@ -613,6 +627,9 @@ window.SR5SyncBackup = (function() {
     a.download = `SixthWorldNexus_Campaign_Backup_${stamp}.json`;
     a.click();
     URL.revokeObjectURL(a.href);
+    if (window.SR5StorageDB?.recordBackupExport) {
+      window.SR5StorageDB.recordBackupExport();
+    }
   }
 
   function importFullCampaignBackup(inputEl) {
@@ -811,6 +828,13 @@ window.SR5SyncBackup = (function() {
       }
     } catch (_) {}
 
+    const storageSt = window.SR5StorageDB?.getStatus ? window.SR5StorageDB.getStatus() : { mode: "localstorage_fallback", estimatedBytes: 0 };
+    const backupGuardSt = window.SR5StorageDB?.getBackupStatus ? window.SR5StorageDB.getBackupStatus() : null;
+    const storageModeLabel = storageSt.mode === "indexeddb" ? "IndexedDB Offline Vault" : "LocalStorage Fallback";
+    const lastExportLabel = backupGuardSt?.lastExportTimestamp
+      ? new Date(backupGuardSt.lastExportTimestamp).toLocaleDateString()
+      : "Never exported";
+
     const body = document.getElementById("cn-sync-body");
     if (body) {
       body.innerHTML = `
@@ -881,9 +905,12 @@ window.SR5SyncBackup = (function() {
 
         <!-- FULL CAMPAIGN SNAPSHOT & AUTO-BACKUP -->
         <div class="md-card p-4 space-y-3">
-          <div>
-            <span class="md-overline block">3. Full Campaign Snapshot &amp; Auto-Backup</span>
-            <div class="md-body-sm mt-1">Save or restore the entire campaign (${autoCount} roster runners + GM encounters &amp; campaign logs). Last local auto-snapshot: <b class="mono">${autoStamp}</b></div>
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <span class="md-overline block">3. Full Campaign Snapshot &amp; Auto-Backup</span>
+              <div class="md-body-sm mt-1">Save or restore the entire campaign (${autoCount} roster runners + GM encounters &amp; campaign logs). Last local auto-snapshot: <b class="mono">${autoStamp}</b> &bull; Last .json export: <b class="mono">${lastExportLabel}</b></div>
+            </div>
+            <span class="swn-status-tag ${storageSt.mode === "indexeddb" ? "swn-status-ok" : "swn-status-warn"} mono shrink-0">${storageModeLabel}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button onclick="SR5SyncBackup.exportFullCampaignBackup()" data-tip="Download full campaign backup (.json) to disk" class="md-btn-filled w-full">Export Campaign (.json)</button>

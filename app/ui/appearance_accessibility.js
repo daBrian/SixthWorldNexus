@@ -8,20 +8,20 @@ window.SR5Appearance = (function() {
   const PREFS_KEY = "swn_appearance_v1";
 
   const HUD_STYLES = {
-    "graphite":   { label: "Graphite",       desc: "Petrol Steel + Cyan (Default)",   swatch: "#4b797f", focus: "#7ad4e6" },
-    "neo-mil":    { label: "Neo-Militarism", desc: "2077 Crimson Frame + Cyan Focus", swatch: "#d94b4a", focus: "#5ef6ff" },
-    "entropism":  { label: "Entropism",      desc: "Olive-Gold + Mint (90° Corners)", swatch: "#c4ab62", focus: "#a3d9b1" },
-    "neo-kitsch": { label: "Neo-Kitsch",     desc: "Royal Violet + Brushed Gold",     swatch: "#b695ff", focus: "#e8c766" },
-    "kitsch":     { label: "Kitsch",         desc: "Teal + Cyber Yellow Neon",        swatch: "#14d8c4", focus: "#f3e600" }
+    "graphite":   { label: "Graphite",       desc: "Carbon-Graphite + Carbonfire (Default)", swatch: "#656d7a", focus: "#ff9442", lightSwatch: "#586170", lightFocus: "#b84d00" },
+    "neo-mil":    { label: "Neo-Militarism", desc: "2077 Crimson Frame + Cyan Focus",        swatch: "#d94b4a", focus: "#5ef6ff", lightSwatch: "#b52b2a", lightFocus: "#006d7d" },
+    "entropism":  { label: "Entropism",      desc: "Olive-Gold + Mint + Weathered Teal",     swatch: "#c4ab62", focus: "#a3d9b1", lightSwatch: "#7d6b2d", lightFocus: "#1f6b43" },
+    "neo-kitsch": { label: "Neo-Kitsch",     desc: "Royal Violet + Brushed Gold",            swatch: "#b695ff", focus: "#e8c766", lightSwatch: "#9e7316", lightFocus: "#5e35b1" },
+    "kitsch":     { label: "Kitsch",         desc: "Teal + Cyber Yellow Neon",               swatch: "#14d8c4", focus: "#f3e600", lightSwatch: "#00796b", lightFocus: "#a8146e" }
   };
 
   const ACCENTS = {
     theme:   { label: "HUD Default",     primary: "#7ad4e6", onPrimary: "#061c22", container: "#004E5C", onContainer: "#B8EEFA", lightPrimary: "#00677A", lightOnPrimary: "#F2F5F9", lightContainer: "#BCEBF7", lightOnContainer: "#001F26" },
-    cyan:    { label: "Cyan",            primary: "#7AD4E6", onPrimary: "#003640", container: "#004E5C", onContainer: "#B8EEFA", lightPrimary: "#00677A", lightOnPrimary: "#FFFFFF", lightContainer: "#BCEBF7", lightOnContainer: "#001F26" },
-    emerald: { label: "Matrix Emerald",  primary: "#6CE0A8", onPrimary: "#003821", container: "#005233", onContainer: "#B9F6D8", lightPrimary: "#006C45", lightOnPrimary: "#FFFFFF", lightContainer: "#B6F2D4", lightOnContainer: "#002112" },
-    amber:   { label: "Street Amber",    primary: "#F0C06E", onPrimary: "#422C00", container: "#5C4200", onContainer: "#FFE09E", lightPrimary: "#825500", lightOnPrimary: "#FFFFFF", lightContainer: "#FFDEA8", lightOnContainer: "#291800" },
-    magenta: { label: "Neon Magenta",    primary: "#F2A7E8", onPrimary: "#4E1148", container: "#6B2763", onContainer: "#FFD7F6", lightPrimary: "#8B3A82", lightOnPrimary: "#FFFFFF", lightContainer: "#FFD7F6", lightOnContainer: "#370033" },
-    crimson: { label: "Crimson Alert",   primary: "#FF9E96", onPrimary: "#5F110D", container: "#84201A", onContainer: "#FFDAD6", lightPrimary: "#A32A23", lightOnPrimary: "#FFFFFF", lightContainer: "#FFDAD6", lightOnContainer: "#410002" }
+    cyan:    { label: "Cyan",            primary: "#7AD4E6", onPrimary: "#003640", container: "#004E5C", onContainer: "#B8EEFA", lightPrimary: "#00677A", lightOnPrimary: "#F4F6FA", lightContainer: "#BCEBF7", lightOnContainer: "#001F26" },
+    emerald: { label: "Matrix Emerald",  primary: "#6CE0A8", onPrimary: "#003821", container: "#005233", onContainer: "#B9F6D8", lightPrimary: "#006C45", lightOnPrimary: "#F4F6FA", lightContainer: "#B6F2D4", lightOnContainer: "#002112" },
+    amber:   { label: "Street Amber",    primary: "#F0C06E", onPrimary: "#422C00", container: "#5C4200", onContainer: "#FFE09E", lightPrimary: "#825500", lightOnPrimary: "#F7F5F0", lightContainer: "#FFDEA8", lightOnContainer: "#291800" },
+    magenta: { label: "Neon Magenta",    primary: "#F2A7E8", onPrimary: "#4E1148", container: "#6B2763", onContainer: "#FFD7F6", lightPrimary: "#8B3A82", lightOnPrimary: "#F7F5FA", lightContainer: "#FFD7F6", lightOnContainer: "#370033" },
+    crimson: { label: "Crimson Alert",   primary: "#FF9E96", onPrimary: "#5F110D", container: "#84201A", onContainer: "#FFDAD6", lightPrimary: "#A32A23", lightOnPrimary: "#F7F5F5", lightContainer: "#FFDAD6", lightOnContainer: "#410002" }
   };
 
   let prefs = {
@@ -67,9 +67,10 @@ window.SR5Appearance = (function() {
       root.classList.add("dark", "swn-theme-dark");
     }
 
-    // 2. Accent color tokens (defer to active HUD style unless user picks an override)
+    // 2. Accent color tokens (defer to active HUD style unless user picks an override; disabled in High Contrast)
     const isLight = prefs.theme === "light";
-    if (prefs.accent && prefs.accent !== "theme" && ACCENTS[prefs.accent]) {
+    const isHC = prefs.theme === "high-contrast";
+    if (!isHC && prefs.accent && prefs.accent !== "theme" && ACCENTS[prefs.accent]) {
       const acc = ACCENTS[prefs.accent];
       root.style.setProperty("--md-primary", isLight ? acc.lightPrimary : acc.primary);
       root.style.setProperty("--md-on-primary", isLight ? acc.lightOnPrimary : acc.onPrimary);
@@ -79,8 +80,8 @@ window.SR5Appearance = (function() {
         root.style.setProperty("--cp-focus", acc.primary);
         root.style.setProperty("--cp-focus-text", acc.onPrimary);
       } else {
-        root.style.removeProperty("--cp-focus");
-        root.style.removeProperty("--cp-focus-text");
+        root.style.setProperty("--cp-focus", acc.lightPrimary);
+        root.style.setProperty("--cp-focus-text", acc.lightOnPrimary);
       }
     } else {
       root.style.removeProperty("--md-primary");
@@ -142,7 +143,6 @@ window.SR5Appearance = (function() {
 
   function setHudStyle(styleId) {
     prefs.hudStyle = HUD_STYLES[styleId] ? styleId : "graphite";
-    if (prefs.theme === "light") prefs.theme = "dark";
     savePrefs();
     applyAll();
     renderModalIfOpen();
@@ -228,6 +228,7 @@ window.SR5Appearance = (function() {
   function renderModalContent() {
     const dlg = document.getElementById("swn-appearance-dialog");
     if (!dlg) return;
+    const isHC = prefs.theme === "high-contrast";
     dlg.innerHTML = `
       <div class="px-5 py-3.5 flex items-center justify-between border-b md-divider" style="background-color: var(--md-surface-container);">
         <div>
@@ -238,14 +239,14 @@ window.SR5Appearance = (function() {
       </div>
       <div class="p-5 space-y-4 text-xs overflow-y-auto" style="background-color: var(--md-surface);">
         <!-- CYBERPUNK / SIXTH WORLD HUD STYLE -->
-        <div class="md-card-inner p-3.5 space-y-2">
-          <span class="md-overline block">Cyberpunk / Sixth World HUD Theme</span>
+        <div class="md-card-inner p-3.5 space-y-2" style="${isHC ? "opacity:0.4;pointer-events:none;" : ""}">
+          <span class="md-overline block">HUD Theme ${isHC ? "(Disabled in High Contrast)" : ""}</span>
           <div class="flex flex-wrap gap-2">
             ${Object.entries(HUD_STYLES).map(([id, st]) => `
-              <button type="button" onclick="SR5Appearance.setHudStyle('${id}')" class="md-chip ${prefs.hudStyle === id ? "selected" : ""}" title="${st.desc}">
+              <button type="button" ${isHC ? "disabled" : ""} onclick="SR5Appearance.setHudStyle('${id}')" class="md-chip ${!isHC && prefs.hudStyle === id ? "selected" : ""}" title="${st.desc}">
                 <span style="display:inline-flex;gap:2px;align-items:center;">
-                  <span style="display:inline-block;width:8px;height:8px;background:${st.swatch};"></span>
-                  <span style="display:inline-block;width:8px;height:8px;background:${st.focus};"></span>
+                  <span style="display:inline-block;width:8px;height:8px;background:${prefs.theme === "light" ? st.lightSwatch : st.swatch};"></span>
+                  <span style="display:inline-block;width:8px;height:8px;background:${prefs.theme === "light" ? st.lightFocus : st.focus};"></span>
                 </span>
                 <span>${st.label}</span>
               </button>
@@ -270,11 +271,11 @@ window.SR5Appearance = (function() {
         </div>
 
         <!-- ACCENT COLOR -->
-        <div class="md-card-inner p-3.5 space-y-2">
-          <span class="md-overline block">Primary Accent Color</span>
+        <div class="md-card-inner p-3.5 space-y-2" style="${isHC ? "opacity:0.4;pointer-events:none;" : ""}">
+          <span class="md-overline block">Primary Accent Color ${isHC ? "(Disabled in High Contrast)" : ""}</span>
           <div class="flex flex-wrap gap-2">
             ${Object.entries(ACCENTS).map(([id, a]) => `
-              <button type="button" onclick="SR5Appearance.setAccent('${id}')" class="md-chip ${prefs.accent === id ? "selected" : ""}">
+              <button type="button" ${isHC ? "disabled" : ""} onclick="SR5Appearance.setAccent('${id}')" class="md-chip ${!isHC && prefs.accent === id ? "selected" : ""}">
                 <span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:${a.primary};"></span>
                 <span>${a.label}</span>
               </button>

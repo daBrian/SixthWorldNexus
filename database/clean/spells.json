@@ -1,0 +1,8069 @@
+{
+  "categories": [
+    {
+      "_val": "Combat",
+      "useskill": "Spellcasting",
+      "alchemicalskill": "Alchemy",
+      "barehandedadeptskill": "Unarmed Combat"
+    },
+    {
+      "_val": "Detection",
+      "useskill": "Spellcasting",
+      "alchemicalskill": "Alchemy",
+      "barehandedadeptskill": "Unarmed Combat"
+    },
+    {
+      "_val": "Health",
+      "useskill": "Spellcasting",
+      "alchemicalskill": "Alchemy",
+      "barehandedadeptskill": "Unarmed Combat"
+    },
+    {
+      "_val": "Illusion",
+      "useskill": "Spellcasting",
+      "alchemicalskill": "Alchemy",
+      "barehandedadeptskill": "Unarmed Combat"
+    },
+    {
+      "_val": "Manipulation",
+      "useskill": "Spellcasting",
+      "alchemicalskill": "Alchemy",
+      "barehandedadeptskill": "Unarmed Combat"
+    },
+    {
+      "_val": "Enchantments",
+      "useskill": "Artificing"
+    },
+    {
+      "_val": "Rituals",
+      "useskill": "Ritual Spellcasting"
+    }
+  ],
+  "spells": [
+    {
+      "id": "swn.spell.acid_stream",
+      "name": "Acid Stream",
+      "page": 283,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.toxic_wave",
+      "name": "Toxic Wave",
+      "page": 283,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental, Area",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.punch",
+      "name": "Punch",
+      "page": 283,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Indirect",
+      "duration": "I",
+      "dv": "F-6",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.clout",
+      "name": "Clout",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Indirect",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blast",
+      "name": "Blast",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Indirect, Area",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.death_touch",
+      "name": "Death Touch",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-6",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.manabolt",
+      "name": "Manabolt",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.manaball",
+      "name": "Manaball",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.flamethrower",
+      "name": "Flamethrower",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.fireball",
+      "name": "Fireball",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental, Area",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.lightning_bolt",
+      "name": "Lightning Bolt",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ball_lightning",
+      "name": "Ball Lightning",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental, Area",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.shatter",
+      "name": "Shatter",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-6",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.powerbolt",
+      "name": "Powerbolt",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.powerball",
+      "name": "Powerball",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.knockout",
+      "name": "Knockout",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-6",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.stunbolt",
+      "name": "Stunbolt",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.stunball",
+      "name": "Stunball",
+      "page": 284,
+      "source": "SR5",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.analyze_device",
+      "name": "Analyze Device",
+      "page": 285,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.analyze_magic",
+      "name": "Analyze Magic",
+      "page": 285,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.analyze_truth",
+      "name": "Analyze Truth",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.clairaudience",
+      "name": "Clairaudience",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.clairvoyance",
+      "name": "Clairvoyance",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.combat_sense",
+      "name": "Combat Sense",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Psychic",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_enemies",
+      "name": "Detect Enemies",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_enemies_extended",
+      "name": "Detect Enemies, Extended",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Extended Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_individual",
+      "name": "Detect Individual",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_life",
+      "name": "Detect Life",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_life_extended",
+      "name": "Detect Life, Extended",
+      "page": 286,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Extended Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_life_form",
+      "name": "Detect [Life Form]",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_life_form_extended",
+      "name": "Detect [Life Form], Extended",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Extended Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_magic",
+      "name": "Detect Magic",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_magic_extended",
+      "name": "Detect Magic, Extended",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Extended Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detect_object",
+      "name": "Detect [Object]",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mindlink",
+      "name": "Mindlink",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mind_probe",
+      "name": "Mind Probe",
+      "page": 287,
+      "source": "SR5",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.antidote",
+      "name": "Antidote",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.awaken",
+      "name": "Awaken",
+      "page": 109,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.cure_disease",
+      "name": "Cure Disease",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decrease_attribute",
+      "name": "Decrease [Attribute]",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selectattribute": {
+          "excludeattribute": [
+            "INI",
+            "MAG",
+            "RES",
+            "EDG",
+            "DEP"
+          ]
+        }
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.detox",
+      "name": "Detox",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-6",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.heal",
+      "name": "Heal",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.increase_attribute",
+      "name": "Increase [Attribute]",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selectattribute": {
+          "excludeattribute": [
+            "INI",
+            "MAG",
+            "RES",
+            "EDG",
+            "DEP"
+          ]
+        }
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.increase_reflexes",
+      "name": "Increase Reflexes",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.oxygenate",
+      "name": "Oxygenate",
+      "page": 288,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-5",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.prophylaxis",
+      "name": "Prophylaxis",
+      "page": 289,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.resist_pain",
+      "name": "Resist Pain",
+      "page": 289,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.stabilize",
+      "name": "Stabilize",
+      "page": 289,
+      "source": "SR5",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.agony",
+      "name": "Agony",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mass_agony",
+      "name": "Mass Agony",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.bugs",
+      "name": "Bugs",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.swarm",
+      "name": "Swarm",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.chaos",
+      "name": "Chaos",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.chaotic_world",
+      "name": "Chaotic World",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.confusion",
+      "name": "Confusion",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mass_confusion",
+      "name": "Mass Confusion",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.entertainment",
+      "name": "Entertainment",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Obvious, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.trid_entertainment",
+      "name": "Trid Entertainment",
+      "page": 290,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Obvious, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.improved_invisibility",
+      "name": "Improved Invisibility",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.invisibility",
+      "name": "Invisibility",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mask",
+      "name": "Mask",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.physical_mask",
+      "name": "Physical Mask",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.phantasm",
+      "name": "Phantasm",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.trid_phantasm",
+      "name": "Trid Phantasm",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.hush",
+      "name": "Hush",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.silence",
+      "name": "Silence",
+      "page": 291,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.stealth",
+      "name": "Stealth",
+      "page": 292,
+      "source": "SR5",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.animate",
+      "name": "Animate",
+      "page": 292,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mass_animate",
+      "name": "Mass Animate",
+      "page": 292,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.armor",
+      "name": "Armor",
+      "page": 292,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.control_actions",
+      "name": "Control Actions",
+      "page": 292,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mob_control",
+      "name": "Mob Control",
+      "page": 292,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.control_thoughts",
+      "name": "Control Thoughts",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mob_mind",
+      "name": "Mob Mind",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.fling",
+      "name": "Fling",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Damaging",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ice_sheet",
+      "name": "Ice Sheet",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ignite",
+      "name": "Ignite",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "P",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.influence",
+      "name": "Influence",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "P",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.levitate",
+      "name": "Levitate",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.light",
+      "name": "Light",
+      "page": 293,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.magic_fingers",
+      "name": "Magic Fingers",
+      "page": 294,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_barrier",
+      "name": "Mana Barrier",
+      "page": 294,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.physical_barrier",
+      "name": "Physical Barrier",
+      "page": 294,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.poltergeist",
+      "name": "Poltergeist",
+      "page": 294,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.shadow",
+      "name": "Shadow",
+      "page": 294,
+      "source": "SR5",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.curse",
+      "name": "Curse",
+      "page": 297,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link, Spell",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.prodigal_spell",
+      "name": "Prodigal Spell",
+      "page": 297,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Spell, Spotter",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.remote_sensing",
+      "name": "Remote Sensing",
+      "page": 297,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Spell, Spotter",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ward",
+      "name": "Ward",
+      "page": 297,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.circle_of_protection",
+      "name": "Circle of Protection",
+      "page": 298,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.circle_of_healing",
+      "name": "Circle of Healing",
+      "page": 298,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored, Spell",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.renascence",
+      "name": "Renascence",
+      "page": 298,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored, Spell",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.watcher",
+      "name": "Watcher",
+      "page": 298,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Watcher"
+          ]
+        }
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.homunculus",
+      "name": "Homunculus",
+      "page": 298,
+      "source": "SR5",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "bonus": {
+        "addspirit": [
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Fragile)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Cheap Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Average Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Heavy Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Reinforced Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Structural Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Heavy Structural Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Armored Material)"
+            ]
+          },
+          {
+            "addtoselected": false,
+            "spirit": [
+              "Homunculus (Hardened Material)"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.corrode_object",
+      "name": "Corrode [Object]",
+      "page": 102,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-5",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.melt_object",
+      "name": "Melt [Object]",
+      "page": 102,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sludge_object",
+      "name": "Sludge [Object]",
+      "page": 102,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Area, Elemental",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.disrupt_focus",
+      "name": "Disrupt [Focus]",
+      "page": 102,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "Special",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "Special",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.destroy_free_spirit",
+      "name": "Destroy [Free Spirit]",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.destroy_vehicle",
+      "name": "Destroy [Vehicle]",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.firewater",
+      "name": "Firewater",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.napalm",
+      "name": "Napalm",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Area, Elemental",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.insecticide_insect_spirit",
+      "name": "Insecticide [Insect Spirit]",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ice_spear",
+      "name": "Ice Spear",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ice_storm",
+      "name": "Ice Storm",
+      "page": 103,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Area, Elemental",
+      "duration": "I",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.one_less_metatype_species",
+      "name": "One Less [Metatype/Species]",
+      "page": 104,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-6",
+      "range": "T",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.slay_metatype_species",
+      "name": "Slay [Metatype/Species]",
+      "page": 104,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.slaughter_metatype_species",
+      "name": "Slaughter [Metatype/Species]",
+      "page": 104,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ram_object",
+      "name": "Ram [Object]",
+      "page": 104,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-5",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.wreck_object",
+      "name": "Wreck [Object]",
+      "page": 105,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.demolish_object",
+      "name": "Demolish [Object]",
+      "page": 105,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.radiation_beam",
+      "name": "Radiation Beam",
+      "page": 105,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "tradition": "Toxic"
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.radiation_burst",
+      "name": "Radiation Burst",
+      "page": 105,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Area, Elemental",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "required": {
+        "tradition": "Toxic"
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.pollutant_stream",
+      "name": "Pollutant Stream",
+      "page": 106,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "tradition": "Toxic"
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.pollutant_wave",
+      "name": "Pollutant Wave",
+      "page": 106,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Area, Elemental",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "required": {
+        "tradition": "Toxic"
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.shattershield",
+      "name": "Shattershield",
+      "page": 106,
+      "source": "SG",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_message",
+      "name": "Astral Message",
+      "page": 106,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_clairvoyance",
+      "name": "Astral Clairvoyance",
+      "page": 106,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.borrow_sense",
+      "name": "Borrow Sense",
+      "page": 106,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.animal_sense",
+      "name": "Animal Sense",
+      "page": 106,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-5",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.eyes_of_the_pack",
+      "name": "Eyes of the Pack",
+      "page": 106,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.catalog",
+      "name": "Catalog",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.diagnose",
+      "name": "Diagnose",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.dragon_astral_signature",
+      "name": "Dragon Astral Signature",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic, Area",
+      "duration": "S",
+      "dv": "F+5",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.enhance_aim",
+      "name": "Enhance Aim",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.hawkeye",
+      "name": "Hawkeye",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_window",
+      "name": "Mana Window",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_window",
+      "name": "Astral Window",
+      "page": 107,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mindnet",
+      "name": "Mindnet",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic, Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "T (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mindnet_extended",
+      "name": "Mindnet Extended",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic, Extended Area",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "T (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.night_vision",
+      "name": "Night Vision",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sense_cryptesthesia",
+      "name": "[Sense] Cryptesthesia",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.spatial_sense",
+      "name": "Spatial Sense",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.spatial_sense_extended",
+      "name": "Spatial Sense, Extended",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Extended Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.thought_recognition",
+      "name": "Thought Recognition",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic, Directional",
+      "duration": "S",
+      "dv": "F",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.area_thought_recognition",
+      "name": "Area Thought Recognition",
+      "page": 108,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic, Area",
+      "duration": "S",
+      "dv": "F+2",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.translate",
+      "name": "Translate",
+      "page": 109,
+      "source": "SG",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Psychic, Directional",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ambidexterity",
+      "name": "Ambidexterity",
+      "page": 109,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alleviate_addiction",
+      "name": "Alleviate Addiction",
+      "page": 109,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-6",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alleviate_allergy",
+      "name": "Alleviate [Allergy]",
+      "page": 109,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-6",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.crank",
+      "name": "Crank",
+      "page": 109,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decrease_reflexes",
+      "name": "Decrease Reflexes",
+      "page": 110,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.enabler",
+      "name": "Enabler",
+      "page": 110,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.fast",
+      "name": "Fast",
+      "page": 110,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.forced_defense",
+      "name": "Forced Defense",
+      "page": 110,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.increase_inherent_limits",
+      "name": "Increase Inherent Limits",
+      "page": 110,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decrease_inherent_limits",
+      "name": "Decrease Inherent Limits",
+      "page": 110,
+      "source": "SG",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.camouflage",
+      "name": "Camouflage",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.physical_camouflage",
+      "name": "Physical Camouflage",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decoy",
+      "name": "Decoy",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.chaff",
+      "name": "Chaff",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.double_image",
+      "name": "Double Image",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.dream",
+      "name": "Dream",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.euphoria",
+      "name": "Euphoria",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.opium_den",
+      "name": "Opium Den",
+      "page": 111,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.foreboding",
+      "name": "Foreboding",
+      "page": 112,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.hot_potato",
+      "name": "Hot Potato",
+      "page": 112,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sense_removal",
+      "name": "[Sense] Removal",
+      "page": 112,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mass_sense_removal",
+      "name": "Mass [Sense] Removal",
+      "page": 112,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.stink",
+      "name": "Stink",
+      "page": 113,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.stench",
+      "name": "Stench",
+      "page": 113,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sound_barrier",
+      "name": "Sound Barrier",
+      "page": 113,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.switch_vehicle_signature",
+      "name": "Switch Vehicle Signature",
+      "page": 113,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "Special",
+      "dv": "F+1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.vehicle_mask",
+      "name": "Vehicle Mask",
+      "page": 113,
+      "source": "SG",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.bind",
+      "name": "Bind",
+      "page": 113,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.net_bind",
+      "name": "Net Bind",
+      "page": 113,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_bind",
+      "name": "Mana Bind",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_net",
+      "name": "Mana Net",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mana, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.bug_zapper",
+      "name": "Bug Zapper",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.calm_animal",
+      "name": "Calm Animal",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.calm_pack",
+      "name": "Calm Pack",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.catfall",
+      "name": "Catfall",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.clean_element",
+      "name": "Clean [Element]",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area, Elemental",
+      "duration": "P",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.compel_truth",
+      "name": "Compel Truth",
+      "page": 114,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "Special",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.control_animal",
+      "name": "Control Animal",
+      "page": 115,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.control_pack",
+      "name": "Control Pack",
+      "page": 115,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.deflection",
+      "name": "Deflection",
+      "page": 115,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.element_aura",
+      "name": "[Element] Aura",
+      "page": 115,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Elemental",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.element_wall",
+      "name": "[Element] Wall",
+      "page": 115,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area, Elemental",
+      "duration": "S",
+      "dv": "F+2",
+      "range": "LOS (A)",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.fashion",
+      "name": "Fashion",
+      "page": 115,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "P",
+      "dv": "F-1",
+      "range": "T (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.fix",
+      "name": "Fix",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "P",
+      "dv": "F",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.gecko_crawl",
+      "name": "Gecko Crawl",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.glue",
+      "name": "Glue",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "P",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.glue_strip",
+      "name": "Glue Strip",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "P",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.increase_noise",
+      "name": "Increase Noise",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decrease_noise",
+      "name": "Decrease Noise",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.increase_gear_limits",
+      "name": "Increase Gear Limits",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decrease_gear_limits",
+      "name": "Decrease Gear Limits",
+      "page": 116,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.interference",
+      "name": "Interference",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.lock",
+      "name": "Lock",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_static",
+      "name": "Mana Static",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "P",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.makeover",
+      "name": "Makeover",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "P",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mist",
+      "name": "Mist",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.offensive_mana_barrier",
+      "name": "Offensive Mana Barrier",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F+3",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.preserve",
+      "name": "Preserve",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.protect_vehicle",
+      "name": "Protect Vehicle",
+      "page": 117,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.pulse",
+      "name": "Pulse",
+      "page": 118,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "I",
+      "dv": "F+3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.reinforce",
+      "name": "Reinforce",
+      "page": 118,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.slow_vehicle",
+      "name": "Slow Vehicle",
+      "page": 118,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.shape_material",
+      "name": "Shape [Material]",
+      "page": 118,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.shapechange",
+      "name": "Shapechange",
+      "page": 118,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.critter_form",
+      "name": "[Critter] Form",
+      "page": 118,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.spirit_barrier",
+      "name": "Spirit Barrier",
+      "page": 119,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.spirit_zapper",
+      "name": "Spirit Zapper",
+      "page": 119,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sterilize",
+      "name": "Sterilize",
+      "page": 119,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.turn_to_goo",
+      "name": "Turn To Goo",
+      "page": 119,
+      "source": "SG",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F+3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.aspect_mana_line",
+      "name": "Aspect Mana Line",
+      "page": 122,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alarm_ward",
+      "name": "Alarm Ward",
+      "page": 122,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ally_conjuration",
+      "name": "Ally Conjuration",
+      "page": 122,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Ally Spirit"
+          ]
+        }
+      },
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Invocation"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_doppelganger",
+      "name": "Astral Doppelganger",
+      "page": 122,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Spotter, Material Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.atonement",
+      "name": "Atonement",
+      "page": 123,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Contractual",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.attune_animal",
+      "name": "Attune Animal",
+      "page": 123,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Adept",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "useskill": "Animal Handling",
+      "bonus": {
+        "selecttext": null
+      },
+      "required": {
+        "oneof": [
+          {
+            "group": {
+              "initiategrade": 2,
+              "tradition": "Red Magic"
+            },
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.attune_item",
+      "name": "Attune Item",
+      "page": 124,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Adept",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.augury_and_sortilege",
+      "name": "Augury and Sortilege",
+      "page": 124,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Divination"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_bond",
+      "name": "Blood Bond",
+      "page": 125,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_rite",
+      "name": "Blood Rite",
+      "page": 125,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Blood, Organic Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_sight",
+      "name": "Blood Sight",
+      "page": 125,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Organic Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Necromancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.calling_spirit_type",
+      "name": "Calling [Spirit Type]",
+      "page": 126,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Contractual",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.charged_ward",
+      "name": "Charged Ward",
+      "page": 127,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Apotropaic Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.circle_of_cleansing",
+      "name": "Circle of Cleansing",
+      "page": 127,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored, Mana",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Cleansing"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.create_ally_spirit",
+      "name": "Create Ally Spirit",
+      "page": 127,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Ally Spirit"
+          ]
+        }
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.death_mark",
+      "name": "Death Mark",
+      "page": 127,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Organic Link, Spotter",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Necromancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.dispersion_circle",
+      "name": "Dispersion Circle",
+      "page": 127,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Advanced Alchemy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.door_wards",
+      "name": "Door Wards",
+      "page": 127,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Apotropaic Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.empower",
+      "name": "Empower",
+      "page": 128,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Adept",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "spell": "Attune Animal"
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.grave_binding",
+      "name": "Grave Binding",
+      "page": 129,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored, Organic Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Necromancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.group_bond",
+      "name": "Group Bond",
+      "page": 129,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Contractual",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.imbue_item",
+      "name": "Imbue Item",
+      "page": 133,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "oneof": [
+          {
+            "metamagicart": "Advanced Ritual Casting",
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.kything",
+      "name": "Kything",
+      "page": 133,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Sensing"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.far_sensing",
+      "name": "Far Sensing",
+      "page": 133,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Spotter",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Sensing"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.leeching",
+      "name": "Leeching",
+      "page": 133,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "oneof": [
+          {
+            "metamagicart": "Geomancy",
+            "tradition": "Toxic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ley_sight",
+      "name": "Ley Sight",
+      "page": 134,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.light_of_dharma",
+      "name": "Light of Dharma",
+      "page": 134,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Centering"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.living_vessel_preparation",
+      "name": "Living Vessel Preparation",
+      "page": 135,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Organic Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Channeling"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.inanimate_vessel_preparation",
+      "name": "Inanimate Vessel Preparation",
+      "page": 214,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": "Organic Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Channeling"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.manifest_sha",
+      "name": "Manifest Sha",
+      "page": 135,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored, Mana",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.masking_ward",
+      "name": "Masking Ward",
+      "page": 135,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Masking"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.obfuscating_ward",
+      "name": "Obfuscating Ward",
+      "page": 135,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Masking"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.polarized_ward",
+      "name": "Polarized Ward",
+      "page": 136,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.recharge_reagents",
+      "name": "Recharge Reagents",
+      "page": 136,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": "Geomancy",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.shofar",
+      "name": "Shofar",
+      "page": 216,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Exorcism"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ritual_of_change",
+      "name": "Ritual of Change",
+      "page": 136,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.smudging",
+      "name": "Smudging",
+      "page": 136,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Mana, Material Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Cleansing"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.spirit_pact",
+      "name": "Spirit Pact",
+      "page": 136,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Contractual",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.summon_great_form_spirit",
+      "name": "Summon Great Form Spirit",
+      "page": 136,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "art": "Invocation"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.trap_ward",
+      "name": "Trap Ward",
+      "page": 137,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Quickening"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.whisper_of_bones",
+      "name": "Whisper of Bones",
+      "page": 137,
+      "source": "SG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Organic Link",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Necromancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.death_replay",
+      "name": "Death Replay",
+      "page": 21,
+      "source": "BB",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Directional",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.incision",
+      "name": "Incision",
+      "page": 21,
+      "source": "BB",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.hand_of_glory",
+      "name": "Hand of Glory",
+      "page": 213,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Necromancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mortis_optigram",
+      "name": "Mortis Optigram",
+      "page": 214,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Necromancy"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.symbolic_link",
+      "name": "Symbolic Link",
+      "page": 216,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Psychometry"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mystic_restraints",
+      "name": "Mystic Restraints",
+      "page": 214,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Psychometry"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.paper_lotus",
+      "name": "Paper Lotus",
+      "page": 215,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Masking"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.govi",
+      "name": "Govi",
+      "page": 212,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Invocation"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_powder",
+      "name": "Astral Powder",
+      "page": 212,
+      "source": "SG",
+      "category": "Enchantments",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Sensing"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.convince",
+      "name": "Convince",
+      "page": 189,
+      "source": "SS",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.fashion_ss",
+      "name": "Fashion",
+      "page": 190,
+      "source": "SS",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-1",
+      "range": "T (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.hibernate",
+      "name": "Hibernate",
+      "page": 190,
+      "source": "SS",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.interference_ss",
+      "name": "Interference",
+      "page": 190,
+      "source": "SS",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Environmental, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.intoxication",
+      "name": "Intoxication",
+      "page": 190,
+      "source": "SS",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.nutrition",
+      "name": "Nutrition",
+      "page": 190,
+      "source": "SS",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "P",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sound_barrier_ss",
+      "name": "Sound Barrier",
+      "page": 190,
+      "source": "SS",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Single-Sense, Area",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.vehicle_mask_ss",
+      "name": "Vehicle Mask",
+      "page": 190,
+      "source": "SS",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.chill",
+      "name": "Chill",
+      "page": 16,
+      "source": "SSP",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.frigid",
+      "name": "Frigid",
+      "page": 16,
+      "source": "SSP",
+      "category": "Combat",
+      "damage": "S",
+      "descriptor": "Direct, Area",
+      "duration": "I",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "S",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.flame_burst",
+      "name": "Flame Burst",
+      "page": 16,
+      "source": "SSP",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct, Elemental",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "S (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.magebolt",
+      "name": "Magebolt",
+      "page": 17,
+      "source": "SSP",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.element_grenade",
+      "name": "[Element] Grenade",
+      "page": 17,
+      "source": "SSP",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect, Elemental",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sunbeam",
+      "name": "Sunbeam",
+      "page": 17,
+      "source": "SSP",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Indirect",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.passenger",
+      "name": "Passenger",
+      "page": 18,
+      "source": "SSP",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Psychic",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.recorded_room",
+      "name": "Recorded Room",
+      "page": 18,
+      "source": "SSP",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.secret_handshake",
+      "name": "Secret Handshake",
+      "page": 18,
+      "source": "SSP",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.broadcast",
+      "name": "Broadcast",
+      "page": 18,
+      "source": "SSP",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Area",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sending",
+      "name": "Sending",
+      "page": 18,
+      "source": "SSP",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Active, Extended Area",
+      "duration": "S",
+      "dv": "F+2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sense_link",
+      "name": "[Sense] Link",
+      "page": 18,
+      "source": "SSP",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Passive, Psychic",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "bonus": {
+        "selecttext": null
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.convert_blood_to_ichor",
+      "name": "Convert Blood to Ichor",
+      "page": 18,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence, Negative",
+      "duration": "I",
+      "dv": "F",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decontamination",
+      "name": "Decontamination",
+      "page": 18,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.dehydrate",
+      "name": "Dehydrate",
+      "page": 18,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ghoulish_strength",
+      "name": "Ghoulish Strength",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.healthy_glow",
+      "name": "Healthy Glow",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.hydrate",
+      "name": "Hydrate",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.inflict_disease",
+      "name": "Inflict Disease",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Negative, Essence",
+      "duration": "P",
+      "dv": "F-3",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.nauseate",
+      "name": "Nauseate",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Negative",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alleviate_nausea",
+      "name": "Alleviate Nausea",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.personal_warmth",
+      "name": "Personal Warmth",
+      "page": 19,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.rot",
+      "name": "Rot",
+      "page": 20,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence, Negative",
+      "duration": "I",
+      "dv": "F",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.vampiric_speed",
+      "name": "Vampiric Speed",
+      "page": 20,
+      "source": "SSP",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "S (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.false_impression",
+      "name": "False Impression",
+      "page": 20,
+      "source": "SSP",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.manascape",
+      "name": "Manascape",
+      "page": 20,
+      "source": "SSP",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.vampiric_stealth",
+      "name": "Vampiric Stealth",
+      "page": 20,
+      "source": "SSP",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-3",
+      "range": "S",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.air_filter",
+      "name": "Air Filter",
+      "page": 20,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-6",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alter_memory",
+      "name": "Alter Memory",
+      "page": 20,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "P",
+      "dv": "F+1",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alter_temperature",
+      "name": "Alter Temperature",
+      "page": 20,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_armor",
+      "name": "Astral Armor",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.control_emotions",
+      "name": "Control Emotions",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mob_mood",
+      "name": "Mob Mood",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.evaporate",
+      "name": "Evaporate",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.looking_glass",
+      "name": "Looking Glass",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.insulate",
+      "name": "Insulate",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Environmental",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.napalm_wall",
+      "name": "Napalm Wall",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Environmental",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.petrify",
+      "name": "Petrify",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.pulse_ssp",
+      "name": "Pulse",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Environmental",
+      "duration": "I",
+      "dv": "F-4",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.radiation_shield",
+      "name": "Radiation Shield",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.radiation_barrier",
+      "name": "Radiation Barrier",
+      "page": 21,
+      "source": "SSP",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.decrystalize",
+      "name": "Decrystalize",
+      "page": 22,
+      "source": "SSP",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link, Spotter",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_flow",
+      "name": "Mana Flow",
+      "page": 22,
+      "source": "SSP",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mana_ebb",
+      "name": "Mana Ebb",
+      "page": 22,
+      "source": "SSP",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.catch",
+      "name": "Catch",
+      "page": 191,
+      "source": "HT",
+      "category": "Manipulation",
+      "damage": "P",
+      "descriptor": null,
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.snakeblood",
+      "name": "Snakeblood",
+      "page": 192,
+      "source": "HT",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.conceal_scent",
+      "name": "Conceal Scent",
+      "page": 191,
+      "source": "HT",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Object",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.recharge_potency",
+      "name": "Recharge Potency",
+      "page": 192,
+      "source": "HT",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F+1",
+      "range": "T",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.manablade",
+      "name": "Manablade",
+      "page": 192,
+      "source": "HT",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-2",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.powerblade",
+      "name": "Powerblade",
+      "page": 192,
+      "source": "HT",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": null,
+      "duration": "S",
+      "dv": "F-2",
+      "range": "Special",
+      "type": "P",
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.corps_cadavre",
+      "name": "Corps Cadavre",
+      "page": 129,
+      "source": "HT",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Corpse Cadavre"
+          ]
+        }
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.zombie",
+      "name": "Zombie",
+      "page": 131,
+      "source": "HT",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "Special",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.incubus",
+      "name": "Incubus",
+      "page": 153,
+      "source": "CA",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense",
+      "duration": "S",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.incubus_shroud",
+      "name": "Incubus Shroud",
+      "page": 153,
+      "source": "CA",
+      "category": "Illusion",
+      "damage": 0,
+      "descriptor": "Realistic, Multi-Sense, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.rewind",
+      "name": "Rewind",
+      "page": 153,
+      "source": "CA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mental",
+      "duration": "P",
+      "dv": "F",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.consistency",
+      "name": "Consistency",
+      "page": 153,
+      "source": "CA",
+      "category": "Detection",
+      "damage": 0,
+      "descriptor": "Psychic",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.branch",
+      "name": "Branch",
+      "page": 49,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.vines",
+      "name": "Vines",
+      "page": 49,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.thorn",
+      "name": "Thorn",
+      "page": 49,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.rosebush",
+      "name": "Rosebush",
+      "page": 49,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "S",
+      "dv": "F+2",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.growth",
+      "name": "Growth",
+      "page": 49,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F+3",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.lash",
+      "name": "Lash",
+      "page": 49,
+      "source": "FA",
+      "category": "Combat",
+      "damage": 0,
+      "descriptor": "Indirect",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.slash",
+      "name": "Slash",
+      "page": 49,
+      "source": "FA",
+      "category": "Combat",
+      "damage": 0,
+      "descriptor": "Indirect, Area",
+      "duration": "I",
+      "dv": "F+3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.claw",
+      "name": "Claw",
+      "page": 50,
+      "source": "FA",
+      "category": "Combat",
+      "damage": 0,
+      "descriptor": "Indirect",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.barrage",
+      "name": "Barrage",
+      "page": 50,
+      "source": "FA",
+      "category": "Combat",
+      "damage": 0,
+      "descriptor": "Indirect, Area",
+      "duration": "I",
+      "dv": "F+3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.multiply_food",
+      "name": "Multiply Food",
+      "page": 50,
+      "source": "FA",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Essence",
+      "duration": "P",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.comet",
+      "name": "Comet",
+      "page": 50,
+      "source": "FA",
+      "category": "Combat",
+      "damage": 0,
+      "descriptor": "Indirect, Area, Elemental",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.gravity",
+      "name": "Gravity",
+      "page": 50,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "S",
+      "dv": "F+1",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.gravity_well",
+      "name": "Gravity Well",
+      "page": 50,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical, Area",
+      "duration": "S",
+      "dv": "F+3",
+      "range": "LOS (A)",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.evil_eye",
+      "name": "Evil Eye",
+      "page": 50,
+      "source": "FA",
+      "category": "Combat",
+      "damage": 0,
+      "descriptor": "Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.alter_ballistics",
+      "name": "Alter Ballistics",
+      "page": 51,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Physical",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "Alchemical Armorer"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.forest_transformation",
+      "name": "Forest Transformation",
+      "page": 52,
+      "source": "FA",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored",
+      "duration": "S",
+      "dv": "Special",
+      "range": "LOS",
+      "type": "P",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.necro_summoning",
+      "name": "Necro Summoning",
+      "page": 52,
+      "source": "FA",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Minion",
+      "duration": "S",
+      "dv": "Special",
+      "range": "LOS",
+      "type": "P",
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Carcass Spirit",
+            "Corpse Spirit",
+            "Rot Spirit",
+            "Palefire Spirit",
+            "Detritus Spirit"
+          ]
+        }
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.boil_blood",
+      "name": "Boil Blood",
+      "page": 125,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Blood, Direct, Elemental",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.corpse_explosion",
+      "name": "Corpse Explosion",
+      "page": 126,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Blood, Direct, Elemental",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.embolism",
+      "name": "Embolism",
+      "page": 126,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Blood, Direct",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.giger_spit",
+      "name": "Giger Spit",
+      "page": 126,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Blood, Direct, Elemental",
+      "duration": "I",
+      "dv": "F-4",
+      "range": "T",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.ice_veins",
+      "name": "Ice Veins",
+      "page": 127,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "Special",
+      "descriptor": "Blood, Direct",
+      "duration": "I",
+      "dv": "F-3",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "Special",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "S",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.pyrohemetics",
+      "name": "Pyrohemetics",
+      "page": 127,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Blood, Direct, Elemental",
+      "duration": "I",
+      "dv": "F-4",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.rupture",
+      "name": "Rupture",
+      "page": 127,
+      "source": "FA",
+      "category": "Combat",
+      "damage": "P",
+      "descriptor": "Blood, Direct",
+      "duration": "I",
+      "dv": "F-6",
+      "range": "T",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "P",
+        "stat": null,
+        "divisor": 1,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.clot",
+      "name": "Clot",
+      "page": 127,
+      "source": "FA",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Blood, Essence",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.share_damage",
+      "name": "Share Damage",
+      "page": 127,
+      "source": "FA",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Blood",
+      "duration": "S",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.somatic_healing",
+      "name": "Somatic Healing",
+      "page": 127,
+      "source": "FA",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Blood, Essence",
+      "duration": "P",
+      "dv": "F-4",
+      "range": "T",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.sympathetic_reprisal",
+      "name": "Sympathetic Reprisal",
+      "page": 128,
+      "source": "FA",
+      "category": "Health",
+      "damage": 0,
+      "descriptor": "Blood",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "T",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_puppet",
+      "name": "Blood Puppet",
+      "page": 128,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Blood, Mental",
+      "duration": "S",
+      "dv": "F-1",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.corpse_spikes",
+      "name": "Corpse Spikes",
+      "page": 129,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Blood, Environmental, Area",
+      "duration": "I",
+      "dv": "F",
+      "range": "LOS (A)",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.corpse_lash",
+      "name": "Corpse Lash",
+      "page": 129,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Blood, Environmental, Area",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "LOS (A)",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_whip",
+      "name": "Blood Whip",
+      "page": 129,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Blood, Physical",
+      "duration": "I",
+      "dv": "F-2",
+      "range": "T",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_blade",
+      "name": "Blood Blade",
+      "page": 129,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Blood, Physical",
+      "duration": "I",
+      "dv": "F-1",
+      "range": "T",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.viscera_web",
+      "name": "Viscera Web",
+      "page": 129,
+      "source": "FA",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Blood, Physical, Damaging",
+      "duration": "S",
+      "dv": "F+4",
+      "range": "LOS",
+      "type": "P",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_bath",
+      "name": "Blood Bath",
+      "page": 130,
+      "source": "FA",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Adept, Blood",
+      "duration": "I",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.blood_oath",
+      "name": "Blood Oath",
+      "page": 130,
+      "source": "FA",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link",
+      "duration": "I",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.death_curse",
+      "name": "Death Curse",
+      "page": 130,
+      "source": "FA",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link",
+      "duration": "I",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.guardian_bond",
+      "name": "Guardian Bond",
+      "page": 131,
+      "source": "FA",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Material Link",
+      "duration": "I",
+      "dv": "Special",
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Sacrifice",
+            "metamagicart": "Blood Magic"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.astral_disruption",
+      "name": "Astral Disruption",
+      "page": 158,
+      "source": "BTB",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "S",
+      "dv": "F-2",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.mass_astral_disruption",
+      "name": "Mass Astral Disruption",
+      "page": 158,
+      "source": "BTB",
+      "category": "Manipulation",
+      "damage": 0,
+      "descriptor": "Mana, Area",
+      "duration": "S",
+      "dv": "F",
+      "range": "LOS",
+      "type": "M",
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.geopathic_connection",
+      "name": "Geopathic Connection",
+      "page": 36,
+      "source": "PGG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "I",
+      "dv": 0,
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy",
+            "metamagic": "Home Advantage"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.yang_zhai",
+      "name": "Yang Zhai",
+      "page": 36,
+      "source": "PGG",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Mana",
+      "duration": "Special",
+      "dv": 0,
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy",
+            "metamagic": "Patronage"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    },
+    {
+      "id": "swn.spell.krigama_carpet",
+      "name": "Krigama Carpet",
+      "page": 26,
+      "source": "SFCR",
+      "category": "Rituals",
+      "damage": 0,
+      "descriptor": "Anchored, Material Link",
+      "duration": "Special",
+      "dv": 0,
+      "range": "Special",
+      "type": "M",
+      "required": {
+        "allof": [
+          {
+            "metamagicart": "Geomancy",
+            "metamagic": "Patronage"
+          }
+        ]
+      },
+      "_damage": {
+        "raw": "",
+        "stat": null,
+        "offset": 0,
+        "track": "P",
+        "element": null
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@
 window.SR5Registry = (function() {
   const indexes = {
     byId: new Map(),
+    byDomainId: new Map(),
     byDomainName: new Map(),
     metatypesByName: new Map(),
     skillsByName: new Map(),
@@ -38,8 +39,12 @@ window.SR5Registry = (function() {
         indexes.byDomainName.set(`${domain}.${colName}`, nameMap);
         for (const item of list) {
           if (item && typeof item === "object") {
-            if (item.id) indexes.byId.set(String(item.id), item);
-            if (item.name) nameMap.set(String(item.name).toLowerCase(), item);
+            if (item.id) {
+              const idStr = String(item.id);
+              indexes.byId.set(idStr, item);
+              indexes.byDomainId.set(`${domain}.${colName}:${idStr}`, item);
+            }
+            if (item.name && !("hide" in item)) nameMap.set(String(item.name).toLowerCase(), item);
           }
         }
       }
@@ -97,7 +102,10 @@ window.SR5Registry = (function() {
     if (!sourceCode) return true;
     const code = String(sourceCode).toUpperCase();
     if (code === "SR5") return true;
-    const disabled = window.AppStore?.state?.disabledBooks;
+    const st = window.AppStore?.state;
+    if (!st) return true;
+    const disabled = st.disabledBooks;
+    if (disabled === undefined) return code !== "2050";
     if (!Array.isArray(disabled) || disabled.length === 0) return true;
     return !disabled.includes(code);
   }
@@ -105,11 +113,19 @@ window.SR5Registry = (function() {
   function getCollection(domain, colName, includeHidden = false) {
     if (!rawDB || !rawDB.domains[domain]) return [];
     const list = ensureArray(rawDB.domains[domain][colName]);
-    if (includeHidden || domain === "books" || domain === "priorities" || domain === "licenses") return list;
+    if (includeHidden || domain === "books" || domain === "priorities" || domain === "licenses" || domain === "reference_tables") return list;
     return list.filter(item => isPlayableItem(item) && isBookEnabled(item.source));
   }
 
-  function getById(id) { return indexes.byId.get(String(id)) || null; }
+  function getById(id, domain, colName) {
+    if (!id) return null;
+    const idStr = String(id);
+    if (domain && colName) {
+      const scoped = indexes.byDomainId.get(`${domain}.${colName}:${idStr}`);
+      if (scoped) return scoped;
+    }
+    return indexes.byId.get(idStr) || null;
+  }
 
   function getByName(domain, colName, name) {
     if (!name) return null;
@@ -127,11 +143,11 @@ window.SR5Registry = (function() {
     return indexes.byId.get(String(nameOrId)) || indexes.skillsByName.get(String(nameOrId).toLowerCase()) || null;
   }
 
-    function getGrade(type, gradeName) {
-    const key = String(gradeName || "Standard").toLowerCase();
+  function getGrade(type, gradeName) {
+    const key = String(gradeName || "Standard").trim().toLowerCase();
     const found = type === "bioware" ? indexes.bioGradesByName.get(key) : indexes.cyberGradesByName.get(key);
     if (found) return found;
-    if (key.includes("greyware")) return { name: "Greyware", ess: 0.9, cost: 1.4, avail: 2 };
+    if (key === "grey" || key.includes("greyware")) return { name: "Greyware", ess: 0.9, cost: 1.4, avail: 2 };
     return { name: "Standard", ess: 1.0, cost: 1.0, avail: 0 };
   }
 
@@ -149,6 +165,7 @@ window.SR5Registry = (function() {
     if (existingIdx >= 0) arr[existingIdx] = item;
     else arr.push(item);
     indexes.byId.set(String(item.id), item);
+    indexes.byDomainId.set(`${domain}.${colName}:${String(item.id)}`, item);
     const nameMap = indexes.byDomainName.get(`${domain}.${colName}`);
     if (nameMap) nameMap.set(String(item.name).toLowerCase(), item);
     return true;

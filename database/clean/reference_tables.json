@@ -1,0 +1,434 @@
+{
+  "safehouseFacilities": [
+    { "id": "swn-ref-fac-panic-room", "code": "panic_room", "name": "Panic Room (Blast Vault)", "label": "Panic Room (Blast Vault)", "cost": 500, "bonus": "Structure 14 / Armor 16 shelter, 24h independent air & Faraday seal." },
+    { "id": "swn-ref-fac-armorer-shop", "code": "armorer_shop", "name": "Hidden Armorer's Workshop", "label": "Hidden Armorer's Workshop", "cost": 1000, "bonus": "+2 dice to Armorer, Weapon Modding & Repair Extended Tests (hidden wall)." },
+    { "id": "swn-ref-fac-magic-lodge", "code": "magic_lodge", "name": "Magical Lodge", "label": "Magical Lodge", "cost": 200, "bonus": "Enables Rituals, Binding, Enchanting & Spell Learning up to Lodge Force." },
+    { "id": "swn-ref-fac-grid-local", "code": "grid_local", "name": "Local Grid Subscription", "label": "Local Grid Subscription", "cost": 50, "bonus": "Eliminates -2 Public Grid penalty on local grid Matrix actions." },
+    { "id": "swn-ref-fac-grid-global", "code": "grid_global", "name": "Global Grid Subscription", "label": "Global Grid Subscription", "cost": 100, "bonus": "Eliminates -2 Public Grid & Cross-Grid penalties worldwide." },
+    { "id": "swn-ref-fac-medbay", "code": "medbay", "name": "Street Doc Medbay Suite", "label": "Street Doc Medbay Suite", "cost": 750, "bonus": "+2 dice to First Aid / Medicine & Natural Healing recovery tests." },
+    { "id": "swn-ref-fac-garage-bay", "code": "garage_bay", "name": "Vehicle & Drone Repair Bay", "label": "Vehicle & Drone Repair Bay", "cost": 500, "bonus": "+2 dice to Automotive / Aeronautics Mechanic & Rigger 5.0 mods." },
+    { "id": "swn-ref-fac-faraday", "code": "faraday", "name": "Faraday Cage / Signal Mesh", "label": "Faraday Cage / Signal Mesh", "cost": 300, "bonus": "+6 Noise against outside wireless scans & Matrix eavesdropping." },
+    { "id": "swn-ref-fac-escape-tunnel", "code": "escape_tunnel", "name": "Secret Escape Tunnel", "label": "Secret Escape Tunnel", "cost": 400, "bonus": "Concealed secondary exit (+3 dice on Escape / Evasion during raids)." }
+  ],
+  "safehouseZones": [
+    { "id": "swn-ref-zone-0", "tier": 0, "name": "Z (Barrens)" },
+    { "id": "swn-ref-zone-1", "tier": 1, "name": "E (Fringe)" },
+    { "id": "swn-ref-zone-2", "tier": 2, "name": "D (Slums)" },
+    { "id": "swn-ref-zone-3", "tier": 3, "name": "C (Industrial)" },
+    { "id": "swn-ref-zone-4", "tier": 4, "name": "B (Middle)" },
+    { "id": "swn-ref-zone-5", "tier": 5, "name": "A (Upscale)" },
+    { "id": "swn-ref-zone-6", "tier": 6, "name": "AA / AAA (Corp)" }
+  ],
+  "drugProfiles": [
+    { "id": "swn-ref-drug-kamikaze", "key": "kamikaze", "name": "Kamikaze", "activeBuff": "+1 BOD, +1 AGI, +2 STR, +1 WIL, +2d6 Init", "crashNote": "-1 AGI, -1 WIL, 6S Stun", "crashStun": 6, "crashPhys": 0, "addictionRating": 4, "addictionType": "Both" },
+    { "id": "swn-ref-drug-jazz", "key": "jazz", "name": "Jazz", "activeBuff": "+1 REA, +2d6 Init", "crashNote": "Disoriented, 6S Stun", "crashStun": 6, "crashPhys": 0, "addictionRating": 8, "addictionType": "Both" },
+    { "id": "swn-ref-drug-cram", "key": "cram", "name": "Cram", "activeBuff": "+1 REA, +1d6 Init", "crashNote": "Fatigue, 6S Stun", "crashStun": 6, "crashPhys": 0, "addictionRating": 4, "addictionType": "Psychological" },
+    { "id": "swn-ref-drug-novacoke", "key": "novacoke", "name": "Novacoke", "activeBuff": "+1 REA, +1 CHA, +1 Perception, High Pain Tolerance 1", "crashNote": "Fatigue & lethargy, 6S Stun", "crashStun": 6, "crashPhys": 0, "addictionRating": 7, "addictionType": "Both" },
+    { "id": "swn-ref-drug-psyche", "key": "psyche", "name": "Psyche", "activeBuff": "+1 INT, +1 LOG, -1 Sustaining penalty", "crashNote": "Mild headache (0 boxes)", "crashStun": 0, "crashPhys": 0, "addictionRating": 2, "addictionType": "Psychological" },
+    { "id": "swn-ref-drug-bliss", "key": "bliss", "name": "Bliss", "activeBuff": "High Pain Tolerance 3, -1 REA", "crashNote": "Nausea & stupor, 4S Stun", "crashStun": 4, "crashPhys": 0, "addictionRating": 5, "addictionType": "Physiological" },
+    { "id": "swn-ref-drug-deepweed", "key": "deepweed", "name": "Deepweed", "activeBuff": "+1 WIL, Forced Astral Perception", "crashNote": "Astral fatigue, 3S Stun", "crashStun": 3, "crashPhys": 0, "addictionRating": 4, "addictionType": "Psychological" },
+    { "id": "swn-ref-drug-zen", "key": "zen", "name": "Zen", "activeBuff": "+1 WIL, -1 REA", "crashNote": "Grogginess, 2S Stun", "crashStun": 2, "crashPhys": 0, "addictionRating": 4, "addictionType": "Psychological" }
+  ],
+  "toxinPresets": [
+    { "id": "swn-ref-tox-neuro-stun", "name": "Neuro-Stun VIII", "speedTurns": 1, "note": "Power 8 Stun + Disorientation (Inhalation/Contact)" },
+    { "id": "swn-ref-tox-seven-7", "name": "Seven-7", "speedTurns": 1, "note": "Power 12 Physical + Nausea/Disorientation" },
+    { "id": "swn-ref-tox-narcoject", "name": "Narcoject", "speedTurns": 1, "note": "Power 15 Stun (Injection)" },
+    { "id": "swn-ref-tox-pepper-punch", "name": "Pepper Punch", "speedTurns": 1, "note": "Power 11 Stun + Nausea (Contact/Inhalation)" },
+    { "id": "swn-ref-tox-gamma-scop", "name": "Gamma-Scopolamine", "speedTurns": 1, "note": "Power 8 Stun + Paralysis (Injection)" }
+  ],
+  "icCatalog": [
+    { "id": "swn-ref-ic-patrol", "name": "Patrol IC", "limit": "dataProc", "effect": "Scans icons (Matrix Perception) to spot intruders & Silent icons; alerts Spider/Host." },
+    { "id": "swn-ref-ic-probe", "name": "Probe IC", "limit": "attack", "effect": "Places Host Marks on intruder persona (enables Track/Scramble/Killer combos)." },
+    { "id": "swn-ref-ic-tar-baby", "name": "Tar Baby IC", "limit": "attack", "effect": "Link-Locks intruder persona (cannot Jack Out without opposed test) or adds Mark." },
+    { "id": "swn-ref-ic-track", "name": "Track IC", "limit": "dataProc", "effect": "Requires 2+ Host Marks: locks intruder's exact physical GPS coordinates!" },
+    { "id": "swn-ref-ic-acid", "name": "Acid IC", "limit": "attack", "effect": "Reduces target's Firewall by 1 per net hit (or deals Matrix dmg if FW 0)." },
+    { "id": "swn-ref-ic-binder", "name": "Binder IC", "limit": "attack", "effect": "Reduces target's Data Processing by 1 per net hit." },
+    { "id": "swn-ref-ic-jammer", "name": "Jammer IC", "limit": "attack", "effect": "Reduces target's Attack rating by 1 per net hit." },
+    { "id": "swn-ref-ic-marker", "name": "Marker IC", "limit": "attack", "effect": "Reduces target's Sleaze rating by 1 per net hit." },
+    { "id": "swn-ref-ic-scramble", "name": "Scramble IC", "limit": "attack", "effect": "Requires 3 Marks: forces instant Reboot & Dumpshock on target persona." },
+    { "id": "swn-ref-ic-killer", "name": "Killer IC", "limit": "attack", "effect": "Deals Attack + net hits (+2/Mark) Matrix damage directly to deck/persona." },
+    { "id": "swn-ref-ic-sparky", "name": "Sparky IC", "limit": "attack", "effect": "Deals Matrix damage + Stun Biofeedback (even in Cold-Sim VR)." },
+    { "id": "swn-ref-ic-blaster", "name": "Blaster IC", "limit": "attack", "effect": "Link-Locks target AND deals Stun Biofeedback + Matrix damage." },
+    { "id": "swn-ref-ic-black", "name": "Black IC", "limit": "attack", "effect": "LETHAL: Link-Locks + Physical Biofeedback (Hot-Sim) + Matrix damage!" }
+  ],
+  "traditionSpirits": [
+    { "id": "swn-ref-trad-hermetic", "key": "hermetic", "name": "Hermetic", "spirits": ["Fire", "Water", "Air", "Earth", "Man"] },
+    { "id": "swn-ref-trad-shamanic", "key": "shamanic", "name": "Shamanic", "spirits": ["Beasts", "Earth", "Man", "Water", "Air"] },
+    { "id": "swn-ref-trad-blackmagic", "key": "blackmagic", "name": "Black Magic", "spirits": ["Fire", "Man", "Water", "Earth", "Air"] },
+    { "id": "swn-ref-trad-chaos", "key": "chaos", "name": "Chaos", "spirits": ["Fire", "Air", "Earth", "Man", "Water"] },
+    { "id": "swn-ref-trad-christian", "key": "christian", "name": "Christian Theurgy", "spirits": ["Fire", "Man", "Water", "Earth", "Air"] },
+    { "id": "swn-ref-trad-voodoo", "key": "voodoo", "name": "Voodoo", "spirits": ["Guardian", "Man", "Water", "Task", "Guidance"] },
+    { "id": "swn-ref-trad-wuxing", "key": "wuxing", "name": "Wuxing", "spirits": ["Fire", "Water", "Air", "Earth", "Plant"] }
+  ],
+  "spiritTemplates": [
+    { "id": "swn-ref-spir-fire", "name": "Fire", "BOD": 1, "AGI": 2, "REA": 3, "STR": -2, "WIL": 0, "LOG": 0, "INT": 1, "CHA": 0 },
+    { "id": "swn-ref-spir-water", "name": "Water", "BOD": 0, "AGI": 1, "REA": 2, "STR": 0, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-air", "name": "Air", "BOD": -2, "AGI": 3, "REA": 4, "STR": -3, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-earth", "name": "Earth", "BOD": 4, "AGI": -2, "REA": -1, "STR": 4, "WIL": 0, "LOG": -1, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-man", "name": "Man", "BOD": 1, "AGI": 0, "REA": 2, "STR": -2, "WIL": 0, "LOG": 0, "INT": 1, "CHA": 0 },
+    { "id": "swn-ref-spir-beasts", "name": "Beasts", "BOD": 2, "AGI": 1, "REA": 0, "STR": 2, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-guardian", "name": "Guardian", "BOD": 1, "AGI": 2, "REA": 3, "STR": 2, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-guidance", "name": "Guidance", "BOD": 3, "AGI": -1, "REA": 2, "STR": 1, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-task", "name": "Task", "BOD": 0, "AGI": 0, "REA": 2, "STR": 2, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 },
+    { "id": "swn-ref-spir-plant", "name": "Plant", "BOD": 2, "AGI": -1, "REA": 0, "STR": 1, "WIL": 0, "LOG": 0, "INT": 0, "CHA": 0 }
+  ],
+  "spiritOptionalPowers": [
+    { "id": "swn-ref-spow-accident", "name": "Accident" },
+    { "id": "swn-ref-spow-concealment", "name": "Concealment" },
+    { "id": "swn-ref-spow-confusion", "name": "Confusion" },
+    { "id": "swn-ref-spow-elemental-attack", "name": "Elemental Attack" },
+    { "id": "swn-ref-spow-energy-aura", "name": "Energy Aura" },
+    { "id": "swn-ref-spow-engulf", "name": "Engulf" },
+    { "id": "swn-ref-spow-fear", "name": "Fear" },
+    { "id": "swn-ref-spow-guard", "name": "Guard" },
+    { "id": "swn-ref-spow-movement", "name": "Movement" },
+    { "id": "swn-ref-spow-natural-weapon", "name": "Natural Weapon" },
+    { "id": "swn-ref-spow-noxious-breath", "name": "Noxious Breath" },
+    { "id": "swn-ref-spow-search", "name": "Search" }
+  ],
+  "gruntPresets": [
+    {
+      "id": "swn-ref-grunt-corp-sec",
+      "code": "corp_sec",
+      "name": "Corp Security",
+      "label": "4x Corp Security + 1 Lieutenant (PR 2)",
+      "pr": 2,
+      "count": 4,
+      "grunt": { "name": "Corp Security", "initScore": 11, "pool": 8, "armor": 12, "maxPhys": 10 },
+      "lieutenant": { "name": "Corp Sec Lieutenant", "initScore": 14, "pool": 11, "armor": 14, "maxPhys": 10, "maxStun": 10 }
+    },
+    {
+      "id": "swn-ref-grunt-street-gangers",
+      "code": "street_gangers",
+      "name": "Street Gangers",
+      "label": "5x Street Gangers + 1 Boss (PR 1)",
+      "pr": 1,
+      "count": 5,
+      "grunt": { "name": "Street Ganger", "initScore": 10, "pool": 7, "armor": 9, "maxPhys": 10 },
+      "lieutenant": { "name": "Gang Boss", "initScore": 13, "pool": 10, "armor": 12, "maxPhys": 11, "maxStun": 10 }
+    },
+    {
+      "id": "swn-ref-grunt-ke-swat",
+      "code": "ke_swat",
+      "name": "KE SWAT",
+      "label": "4x KE SWAT + 1 Squad Lead (PR 4)",
+      "pr": 4,
+      "count": 4,
+      "grunt": { "name": "KE SWAT Trooper", "initScore": 15, "pool": 12, "armor": 15, "maxPhys": 11 },
+      "lieutenant": { "name": "KE SWAT Lead", "initScore": 18, "pool": 14, "armor": 16, "maxPhys": 11, "maxStun": 11 }
+    }
+  ],
+  "critterPresets": [
+    {
+      "id": "swn-ref-crit-hellhound",
+      "name": "Hellhound", "species": "Hellhound", "kind": "Paracritter", "isBiodrone": false, "ccsRating": 0,
+      "stats": { "BOD": 5, "AGI": 5, "REA": 5, "STR": 5, "WIL": 4, "LOG": 2, "INT": 5, "CHA": 4 },
+      "armor": 2, "walkMult": 3, "runMult": 6, "atkPool": 11, "atkDesc": "Bite 7P (AP -1) / Fire Breath 8P (AP -2)",
+      "powers": ["Enhanced Senses (Smell/Low-Light)", "Elemental Attack (Fire)", "Natural Weapon (Bite)"]
+    },
+    {
+      "id": "swn-ref-crit-barghest",
+      "name": "Barghest", "species": "Barghest", "kind": "Paracritter", "isBiodrone": false, "ccsRating": 0,
+      "stats": { "BOD": 6, "AGI": 5, "REA": 6, "STR": 6, "WIL": 5, "LOG": 2, "INT": 5, "CHA": 5 },
+      "armor": 4, "walkMult": 3, "runMult": 6, "atkPool": 12, "atkDesc": "Bite 8P (AP -1) / Paralyzing Howl",
+      "powers": ["Dual Natured", "Fear", "Paralyzing Howl", "Natural Weapon (Bite)"]
+    },
+    {
+      "id": "swn-ref-crit-dog",
+      "name": "Guard Mastiff / Dog", "species": "Dog", "kind": "Trained Animal", "isBiodrone": false, "ccsRating": 0,
+      "stats": { "BOD": 4, "AGI": 4, "REA": 4, "STR": 4, "WIL": 3, "LOG": 2, "INT": 4, "CHA": 3 },
+      "armor": 0, "walkMult": 3, "runMult": 6, "atkPool": 8, "atkDesc": "Bite 5P (AP -1)",
+      "powers": ["Enhanced Senses (Smell/Hearing)", "Natural Weapon (Bite)"]
+    },
+    {
+      "id": "swn-ref-crit-falcon",
+      "name": "Peregrine Scout Falcon", "species": "Falcon", "kind": "Trained Animal", "isBiodrone": false, "ccsRating": 0,
+      "stats": { "BOD": 1, "AGI": 5, "REA": 6, "STR": 1, "WIL": 3, "LOG": 2, "INT": 5, "CHA": 3 },
+      "armor": 0, "walkMult": 2, "runMult": 12, "atkPool": 9, "atkDesc": "Talons 3P (Flight Scout)",
+      "powers": ["Enhanced Senses (Vision)", "Flight (High Speed)", "Natural Weapon (Talons)"]
+    },
+    {
+      "id": "swn-ref-crit-shadowhound",
+      "name": "Shadowhound", "species": "Shadowhound", "kind": "Paracritter", "isBiodrone": false, "ccsRating": 0,
+      "stats": { "BOD": 5, "AGI": 6, "REA": 6, "STR": 5, "WIL": 4, "LOG": 2, "INT": 5, "CHA": 4 },
+      "armor": 2, "walkMult": 3, "runMult": 6, "atkPool": 12, "atkDesc": "Bite 7P (AP -1)",
+      "powers": ["Concealment (Self)", "Dual Natured", "Enhanced Senses (Smell)", "Natural Weapon"]
+    },
+    {
+      "id": "swn-ref-crit-biodrone-dog",
+      "name": "Cyber-Mastiff Biodrone", "species": "Biodrone Dog", "kind": "Biodrone", "isBiodrone": true, "ccsRating": 3,
+      "stats": { "BOD": 5, "AGI": 5, "REA": 5, "STR": 5, "WIL": 3, "LOG": 2, "INT": 4, "CHA": 2 },
+      "armor": 6, "walkMult": 3, "runMult": 6, "atkPool": 10, "atkDesc": "Cyber-Jaws 7P (AP -2) | Armor Jacket",
+      "powers": ["Cybernetic Control System (CCS R3)", "Enhanced Senses (Thermographic)", "Dermal Plating"]
+    }
+  ],
+  "critterPowerHints": [
+    { "id": "swn-ref-cpow-fear", "key": "fear", "name": "Fear", "hint": "Complex Action (Opposed MAG+CHA vs WIL+LOG): Target flees for net hits Combat Turns." },
+    { "id": "swn-ref-cpow-accident", "key": "accident", "name": "Accident", "hint": "Complex Action (Opposed MAG+Edge vs REA+INT): Target suffers a sudden mishap or trip." },
+    { "id": "swn-ref-cpow-venom", "key": "venom", "name": "Venom", "hint": "Injected toxin on melee hit (BOD + WIL resist; see Howling Shadows)." },
+    { "id": "swn-ref-cpow-howl", "key": "paralyzing howl", "name": "Paralyzing Howl", "hint": "Area sonic attack (Opposed vs WIL+LOG): Paralyzes targets in earshot." },
+    { "id": "swn-ref-cpow-dual", "key": "dual natured", "name": "Dual Natured", "hint": "Active on both Physical and Astral planes simultaneously; can attack Astral foes." },
+    { "id": "swn-ref-cpow-conceal", "key": "concealment", "name": "Concealment", "hint": "Adds Magic rating as negative dice pool modifier to Perception tests to spot target." },
+    { "id": "swn-ref-cpow-senses", "key": "enhanced senses", "name": "Enhanced Senses", "hint": "Grants Low-Light, Thermographic, or +2 Perception dice on designated sense." }
+  ],
+  "deckPresets": [
+    { "id": "swn-ref-deck-silent", "code": "silent_infiltration", "name": "Silent Infiltration", "label": "Silent Infiltration", "order": ["sleaze", "firewall", "dataProc", "attack"], "programs": ["Sneak", "Stealth", "Exploit", "Toolbox"] },
+    { "id": "swn-ref-deck-combat", "code": "cybercombat", "name": "Cybercombat", "label": "Cybercombat", "order": ["attack", "firewall", "dataProc", "sleaze"], "programs": ["Hammer", "Armor", "Biofeedback Filter", "Mugger"] },
+    { "id": "swn-ref-deck-search", "code": "matrix_search", "name": "Matrix Search", "label": "Matrix Search", "order": ["dataProc", "firewall", "sleaze", "attack"], "programs": ["Browse", "Toolbox", "Signal Scrub", "Edit"] }
+  ],
+  "markActions": [
+    { "id": "swn-ref-mark-1", "marks": 1, "name": "1 Mark", "actions": ["Edit File", "Enter Host", "Spoof Command", "Control Device (Free/Simple)"] },
+    { "id": "swn-ref-mark-2", "marks": 2, "name": "2 Marks", "actions": ["Trace Icon", "Control Device (Complex)", "Snoop"] },
+    { "id": "swn-ref-mark-3", "marks": 3, "name": "3 Marks", "actions": ["Format Device", "Reboot Device", "Control Device (Full)"] }
+  ],
+  "leadershipActions": [
+    { "id": "swn-ref-lead-direct", "code": "direct", "name": "Direct", "label": "Direct", "stackingGroup": "leadership_bonus", "resolutionPolicy": "highest_only", "resetScope": "action", "effect": "+Net Hits to ally's next action pool (or +1 Limit)" },
+    { "id": "swn-ref-lead-command", "code": "command", "name": "Command", "label": "Command", "stackingGroup": "leadership_bonus", "resolutionPolicy": "highest_only", "resetScope": "action", "effect": "Ally acts on order; +Net Hits to directed action" },
+    { "id": "swn-ref-lead-rally", "code": "rally", "name": "Rally", "label": "Rally", "stackingGroup": "leadership_rally", "resolutionPolicy": "highest_only", "resetScope": "combat_turn", "effect": "+Net Hits to ally Initiative Score for current Combat Turn" },
+    { "id": "swn-ref-lead-inspire", "code": "inspire", "name": "Inspire", "label": "Inspire", "stackingGroup": "leadership_inspire", "resolutionPolicy": "highest_only", "resetScope": "combat_turn", "effect": "+Net Hits to ally Composure / Fear resistance pools" }
+  ],
+  "sensorFunctions": [
+    { "id": "swn-ref-sens-camera", "code": "camera", "name": "Camera (Visual)", "label": "Camera (Visual)", "note": "Optical feed; holds Vision Enhancements (Thermographic, Low-Light)." },
+    { "id": "swn-ref-sens-laser-rf", "code": "laser_rf", "name": "Laser Range Finder", "label": "Laser Range Finder", "note": "Exact distance measurement; -1 to environmental range modifiers when linked." },
+    { "id": "swn-ref-sens-motion", "code": "motion", "name": "Motion Sensor", "label": "Motion Sensor", "note": "Detects movement within 25m; auto-alerts Drone/Rigger." },
+    { "id": "swn-ref-sens-olfactory", "code": "olfactory", "name": "Olfactory Sensor", "label": "Olfactory Sensor", "note": "Detects chemical signatures, explosives, drugs & blood." },
+    { "id": "swn-ref-sens-sig-scan", "code": "sig_scan", "name": "Radio Signal Scanner", "label": "Radio Signal Scanner", "note": "Detects wireless broadcasts, bugs & hidden comms within 100m." },
+    { "id": "swn-ref-sens-radar", "code": "radar", "name": "Radar / Single-Sensor", "label": "Radar / Single-Sensor", "note": "Sees through walls/smoke (rating-based penetration)." },
+    { "id": "swn-ref-sens-ultrasound", "code": "ultrasound", "name": "Ultrasound", "label": "Ultrasound", "note": "Active echolocation up to 50m; ignores darkness & invisibility." },
+    { "id": "swn-ref-sens-mad", "code": "mad", "name": "MAD Scanner", "label": "MAD Scanner", "note": "Magnetic Anomaly Detector: spots metallic weapons & heavy cyberware." },
+    { "id": "swn-ref-sens-cyber-scan", "code": "cyber_scan", "name": "Cyberware Scanner", "label": "Cyberware Scanner", "note": "Millimeter-wave scan identifying exact implants & grades." },
+    { "id": "swn-ref-sens-atmos", "code": "atmos", "name": "Atmosphere Sensor", "label": "Atmosphere Sensor", "note": "Detects toxins, gases, radiation & pressure changes." }
+  ],
+  "ramBrackets": [
+    { "id": "swn-ref-ram-0", "bracket": 0, "name": "1-10 m/turn (Slow)", "label": "1–10 m/turn (Slow)", "mult": 0.5, "formula": "ceil(Body / 2) P" },
+    { "id": "swn-ref-ram-1", "bracket": 1, "name": "11-50 m/turn (City)", "label": "11–50 m/turn (City)", "mult": 1.0, "formula": "Body P" },
+    { "id": "swn-ref-ram-2", "bracket": 2, "name": "51-200 m/turn (Highway)", "label": "51–200 m/turn (Highway)", "mult": 2.0, "formula": "Body x 2 P" },
+    { "id": "swn-ref-ram-3", "bracket": 3, "name": "201+ m/turn (Supersonic)", "label": "201+ m/turn (Supersonic)", "mult": 3.0, "formula": "Body x 3 P" }
+  ],
+  "autosoftTypes": [
+    { "id": "swn-ref-auto-clearsight", "name": "Clearsight" },
+    { "id": "swn-ref-auto-ewar", "name": "Electronic Warfare" },
+    { "id": "swn-ref-auto-evasion", "name": "Evasion" },
+    { "id": "swn-ref-auto-maneuvering", "name": "Maneuvering" },
+    { "id": "swn-ref-auto-stealth", "name": "Stealth" },
+    { "id": "swn-ref-auto-targeting", "name": "Targeting" }
+  ],
+  "grenades": [
+    { "id": "swn-ref-gren-he", "code": "he", "name": "High Explosive (HE)", "dv": 16, "track": "P", "ap": -2, "falloff": 2, "note": "Concussive blast; devastating in confined spaces." },
+    { "id": "swn-ref-gren-frag", "code": "frag", "name": "Fragmentation", "dv": 18, "track": "P", "ap": 5, "falloff": 1, "note": "Wide 18m shrapnel radius; poor armor penetration (+5 AP)." },
+    { "id": "swn-ref-gren-flash", "code": "flash", "name": "Flash-Bang", "dv": 10, "track": "S", "ap": -4, "falloff": 1, "note": "10m radius; disorients/blinds targets without flare comp/damper." },
+    { "id": "swn-ref-gren-smoke", "code": "smoke", "name": "Thermal Smoke", "dv": 0, "track": "", "ap": 0, "falloff": 0, "note": "10m radius cloud: -6 Visibility (blocks Thermographic too)." },
+    { "id": "swn-ref-gren-neuro", "code": "neuro", "name": "Gas (Neuro-Stun VIII)", "dv": 10, "track": "S", "ap": 0, "falloff": 0, "note": "10m radius cloud; Inhalation/Contact toxin, Speed 1 Combat Turn." }
+  ],
+  "explosives": [
+    { "id": "swn-ref-exp-anfo", "code": "anfo", "name": "ANFO (Improvised)", "rating": 4, "falloff": 1, "costKg": 50 },
+    { "id": "swn-ref-exp-commercial", "code": "commercial", "name": "Commercial", "rating": 5, "falloff": 1, "costKg": 100 },
+    { "id": "swn-ref-exp-foam", "code": "foam", "name": "Foam Explosive", "rating": 6, "falloff": 2, "costKg": 150 },
+    { "id": "swn-ref-exp-c4", "code": "c4", "name": "Plastic (C4)", "rating": 6, "falloff": 2, "costKg": 200 },
+    { "id": "swn-ref-exp-c12", "code": "c12", "name": "Plastic (C12)", "rating": 12, "falloff": 2, "costKg": 500 }
+  ],
+  "barriers": [
+    { "id": "swn-ref-bar-0", "name": "Fragile (Glass / Drywall)", "struct": 1, "armor": 2, "note": "Interior walls, windows, cubicles" },
+    { "id": "swn-ref-bar-1", "name": "Cheap Material (Plywood / Plastic)", "struct": 3, "armor": 4, "note": "Hollow doors, cheap crates, fences" },
+    { "id": "swn-ref-bar-2", "name": "Chain-Link / Wire Fence", "struct": 4, "armor": 6, "note": "Perimeter fencing" },
+    { "id": "swn-ref-bar-3", "name": "Average (Heavy Wood / Ballistic Glass)", "struct": 6, "armor": 8, "note": "Solid oak door, car windshield, office tables" },
+    { "id": "swn-ref-bar-4", "name": "Heavy (Brick / Standard Concrete)", "struct": 8, "armor": 10, "note": "Urban walls, vehicle doors, thick trees" },
+    { "id": "swn-ref-bar-5", "name": "Standard Security Door / Masonry", "struct": 10, "armor": 14, "note": "Corp interior security doors, cinderblock" },
+    { "id": "swn-ref-bar-6", "name": "Reinforced Concrete / Plascrete", "struct": 12, "armor": 16, "note": "Corporate load-bearing walls, highway dividers" },
+    { "id": "swn-ref-bar-7", "name": "Armored Steel / Heavy Vault Door", "struct": 14, "armor": 20, "note": "Armored vans, safe rooms, blast shutters" },
+    { "id": "swn-ref-bar-8", "name": "Hardened Military Bunker / Bank Vault", "struct": 16, "armor": 24, "note": "Zero-Zone vaults, tank hull plating" },
+    { "id": "swn-ref-bar-9", "name": "Milspec Nanocomposite / Megacorp Core", "struct": 20, "armor": 30, "note": "Top-secret black-site vault cores" }
+  ],
+  "sounds": [
+    { "id": "swn-ref-snd-whisper", "code": "whisper", "name": "Whisper", "label": "Whisper / Quiet Breathing", "thresh": 4, "radius": 5 },
+    { "id": "swn-ref-snd-footsteps", "code": "footsteps", "name": "Footsteps", "label": "Footsteps (Hard Floor / Gravel)", "thresh": 3, "radius": 15 },
+    { "id": "swn-ref-snd-speech", "code": "speech", "name": "Speech", "label": "Normal Conversation", "thresh": 2, "radius": 25 },
+    { "id": "swn-ref-snd-subsonic", "code": "subsonic", "name": "Subsonic", "label": "Silenced + Subsonic Ammo", "thresh": 4, "radius": 15 },
+    { "id": "swn-ref-snd-suppressed", "code": "suppressed", "name": "Suppressed", "label": "Suppressed Firearm (-4 Perc mod)", "thresh": 3, "radius": 40 },
+    { "id": "swn-ref-snd-shout", "code": "shout", "name": "Shout", "label": "Shouting / Breaking Glass", "thresh": 1, "radius": 75 },
+    { "id": "swn-ref-snd-pistol", "code": "pistol", "name": "Pistol", "label": "Unsuppressed Pistol / SMG", "thresh": 1, "radius": 150 },
+    { "id": "swn-ref-snd-rifle", "code": "rifle", "name": "Rifle", "label": "Assault Rifle / Shotgun / Sniper", "thresh": 1, "radius": 300 },
+    { "id": "swn-ref-snd-explosion", "code": "explosion", "name": "Explosion", "label": "Grenade / Explosive Detonation", "thresh": 1, "radius": 600 }
+  ],
+  "martialStyleRules": [
+    { "id": "swn-ref-ma-52blocks", "name": "52 Blocks", "pattern": "52\\s*blocks", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-aikido", "name": "Aikido", "pattern": "\\baikido\\b", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-boxing", "name": "Boxing", "pattern": "boxing|drunken\\s*boxing", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-capoeira", "name": "Capoeira", "pattern": "capoeira", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-carromeleg", "name": "Carromeleg", "pattern": "carromeleg", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-jkd", "name": "Jeet Kune Do", "pattern": "jeet\\s*kune\\s*do", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-jujitsu", "name": "Jujitsu", "pattern": "jujitsu|jiu[\\s-]*jitsu", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-karate", "name": "Karate", "pattern": "\\bkarate\\b", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-kungfu", "name": "Kung Fu", "pattern": "kung\\s*fu", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-muaythai", "name": "Muay Thai", "pattern": "muay\\s*thai", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-sambo", "name": "Sambo", "pattern": "\\bsambo\\b", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-sumo", "name": "Sumo", "pattern": "\\bsumo\\b", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-tkd", "name": "Taekwondo", "pattern": "tae\\s*kwon\\s*do|taekwondo", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-taichi", "name": "Tai Chi", "pattern": "tai\\s*chi", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-wildcat", "name": "Wildcat", "pattern": "wildcat", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-wrestling", "name": "Wrestling / MMA", "pattern": "wrestling|mma", "skills": ["Unarmed Combat"], "allowUnarmed": true, "label": "Unarmed Combat" },
+    { "id": "swn-ref-ma-parkour", "name": "Parkour", "pattern": "parkour", "skills": ["Gymnastics", "Unarmed Combat"], "allowUnarmed": true, "label": "Gymnastics / Unarmed" },
+    { "id": "swn-ref-ma-brawling", "name": "Barrens Brawling", "pattern": "barrens\\s*brawling|brawling", "skills": ["Unarmed Combat", "Clubs"], "allowUnarmed": true, "label": "Unarmed / Clubs" },
+    { "id": "swn-ref-ma-fiore", "name": "Fiore dei Liberi", "pattern": "fiore\\s*dei\\s*liberi", "skills": ["Blades"], "allowUnarmed": false, "label": "Blades (Two-Weapon)" },
+    { "id": "swn-ref-ma-kenjutsu", "name": "Kenjutsu", "pattern": "kenjutsu", "skills": ["Blades"], "allowUnarmed": false, "label": "Blades" },
+    { "id": "swn-ref-ma-kunst", "name": "Kunst des Fechtens", "pattern": "kunst\\s*des\\s*fechtens", "skills": ["Blades"], "allowUnarmed": false, "label": "Blades (Longsword)" },
+    { "id": "swn-ref-ma-destreza", "name": "Verdadera Destreza", "pattern": "verdadera\\s*destreza", "skills": ["Blades"], "allowUnarmed": false, "label": "Blades (Rapier)" },
+    { "id": "swn-ref-ma-wudang", "name": "Wudang Sword", "pattern": "wudang\\s*sword", "skills": ["Blades"], "allowUnarmed": false, "label": "Blades (Sword)" },
+    { "id": "swn-ref-ma-silat", "name": "Pentjak Silat", "pattern": "pentjak|pencak|silat", "skills": ["Blades", "Unarmed Combat"], "allowUnarmed": true, "label": "Blades / Unarmed" },
+    { "id": "swn-ref-ma-sangre", "name": "Sangre y Acero", "pattern": "sangre\\s*y\\s*acero", "skills": ["Blades", "Unarmed Combat"], "allowUnarmed": true, "label": "Blades / Unarmed" },
+    { "id": "swn-ref-ma-ninjutsu", "name": "Ninjutsu", "pattern": "ninjutsu", "skills": ["Unarmed Combat", "Blades", "Throwing Weapons"], "allowUnarmed": true, "label": "Unarmed / Blades / Throwing" },
+    { "id": "swn-ref-ma-eskrima", "name": "Arnis / Eskrima / Kali", "pattern": "arnis\\s*de\\s*mano|eskrima|kali", "skills": ["Clubs", "Blades", "Unarmed Combat"], "allowUnarmed": true, "label": "Clubs / Blades / Unarmed" },
+    { "id": "swn-ref-ma-bartitsu", "name": "Bartitsu", "pattern": "bartitsu", "skills": ["Clubs", "Unarmed Combat"], "allowUnarmed": true, "label": "Clubs / Unarmed" },
+    { "id": "swn-ref-ma-jogodupau", "name": "Jogo du Pau", "pattern": "jogo\\s*du\\s*pau", "skills": ["Clubs"], "allowUnarmed": false, "label": "Clubs (Staff)" },
+    { "id": "swn-ref-ma-okichitaw", "name": "Okichitaw", "pattern": "okich[ia]taw", "skills": ["Clubs", "Blades", "Unarmed Combat"], "allowUnarmed": true, "label": "Clubs / Blades / Unarmed" },
+    { "id": "swn-ref-ma-quarterstaff", "name": "Quarterstaff", "pattern": "quarterstaff", "skills": ["Clubs"], "allowUnarmed": false, "label": "Clubs (Staff)" },
+    { "id": "swn-ref-ma-gunkata", "name": "Gun Kata", "pattern": "gun\\s*kata", "skills": ["Pistols", "Automatics", "Longarms"], "allowUnarmed": false, "label": "Firearms (Pistols / Automatics / Longarms)" },
+    { "id": "swn-ref-ma-firefight", "name": "Firefight", "pattern": "firefight", "skills": ["Pistols", "Automatics", "Longarms", "Unarmed Combat"], "allowUnarmed": true, "label": "Firearms / CQB Unarmed" },
+    { "id": "swn-ref-ma-ketac", "name": "Knight Errant Tactical", "pattern": "knight\\s*errant\\s*tactical", "skills": ["Pistols", "Automatics", "Longarms", "Clubs", "Unarmed Combat"], "allowUnarmed": true, "label": "Firearms / Clubs / Unarmed" },
+    { "id": "swn-ref-ma-lstac", "name": "Lone Star Tactical", "pattern": "lone\\s*star\\s*tactical", "skills": ["Pistols", "Automatics", "Longarms", "Clubs", "Unarmed Combat"], "allowUnarmed": true, "label": "Firearms / Clubs / Unarmed" },
+    { "id": "swn-ref-ma-cowboy", "name": "Cowboy Way", "pattern": "cowboy\\s*way", "skills": ["Pistols", "Longarms"], "allowUnarmed": false, "label": "Pistols / Longarms" },
+    { "id": "swn-ref-ma-kravmaga", "name": "Krav Maga", "pattern": "krav\\s*maga", "skills": ["Unarmed Combat", "Blades", "Pistols"], "allowUnarmed": true, "label": "Unarmed / Blades / Pistols" },
+    { "id": "swn-ref-ma-kyujutsu", "name": "Kyujutsu", "pattern": "kyujutsu", "skills": ["Archery"], "allowUnarmed": false, "label": "Archery (Bows)" },
+    { "id": "swn-ref-ma-chakram", "name": "Chakram", "pattern": "chakram", "skills": ["Exotic Melee Weapon", "Exotic Ranged Weapon", "Throwing Weapons"], "allowUnarmed": false, "weaponFilterPattern": "chakram|throw", "label": "Chakram (Melee / Ranged)" }
+  ],
+  "martialTechGuides": [
+    { "id": "swn-ref-tg-disarm", "key": "called shot (disarm)", "name": "Called Shot (Disarm)", "guide": "Melee/Ranged Disarm (-4): Opposed test vs target Physical Limit (or AGI+REA) to knock held weapon/item free (R&G p.136)." },
+    { "id": "swn-ref-tg-entangle", "key": "called shot (entanglement)", "name": "Called Shot (Entanglement)", "guide": "Entanglement (-4): Tangled/bound limb or weapon; restricts target actions until breaking free (R&G p.136)." },
+    { "id": "swn-ref-tg-feint", "key": "called shot (feint)", "name": "Called Shot (Feint)", "guide": "Feint (-4): No damage; net hits reduce target's next Defense test dice pool (R&G p.136)." },
+    { "id": "swn-ref-tg-pin", "key": "called shot (pin)", "name": "Called Shot (Pin)", "guide": "Pin (-4): Pins target's limb/clothing to surface or locks movement (R&G p.136)." },
+    { "id": "swn-ref-tg-vitals", "key": "called shot (vitals)", "name": "Called Shot (Vitals)", "guide": "Vitals mastery: Improves Vitals called shot (+2 DV) or reduces penalty per R&G rules." },
+    { "id": "swn-ref-tg-kick", "key": "kick attack", "name": "Kick Attack", "guide": "Unarmed kick strike: Uses Unarmed Combat, adds +1 Reach and +1 DV over standard punch (R&G p.138)." },
+    { "id": "swn-ref-tg-sweep", "key": "sweep", "name": "Sweep", "guide": "Sweep (-2/-3): Trips target's legs in melee; forces Knockdown / Prone test (R&G p.140)." },
+    { "id": "swn-ref-tg-clinch", "key": "clinch", "name": "Clinch", "guide": "Clinch: Enter close grapple range; restricts ranged/long melee weapons and sets up throws/subdual (R&G p.137)." },
+    { "id": "swn-ref-tg-clinches", "key": "clinches", "name": "Clinches", "guide": "Clinch: Enter close grapple range; restricts ranged/long melee weapons and sets up throws/subdual (R&G p.137)." },
+    { "id": "swn-ref-tg-riposte", "key": "riposte", "name": "Riposte", "guide": "Riposte (-7 Init Interrupt): Counter-attack immediately after successfully defending against a melee attack (R&G p.139)." },
+    { "id": "swn-ref-tg-counter", "key": "counterstrike", "name": "Counterstrike", "guide": "Counterstrike (-7 Init Interrupt): Add extra defense/counter dice in melee exchange (R&G p.137)." },
+    { "id": "swn-ref-tg-knuckle", "key": "knucklebreaker", "name": "Knucklebreaker", "guide": "Knucklebreaker (-4 Called Shot): Deals Stun damage while attempting to disarm target's weapon (R&G p.138)." },
+    { "id": "swn-ref-tg-reversal", "key": "reversal", "name": "Reversal", "guide": "Reversal (-4): Turns a grapple/close exchange into an advantageous position (R&G p.139)." },
+    { "id": "swn-ref-tg-twoweapon", "key": "two-weapon style attack", "name": "Two-Weapon Style Attack", "guide": "Adds +1 DV and +1 Accuracy per rank when wielding two compatible one-handed weapons (R&G p.140)." },
+    { "id": "swn-ref-tg-reed", "key": "bending of the reed", "name": "Bending of the Reed", "guide": "Defensive maneuver using momentum/positioning to boost melee defense (R&G p.136)." },
+    { "id": "swn-ref-tg-cqd", "key": "close quarter defense", "name": "Close Quarter Defense", "guide": "Improves defense against firearms/attacks at point-blank range (R&G p.137)." },
+    { "id": "swn-ref-tg-firearmdef", "key": "firearm defense", "name": "Firearm Defense", "guide": "Close-quarters defense against ranged firearm attacks (R&G p.137)." }
+  ],
+  "calledShots": [
+    { "id": "swn-ref-cs-vitals", "code": "vitals", "name": "Vitals", "group": "tactical", "poolMod": -4, "dvMod": "+2 DV", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Targets vital organs/arteries (+2 DV on hit; stacks with weapon/ammo AP). SR5 p.195." },
+    { "id": "swn-ref-cs-blast", "code": "blast_out_of_hands", "name": "Blast Out of Hands", "group": "tactical", "poolMod": -4, "dvMod": "No DV / Drop", "armorMod": "N/A", "categories": ["ranged"], "requiresTechPattern": null, "summary": "Shoots held item out of target's hand; target rolls STR + BOD vs net hits + weapon DV threshold or drops item. R&G p.111." },
+    { "id": "swn-ref-cs-break", "code": "break_weapon", "name": "Break Weapon", "group": "tactical", "poolMod": -4, "dvMod": "Gear Dmg", "armorMod": "Item Armor", "categories": ["ranged", "melee"], "requiresTechPattern": null, "summary": "Targets enemy weapon/device directly to damage or disable it (Barrier/Device rules). R&G p.111." },
+    { "id": "swn-ref-cs-bullseye", "code": "bullseye_burst", "name": "Bullseye Double-Tap / Burst", "group": "tactical", "poolMod": -4, "dvMod": "Base DV", "armorMod": "x2-x3 Base AP", "categories": ["ranged"], "requiresModePattern": "SA|BF|FA", "requiresTechPattern": null, "summary": "Fires 2-3 AP rounds into same point; multiplies weapon/ammo negative AP (up to x3) instead of defense penalty. R&G p.111." },
+    { "id": "swn-ref-cs-dirty", "code": "dirty_trick", "name": "Dirty Trick", "group": "tactical", "poolMod": -4, "dvMod": "-2 Next Pool", "armorMod": "Base AP", "categories": ["melee", "unarmed"], "requiresTechPattern": null, "summary": "Low blow, sand in eyes, or cheap shot; imposes -2 dice pool penalty to target's next action. R&G p.111." },
+    { "id": "swn-ref-cs-harder", "code": "harder_knock", "name": "Harder Knock", "group": "tactical", "poolMod": -4, "dvMod": "+2 DV (Stun)", "armorMod": "Base AP", "categories": ["melee", "unarmed"], "requiresTechPattern": null, "summary": "Heavy non-lethal strike: +2 DV, but damage becomes Stun instead of Physical. R&G p.111." },
+    { "id": "swn-ref-cs-knockdown", "code": "knock_down", "name": "Knock Down", "group": "tactical", "poolMod": -4, "dvMod": "Prone Risk", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Attempts to knock target prone if net hits/damage exceed target's Physical Limit. R&G p.112." },
+    { "id": "swn-ref-cs-ricochet", "code": "ricochet", "name": "Ricochet", "group": "tactical", "poolMod": -3, "dvMod": "Base DV (-1/bounce)", "armorMod": "Base AP", "categories": ["ranged"], "requiresTechPattern": null, "summary": "Bounces shot off hard surface around cover (-3 pool, -1 per extra bounce; halves cover bonus). R&G p.112." },
+    { "id": "swn-ref-cs-shakeup", "code": "shake_up", "name": "Shake Up", "group": "tactical", "poolMod": -4, "dvMod": "-5 Init", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Rattles/staggers target; if attack deals damage, target loses -5 Initiative Score. R&G p.112." },
+    { "id": "swn-ref-cs-specific", "code": "specific_target", "name": "Specific Target / Bypass Armor", "group": "tactical", "poolMod": -4, "dvMod": "Base DV", "armorMod": "Ignore Armor", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Aims at exposed unarmored spot or specific sub-component; bypasses standard armor (GM sets penalty -4 to -6). R&G p.112." },
+    { "id": "swn-ref-cs-split", "code": "splitting_damage", "name": "Splitting the Damage", "group": "tactical", "poolMod": -4, "dvMod": "Split P/S", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Splits final unresisted damage evenly between Physical and Stun Condition Monitors. R&G p.112." },
+    { "id": "swn-ref-cs-trick", "code": "trick_shot", "name": "Trick Shot", "group": "tactical", "poolMod": -4, "dvMod": "+Intimidation", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Showy/intimidating strike; net hits grant a bonus to a follow-up Intimidation test. R&G p.112." },
+    { "id": "swn-ref-cs-ma-disarm", "code": "ma_disarm", "name": "Disarm [MA]", "group": "tactical", "poolMod": -4, "dvMod": "No DV / Opposed", "armorMod": "N/A", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": "disarm", "summary": "Martial Arts Technique: Opposed test vs Physical Limit (or AGI+REA) to disarm opponent cleanly. R&G p.136." },
+    { "id": "swn-ref-cs-ma-entangle", "code": "ma_entanglement", "name": "Entanglement [MA]", "group": "tactical", "poolMod": -4, "dvMod": "Bind / Restrict", "armorMod": "N/A", "categories": ["melee", "unarmed", "ranged"], "requiresTechPattern": "entanglement", "summary": "Martial Arts Technique: Traps target's weapon or limb, hindering movement/actions. R&G p.136." },
+    { "id": "swn-ref-cs-ma-feint", "code": "ma_feint", "name": "Feint [MA]", "group": "tactical", "poolMod": -4, "dvMod": "No DV / -Def", "armorMod": "N/A", "categories": ["melee", "unarmed"], "requiresTechPattern": "feint", "summary": "Martial Arts Technique: No damage; net hits subtract from target's next Defense test. R&G p.136." },
+    { "id": "swn-ref-cs-ma-pin", "code": "ma_pin", "name": "Pin [MA]", "group": "tactical", "poolMod": -4, "dvMod": "Pin Target", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": "\\bpin\\b", "summary": "Martial Arts Technique: Pins target's limb or gear to a surface, restricting movement. R&G p.136." },
+    { "id": "swn-ref-cs-ma-sweep", "code": "ma_sweep", "name": "Sweep [MA]", "group": "tactical", "poolMod": -2, "dvMod": "Knockdown", "armorMod": "Base AP", "categories": ["melee", "unarmed"], "requiresTechPattern": "sweep", "summary": "Martial Arts Technique: Sweeps target's legs in melee to force prone/knockdown. R&G p.140." },
+    { "id": "swn-ref-cs-ma-knuckle", "code": "ma_knucklebreaker", "name": "Knucklebreaker [MA]", "group": "tactical", "poolMod": -4, "dvMod": "Stun + Disarm", "armorMod": "Base AP", "categories": ["melee", "unarmed"], "requiresTechPattern": "knucklebreaker", "summary": "Martial Arts Technique: Inflicts Stun damage while forcing target to drop held weapon. R&G p.138." },
+    { "id": "swn-ref-cs-ma-reversal", "code": "ma_reversal", "name": "Reversal [MA]", "group": "tactical", "poolMod": -4, "dvMod": "Position Shift", "armorMod": "N/A", "categories": ["melee", "unarmed"], "requiresTechPattern": "reversal", "summary": "Martial Arts Technique: Reverses grapple or melee disadvantage into superior positioning. R&G p.139." },
+    { "id": "swn-ref-cs-loc-hand", "code": "loc_hand_arm", "name": "Hand / Forearm", "group": "body", "poolMod": -4, "dvMod": "Drop / -2 Arm", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Targets hand/forearm; can force drop of held item or apply -2 penalty to arm actions. R&G p.115." },
+    { "id": "swn-ref-cs-loc-shoulder", "code": "loc_shoulder_arm", "name": "Shoulder / Upper Arm", "group": "body", "poolMod": -4, "dvMod": "Limb Impair", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Targets shoulder/upper arm; impairs arm tests and weapon handling. R&G p.114." },
+    { "id": "swn-ref-cs-loc-leg", "code": "loc_leg_foot", "name": "Knee / Ankle / Foot", "group": "body", "poolMod": -4, "dvMod": "Half Move / Prone", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Targets lower leg/foot; halves movement speed or risks Knockdown. R&G p.117." },
+    { "id": "swn-ref-cs-loc-torso", "code": "loc_torso_gut", "name": "Gut / Sternum", "group": "body", "poolMod": -2, "dvMod": "Winded / Stun", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Targets midsection/sternum; can wind target or inflict nausea/action penalties. R&G p.116." },
+    { "id": "swn-ref-cs-loc-head", "code": "loc_head_jaw", "name": "Head / Jaw / Neck", "group": "body", "poolMod": -4, "dvMod": "Disorient / High Dmg", "armorMod": "Base AP", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Targets head/jaw/neck; risks disorientation, nausea, or heavy trauma on unarmored areas. R&G p.114." },
+    { "id": "swn-ref-cs-eye", "code": "eye_shot", "name": "Eye / Optics", "group": "body", "poolMod": -6, "dvMod": "Blind / Vision Loss", "armorMod": "Bypass Facial", "categories": ["ranged", "melee", "unarmed"], "requiresTechPattern": null, "summary": "Precision strike to eyes/optics (-6); can blind target or disable vision enhancements. R&G p.114." }
+  ],
+  "gmNpcPresets": [
+    { "id": "swn-ref-npc-pr1-ganger", "code": "pr1_ganger", "pr": 1, "name": "Street Ganger / Thug (PR 1)", "plane": "meatspace", "initScore": 11, "baseInit": "8+1d6", "pool": 8, "armor": 9, "maxPhys": 10, "maxStun": 9, "isGrunt": true, "notes": "Ares Predator / Knife | Armor Vest (9)" },
+    { "id": "swn-ref-npc-pr2-corpsec", "code": "pr2_corpsec", "pr": 2, "name": "Corp Security Guard (PR 2)", "plane": "meatspace", "initScore": 13, "baseInit": "9+1d6", "pool": 10, "armor": 12, "maxPhys": 10, "maxStun": 10, "isGrunt": true, "notes": "Browning Ultra-Power / Stun Baton | Armor Jacket (12)" },
+    { "id": "swn-ref-npc-pr3-enforcer", "code": "pr3_enforcer", "pr": 3, "name": "Syndicate Enforcer (PR 3)", "plane": "meatspace", "initScore": 15, "baseInit": "11+1d6", "pool": 12, "armor": 12, "maxPhys": 11, "maxStun": 10, "isGrunt": true, "notes": "Ingram Smartgun X / Katana | Lined Coat / Jacket (12)" },
+    { "id": "swn-ref-npc-pr4-swat", "code": "pr4_swat", "pr": 4, "name": "Knight Errant SWAT Operator (PR 4)", "plane": "meatspace", "initScore": 18, "baseInit": "11+2d6", "pool": 14, "armor": 15, "maxPhys": 11, "maxStun": 10, "isGrunt": true, "notes": "FN HAR + Gas Grenades | Full Body Armor / Helmet (15)" },
+    { "id": "swn-ref-npc-pr4-spider", "code": "pr4_spider", "pr": 4, "name": "Corp Security Spider (PR 4 VR)", "plane": "matrix", "initScore": 24, "baseInit": "10+4d6", "pool": 14, "armor": 9, "maxPhys": 10, "maxStun": 10, "isGrunt": false, "notes": "Hot-Sim VR | Cyberdeck DR 4 | Data Spike & Biofeedback" },
+    { "id": "swn-ref-npc-pr4-mage", "code": "pr4_mage", "pr": 4, "name": "Security Wageslave Mage (PR 4)", "plane": "astral", "initScore": 19, "baseInit": "12+2d6", "pool": 12, "armor": 9, "maxPhys": 10, "maxStun": 11, "isGrunt": false, "notes": "MAG 5 | Stunbolt, Mana Barrier, Spirit of Air (F5)" },
+    { "id": "swn-ref-npc-pr5-htr", "code": "pr5_htr", "pr": 5, "name": "HTR Tactical Specialist (PR 5)", "plane": "meatspace", "initScore": 21, "baseInit": "13+2d6", "pool": 16, "armor": 16, "maxPhys": 12, "maxStun": 11, "isGrunt": false, "notes": "Ares Alpha (APDS) + Flash-Bang | Heavy Tactical Armor (16)" },
+    { "id": "swn-ref-npc-pr6-redsam", "code": "pr6_redsam", "pr": 6, "name": "Red Samurai / HTR Elite (PR 6)", "plane": "meatspace", "initScore": 25, "baseInit": "14+3d6", "pool": 18, "armor": 18, "maxPhys": 12, "maxStun": 11, "isGrunt": false, "notes": "Wired Reflexes 2 | Smartlinked Assault Rifle (APDS) | Mil-Spec (18)" }
+  ],
+  "chasePursuers": [
+    { "id": "swn-ref-chase-ke-cruiser", "name": "KE Patrol Cruiser (Ares Roadmaster)", "side": "NPC", "rangeBand": 2, "handling": "3/3", "speed": 3, "accel": 1, "body": 18, "armor": 18, "pilot": 3, "sensor": 3, "pilotPool": 11, "isDrone": false, "passengers": [{ "name": "KE Driver", "role": "Driver", "cover": "inside" }, { "name": "KE Officer", "role": "Gunner", "cover": "leaning" }] },
+    { "id": "swn-ref-chase-ke-bike", "name": "KE Interceptor Bike (Dodge Scoot/Mirage)", "side": "NPC", "rangeBand": 1, "handling": "5/3", "speed": 6, "accel": 3, "body": 5, "armor": 6, "pilot": 2, "sensor": 2, "pilotPool": 13, "isDrone": false, "passengers": [{ "name": "KE Outrider", "role": "Driver", "cover": "exposed" }] },
+    { "id": "swn-ref-chase-htr-van", "name": "HTR Armored Van (GMC Bulldog)", "side": "NPC", "rangeBand": 2, "handling": "3/3", "speed": 3, "accel": 1, "body": 16, "armor": 12, "pilot": 2, "sensor": 3, "pilotPool": 12, "isDrone": false, "passengers": [{ "name": "HTR Driver", "role": "Driver", "cover": "inside" }, { "name": "HTR Squad (4x)", "role": "Passenger", "cover": "inside" }] },
+    { "id": "swn-ref-chase-gogang", "name": "Go-Gang Combat Biker", "side": "NPC", "rangeBand": 1, "handling": "4/3", "speed": 5, "accel": 2, "body": 8, "armor": 6, "pilot": 1, "sensor": 1, "pilotPool": 10, "isDrone": false, "passengers": [{ "name": "Ganger Rider", "role": "Driver", "cover": "exposed" }] },
+    { "id": "swn-ref-chase-rotodrone", "name": "Pursuit Roto-Drone (Aerial)", "side": "NPC", "rangeBand": 1, "handling": "4", "speed": 4, "accel": 2, "body": 4, "armor": 4, "pilot": 3, "sensor": 3, "pilotPool": 9, "isDrone": true, "passengers": [] }
+  ],
+  "safehouseWorkAreas": [
+    { "id": "swn-ref-workarea-workshop", "name": "Workshop", "cost": 1000 },
+    { "id": "swn-ref-workarea-clinic", "name": "Clinic", "cost": 1500 },
+    { "id": "swn-ref-workarea-alchemy", "name": "Alchemy Lab", "cost": 1200 },
+    { "id": "swn-ref-workarea-garage", "name": "Garage", "cost": 800 },
+    { "id": "swn-ref-workarea-armorer", "name": "Armorer Bay", "cost": 1000 }
+  ],
+  "gridSubscriptions": [
+    { "id": "swn-ref-grid-public", "name": "Public", "cost": 0 },
+    { "id": "swn-ref-grid-local", "name": "Local", "cost": 50 },
+    { "id": "swn-ref-grid-global", "name": "Global", "cost": 250 }
+  ],
+  "allySpiritForms": [
+    { "id": "swn-ref-allyform-materialization", "name": "Materialization" },
+    { "id": "swn-ref-allyform-possession", "name": "Possession" },
+    { "id": "swn-ref-allyform-inhab-flesh", "name": "Inhabitation (Flesh)" },
+    { "id": "swn-ref-allyform-inhab-hybrid", "name": "Inhabitation (Hybrid)" },
+    { "id": "swn-ref-allyform-inhab-true", "name": "Inhabitation (True)" }
+  ],
+  "homunculusMaterials": [
+    { "id": "swn-ref-hommat-clay", "code": "clay", "name": "Clay / Stone", "structure": 6, "armor": 8, "objectResistance": 3, "armorBonus": 2 },
+    { "id": "swn-ref-hommat-wood", "code": "wood", "name": "Wood / Carved", "structure": 4, "armor": 6, "objectResistance": 3, "armorBonus": 1 },
+    { "id": "swn-ref-hommat-flesh", "code": "flesh", "name": "Flesh / Organic", "structure": 2, "armor": 2, "objectResistance": 3, "armorBonus": 0 },
+    { "id": "swn-ref-hommat-plastic", "code": "plastic", "name": "Plastic / Resin", "structure": 3, "armor": 4, "objectResistance": 6, "armorBonus": 1 },
+    { "id": "swn-ref-hommat-crystal", "code": "crystal", "name": "Crystal / Glass", "structure": 1, "armor": 2, "objectResistance": 6, "armorBonus": 0 },
+    { "id": "swn-ref-hommat-metal", "code": "metal", "name": "Forged Metal / Steel", "structure": 10, "armor": 16, "objectResistance": 9, "armorBonus": 4 }
+  ],
+  "buildRepairConditions": [
+    { "id": "swn-ref-br-cond-sup", "code": "superior", "name": "Superior (+1)", "mod": 1 },
+    { "id": "swn-ref-br-cond-std", "code": "standard", "name": "Standard (0)", "mod": 0 },
+    { "id": "swn-ref-br-cond-dis", "code": "distracting", "name": "Distracting (-1)", "mod": -1 },
+    { "id": "swn-ref-br-cond-poor", "code": "poor", "name": "Poor (-2)", "mod": -2 },
+    { "id": "swn-ref-br-cond-bad", "code": "bad", "name": "Bad (-3)", "mod": -3 },
+    { "id": "swn-ref-br-cond-ter", "code": "terrible", "name": "Terrible (-4)", "mod": -4 }
+  ],
+  "buildRepairTools": [
+    { "id": "swn-ref-br-tool-sup", "code": "superior", "name": "Superior (+1)", "mod": 1 },
+    { "id": "swn-ref-br-tool-adq", "code": "adequate", "name": "Adequate (0)", "mod": 0 },
+    { "id": "swn-ref-br-tool-ina", "code": "inadequate", "name": "Inadequate (-2)", "mod": -2 },
+    { "id": "swn-ref-br-tool-una", "code": "unavailable", "name": "Unavailable (-4)", "mod": -4 }
+  ],
+  "buildRepairPlans": [
+    { "id": "swn-ref-br-plan-ar", "code": "ar", "name": "AR-Enhanced Plans (+2)", "mod": 2 },
+    { "id": "swn-ref-br-plan-av", "code": "available", "name": "Available Plans (+1)", "mod": 1 },
+    { "id": "swn-ref-br-plan-mem", "code": "memory", "name": "Working from Memory (LOG)", "mod": 0, "memoryPenalty": true }
+  ],
+  "reagentGrades": [
+    { "id": "swn-ref-reag-raw", "code": "raw", "name": "Raw Reagents", "limitBonus": 1, "orPerDram": 0, "drainNote": "-1 Ritual Drain" },
+    { "id": "swn-ref-reag-refined", "code": "refined", "name": "Refined Reagents", "limitBonus": 5, "orPerDram": 0, "drainNote": "-2 Sorcery / -1 Binding Drain" },
+    { "id": "swn-ref-reag-radical", "code": "radical", "name": "Radical Reagents", "limitBonus": 99, "orPerDram": 1, "drainNote": "No Force Limit / -1 OR per dram / -2 Conjuring / -4 Sorcery Drain" }
+  ],
+  "makingExplosivesThresholds": [
+    { "id": "swn-ref-mkexp-an", "name": "Ammonium Nitrate", "shopThreshold": 12, "facilityThreshold": 8 },
+    { "id": "swn-ref-mkexp-anfo", "name": "ANFO", "shopThreshold": 16, "facilityThreshold": 12 },
+    { "id": "swn-ref-mkexp-comm", "name": "Commercial Explosive", "shopThreshold": 16, "facilityThreshold": 12 },
+    { "id": "swn-ref-mkexp-dyn", "name": "Dynamite", "shopThreshold": 16, "facilityThreshold": 12 },
+    { "id": "swn-ref-mkexp-foam", "name": "Foam Explosive", "shopThreshold": 20, "facilityThreshold": 16 },
+    { "id": "swn-ref-mkexp-gp", "name": "Gunpowder", "shopThreshold": 16, "facilityThreshold": 12 },
+    { "id": "swn-ref-mkexp-liq", "name": "Liquid Explosive", "shopThreshold": 20, "facilityThreshold": 16 },
+    { "id": "swn-ref-mkexp-ng", "name": "Nitroglycerin", "shopThreshold": 16, "facilityThreshold": 12 },
+    { "id": "swn-ref-mkexp-plas", "name": "Plastic Explosive", "shopThreshold": 16, "facilityThreshold": 12 },
+    { "id": "swn-ref-mkexp-tnt", "name": "TNT", "shopThreshold": 16, "facilityThreshold": 12 }
+  ],
+  "objectResistanceTiers": [
+    { "id": "swn-ref-or-natural", "code": "natural", "name": "Natural Objects (Wood, Stone, Bone)", "dice": 3 },
+    { "id": "swn-ref-or-lowtech", "code": "low_tech", "name": "Manufactured Low-Tech (Brick, Leather, Simple Metal)", "dice": 6 },
+    { "id": "swn-ref-or-hightech", "code": "high_tech", "name": "Manufactured High-Tech (Alloys, Firearms, Vehicles)", "dice": 9 },
+    { "id": "swn-ref-or-processed", "code": "processed", "name": "Highly Processed (Electronics, Drones, Cyberware)", "dice": 15 }
+  ],
+  "reagentQualities": [
+    { "id": "swn-ref-rq-tainted", "code": "tainted", "name": "Tainted (20¥/dram, +100% time)", "cost": 20, "timeMult": 2.0 },
+    { "id": "swn-ref-rq-inferior", "code": "inferior", "name": "Inferior (30¥/dram, +50% time)", "cost": 30, "timeMult": 1.5 },
+    { "id": "swn-ref-rq-subpar", "code": "subpar", "name": "Subpar (40¥/dram, +25% time)", "cost": 40, "timeMult": 1.25 },
+    { "id": "swn-ref-rq-baseline", "code": "baseline", "name": "Baseline (50¥/dram, Normal time)", "cost": 50, "timeMult": 1.0 },
+    { "id": "swn-ref-rq-superior", "code": "superior", "name": "Superior (60¥/dram, -25% time)", "cost": 60, "timeMult": 0.75 },
+    { "id": "swn-ref-rq-prime", "code": "prime", "name": "Prime (70¥/dram, -50% time)", "cost": 70, "timeMult": 0.5 }
+  ]
+}

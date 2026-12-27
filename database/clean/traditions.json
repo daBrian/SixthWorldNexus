@@ -1,0 +1,4449 @@
+{
+  "drainattributes": [
+    {
+      "id": "swn.drain.wil_cha",
+      "name": "{WIL} + {CHA}"
+    },
+    {
+      "id": "swn.drain.wil_int",
+      "name": "{WIL} + {INT}"
+    },
+    {
+      "id": "swn.drain.wil_log",
+      "name": "{WIL} + {LOG}"
+    },
+    {
+      "id": "swn.drain.wil_mag",
+      "name": "{WIL} + {MAG}"
+    },
+    {
+      "id": "swn.drain.wil_wil",
+      "name": "{WIL} + {WIL}"
+    }
+  ],
+  "traditions": [
+    {
+      "id": "swn.tradition.custom",
+      "name": "Custom",
+      "drain": null,
+      "source": "SR5",
+      "page": 279,
+      "spirits": null
+    },
+    {
+      "id": "swn.tradition.ancestor_shaman",
+      "name": "Ancestor Shaman",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 74,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.aztec",
+      "name": "Aztec",
+      "drain": "{WIL} + {CHA}",
+      "source": "SG",
+      "page": 41,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Fire",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Spirit of Beasts"
+      }
+    },
+    {
+      "id": "swn.tradition.black_magic",
+      "name": "Black Magic",
+      "drain": "{WIL} + {CHA}",
+      "source": "SG",
+      "page": 41,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.black_magic_alt",
+      "name": "Black Magic [Alt]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 61,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.buddhism",
+      "name": "Buddhism",
+      "drain": "{WIL} + {INT}",
+      "source": "SG",
+      "page": 43,
+      "spirits": {
+        "spiritcombat": "Spirit of Air",
+        "spiritdetection": "Guidance Spirit",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Fire",
+        "spiritmanipulation": "Spirit of Water"
+      }
+    },
+    {
+      "id": "swn.tradition.buddhism_traditionalist",
+      "name": "Buddhism [Traditionalist]",
+      "drain": "{WIL} + {INT}",
+      "source": "FA",
+      "page": 62,
+      "spirits": {
+        "spiritcombat": "Spirit of Air",
+        "spiritdetection": "Guidance Spirit",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Fire",
+        "spiritmanipulation": "Spirit of Water"
+      }
+    },
+    {
+      "id": "swn.tradition.chaos_magic",
+      "name": "Chaos Magic",
+      "drain": "{WIL} + {INT}",
+      "source": "SG",
+      "page": 44,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Air",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Man",
+        "spiritmanipulation": "Spirit of Water"
+      }
+    },
+    {
+      "id": "swn.tradition.christian_theurgy",
+      "name": "Christian Theurgy",
+      "drain": "{WIL} + {CHA}",
+      "source": "SG",
+      "page": 44,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Air",
+        "spiritillusion": "Spirit of Earth",
+        "spiritmanipulation": "Guidance Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.christian_theurgy_traditional",
+      "name": "Christian Theurgy [Traditional]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 64,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Air",
+        "spiritillusion": "Spirit of Earth",
+        "spiritmanipulation": "Guidance Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.christian_theurgy_vigila_evangelica",
+      "name": "Christian Theurgy [Vigila Evangelica]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 64,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Air",
+        "spiritillusion": "Spirit of Earth",
+        "spiritmanipulation": "Guidance Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.christian_theurgy_westphalian",
+      "name": "Christian Theurgy [Westphalian]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 64,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Air",
+        "spiritillusion": "Spirit of Earth",
+        "spiritmanipulation": "Guidance Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.cosmic",
+      "name": "Cosmic",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 75,
+      "spirits": {
+        "spiritcombat": "Spirit of Earth",
+        "spiritdetection": "Guidance Spirit",
+        "spirithealth": "Spirit of Water",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.custom_logic",
+      "name": "Custom",
+      "drain": "{WIL} + {LOG}",
+      "source": "SR5",
+      "page": 279,
+      "spirits": null
+    },
+    {
+      "id": "swn.tradition.draconic",
+      "name": "Draconic",
+      "drain": "{WIL} + {MAG}",
+      "source": "FA",
+      "page": 76,
+      "spirits": {
+        "spiritcombat": "All",
+        "spiritdetection": "All",
+        "spirithealth": "All",
+        "spiritillusion": "All",
+        "spiritmanipulation": "All"
+      }
+    },
+    {
+      "id": "swn.tradition.druid",
+      "name": "Druid",
+      "drain": "{WIL} + {INT}",
+      "source": "SG",
+      "page": 45,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.druid_alt",
+      "name": "Druid [Alt]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 65,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.druid_traditional",
+      "name": "Druid [Traditional]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 65,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.elder_god",
+      "name": "Elder God",
+      "drain": "{WIL} + {INT}",
+      "source": "FA",
+      "page": 78,
+      "spirits": {
+        "spiritcombat": "Task Spirit",
+        "spiritdetection": "Guardian Spirit",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Fire",
+        "spiritmanipulation": "Spirit of Water"
+      }
+    },
+    {
+      "id": "swn.tradition.green_magic",
+      "name": "Green Magic",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 80,
+      "spirits": {
+        "spiritcombat": "Plant Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Spirit of Water",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.hermetic",
+      "name": "Hermetic",
+      "drain": "{WIL} + {LOG}",
+      "source": "SR5",
+      "page": 279,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Air",
+        "spirithealth": "Spirit of Man",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.hinduism",
+      "name": "Hinduism",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 46,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.insect_shaman",
+      "name": "Insect Shaman",
+      "drain": "{WIL} + {INT}",
+      "source": "SG",
+      "page": 94,
+      "spirits": {
+        "spiritcombat": "Soldier Spirit",
+        "spiritdetection": "Scout Spirit",
+        "spirithealth": "Caretaker Spirit",
+        "spiritillusion": "Nymph Spirit",
+        "spiritmanipulation": "Worker Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.islam",
+      "name": "Islam",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 46,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.islam_islamic_alchemist",
+      "name": "Islam [Islamic Alchemist]",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 69,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.islam_licit_quranic",
+      "name": "Islam [Licit Qur'anic]",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 69,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.missionist",
+      "name": "Missionist",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 81,
+      "spirits": {
+        "spiritcombat": "Spirit of Man",
+        "spiritdetection": "Spirit of Air",
+        "spirithealth": "Spirit of Water",
+        "spiritillusion": "Spirit of Fire",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.necro_magic",
+      "name": "Necro Magic",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 82,
+      "spirits": {
+        "spiritcombat": "Corpse Spirit",
+        "spiritdetection": "Carcass Spirit",
+        "spirithealth": "Rot Spirit",
+        "spiritillusion": "Detritus Spirit",
+        "spiritmanipulation": "Palefire Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.norse_alt",
+      "name": "Norse [Alt]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 68,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.norse_berserker",
+      "name": "Norse [Berserker]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 68,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.norse_cunning_woman",
+      "name": "Norse [Cunning Woman]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 68,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.norse_godi_runemaster",
+      "name": "Norse [Godi/Runemaster]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 68,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.norse_seidman",
+      "name": "Norse [Seidman]",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 68,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.obeah",
+      "name": "Obeah",
+      "drain": "{WIL} + {CHA}",
+      "source": "HT",
+      "page": 130,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Man",
+        "spiritillusion": "Guidance Spirit",
+        "spiritmanipulation": "Task Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.olympianism",
+      "name": "Olympianism",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 84,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Air",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.pariah",
+      "name": "Pariah",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 85,
+      "spirits": null
+    },
+    {
+      "id": "swn.tradition.path_of_the_wheel",
+      "name": "Path of the Wheel",
+      "drain": "{WIL} + {CHA}",
+      "source": "SG",
+      "page": 47,
+      "spirits": {
+        "spiritcombat": "Spirit of Earth",
+        "spiritdetection": "Guidance Spirit",
+        "spirithealth": "Spirit of Air",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Spirit of Fire"
+      }
+    },
+    {
+      "id": "swn.tradition.planar_magic",
+      "name": "Planar Magic",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 87,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Guidance Spirit",
+        "spirithealth": "Spirit of Water",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Task Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.qabbalism",
+      "name": "Qabbalism",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 48,
+      "spirits": {
+        "spiritcombat": "Spirit of Air",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Spirit of Fire",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Task Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.red_magic",
+      "name": "Red Magic",
+      "drain": "{WIL} + {INT}",
+      "source": "FA",
+      "page": 88,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Air",
+        "spirithealth": "Spirit of Water",
+        "spiritillusion": "Spirit of Earth",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.romani",
+      "name": "Romani",
+      "drain": "{WIL} + {WIL}",
+      "source": "FA",
+      "page": 90,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Air",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.santeria",
+      "name": "Santeria",
+      "drain": "{WIL} + {INT}",
+      "source": "HT",
+      "page": 130,
+      "spirits": {
+        "spiritcombat": "Guidance Spirit",
+        "spiritdetection": "Guardian Spirit",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Man",
+        "spiritmanipulation": "Spirit of Water"
+      }
+    },
+    {
+      "id": "swn.tradition.shamanic",
+      "name": "Shamanic",
+      "drain": "{WIL} + {CHA}",
+      "source": "SR5",
+      "page": 279,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.shinto",
+      "name": "Shinto",
+      "drain": "{WIL} + {CHA}",
+      "source": "SG",
+      "page": 48,
+      "spirits": {
+        "spiritcombat": "Spirit of Air",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Beasts",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.sioux",
+      "name": "Sioux",
+      "drain": "{WIL} + {INT}",
+      "source": "SG",
+      "page": 49,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Plant Spirit",
+        "spirithealth": "Spirit of Fire",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Guardian Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.tarot",
+      "name": "Tarot",
+      "drain": "{WIL} + {LOG}",
+      "source": "FA",
+      "page": 91,
+      "spirits": {
+        "spiritcombat": "Spirit of Air",
+        "spiritdetection": "Spirit of Fire",
+        "spirithealth": "Spirit of Water",
+        "spiritillusion": "Spirit of Man",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.toxic",
+      "name": "Toxic",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 84,
+      "spirits": null
+    },
+    {
+      "id": "swn.tradition.traditionalist_shaman",
+      "name": "Traditionalist Shaman",
+      "drain": "{WIL} + {CHA}",
+      "source": "FA",
+      "page": 74,
+      "spirits": {
+        "spiritcombat": "Spirit of Beasts",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Earth",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Man"
+      }
+    },
+    {
+      "id": "swn.tradition.vodou",
+      "name": "Vodou",
+      "drain": "{WIL} + {CHA}",
+      "source": "SG",
+      "page": 50,
+      "spirits": {
+        "spiritcombat": "Guardian Spirit",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Man",
+        "spiritillusion": "Guidance Spirit",
+        "spiritmanipulation": "Task Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.wicca_gardnerian",
+      "name": "Wicca, Gardnerian",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 50,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.wicca_goddess",
+      "name": "Wicca, Goddess",
+      "drain": "{WIL} + {INT}",
+      "source": "SG",
+      "page": 50,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Spirit of Earth"
+      }
+    },
+    {
+      "id": "swn.tradition.wuxing",
+      "name": "Wuxing",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 51,
+      "spirits": {
+        "spiritcombat": "Spirit of Fire",
+        "spiritdetection": "Spirit of Earth",
+        "spirithealth": "Plant Spirit",
+        "spiritillusion": "Spirit of Water",
+        "spiritmanipulation": "Guidance Spirit"
+      }
+    },
+    {
+      "id": "swn.tradition.zoroastrianism",
+      "name": "Zoroastrianism",
+      "drain": "{WIL} + {LOG}",
+      "source": "SG",
+      "page": 52,
+      "spirits": {
+        "spiritcombat": "Spirit of Man",
+        "spiritdetection": "Spirit of Water",
+        "spirithealth": "Spirit of Fire",
+        "spiritillusion": "Spirit of Air",
+        "spiritmanipulation": "Plant Spirit"
+      }
+    }
+  ],
+  "spirits": [
+    {
+      "id": "swn.spirit.spirit_of_air",
+      "name": "Spirit of Air",
+      "bod": "F-2",
+      "agi": "F+3",
+      "rea": "F+4",
+      "str": "F-3",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+4",
+      "source": "SR5",
+      "page": 303,
+      "optionalpowers": {
+        "power": [
+          "Elemental Attack",
+          "Energy Aura",
+          "Fear",
+          "Guard",
+          "Noxious Breath",
+          "Psychokinesis"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Running",
+            "attr": "str"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.spirit_of_earth",
+      "name": "Spirit of Earth",
+      "bod": "F+4",
+      "agi": "F-2",
+      "rea": "F-1",
+      "str": "F+4",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-1",
+      "wil": "F+0",
+      "ini": "(F*2)-1",
+      "source": "SR5",
+      "page": 303,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Elemental Attack",
+          "Fear"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Guard",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.spirit_of_beasts",
+      "name": "Spirit of Beasts",
+      "bod": "F+2",
+      "agi": "F+1",
+      "rea": "F+0",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "SR5",
+      "page": 303,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Confusion",
+          "Guard",
+          "Natural Weapon",
+          "Noxious Breath",
+          "Search",
+          "Venom"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control",
+          "Astral Form",
+          "Enhanced Senses (Hearing)",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Smell)",
+          "Fear",
+          "Materialization",
+          "Movement",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.spirit_of_fire",
+      "name": "Spirit of Fire",
+      "bod": "F+1",
+      "agi": "F+2",
+      "rea": "F+3",
+      "str": "F-2",
+      "cha": "F+0",
+      "int": "F+1",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+3",
+      "source": "SR5",
+      "page": 303,
+      "optionalpowers": {
+        "power": [
+          "Fear",
+          "Guard",
+          "Noxious Breath",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Confusion",
+          "Elemental Attack",
+          "Energy Aura",
+          "Engulf",
+          "Materialization",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Flight",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Water, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.spirit_of_man",
+      "name": "Spirit of Man",
+      "bod": "F+1",
+      "agi": "F+0",
+      "rea": "F+2",
+      "str": "F-2",
+      "cha": "F+0",
+      "int": "F+1",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "SR5",
+      "page": 304,
+      "optionalpowers": {
+        "power": [
+          "Fear",
+          "Innate Spell",
+          "Movement",
+          "Psychokinesis"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Guard",
+          "Influence",
+          "Materialization",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Spellcasting",
+            "attr": "mag"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.spirit_of_water",
+      "name": "Spirit of Water",
+      "bod": "F+0",
+      "agi": "F+1",
+      "rea": "F+2",
+      "str": "F+0",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "SR5",
+      "page": 304,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Binding",
+          "Elemental Attack",
+          "Energy Aura",
+          "Guard",
+          "Weather Control"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Fire, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_fragile",
+      "name": "Homunculus (Fragile)",
+      "bod": 1,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_cheap_material",
+      "name": "Homunculus (Cheap Material)",
+      "bod": 2,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_average_material",
+      "name": "Homunculus (Average Material)",
+      "bod": 1,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_heavy_material",
+      "name": "Homunculus (Heavy Material)",
+      "bod": 6,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_reinforced_material",
+      "name": "Homunculus (Reinforced Material)",
+      "bod": 8,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_structural_material",
+      "name": "Homunculus (Structural Material)",
+      "bod": 1,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_heavy_structural_material",
+      "name": "Homunculus (Heavy Structural Material)",
+      "bod": 1,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          "Assensing",
+          "Astral Combat"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_armored_material",
+      "name": "Homunculus (Armored Material)",
+      "bod": 1,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.homunculus_hardened_material",
+      "name": "Homunculus (Hardened Material)",
+      "bod": 1,
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 0,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "1/1/0",
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F/2"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F/2"
+          }
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.watcher",
+      "name": "Watcher",
+      "bod": 0,
+      "agi": 0,
+      "rea": 0,
+      "str": 0,
+      "cha": "F-2",
+      "int": "F-2",
+      "log": "F-2",
+      "wil": "F-2",
+      "ini": 0,
+      "edg": "F",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "skills": {
+        "skill": [
+          "Assensing",
+          "Astral Combat"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Manifest",
+          "Search"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "SR5",
+      "page": 298,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.guardian_spirit",
+      "name": "Guardian Spirit",
+      "bod": "F+1",
+      "agi": "F+2",
+      "rea": "F+3",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+1",
+      "source": "SG",
+      "page": 193,
+      "optionalpowers": {
+        "power": [
+          "Animal Control",
+          "Concealment",
+          "Elemental Attack",
+          "Natural Weaponry",
+          "Psychokinesis",
+          "Skill (any Combat skill)"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Fear",
+          "Guard",
+          "Magical Guard",
+          "Materialization",
+          "Movement",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Blades",
+            "attr": "agi"
+          },
+          {
+            "_val": "Clubs",
+            "attr": "agi"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.guidance_spirit",
+      "name": "Guidance Spirit",
+      "bod": "F+3",
+      "agi": "F-1",
+      "rea": "F+2",
+      "str": "F+1",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "SG",
+      "page": 193,
+      "optionalpowers": {
+        "power": [
+          "Engulf",
+          "Enhanced Senses (Hearing)",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Smell)",
+          "Fear",
+          "Influence"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Confusion",
+          "Divining",
+          "Guard",
+          "Magical Guard",
+          "Materialization",
+          "Sapience",
+          "Search",
+          "Shadow Cloak"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Arcana",
+            "attr": "log"
+          },
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.plant_spirit",
+      "name": "Plant Spirit",
+      "bod": "F+2",
+      "agi": "F-1",
+      "rea": "F+0",
+      "str": "F+1",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-1",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "SG",
+      "page": 193,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Confusion",
+          "Movement",
+          "Noxious Breath",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Concealment",
+          "Engulf",
+          "Fear",
+          "Guard",
+          "Magical Guard",
+          "Materialization",
+          "Sapience",
+          "Silence"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.task_spirit",
+      "name": "Task Spirit",
+      "bod": "F+0",
+      "agi": "F+0",
+      "rea": "F+2",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "SG",
+      "page": 193,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Enhanced Senses (Hearing)",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Smell)",
+          "Influence",
+          "Psychokinesis",
+          "Skill (any Technical or Physical skill)"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Binding",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Artisan",
+            "attr": "int"
+          },
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.ally_spirit",
+      "name": "Ally Spirit",
+      "bod": "F",
+      "agi": "F",
+      "rea": "F",
+      "str": "F",
+      "cha": "F",
+      "int": "F",
+      "log": "F",
+      "wil": "F",
+      "ini": "(F*2)+4",
+      "bonus": {
+        "enableattribute": {
+          "name": "MAG",
+          "min": "F",
+          "max": "F",
+          "aug": "F",
+          "val": "F"
+        },
+        "enabletab": {
+          "name": [
+            "critter",
+            "magician"
+          ]
+        },
+        "optionalpowers": {
+          "optionalpower": [
+            "Inhabitation",
+            "Possession",
+            "Materialization"
+          ]
+        }
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Banishing Resistance",
+          "Realistic Form",
+          "Sapience",
+          "Sense Link"
+        ]
+      },
+      "skills": {
+        "skill": [
+          "Assensing",
+          "Astral Combat",
+          "Perception",
+          "Unarmed Combat"
+        ]
+      },
+      "source": "SG",
+      "page": 200
+    },
+    {
+      "id": "swn.spirit.noxious",
+      "name": "Noxious",
+      "bod": "F-2",
+      "agi": "F+3",
+      "rea": "F+4",
+      "str": "F-3",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+4",
+      "source": "SG",
+      "page": 387,
+      "optionalpowers": {
+        "power": [
+          "Fear",
+          "Guard",
+          "Noxious Breath",
+          "Psychokinesis",
+          "Weather Control"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Engulf (Air)",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Running",
+            "attr": "str"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.barren",
+      "name": "Barren",
+      "bod": "F+4",
+      "agi": "F-2",
+      "rea": "F-1",
+      "str": "F+4",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-1",
+      "wil": "F+0",
+      "ini": "(F*2)-1",
+      "source": "SG",
+      "page": 88,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Concealment",
+          "Confusion",
+          "Fear",
+          "Guard"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Elemental Attack (Pollutant)",
+          "Engulf (Earth)",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Clean Earth, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.abomination",
+      "name": "Abomination",
+      "bod": "F+2",
+      "agi": "F+1",
+      "rea": "F+0",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "SG",
+      "page": 87,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Corrosive Spit",
+          "Fear",
+          "Guard",
+          "Mimicry",
+          "Search",
+          "Venom"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Toxic Critters)",
+          "Astral Form",
+          "Enhanced Senses (Hearing)",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Smell)",
+          "Materialization",
+          "Movement",
+          "Mutagen",
+          "Natural Weapon",
+          "Pestilence",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Gymnastics",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Running",
+            "attr": "agi"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.nuclear",
+      "name": "Nuclear",
+      "bod": "F+1",
+      "agi": "F+2",
+      "rea": "F+3",
+      "str": "F-2",
+      "cha": "F+0",
+      "int": "F+1",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+3",
+      "source": "SG",
+      "page": 88,
+      "optionalpowers": {
+        "power": [
+          "Confusion",
+          "Fear",
+          "Guard",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Elemental Attack (Radiation)",
+          "Energy Aura (Radiation)",
+          "Engulf (Fire)",
+          "Materialization",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Flight",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.plague",
+      "name": "Plague",
+      "bod": "F+0",
+      "agi": "F+0",
+      "rea": "F+2",
+      "str": "F-2",
+      "cha": "F+0",
+      "int": "F+1",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "SG",
+      "page": 88,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Confusion",
+          "Guard",
+          "Innate Spell",
+          "Movement",
+          "Psychokinesis"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Desire Reflection",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Fear",
+          "Materialization",
+          "Mutagen",
+          "Pestilence",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Spellcasting",
+            "attr": "mag"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.sludge",
+      "name": "Sludge",
+      "bod": "F+0",
+      "agi": "F+1",
+      "rea": "F+2",
+      "str": "F+0",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "SG",
+      "page": 88,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Concealment",
+          "Confusion",
+          "Fear",
+          "Guard"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Elemental Attack (Pollutant)",
+          "Engulf (Water)",
+          "Materialization",
+          "Movement",
+          "Mutagen",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Clean Water, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.blood_spirit",
+      "name": "Blood Spirit",
+      "bod": "F+2",
+      "agi": "F+2",
+      "rea": "F+0",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-1",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "SG",
+      "page": 91,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Confusion",
+          "Guard",
+          "Movement",
+          "Natural Weapon",
+          "Noxious Breath"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Energy Drain (Essence, Touch, Physical Damage)",
+          "Evanescence",
+          "Fear",
+          "Materialization"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Running",
+            "attr": "str"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Essence Loss (1 point per day)"
+      }
+    },
+    {
+      "id": "swn.spirit.caretaker_spirit",
+      "name": "Caretaker Spirit",
+      "bod": "F+0",
+      "agi": "F+1",
+      "rea": "F+1",
+      "str": "F+0",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+1",
+      "source": "SG",
+      "page": 98,
+      "optionalpowers": {
+        "power": [
+          "Binding",
+          "Confusion",
+          "Enhanced Senses (Smell)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Ultrasound)"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Insect Type)",
+          "Astral Form",
+          "Guard",
+          "Hive Mind",
+          "Inhabitation (Living Vessels)",
+          "Innate Spell (Physical Barrier)",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Leadership",
+            "attr": "cha"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": [
+          "Allergy (Insecticides, Severe)",
+          "Evanescence"
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.nymph_spirit",
+      "name": "Nymph Spirit",
+      "bod": "F-1",
+      "agi": "F+0",
+      "rea": "F+3",
+      "str": "F-1",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+3",
+      "source": "SG",
+      "page": 98,
+      "optionalpowers": {
+        "power": [
+          "Compulsion",
+          "Fear"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Insect Type)",
+          "Astral Form",
+          "Enhanced Senses (Smell)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Ultrasound)",
+          "Hive Mind",
+          "Inhabitation (Living Vessels)",
+          "Innate Spell (Illusion Spell)",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Gymnastics",
+            "attr": "agi"
+          },
+          {
+            "_val": "Spellcasting",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": [
+          "Allergy (Insecticides, Severe)",
+          "Evanescence"
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.scout_spirit",
+      "name": "Scout Spirit",
+      "bod": "F+0",
+      "agi": "F+2",
+      "rea": "F+2",
+      "str": "F+0",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "SG",
+      "page": 98,
+      "optionalpowers": {
+        "power": [
+          "Confusion",
+          "Guard",
+          "Natural Weapon",
+          "Noxious Breath"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Insect Type)",
+          "Astral Form",
+          "Concealment",
+          "Enhanced Senses (Smell)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Ultrasound)",
+          "Hive Mind",
+          "Inhabitation (Living Vessels)",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Gymnastics",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Sneaking",
+            "attr": "agi"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": [
+          "Allergy (Insecticides, Severe)",
+          "Evanescence"
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.soldier_spirit",
+      "name": "Soldier Spirit",
+      "bod": "F+3",
+      "agi": "F+1",
+      "rea": "F+1",
+      "str": "F+3",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+1",
+      "source": "SG",
+      "page": 98,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Binding",
+          "Magical Guard",
+          "Noxious Breath",
+          "Skill (any combat skill)",
+          "Venom"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Insect Type)",
+          "Astral Form",
+          "Fear",
+          "Hive Mind",
+          "Inhabitation (Living Vessels)",
+          "Natural Weapon  Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Gymnastics",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": [
+          "Allergy (Insecticides, Severe)",
+          "Evanescence"
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.worker_spirit",
+      "name": "Worker Spirit",
+      "bod": "F+0",
+      "agi": "F+0",
+      "rea": "F+0",
+      "str": "F+1",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "SG",
+      "page": 99,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Enhanced Senses (Ultrasound)",
+          "Venom",
+          "Skill (any Technical or Physical skill )"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Insect Type)",
+          "Astral Form",
+          "Enhanced Senses (Smell)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Hive Mind",
+          "Inhabitation (Living Vessels)",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": [
+          "Allergy (Insecticides, Severe)",
+          "Evanescence"
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.queen_spirit",
+      "name": "Queen Spirit",
+      "bod": "F+5",
+      "agi": "F+3",
+      "rea": "F+4",
+      "str": "F+5",
+      "cha": "F+0",
+      "int": "F+1",
+      "log": "F+1",
+      "wil": "F+1",
+      "ini": "(F*2)+5",
+      "source": "SG",
+      "page": 99,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Guard",
+          "Natural Weapon",
+          "Noxious Breath",
+          "Venom"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Animal Control (Insect Type)",
+          "Astral Gateway",
+          "Banishing Resistance",
+          "Compulsion",
+          "Enhanced Senses (Smell)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Ultrasound)",
+          "Fear",
+          "Hive Mind",
+          "Sapience",
+          "Search",
+          "Spirit Pact",
+          "Wealth"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Con",
+            "attr": "cha"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Gymnastics",
+            "attr": "agi"
+          },
+          {
+            "_val": "Leadership",
+            "attr": "cha"
+          },
+          {
+            "_val": "Negotiation",
+            "attr": "cha"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Spellcasting",
+            "attr": "mag"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Insecticides, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.corps_cadavre",
+      "name": "Corps Cadavre",
+      "bod": "F",
+      "agi": "F-2",
+      "rea": "F-2",
+      "str": "F",
+      "cha": 1,
+      "int": 1,
+      "log": 1,
+      "wil": 1,
+      "ini": "(F-1)",
+      "source": "HT",
+      "page": 129,
+      "optionalpowers": {
+        "power": [
+          "Magic Resistance",
+          "Combat Skill",
+          "Physical Skill",
+          "Social Skill",
+          "Technical Skill",
+          "Vehicle Skill"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.bone_spirit",
+      "name": "Bone Spirit",
+      "bod": "F+3",
+      "agi": "F+0",
+      "rea": "F+0",
+      "str": "F+2",
+      "cha": "F-1",
+      "int": "F+0",
+      "log": "F-1",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "FA",
+      "page": 135,
+      "optionalpowers": {
+        "power": [
+          "Enhanced Senses (Hearing)",
+          "Enhanced Senses (Low-Light Vision)",
+          "Enhanced Senses (Thermographic Vision)",
+          "Enhanced Senses (Smell)",
+          "Guard",
+          "Noxious Breath"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Engulf",
+          "Natural Weapon",
+          "Possession (Bones)",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.blood_shade",
+      "name": "Blood Shade",
+      "bod": "F+0",
+      "agi": "F+2",
+      "rea": "F+2",
+      "str": "F-1",
+      "cha": "F+1",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "FA",
+      "page": 135,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Banishing Resistance",
+          "Compulsion",
+          "Paralyzing Touch",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Aura Masking",
+          "Deathly Aura",
+          "Energy Drain (Essence)",
+          "Evanescence",
+          "Fear",
+          "Magical Guard",
+          "Mimicry",
+          "Possession (Blood)",
+          "Realistic Form",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Impersonation",
+            "attr": "cha"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.carcass_spirit",
+      "name": "Carcass Spirit",
+      "bod": "F+3",
+      "agi": "F",
+      "rea": "F",
+      "str": "F+2",
+      "cha": "F-1",
+      "int": "F",
+      "log": "F",
+      "wil": "F",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "source": "FA",
+      "page": 52,
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "powers": {
+        "power": [
+          "Animal Control",
+          "Astral Form",
+          "Deathly Aura",
+          {
+            "_val": "Enhanced Senses",
+            "select": "Hearing"
+          },
+          {
+            "_val": "Enhanced Senses",
+            "select": "Low-Light Vision"
+          },
+          {
+            "_val": "Enhanced Senses",
+            "select": "Smell"
+          },
+          "Fear",
+          {
+            "_val": "Immunity",
+            "select": "Normal Weapons"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Movement",
+          "Possession",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.corpse_spirit",
+      "name": "Corpse Spirit",
+      "bod": "F+2",
+      "agi": "F-1",
+      "rea": "F+2",
+      "str": "F-2",
+      "cha": "F-1",
+      "int": "F+1",
+      "log": "F",
+      "wil": "F",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "source": "FA",
+      "page": 53,
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Deathly Aura",
+          {
+            "_val": "Enhanced Senses",
+            "select": "Low-Light"
+          },
+          "Thermographic Vision",
+          "Guard",
+          {
+            "_val": "Immunity",
+            "select": "Normal Weapons"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Influence",
+          "Possession",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.rot_spirit",
+      "name": "Rot Spirit",
+      "bod": "F+3",
+      "agi": "F-2",
+      "rea": "F",
+      "str": "F+1",
+      "cha": "F-1",
+      "int": "F",
+      "log": "F-1",
+      "wil": "F",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "source": "FA",
+      "page": 53,
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Deathly Aura",
+          "Engulf",
+          "Fear",
+          "Guard",
+          {
+            "_val": "Immunity",
+            "select": "Normal Weapons"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Magical Guard",
+          "Possession",
+          "Sapience",
+          "Silence"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Counterspelling",
+            "attr": "mag"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.palefire_spirit",
+      "name": "Palefire Spirit",
+      "bod": "F+2",
+      "agi": "F+1",
+      "rea": "F+3",
+      "str": "F-2",
+      "cha": "F-1",
+      "int": "F+1",
+      "log": "F",
+      "wil": "F",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "source": "FA",
+      "page": 53,
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Confusion",
+          "Elemental Attack",
+          "Deathly Aura",
+          "Engulf",
+          {
+            "_val": "Immunity",
+            "select": "Normal Weapons"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Possession",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Flight",
+            "attr": "str"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.detritus_spirit",
+      "name": "Detritus Spirit",
+      "bod": "F+5",
+      "agi": "F-3",
+      "rea": "F-1",
+      "str": "F+4",
+      "cha": "F-1",
+      "int": "F",
+      "log": "F-1",
+      "wil": "F",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "source": "FA",
+      "page": 53,
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Deathly Aura",
+          "Guard",
+          {
+            "_val": "Immunity",
+            "select": "Normal Weapons"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Possession",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.ceramic_spirit",
+      "name": "Ceramic Spirit",
+      "bod": "F+0",
+      "agi": "F+1",
+      "rea": "F+2",
+      "str": "F+0",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+2",
+      "source": "FA",
+      "page": 180,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Binding",
+          "Elemental Attack",
+          "Energy Aura",
+          "Enhanced Senses (Vision)",
+          "Guard",
+          "Skill (any Technical Skill)"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Concealment",
+          "Engulf",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.metal_spirit",
+      "name": "Metal Spirit",
+      "bod": "F+4",
+      "agi": "F-2",
+      "rea": "F-1",
+      "str": "F+4",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-1",
+      "wil": "F+0",
+      "ini": "(F*2)-1",
+      "source": "FA",
+      "page": 180,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Elemental Attack",
+          "Fear"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Guard",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.energy_spirit",
+      "name": "Energy Spirit",
+      "bod": "F+1",
+      "agi": "F+2",
+      "rea": "F+3",
+      "str": "F-2",
+      "cha": "F+0",
+      "int": "F+1",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+3",
+      "source": "FA",
+      "page": 180,
+      "optionalpowers": {
+        "power": [
+          "Fear",
+          "Guard",
+          "Noxious Breath",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Confusion",
+          "Elemental Attack",
+          "Energy Aura",
+          "Materialization",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Flight",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Water, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.airwave_spirit",
+      "name": "Airwave Spirit",
+      "bod": "F+2",
+      "agi": "F+3",
+      "rea": "F+4",
+      "str": "F-3",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "(F*2)+4",
+      "source": "FA",
+      "page": 180,
+      "optionalpowers": {
+        "power": [
+          "Elemental Attack",
+          "Energy Aura",
+          "Fear",
+          "Guard",
+          "Psychokinesis"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Materialization",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Impersonation",
+            "attr": "cha"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Running",
+            "attr": "cha"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.ship_spirit",
+      "name": "Ship Spirit",
+      "bod": "F+4",
+      "agi": "F-1",
+      "rea": "F-1",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-2",
+      "wil": "F+0",
+      "ini": "(F*2)-1",
+      "source": "FA",
+      "page": 180,
+      "optionalpowers": {
+        "power": [
+          "Aura Masking",
+          "Haunt",
+          "Natural Weapon",
+          "Storm"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Armor (F)",
+          "Materialization",
+          "Sapience",
+          "Toughness"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Navigation",
+            "attr": "int"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Pilot Watercraft",
+            "attr": "rea"
+          },
+          {
+            "_val": "Survival",
+            "attr": "int"
+          },
+          {
+            "_val": "Swimming",
+            "attr": "str"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.train_spirit",
+      "name": "Train Spirit",
+      "bod": "F+3",
+      "agi": "F-1",
+      "rea": "F-1",
+      "str": "F+2",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-2",
+      "wil": "F+1",
+      "ini": "(F*2)-1",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Aura Masking",
+          "Haunt",
+          "Natural Weapon",
+          "Reinforcement"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Armor (F)",
+          "Materialization",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Intimidation",
+            "attr": "cha"
+          },
+          {
+            "_val": "Navigation",
+            "attr": "int"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Pilot Ground Craft",
+            "attr": "rea"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.automotive_spirit",
+      "name": "Automotive Spirit",
+      "bod": "F+1",
+      "agi": "F+2",
+      "rea": "F+1",
+      "str": "F+0",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-2",
+      "wil": "F+0",
+      "ini": "(F*2)+1",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Aura Masking",
+          "Haunt",
+          "Movement",
+          "Natural Weapon"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Armor (F)",
+          "Evasion",
+          "Materialization",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Navigation",
+            "attr": "int"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Pilot Ground Craft",
+            "attr": "rea"
+          },
+          {
+            "_val": "Running",
+            "attr": "str"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.aircraft_spirit",
+      "name": "Aircraft Spirit",
+      "bod": "F+2",
+      "agi": "F+1",
+      "rea": "F+0",
+      "str": "F+1",
+      "cha": "F+0",
+      "int": "F+0",
+      "log": "F-2",
+      "wil": "F+0",
+      "ini": "(F*2)",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Aura Masking",
+          "Dive Attack",
+          "Haunt",
+          "Natural Weapon",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Evasion",
+          "Maneuvering",
+          "Materialization",
+          "Sapience",
+          "Stealth"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Free-Fall",
+            "attr": "bod"
+          },
+          {
+            "_val": "Navigation",
+            "attr": "int"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Pilot Aircraft",
+            "attr": "rea"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.air_elemental",
+      "name": "Air Elemental",
+      "bod": "F-2",
+      "agi": "F+3",
+      "rea": "F+4",
+      "str": "F-3",
+      "cha": "F/2",
+      "int": "F/2",
+      "log": "F/2",
+      "wil": "F/2",
+      "ini": "F+(F/2)+4",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Elemental Attack",
+          "Energy Aura",
+          "Fear",
+          "Guard",
+          "Noxious Breath",
+          "Psychokinesis"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Running",
+            "attr": "str"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.earth_elemental",
+      "name": "Earth Elemental",
+      "bod": "F+4",
+      "agi": "F-2",
+      "rea": "F-1",
+      "str": "F+4",
+      "cha": "F/2",
+      "int": "F/2",
+      "log": "(F/2)-1",
+      "wil": "F/2",
+      "ini": "F+(F/2)-1",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Elemental Attack",
+          "Fear"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Binding",
+          "Guard",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.spirit.fire_elemental",
+      "name": "Fire Elemental",
+      "bod": "F+1",
+      "agi": "F+2",
+      "rea": "F+3",
+      "str": "F-2",
+      "cha": "F-2",
+      "int": "(F/2)+1",
+      "log": "F+0",
+      "wil": "F+0",
+      "ini": "F+(F/2)+3",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Fear",
+          "Guard",
+          "Noxious Breath",
+          "Search"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Accident",
+          "Astral Form",
+          "Confusion",
+          "Elemental Attack",
+          "Energy Aura",
+          "Engulf",
+          "Materialization",
+          "Sapience"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Flight",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Water, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.water_elemental",
+      "name": "Water Elemental",
+      "bod": "F+0",
+      "agi": "F+1",
+      "rea": "F+2",
+      "str": "F+0",
+      "cha": "F/2",
+      "int": "F/2",
+      "log": "F/2",
+      "wil": "F/2",
+      "ini": "F+(F/2)+2",
+      "source": "FA",
+      "page": 181,
+      "optionalpowers": {
+        "power": [
+          "Accident",
+          "Binding",
+          "Elemental Attack",
+          "Energy Aura",
+          "Guard",
+          "Weather Control"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Concealment",
+          "Confusion",
+          "Engulf",
+          "Materialization",
+          "Movement",
+          "Sapience",
+          "Search"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "attr": "int"
+          },
+          {
+            "_val": "Astral Combat",
+            "attr": "wil"
+          },
+          {
+            "_val": "Exotic Ranged Weapon",
+            "attr": "agi"
+          },
+          {
+            "_val": "Perception",
+            "attr": "int"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "attr": "agi"
+          }
+        ]
+      },
+      "weaknesses": {
+        "weakness": "Allergy (Fire, Severe)"
+      }
+    },
+    {
+      "id": "swn.spirit.boggle",
+      "name": "Boggle",
+      "category": "Spirits",
+      "bod": "F-2",
+      "agi": "F-1",
+      "rea": "F-1",
+      "str": "F-2",
+      "cha": "F",
+      "int": "F",
+      "log": "F",
+      "wil": "F+2",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "2/1/0",
+      "armor": [
+        0
+      ],
+      "skills": {
+        "group": "Close Combat",
+        "skill": [
+          "Assensing",
+          "Astral Combat"
+        ]
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Aura Masking",
+          "Banishing Resistance"
+        ]
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        }
+      },
+      "source": "HS",
+      "page": 117,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.shedim",
+      "name": "Shedim",
+      "category": "Shedim",
+      "bod": "F",
+      "agi": "F",
+      "rea": "F+2",
+      "str": "F+1",
+      "cha": "F",
+      "int": "F",
+      "log": "F",
+      "wil": "F",
+      "ini": 0,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "2/1/0",
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        },
+        "initiativepass": 1
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Deathly Aura",
+          "Energy Drain",
+          "Fear",
+          {
+            "_val": "Immunity",
+            "select": "Age"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Paralyzing Touch",
+          "Possession",
+          "Sapience",
+          {
+            "_val": "Allergy",
+            "select": "Sunlight, Mild"
+          },
+          "Evanescence"
+        ]
+      },
+      "optionalpowers": {
+        "optionalpower": [
+          "Accident",
+          "Aura Masking",
+          "Compulsion",
+          "Regeneration",
+          "Search",
+          "Shadow Cloak",
+          "Silence"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 93,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.spirit.master_shedim",
+      "name": "Master Shedim",
+      "category": "Shedim",
+      "bod": "F",
+      "agi": "F",
+      "rea": "F+2",
+      "str": "F+1",
+      "cha": "F",
+      "int": "F+1",
+      "log": "F+1",
+      "wil": "F+1",
+      "ini": 3,
+      "edg": "F/2",
+      "mag": "F",
+      "res": 0,
+      "dep": 0,
+      "ess": "F",
+      "walk": "2/1/0",
+      "run": "4/0/0",
+      "sprint": "2/1/0",
+      "qualities": {
+        "positive": {
+          "quality": [
+            "Aspected Magician"
+          ]
+        }
+      },
+      "bonus": {
+        "enabletab": {
+          "name": "critter"
+        },
+        "initiativepass": 1
+      },
+      "powers": {
+        "power": [
+          "Astral Form",
+          "Astral Gateway",
+          "Aura Masking",
+          "Banishing Resistance",
+          "Compulsion",
+          "Deathly Aura",
+          "Energy Drain",
+          "Fear",
+          {
+            "_val": "Immunity",
+            "select": "Age"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Pathogens"
+          },
+          {
+            "_val": "Immunity",
+            "select": "Toxins"
+          },
+          "Possession",
+          "Regeneration",
+          "Sapience",
+          "Shadow Cloak",
+          "Spirit Pact",
+          {
+            "_val": "Allergy",
+            "select": "Sunlight, Mild"
+          },
+          "Evanescence"
+        ]
+      },
+      "optionalpowers": {
+        "optionalpower": [
+          "Accident",
+          "Noxious Breath",
+          "Search",
+          "Silence"
+        ]
+      },
+      "skills": {
+        "skill": [
+          {
+            "_val": "Assensing",
+            "rating": "F"
+          },
+          {
+            "_val": "Astral Combat",
+            "rating": "F"
+          },
+          {
+            "_val": "Counterspelling",
+            "rating": "F"
+          },
+          {
+            "_val": "Gymnastics",
+            "rating": "F"
+          },
+          {
+            "_val": "Perception",
+            "rating": "F"
+          },
+          {
+            "_val": "Spellcasting",
+            "rating": "F"
+          },
+          {
+            "_val": "Unarmed Combat",
+            "rating": "F"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 93,
+      "_ess": {
+        "raw": "F",
+        "type": "flat",
+        "value": 0
+      }
+    }
+  ]
+}

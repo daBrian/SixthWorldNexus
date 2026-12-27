@@ -12,8 +12,50 @@ window.SR5EnvModifierMatrix = (function() {
   const RANGE_OPTIONS = ["Short (0)", "Medium (-1)", "Long (-3)", "Extreme (-6)"];
 
   function getUid() { return String(window.AppStore?.state?.uid || "default"); }
-  function ensureState() { const uid = getUid(); if (!envState[uid]) envState[uid] = { vis: 0, light: 0, glare: 0, wind: 0, range: 0 }; return envState[uid]; }
-  function setEnv(type, val) { ensureState()[type] = parseInt(val, 10) || 0; window.AppStore.update(() => {}); }
+  function penaltyToStep(pen) {
+    const p = Number(pen || 0);
+    if (p <= -6) return 3;
+    if (p <= -3) return 2;
+    if (p <= -1) return 1;
+    return 0;
+  }
+  function readGmEnvSteps() {
+    const gmEnv = window.SR5GMOverwatch?.getState?.()?.env;
+    if (!gmEnv || typeof gmEnv !== "object") return null;
+    return {
+      vis: penaltyToStep(gmEnv.visibility),
+      light: penaltyToStep(gmEnv.light),
+      wind: penaltyToStep(gmEnv.wind)
+    };
+  }
+  function ensureState() {
+    const uid = getUid();
+    if (!envState[uid]) envState[uid] = { vis: 0, light: 0, glare: 0, wind: 0, range: 0, manualOverride: false };
+    const st = envState[uid];
+    if (!st.manualOverride) {
+      const gmSteps = readGmEnvSteps();
+      if (gmSteps) {
+        st.vis = gmSteps.vis;
+        st.light = gmSteps.light;
+        st.wind = gmSteps.wind;
+      }
+    }
+    return st;
+  }
+  function setEnv(type, val) {
+    const st = ensureState();
+    st[type] = parseInt(val, 10) || 0;
+    if (type !== "range") st.manualOverride = true;
+    window.AppStore.update(() => {});
+  }
+  function resetToGm() {
+    const uid = getUid();
+    if (!envState[uid]) envState[uid] = { vis: 0, light: 0, glare: 0, wind: 0, range: 0, manualOverride: false };
+    envState[uid].manualOverride = false;
+    envState[uid].glare = 0;
+    ensureState();
+    window.AppStore.update(() => {});
+  }
   function togglePanel() { isExpanded = !isExpanded; window.AppStore.update(() => {}); }
   function ensureExpanded() { if (!isExpanded) { isExpanded = true; window.AppStore.update(() => {}); } }
 
@@ -84,6 +126,9 @@ window.SR5EnvModifierMatrix = (function() {
             </div>
           </button>
           <div class="flex flex-wrap items-center gap-1.5 mono text-xs shrink-0">
+            ${s.manualOverride
+              ? `<span class="md-badge-tertiary px-2 py-0.5 text-[10px] font-bold">Manual Override</span><button type="button" onclick="SR5EnvModifierMatrix.resetToGm()" class="md-btn-outlined py-0.5 px-2 text-[10px]" title="Sync back to GM Overwatch environment">Reset to GM</button>`
+              : `<span class="md-badge-primary px-2 py-0.5 text-[10px] font-bold" title="Auto-synced with GM Overwatch environment">GM Synced</span>`}
             <span class="${netPenalty < 0 ? 'md-badge-error' : 'md-badge-secondary'} px-2.5 py-0.5 font-bold">Net Mod: ${netPenalty}</span>
           </div>
         </div>
@@ -112,5 +157,5 @@ window.SR5EnvModifierMatrix = (function() {
       </section>
     `;
   }
-  return { renderPanel, togglePanel, ensureExpanded, setEnv };
+  return { renderPanel, togglePanel, ensureExpanded, setEnv, resetToGm };
 })();

@@ -14,42 +14,67 @@ window.SR5CombatMechanics = (function() {
     wide:   { label: "Wide Choke",   dvMod: -3, defMod: -5, note: "-3 DV, -5 Target Defense; wide scatter cone." }
   };
 
-  function applyDamageWithOverflow(physDmg, stunDmg, maxPhys, maxStun, amount, track) {
-    let p = Math.max(0, Number(physDmg || 0));
-    let s = Math.max(0, Number(stunDmg || 0));
-    const mp = Math.max(1, Number(maxPhys || 10));
-    const ms = Math.max(1, Number(maxStun || 10));
-    const dmg = Math.max(0, Number(amount || 0));
+  function applyDamageWithOverflow(physDmg, stunDmg, maxPhys, maxStun, amount, track, stunRemainder = 0) {
+    const p = Math.max(0, Math.floor(Number(physDmg ?? 0)));
+    const s = Math.max(0, Math.floor(Number(stunDmg ?? 0)));
+    const mp = Math.max(0, Math.floor(Number(maxPhys ?? 10)));
+    const ms = Math.max(0, Math.floor(Number(maxStun ?? 10)));
+    const dmg = Math.max(0, Math.floor(Number(amount ?? 0)));
+    const rem = Math.max(0, Math.floor(Number(stunRemainder ?? 0)));
 
+    // Delegera till kanonisk V2-reducerare (engine/core/event_reducer.js) när bundlen är laddad
+    const v2Apply = window.SR5V2?.eventReducer?.applyDamage;
+    if (typeof v2Apply === "function" && (track === "stun" || track === "physical")) {
+      const basePhys = Math.min(p, mp);
+      const baseOverflow = Math.max(0, p - mp);
+      const next = v2Apply(
+        { physical: basePhys, maxPhysical: mp, physicalOverflow: baseOverflow, stun: s, maxStun: ms, stunOverflowRemainder: rem },
+        { track, amount: dmg }
+      );
+      const totalPhys = next.physical + next.physicalOverflow;
+      return {
+        physical: totalPhys,
+        stun: next.stun,
+        physOverflow: next.physicalOverflow,
+        stunOverflowRemainder: next.stunOverflowRemainder,
+        unconscious: (ms > 0 && next.stun >= ms) || (mp > 0 && next.physical >= mp)
+      };
+    }
+
+    let nextP = p;
+    let nextS = s;
+    let nextRem = rem;
     if (track === "stun") {
-      const nextS = s + dmg;
-      if (nextS > ms) {
-        const excess = nextS - ms;
-        s = ms;
-        p += Math.floor(excess / 2); // SR5 Core p. 170: 2 Stun overflow = 1 Physical
+      const sumS = nextS + dmg;
+      if (sumS > ms) {
+        const totalExcess = (sumS - ms) + nextRem;
+        nextS = ms;
+        nextP += Math.floor(totalExcess / 2); // SR5 Core s. 170: 2 Stun overflow = 1 Physical (kumulativ rest)
+        nextRem = totalExcess % 2;
       } else {
-        s = nextS;
+        nextS = sumS;
       }
     } else {
-      p += dmg;
+      nextP += dmg;
     }
 
     return {
-      physical: p,
-      stun: s,
-      physOverflow: Math.max(0, p - mp),
-      unconscious: s >= ms || p >= mp
+      physical: nextP,
+      stun: nextS,
+      physOverflow: Math.max(0, nextP - mp),
+      stunOverflowRemainder: nextRem,
+      unconscious: (ms > 0 && nextS >= ms) || (mp > 0 && nextP >= mp)
     };
   }
 
   function evaluateVitalStatus(state, sheet) {
-    const p = Math.max(0, Number(state?.damage?.physical || 0));
-    const s = Math.max(0, Number(state?.damage?.stun || 0));
-    const mp = Math.max(1, Number(sheet?.derived?.monitors?.maxPhysical || 10));
-    const ms = Math.max(1, Number(sheet?.derived?.monitors?.maxStun || 10));
-    const bod = Math.max(1, Number(sheet?.attrs?.BOD?.total || 1));
+    const p = Math.max(0, Number(state?.damage?.physical ?? 0));
+    const s = Math.max(0, Number(state?.damage?.stun ?? 0));
+    const mp = Math.max(0, Number(sheet?.derived?.monitors?.maxPhysical ?? 10));
+    const ms = Math.max(0, Number(sheet?.derived?.monitors?.maxStun ?? 10));
+    const bod = Math.max(0, Number(sheet?.attrs?.BOD?.total ?? 1));
     const overflow = Math.max(0, p - mp);
-    const maxOverflow = Number(sheet?.derived?.monitors?.overflow || bod);
+    const maxOverflow = Number(sheet?.derived?.monitors?.overflow ?? bod);
 
     return {
       stunFull: s >= ms,

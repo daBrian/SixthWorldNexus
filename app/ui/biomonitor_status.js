@@ -1,18 +1,30 @@
 /**
- * SIXTH WORLD NEXUS UI - PHASE 2 MODULE: BIOMONITOR, PAIN EDITOR, ADRENALINE PUMP & TRAUMA DAMPER
+ * SIXTH WORLD NEXUS UI - FAS 2B (2.8): BIOMONITOR, COMBAT IMPLANTS & LIVE ELEMENTAL STATUSES (SR5 pp. 170-171)
+ * - Biomonitor, Pain Editor, Adrenaline Pump & Trauma Damper
+ * - Live statusbrytare för Electricity, Acid (-1 Armor/turn), On Fire, Nauseated, Stunned, Blinded & Prone
+ * - Auto-tickar Acid/Fire-påminnelser när GM stegar till Next Turn
  * 100% Offline (file:///), zero external dependencies.
- * Auto-hides completely if the character owns none of these implants/gear.
  */
 window.SR5BiomonitorStatus = (function() {
   let isExpanded = true;
 
+  const STATUS_DEFS = {
+    electricity: { id: "electricity", label: "Electricity", actionPen: -1, initPen: -5, note: "-1 all actions, -5 Initiative (SR5 p. 170)" },
+    acid:        { id: "acid",        label: "Acid",        actionPen: 0,  initPen: 0,  note: "-1 Armor per Combat Turn until washed off (SR5 p. 170)" },
+    onFire:      { id: "onFire",      label: "On Fire",     actionPen: 0,  initPen: 0,  note: "Ongoing Fire DV + catch-fire check each Combat Turn (SR5 p. 171)" },
+    nauseated:   { id: "nauseated",   label: "Nauseated",   actionPen: -2, initPen: 0,  note: "-2 all actions; must spend Complex Action if vomiting" },
+    stunned:     { id: "stunned",     label: "Stunned",     actionPen: -2, initPen: 0,  note: "-2 all actions; disoriented" },
+    blinded:     { id: "blinded",     label: "Blinded",     actionPen: 0,  initPen: 0,  visualPen: -6, note: "-6 visual perception / blind fire penalty" },
+    prone:       { id: "prone",       label: "Prone",       actionPen: 0,  initPen: 0,  meleePen: -2, rangedDefPen: -1, note: "-2 melee attacks; -1 ranged defense (+2 ranged defense at >20m)" }
+  };
+
   function togglePanel() {
     isExpanded = !isExpanded;
-    AppStore.update(() => {});
+    window.AppStore?.update(() => {});
   }
 
   function togglePainEditorOverride() {
-    AppStore.update(st => {
+    window.AppStore?.update(st => {
       const cur = st.painEditorOverride === true ? true : (st.painEditorOverride === false ? false : null);
       if (cur === null) st.painEditorOverride = true;
       else if (cur === true) st.painEditorOverride = false;
@@ -21,29 +33,119 @@ window.SR5BiomonitorStatus = (function() {
   }
 
   function toggleActivePainDamping() {
-    AppStore.update(st => {
+    window.AppStore?.update(st => {
       st.activePainDamping = !st.activePainDamping;
     });
   }
 
   function toggleToxinAlert() {
-    AppStore.update(st => {
+    window.AppStore?.update(st => {
       st.toxinAlert = !st.toxinAlert;
     });
+  }
+
+  function toggleStatus(statusId) {
+    if (!STATUS_DEFS[statusId]) return;
+    window.AppStore?.update(st => {
+      st.combatStatuses = st.combatStatuses || {};
+      const next = !st.combatStatuses[statusId];
+      st.combatStatuses[statusId] = next;
+      if (statusId === "acid") {
+        st.combatStatuses.acidTurns = next ? Math.max(1, Number(st.combatStatuses.acidTurns || 0)) : 0;
+      }
+      if (statusId === "onFire") {
+        st.combatStatuses.fireTurns = next ? Math.max(1, Number(st.combatStatuses.fireTurns || 0)) : 0;
+      }
+    });
+  }
+
+  function washOffAcid() {
+    window.AppStore?.update(st => {
+      st.combatStatuses = st.combatStatuses || {};
+      st.combatStatuses.acid = false;
+      st.combatStatuses.acidTurns = 0;
+    });
+  }
+
+  function extinguishFire() {
+    window.AppStore?.update(st => {
+      st.combatStatuses = st.combatStatuses || {};
+      st.combatStatuses.onFire = false;
+      st.combatStatuses.fireTurns = 0;
+    });
+  }
+
+  /**
+   * Beräknar sammanlagda live-modifierare från aktiva elementära och taktiska statusar.
+   */
+  function evaluateStatusModifiers(state) {
+    const cs = state?.combatStatuses || {};
+    let allActionPenalty = 0;
+    let initPenalty = 0;
+    let visualPenalty = 0;
+    let meleePenalty = 0;
+    let rangedDefPenalty = 0;
+    const activeStatuses = [];
+
+    for (const def of Object.values(STATUS_DEFS)) {
+      if (!cs[def.id]) continue;
+      activeStatuses.push(def.id);
+      allActionPenalty += Number(def.actionPen || 0);
+      initPenalty += Number(def.initPen || 0);
+      visualPenalty += Number(def.visualPen || 0);
+      meleePenalty += Number(def.meleePen || 0);
+      rangedDefPenalty += Number(def.rangedDefPen || 0);
+    }
+
+    const armorLoss = cs.acid ? Math.max(1, Number(cs.acidTurns || 1)) : 0;
+    return {
+      allActionPenalty,
+      initPenalty,
+      armorLoss,
+      visualPenalty,
+      meleePenalty,
+      rangedDefPenalty,
+      activeStatuses
+    };
+  }
+
+  /**
+   * Tickar Acid (-1 Armor/runda) och Fire-påminnelser på GM Next Turn.
+   */
+  function onCombatTurnAdvance(targetState) {
+    const alerts = [];
+    const applyTick = (st) => {
+      if (!st || !st.combatStatuses) return;
+      if (st.combatStatuses.acid) {
+        st.combatStatuses.acidTurns = Math.max(1, Number(st.combatStatuses.acidTurns || 1)) + 1;
+        alerts.push(`Acid burn active: Armor degraded by -${st.combatStatuses.acidTurns} total (wash off to stop).`);
+      }
+      if (st.combatStatuses.onFire) {
+        st.combatStatuses.fireTurns = Math.max(1, Number(st.combatStatuses.fireTurns || 1)) + 1;
+        alerts.push(`On Fire (Turn ${st.combatStatuses.fireTurns}): Apply ongoing Fire DV & Armor + Fire Resistance check.`);
+      }
+    };
+
+    if (targetState) {
+      applyTick(targetState);
+    } else if (window.AppStore && typeof window.AppStore.update === "function") {
+      window.AppStore.update(applyTick);
+    }
+    return alerts;
   }
 
   function renderPanel(state, sheet) {
     const st = state || {};
     const d = (sheet && sheet.derived) || {};
     const bio = d.biomonitor || {};
-    const hasAny = Boolean(
+    const mods = evaluateStatusModifiers(st);
+    const hasBio = Boolean(
       bio.hasAny ||
       bio.hasBiomonitor ||
       bio.hasPainEditor ||
       bio.hasAdrenalinePump ||
       Number(bio.traumaDamperRating || 0) > 0
     );
-    if (!hasAny) return "";
 
     const physDmg = Number(st.damage?.physical ?? 0) || 0;
     const stunDmg = Number(st.damage?.stun ?? 0) || 0;
@@ -54,6 +156,9 @@ window.SR5BiomonitorStatus = (function() {
     const toxinAlert = Boolean(bio.hasBiomonitor && st.toxinAlert);
     const criticalVital = Boolean(bio.hasBiomonitor && (physDmg >= maxPhys || stunDmg >= maxStun || toxinAlert));
     const maskerName = bio.hasPainEditor ? "Pain Editor" : "Adrenaline Pump";
+    const cs = st.combatStatuses || {};
+    const baseArmor = Number(d.armor?.total ?? 0);
+    const effArmor = Math.max(0, baseArmor - mods.armorLoss);
 
     const cards = [];
     if (bio.hasBiomonitor) {
@@ -96,14 +201,16 @@ window.SR5BiomonitorStatus = (function() {
     return `
       <div class="pt-3 mt-3 border-t md-divider space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-3">
-          <button type="button" onclick="SR5BiomonitorStatus.togglePanel()" title="Expand or collapse combat implant and biomonitor status" class="flex items-center gap-2.5 text-left bg-transparent border-0 cursor-pointer py-0.5 px-0 text-inherit min-w-0">
+          <button type="button" onclick="SR5BiomonitorStatus.togglePanel()" title="Expand or collapse vitals and elemental combat statuses" class="flex items-center gap-2.5 text-left bg-transparent border-0 cursor-pointer py-0.5 px-0 text-inherit min-w-0">
             <span class="md-icon-btn w-6 h-6 mono text-xs font-bold shrink-0 self-center">${isExpanded ? "v" : ">"}</span>
             <div class="min-w-0">
-              <span class="md-overline block leading-tight">Biomonitor &amp; Combat Implants</span>
-              <div class="text-sm font-bold leading-snug">Active Vitals &amp; Damage Mitigation</div>
+              <span class="md-overline block leading-tight">${hasBio ? "Biomonitor, Implants &amp; Elemental Statuses" : "Elemental &amp; Combat Statuses"}</span>
+              <div class="text-sm font-bold leading-snug">Active Vitals, Armor Degradation &amp; Conditions</div>
             </div>
           </button>
           <div class="flex flex-wrap items-center gap-1.5 mono text-xs shrink-0">
+            ${mods.allActionPenalty < 0 ? `<span class="md-badge-error px-2 py-0.5 font-semibold">Status ${mods.allActionPenalty}d6</span>` : ""}
+            ${mods.armorLoss > 0 ? `<span class="md-badge-error px-2 py-0.5 font-semibold">Armor -${mods.armorLoss} (${effArmor})</span>` : ""}
             ${(bio.hasPainEditor || bio.hasAdrenalinePump) ? `<span class="${bio.painEditorActive ? "md-badge-tertiary" : "md-badge-secondary"} px-2 py-0.5 font-semibold">Wound: ${effectiveWound}d6</span>` : ""}
             ${bio.hasBiomonitor ? `<span class="${criticalVital ? "md-badge-error" : "md-badge-primary"} px-2.5 py-0.5 font-bold">${criticalVital ? "ALERT" : "STABLE"}</span>` : ""}
           </div>
@@ -111,8 +218,32 @@ window.SR5BiomonitorStatus = (function() {
 
         ${isExpanded ? `
           <div class="md-card-inner p-3.5 space-y-3 text-xs mono">
-            <div class="grid ${gridCols} gap-2">
-              ${cards.join("")}
+            ${cards.length ? `<div class="grid ${gridCols} gap-2">${cards.join("")}</div>` : ""}
+
+            <div class="space-y-2 ${cards.length ? "pt-2 border-t md-divider" : ""}">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="md-overline">Live Elemental &amp; Condition Toggles</span>
+                <div class="flex items-center gap-1.5">
+                  ${cs.acid ? `<button type="button" onclick="SR5BiomonitorStatus.washOffAcid()" class="md-btn-outlined py-0.5 px-2 text-[11px]">Wash Off Acid</button>` : ""}
+                  ${cs.onFire ? `<button type="button" onclick="SR5BiomonitorStatus.extinguishFire()" class="md-btn-outlined py-0.5 px-2 text-[11px]">Extinguish Fire</button>` : ""}
+                </div>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                ${Object.values(STATUS_DEFS).map(def => `
+                  <button type="button"
+                          onclick="SR5BiomonitorStatus.toggleStatus('${def.id}')"
+                          title="${def.note}"
+                          class="md-chip py-1 px-2.5 text-xs ${cs[def.id] ? "selected" : ""}">
+                    ${cs[def.id] ? "&#10003; " : ""}${def.label}${def.id === "acid" && cs.acid ? ` (-${mods.armorLoss} Arm)` : ""}
+                  </button>
+                `).join("")}
+              </div>
+              ${mods.activeStatuses.length > 0 ? `
+                <div class="md-card-high p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2">
+                  <span>Live Penalties: <b>Actions ${mods.allActionPenalty}d6</b> | <b>Init ${mods.initPenalty}</b> | <b>Armor ${effArmor}</b> (${mods.armorLoss > 0 ? `-${mods.armorLoss} Acid` : "Intact"})</span>
+                  ${mods.visualPenalty < 0 ? `<span class="md-badge-error px-1.5 py-0.5 text-[10px]">Visual ${mods.visualPenalty}d6</span>` : ""}
+                </div>
+              ` : ""}
             </div>
 
             ${(bio.hasPainEditor || bio.hasAdrenalinePump || bio.hasBiomonitor) ? `
@@ -147,5 +278,39 @@ window.SR5BiomonitorStatus = (function() {
     `;
   }
 
-  return { renderPanel, togglePanel, togglePainEditorOverride, toggleActivePainDamping, toggleToxinAlert };
+  // Koppla Acid-rustningsnedbrytning direkt på SR5Calculator.compute (utan att röra engine/core/)
+  if (window.SR5Calculator && typeof window.SR5Calculator.compute === "function" && !window.SR5Calculator.__swnAcidWrapped) {
+    const origCompute = window.SR5Calculator.compute.bind(window.SR5Calculator);
+    window.SR5Calculator.compute = function(st, ...rest) {
+      const sheet = origCompute(st, ...rest);
+      const mods = evaluateStatusModifiers(st);
+      if (mods.armorLoss > 0 && sheet && sheet.derived) {
+        if (sheet.derived.armor && typeof sheet.derived.armor.total === "number") {
+          const appliedLoss = Math.min(sheet.derived.armor.total, mods.armorLoss);
+          sheet.derived.armor.total = Math.max(0, sheet.derived.armor.total - appliedLoss);
+          if (typeof sheet.derived.soakPool === "number") {
+            sheet.derived.soakPool = Math.max(0, sheet.derived.soakPool - appliedLoss);
+          }
+        } else if (typeof sheet.derived.soakPool === "number") {
+          sheet.derived.soakPool = Math.max(0, sheet.derived.soakPool - mods.armorLoss);
+        }
+      }
+      return sheet;
+    };
+    window.SR5Calculator.__swnAcidWrapped = true;
+  }
+
+  return {
+    STATUS_DEFS,
+    renderPanel,
+    togglePanel,
+    togglePainEditorOverride,
+    toggleActivePainDamping,
+    toggleToxinAlert,
+    toggleStatus,
+    washOffAcid,
+    extinguishFire,
+    evaluateStatusModifiers,
+    onCombatTurnAdvance
+  };
 })();

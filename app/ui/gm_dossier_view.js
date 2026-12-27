@@ -71,10 +71,14 @@ window.SR5GMDossiers = (function() {
   let searchQuery = "";
   let hideSecrets = false;
   let editingId = null;
-  let draft = {
-    name: "", category: "Megacorp", threat: "High", territory: "Seattle",
-    reputation: 0, agenda: "", assets: "", secrets: ""
-  };
+  function emptyDraft() {
+    return {
+      name: "", category: "Megacorp", threat: "High", territory: "Seattle",
+      reputation: 0, agenda: "", assets: "", secrets: ""
+    };
+  }
+
+  let draft = emptyDraft();
 
   function load() {
     try {
@@ -113,8 +117,29 @@ window.SR5GMDossiers = (function() {
     return { label: "Allied (+2 Soc)", badge: "md-badge-primary" };
   }
 
+  function restoreSearchFocus(caretPos) {
+    if (typeof document === "undefined" || typeof requestAnimationFrame !== "function") return;
+    requestAnimationFrame(() => {
+      const inp = document.getElementById("swn-dossier-search-input");
+      if (inp && typeof inp.focus === "function") {
+        inp.focus();
+        const pos = typeof caretPos === "number" ? caretPos : String(inp.value || "").length;
+        try { inp.setSelectionRange?.(pos, pos); } catch (_) {}
+      }
+    });
+  }
+
   function setCatFilter(c) { catFilter = c; rerender(); }
-  function setSearch(q) { searchQuery = String(q || ""); rerender(); }
+  function setSearch(q) {
+    let caretPos = null;
+    if (typeof document !== "undefined") {
+      const inp = document.getElementById("swn-dossier-search-input");
+      if (inp && typeof inp.selectionStart === "number") caretPos = inp.selectionStart;
+    }
+    searchQuery = String(q || "");
+    rerender();
+    restoreSearchFocus(caretPos);
+  }
   function toggleHideSecrets() { hideSecrets = !hideSecrets; rerender(); }
 
   function setDraft(field, val) {
@@ -127,6 +152,18 @@ window.SR5GMDossiers = (function() {
     if (!d) return;
     d.reputation = Math.max(-5, Math.min(5, Number(d.reputation || 0) + Number(delta || 0)));
     rerender();
+  }
+
+  function openCreateModal() {
+    editingId = null;
+    draft = emptyDraft();
+    renderCreateModal();
+  }
+
+  function closeCreateModal() {
+    if (typeof document === "undefined") return;
+    const m = document.getElementById("swn-dossier-editor-modal");
+    if (m) m.classList?.add?.("hidden");
   }
 
   function saveDraft() {
@@ -152,21 +189,26 @@ window.SR5GMDossiers = (function() {
       dossiers.unshift(entry);
     }
 
-    draft = { name: "", category: "Megacorp", threat: "High", territory: "Seattle", reputation: 0, agenda: "", assets: "", secrets: "" };
+    draft = emptyDraft();
+    closeCreateModal();
     rerender();
   }
 
-  function editDossier(idx) {
-    const d = dossiers[idx];
+  function editDossier(idxOrId) {
+    const d = typeof idxOrId === "number"
+      ? dossiers[idxOrId]
+      : (dossiers.find(x => x.id === idxOrId) || dossiers[Number(idxOrId)]);
     if (!d) return;
     editingId = d.id;
-    draft = { ...d };
+    draft = { ...emptyDraft(), ...d };
+    renderCreateModal();
     rerender();
   }
 
   function cancelEdit() {
     editingId = null;
-    draft = { name: "", category: "Megacorp", threat: "High", territory: "Seattle", reputation: 0, agenda: "", assets: "", secrets: "" };
+    draft = emptyDraft();
+    closeCreateModal();
     rerender();
   }
 
@@ -288,6 +330,89 @@ window.SR5GMDossiers = (function() {
     reader.readAsText(file);
   }
 
+  function renderDossierFormHtml() {
+    return `
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="md-overline block mb-1">Faction / NPC Name</label>
+          <input type="text" value="${esc(draft.name)}" oninput="SR5GMDossiers.setDraft('name', this.value)" placeholder="e.g. Evo Corp / Madam Wu" class="md-input w-full py-1.5" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="md-overline block mb-1">Category</label>
+            <select onchange="SR5GMDossiers.setDraft('category', this.value)" class="md-select w-full py-1.5 text-xs">
+              ${CATEGORIES.filter(c => c !== "ALL").map(c => `<option value="${esc(c)}" ${draft.category === c ? 'selected' : ''}>${esc(c)}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="md-overline block mb-1">Threat / Role</label>
+            <input type="text" value="${esc(draft.threat)}" oninput="SR5GMDossiers.setDraft('threat', this.value)" placeholder="AAA / High / Fixer" class="md-input w-full py-1.5" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="md-overline block mb-1">Territory / Turf</label>
+            <input type="text" value="${esc(draft.territory)}" oninput="SR5GMDossiers.setDraft('territory', this.value)" placeholder="e.g. Puyallup / Downtown" class="md-input w-full py-1.5" />
+          </div>
+          <div>
+            <label class="md-overline block mb-1">Reputation (-5..+5)</label>
+            <input type="number" min="-5" max="5" value="${draft.reputation}" oninput="SR5GMDossiers.setDraft('reputation', this.value)" class="md-input w-full py-1.5 text-center mono font-bold" />
+          </div>
+        </div>
+
+        <div>
+          <label class="md-overline block mb-1">Public Agenda &amp; Goals</label>
+          <textarea rows="2" oninput="SR5GMDossiers.setDraft('agenda', this.value)" placeholder="What does this faction or NPC want?" class="md-input w-full text-xs">${esc(draft.agenda)}</textarea>
+        </div>
+
+        <div>
+          <label class="md-overline block mb-1">Key Assets &amp; Forces</label>
+          <textarea rows="2" oninput="SR5GMDossiers.setDraft('assets', this.value)" placeholder="Troops, Hosts, Contacts, Safehouses..." class="md-input w-full text-xs">${esc(draft.assets)}</textarea>
+        </div>
+
+        <div>
+          <label class="md-overline block mb-1" style="color: var(--md-error);">GM-Only Secrets</label>
+          <textarea rows="3" oninput="SR5GMDossiers.setDraft('secrets', this.value)" placeholder="Hidden twists, weaknesses, secret employers..." class="md-input w-full text-xs">${esc(draft.secrets)}</textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t md-divider">
+          <button type="button" onclick="SR5GMDossiers.cancelEdit()" class="md-btn-outlined py-1.5 px-3 text-xs">Cancel</button>
+          <button type="button" onclick="SR5GMDossiers.saveDraft()" class="md-btn-filled py-1.5 px-4 text-xs">
+            ${editingId ? 'Save Changes' : '+ Save Dossier'}
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderCreateModal() {
+    if (typeof document === "undefined" || !document.body) return;
+    let m = document.getElementById("swn-dossier-editor-modal");
+    if (!m) {
+      m = document.createElement("div");
+      m.id = "swn-dossier-editor-modal";
+      m.className = "fixed inset-0 z-50 flex items-center justify-center p-4";
+      m.style.backgroundColor = "rgba(8, 10, 15, 0.84)";
+      m.addEventListener?.("click", (ev) => { if (ev.target === m) closeCreateModal(); });
+      document.body.appendChild?.(m);
+    }
+    m.innerHTML = `
+      <div class="md-dialog max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden" role="dialog" aria-modal="true" aria-label="${editingId ? 'Update Dossier' : 'Add Faction / NPC'}">
+        <div class="flex items-center justify-between gap-2 px-5 py-3 border-b md-divider">
+          <div>
+            <span class="md-overline text-[10px] block">${editingId ? 'Editing Dossier' : 'New Dossier'}</span>
+            <span class="md-headline text-base">${editingId ? 'Update Dossier' : 'Add Faction / NPC'}</span>
+          </div>
+          <button type="button" onclick="SR5GMDossiers.closeCreateModal()" class="md-icon-btn w-7 h-7 text-xs" aria-label="Close">X</button>
+        </div>
+        <div class="p-5 overflow-y-auto flex-1">${renderDossierFormHtml()}</div>
+      </div>
+    `;
+    m.classList?.remove?.("hidden");
+  }
+
   function renderPanel(gmState) {
     const q = searchQuery.trim().toLowerCase();
     const visible = dossiers
@@ -299,8 +424,8 @@ window.SR5GMDossiers = (function() {
       });
 
     return `
-      <div class="gm-split-main">
-        <!-- LEFT: CLASSIFIED DOSSIERS GRID -->
+      <div class="space-y-5">
+        <!-- FULL-WIDTH CLASSIFIED DOSSIERS GRID (ADD/EDIT IN MODAL POPOUT) -->
         <section class="min-w-0 md-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b md-divider">
             <div>
@@ -308,16 +433,17 @@ window.SR5GMDossiers = (function() {
               <h2 class="md-headline">Faction &amp; NPC Dossiers (${dossiers.length} Files)</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="SR5GMDossiers.toggleHideSecrets()" class="md-chip ${hideSecrets ? 'selected' : ''}">
+              <button type="button" onclick="SR5GMDossiers.toggleHideSecrets()" class="${hideSecrets ? 'md-chip selected' : 'swn-chip-tonal'}" style="height:30px;">
                 ${hideSecrets ? '&#10003; GM Secrets Hidden (Player Safe)' : 'GM Secrets Visible'}
               </button>
-              <button type="button" onclick="SR5GMDossiers.exportPlayerSafeHtml()" class="md-btn-filled py-1.5 px-3">Player-Safe (.html)</button>
-              <button type="button" onclick="SR5GMDossiers.exportJson()" class="md-btn-outlined py-1.5 px-3">Export (.json)</button>
-              <button type="button" onclick="SR5GMDossiers.exportPlayerSafeJson()" class="md-btn-outlined py-1.5 px-3">Safe .JSON</button>
-              <label class="md-btn-tonal py-1.5 px-3 cursor-pointer">
+              <button type="button" onclick="SR5GMDossiers.exportPlayerSafeHtml()" class="md-btn-outlined py-1.5 px-3 text-xs">Player-Safe (.html)</button>
+              <button type="button" onclick="SR5GMDossiers.exportJson()" class="md-btn-outlined py-1.5 px-3 text-xs">Export (.json)</button>
+              <button type="button" onclick="SR5GMDossiers.exportPlayerSafeJson()" class="md-btn-outlined py-1.5 px-3 text-xs">Safe .JSON</button>
+              <label class="md-btn-tonal py-1.5 px-3 text-xs cursor-pointer">
                 <span>Import (.json)</span>
                 <input type="file" accept=".json" onchange="SR5GMDossiers.importJson(this)" class="hidden" />
               </label>
+              <button type="button" onclick="SR5GMDossiers.openCreateModal()" class="md-btn-filled py-1.5 px-3.5 text-xs">+ New Dossier</button>
             </div>
           </div>
 
@@ -329,10 +455,10 @@ window.SR5GMDossiers = (function() {
             `).join("")}
           </div>
 
-          <input type="text" value="${esc(searchQuery)}" placeholder="Search faction, NPC, territory, agenda or secret..."
+          <input id="swn-dossier-search-input" type="text" value="${esc(searchQuery)}" placeholder="Search faction, NPC, territory, agenda or secret..."
             oninput="SR5GMDossiers.setSearch(this.value)" class="md-search-bar w-full" style="height:40px;" />
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
             ${visible.map(({ d, idx }) => {
               const rm = getRepMeta(d.reputation);
               const repNum = Number(d.reputation || 0);
@@ -360,93 +486,35 @@ window.SR5GMDossiers = (function() {
                         <div class="mt-0.5 leading-relaxed">${esc(d.secrets)}</div>
                       </div>
                     ` : ''}
+                    ${window.SR5DossierBacklinks ? window.SR5DossierBacklinks.renderBacklinksBlock(d.name, [d.alias, d.territory].filter(Boolean)) : ''}
                   </div>
 
                   <div class="flex flex-wrap items-center justify-between gap-2 pt-2.5 border-t md-divider">
                     <div class="flex items-center gap-1 mono">
                       <span class="md-body-sm mr-1">Rep:</span>
-                      <button type="button" onclick="SR5GMDossiers.modReputation(${idx}, -1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                      <button aria-label="Decrease" type="button" onclick="SR5GMDossiers.modReputation(${idx}, -1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                       <span class="w-7 text-center font-bold">${repNum > 0 ? '+' + repNum : repNum}</span>
-                      <button type="button" onclick="SR5GMDossiers.modReputation(${idx}, 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                      <button aria-label="Increase" type="button" onclick="SR5GMDossiers.modReputation(${idx}, 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
                       ${d.category === "Key NPC" ? `<button type="button" onclick="SR5GMDossiers.addNpcToActiveContacts(${idx})" class="md-btn-tonal py-1 px-2 text-[11px]">+ Runner Contact</button>` : ''}
                       <button type="button" onclick="SR5GMDossiers.editDossier(${idx})" class="md-btn-outlined py-1 px-2.5 text-xs">Edit</button>
                       <button type="button" onclick="SR5GMDossiers.cloneDossier(${idx})" class="md-btn-outlined py-1 px-2 text-xs">Clone</button>
-                      <button type="button" onclick="SR5GMDossiers.deleteDossier(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>
+                      <button aria-label="Remove" type="button" onclick="SR5GMDossiers.deleteDossier(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>
                     </div>
                   </div>
                 </article>
               `;
-            }).join("") || '<div class="md-body-sm p-2">No matching dossiers found.</div>'}
+            }).join("") || '<div class="md-body-sm p-2">No matching dossiers found. Click + New Dossier above to create one!</div>'}
           </div>
         </section>
-
-        <!-- RIGHT: CREATE / EDIT CLASSIFIED FILE -->
-        <aside class="min-w-0 md-card p-5 space-y-3.5 text-xs">
-          <div class="flex items-center justify-between gap-2 pb-2 border-b md-divider">
-            <div>
-              <span class="md-overline">${editingId ? 'Editing Dossier' : 'New Dossier'}</span>
-              <h3 class="md-title">${editingId ? 'Update Dossier' : 'Add Faction / NPC'}</h3>
-            </div>
-            ${editingId ? `<button type="button" onclick="SR5GMDossiers.cancelEdit()" class="md-btn-outlined py-1 px-2.5 text-xs">Cancel</button>` : ''}
-          </div>
-
-          <div class="space-y-2.5">
-            <div>
-              <label class="md-overline block mb-1">Faction / NPC Name</label>
-              <input type="text" value="${esc(draft.name)}" oninput="SR5GMDossiers.setDraft('name', this.value)" placeholder="e.g. Evo Corp / Madam Wu" class="md-input w-full py-1.5" />
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="md-overline block mb-1">Category</label>
-                <select onchange="SR5GMDossiers.setDraft('category', this.value)" class="md-select w-full py-1.5 text-xs">
-                  ${CATEGORIES.filter(c => c !== "ALL").map(c => `<option value="${esc(c)}" ${draft.category === c ? 'selected' : ''}>${esc(c)}</option>`).join("")}
-                </select>
-              </div>
-              <div>
-                <label class="md-overline block mb-1">Threat / Role</label>
-                <input type="text" value="${esc(draft.threat)}" oninput="SR5GMDossiers.setDraft('threat', this.value)" placeholder="AAA / High / Fixer" class="md-input w-full py-1.5" />
-              </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-2">
-              <div>
-                <label class="md-overline block mb-1">Territory / Turf</label>
-                <input type="text" value="${esc(draft.territory)}" oninput="SR5GMDossiers.setDraft('territory', this.value)" placeholder="e.g. Puyallup / Downtown" class="md-input w-full py-1.5" />
-              </div>
-              <div>
-                <label class="md-overline block mb-1">Reputation (-5..+5)</label>
-                <input type="number" min="-5" max="5" value="${draft.reputation}" oninput="SR5GMDossiers.setDraft('reputation', this.value)" class="md-input w-full py-1.5 text-center mono font-bold" />
-              </div>
-            </div>
-
-            <div>
-              <label class="md-overline block mb-1">Public Agenda &amp; Goals</label>
-              <textarea rows="2" oninput="SR5GMDossiers.setDraft('agenda', this.value)" placeholder="What does this faction or NPC want?" class="md-input w-full text-xs">${esc(draft.agenda)}</textarea>
-            </div>
-
-            <div>
-              <label class="md-overline block mb-1">Key Assets &amp; Forces</label>
-              <textarea rows="2" oninput="SR5GMDossiers.setDraft('assets', this.value)" placeholder="Troops, Hosts, Contacts, Safehouses..." class="md-input w-full text-xs">${esc(draft.assets)}</textarea>
-            </div>
-
-            <div>
-              <label class="md-overline block mb-1" style="color: var(--md-error);">GM-Only Secrets</label>
-              <textarea rows="3" oninput="SR5GMDossiers.setDraft('secrets', this.value)" placeholder="Hidden twists, weaknesses, secret employers..." class="md-input w-full text-xs">${esc(draft.secrets)}</textarea>
-            </div>
-
-            <button type="button" onclick="SR5GMDossiers.saveDraft()" class="md-btn-filled w-full py-2">
-              ${editingId ? 'Save Changes' : '+ Save Dossier'}
-            </button>
-          </div>
-        </aside>
       </div>
     `;
   }
 
   return {
+    openCreateModal,
+    closeCreateModal,
     setCatFilter,
     setSearch,
     toggleHideSecrets,

@@ -78,7 +78,7 @@ window.SR5OmniBuilder = (function() {
     return "";
   }
 
-  function renderSupportingPane(state, sheet) {
+  function renderSupportingPane(state, sheet, activeTab) {
     const b = sheet.budgets;
     const d = sheet.derived;
     const leg = sheet.legality;
@@ -105,11 +105,11 @@ window.SR5OmniBuilder = (function() {
             ${isPrio ? budgetRow("Active Skill Points", `${b.skillPoints.remaining} / ${b.skillPoints.available}`, b.skillPoints.remaining < 0) : ''}
             ${isPrio ? budgetRow("Skill Group Points", `${b.skillGroupPoints.remaining} / ${b.skillGroupPoints.available}`, b.skillGroupPoints.remaining < 0) : ''}
             ${budgetRow("Knowledge Free Pts", `${b.knowledgePoints.remaining} / ${b.knowledgePoints.available}`, b.knowledgePoints.remaining < 0)}
-            ${budgetRow("Contacts Free (CHAx3)", `${b.contactPoints.remaining} / ${b.contactPoints.available}`, false)}
+            ${budgetRow("Contacts Free (CHAx3)", b.contactPoints.remaining < 0 ? `0 / ${b.contactPoints.available} (${Math.abs(b.contactPoints.remaining)}K)` : `${b.contactPoints.remaining} / ${b.contactPoints.available}`, false)}
             ${(b.karma.metagenic?.budget > 0) ? budgetRow("SURGE Metagenic Pool", `+${b.karma.metagenic.pos} / -${b.karma.metagenic.neg} (Max ${b.karma.metagenic.budget})`, b.karma.metagenic.pos > b.karma.metagenic.budget || b.karma.metagenic.neg > b.karma.metagenic.budget) : ''}
             ${budgetRow("Karma Remaining", `${b.karma.remainingKarma} K`, b.karma.remainingKarma < 0)}
             ${budgetRow("Nuyen Remaining", `${b.nuyen.remaining.toLocaleString()}&yen;`, b.nuyen.remaining < 0)}
-            ${budgetRow("Essence", `${sheet.essence.toFixed(2)} / 6.00`, sheet.essence <= 0)}
+            ${budgetRow("Essence", `${window.fmtEssence ? window.fmtEssence(sheet) : (typeof sheet.essence === 'number' ? sheet.essence.toFixed(2) : '?')} / 6.00`, sheet.essence === null || sheet.essence <= 0)}
           </div>
         </div>
 
@@ -150,23 +150,45 @@ window.SR5OmniBuilder = (function() {
             ${(d.conditionalLimits && d.conditionalLimits.length > 0) ? `
               <div class="pt-2 border-t md-divider space-y-1">
                 <span class="md-overline block">Conditional Limits</span>
-                ${d.conditionalLimits.map(cl => `<div class="text-xs mono" style="color: var(--md-primary);">+${cl.value} ${escHtml(cl.limit)} (${escHtml((window.fmtXmlText || (s=>s))(cl.source))})</div>`).join("")}
+                ${d.conditionalLimits.map(cl => `<div class="text-xs mono" style="color: var(--md-primary);">${Number(cl.value) >= 0 ? '+' : ''}${cl.value} ${escHtml(cl.limit)} (${escHtml((window.fmtXmlText || (s=>s))(cl.source))})</div>`).join("")}
               </div>
             ` : ''}
           </div>
         </details>
 
         <!-- LEGALITY VALIDATOR CARD -->
+        ${(() => {
+          const unspent = [];
+          if (!state.careerMode) {
+            if (b.attrPoints.remaining > 0) unspent.push(`${b.attrPoints.remaining} Attr`);
+            if (b.specialPoints.remaining > 0) unspent.push(`${b.specialPoints.remaining} Spec`);
+            if (b.skillPoints.remaining > 0) unspent.push(`${b.skillPoints.remaining} Skill`);
+            if (b.skillGroupPoints.remaining > 0) unspent.push(`${b.skillGroupPoints.remaining} Grp`);
+            if (b.knowledgePoints.remaining > 0) unspent.push(`${b.knowledgePoints.remaining} Know`);
+            if (b.contactPoints.remaining > 0) unspent.push(`${b.contactPoints.remaining} Contact`);
+          }
+          const hasPurchasedItems = (state.weapons?.length || 0) + (state.armors?.length || 0) + (state.gear?.length || 0) + (state.augmentations?.length || 0) + (state.vehicles?.length || 0) > 0;
+          const showCarryover = activeTab === "career" || hasPurchasedItems;
+          const visibleWarnings = (leg.warnings || []).filter(w => {
+            if (showCarryover) return true;
+            return !/CARRYOVER|carryover|Max 7 Karma|5,000|5 000/i.test(String(w || ""));
+          });
+          const isIncomplete = leg.isLegal && !state.careerMode && unspent.length > 0;
+          const badgeClass = !leg.isLegal ? "md-badge-error" : (isIncomplete ? "md-badge-tertiary" : "md-badge-primary");
+          const badgeLabel = !leg.isLegal ? `${leg.errors.length} ERROR(S)` : (isIncomplete ? "INCOMPLETE" : "LEGAL");
+          return `
         <div class="md-card p-4 space-y-2.5">
           <div class="flex items-center justify-between">
             <span class="md-overline">Rule Validation</span>
-            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${leg.isLegal ? 'md-badge-primary' : 'md-badge-error'}">
-              ${leg.isLegal ? 'LEGAL' : `${leg.errors.length} ERROR(S)`}
+            <span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${badgeClass}">
+              ${badgeLabel}
             </span>
           </div>
-          ${(leg.errors.length === 0 && leg.warnings.length === 0) ? `
-            <div class="md-body-sm" style="color: var(--md-primary);">All SR5 creation rules, budgets &amp; availability caps satisfied.</div>
-          ` : `
+          ${(leg.errors.length === 0 && visibleWarnings.length === 0) ? (
+            isIncomplete
+              ? `<div class="md-body-sm" style="color: var(--md-tertiary);">Creation incomplete &mdash; unspent points: <b>${unspent.join(", ")}</b>.</div>`
+              : `<div class="md-body-sm" style="color: var(--md-primary);">All SR5 creation rules, budgets &amp; availability caps satisfied.</div>`
+          ) : `
             <div class="space-y-1.5">
               ${leg.errors.map(e => {
                 const m = String(e || "").match(/^\[([A-Z0-9_]+)\]\s*(.*)$/);
@@ -174,7 +196,7 @@ window.SR5OmniBuilder = (function() {
                 const msg = m ? m[2] : String(e || "");
                 return `<div class="md-badge-error px-2.5 py-1.5 text-xs font-medium leading-snug" ${code ? `title="Rule code: ${escAttr(code)}"` : ""}>${escHtml(msg)}</div>`;
               }).join("")}
-              ${leg.warnings.map(w => {
+              ${visibleWarnings.map(w => {
                 const m = String(w || "").match(/^\[([A-Z0-9_]+)\]\s*(.*)$/);
                 const code = m ? m[1] : "";
                 const msg = m ? m[2] : String(w || "");
@@ -182,7 +204,8 @@ window.SR5OmniBuilder = (function() {
               }).join("")}
             </div>
           `}
-        </div>
+        </div>`;
+        })()}
         ${window.SR5BuildAdvisor ? window.SR5BuildAdvisor.renderSupportingCard(state, sheet) : ""}
       </aside>
     `;
@@ -241,15 +264,15 @@ window.SR5OmniBuilder = (function() {
             </div>
           </div>
 
-          <!-- M3 PRIMARY TABS -->
-          <div class="md-tabs">
+          <!-- M3 PRIMARY TABS (CLEAN SINGLE-ROW TOP NAVIGATION) -->
+          <div class="md-tabs overflow-x-auto">
             ${[
               { id: "heritage", label: "1. Heritage" },
               { id: "attributes", label: "2. Attributes & Qualities" },
               { id: "skills", label: "3. Skills" },
               { id: "augs", label: "4. Augmentations" },
               { id: "gear", label: "5. Gear & Contacts" },
-              { id: "magic_vehicles", label: "6. Magic, Matrix & Rigging" },
+              { id: "magic_vehicles", label: "6. Magic, Matrix & Rigging (Vehicles)" },
               { id: "career", label: "7. Career" }
             ].map(t => `
               <button onclick="AppStore.setBuilderTab('${t.id}')" class="md-tab ${activeTab === t.id ? 'active' : ''}">${t.label}</button>
@@ -269,7 +292,7 @@ window.SR5OmniBuilder = (function() {
         </div>
 
         <!-- RIGHT: PERSISTENT M3 SUPPORTING PANE -->
-        ${renderSupportingPane(state, sheet)}
+        ${renderSupportingPane(state, sheet, activeTab)}
       </div>
     `;
   }
@@ -483,7 +506,10 @@ window.SR5OmniBuilder = (function() {
     }
     return c.lifestyles;
   }
-  function addLifestyle() { AppStore.update(c => { ensureLifestylesArr(c).push({ name: "Bolt Hole", months: 1, qualities: [] }); }); }
+  function addLifestyle(lfName) {
+    const chosen = (typeof lfName === "string" && lfName.trim()) ? lfName.trim() : "Low";
+    AppStore.update(c => { ensureLifestylesArr(c).push({ name: chosen, months: 1, qualities: [] }); });
+  }
   function removeLifestyleAt(lIdx) { AppStore.update(c => { const arr = ensureLifestylesArr(c); if (arr.length > 1) arr.splice(lIdx, 1); }); }
   function setLifestyleAt(lIdx, lfName) { AppStore.update(c => { const arr = ensureLifestylesArr(c); if (arr[lIdx]) { arr[lIdx].name = lfName; delete arr[lIdx].comforts; delete arr[lIdx].neighborhood; delete arr[lIdx].security; } }); }
   function modLifestyleTier(lIdx, tierKey, delta) {

@@ -119,7 +119,13 @@ function buildAppDist() {
     }
   );
 
-  // Bädda in lokala skript (<script src="..."></script>)
+  // Markera enfilsbygget så SR5LazyLoader och SR5PwaManager vet att alla moduler är inbäddade
+  html = html.replace(
+    /<head>/i,
+    `<head>\n  <script data-swn-runtime="single-file">window.__SWN_SINGLE_FILE__ = true;</script>`
+  );
+
+  // Bädda in lokala skript (<script src="..."></script>) samt lokala brand-SVG-referenser i JS
   html = html.replace(
     /<script\b([^>]*?)\bsrc=["']([^"']+)["']([^>]*?)>\s*<\/script>/gi,
     (fullMatch, before, src, after) => {
@@ -127,7 +133,18 @@ function buildAppDist() {
         return fullMatch;
       }
       const absPath = resolveLocalAsset(ROOT, src);
-      const js = fs.readFileSync(absPath, "utf8").replace(/<\/script/gi, "<\\/script");
+      let js = fs.readFileSync(absPath, "utf8");
+      js = js.replace(
+        /(["'])(app\/assets\/brand\/[^"']+\.(?:svg|png|webp|jpg|jpeg))\1/gi,
+        (m, quote, assetRef) => {
+          const assetAbs = resolveLocalAsset(ROOT, assetRef);
+          const b64 = fs.readFileSync(assetAbs).toString("base64");
+          const mime = getMimeType(assetAbs);
+          inlinedAssetCount += 1;
+          return `${quote}data:${mime};base64,${b64}${quote}`;
+        }
+      );
+      js = js.replace(/<\/script/gi, "<\\/script");
       inlinedJsCount += 1;
       return `<script data-inlined-from="${src}">\n${js}\n</script>`;
     }

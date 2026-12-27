@@ -15,6 +15,116 @@ window.SR5MartialCalledShots = (function() {
   const martialActiveWeaponMap = {};
   const collapsedWeapons = new Set();
   const collapsedMartial = new Set();
+  const weaponHitZoneMap = {};
+  const openHitMapWeapons = new Set();
+
+  // --------------------------------------------------------------------------
+  // FAS 2B (2.7): INTERAKTIV CALLED SHOTS HIT-ZONE MAP (RUN & GUN pp. 110-118)
+  // --------------------------------------------------------------------------
+  const HIT_ZONES = {
+    head: { id: "head", label: "Head / Jaw", poolMod: -4, dvShift: "Base DV (Trauma)", apShift: "Base AP", effects: ["Nauseated", "Stunned"], ref: "R&G p. 114" },
+    neck: { id: "neck", label: "Neck / Throat", poolMod: -8, dvShift: "+2 DV (Artery)", apShift: "Bypass Torso", effects: ["Stunned", "Silence"], ref: "R&G p. 114" },
+    vitals: { id: "vitals", label: "Torso / Vitals", poolMod: -4, dvShift: "+2 DV", apShift: "Base AP", effects: ["High Trauma"], ref: "SR5 p. 195" },
+    arm: { id: "arm", label: "Shoulder / Arm", poolMod: -4, dvShift: "Base DV", apShift: "Base AP", effects: ["-2 Arm Actions"], ref: "R&G p. 114" },
+    hand: { id: "hand", label: "Hand / Wrist", poolMod: -4, dvShift: "Base DV", apShift: "Base AP", effects: ["Disarmed", "-2 Hand"], ref: "R&G p. 115" },
+    blast_out_of_hands: { id: "blast_out_of_hands", label: "Blast Out of Hands", poolMod: -4, dvShift: "No DV (Drop Test)", apShift: "N/A", effects: ["Disarmed"], ref: "R&G p. 111" },
+    knee: { id: "knee", label: "Knee / Leg", poolMod: -4, dvShift: "Base DV", apShift: "Base AP", effects: ["Reduced Move", "Knockdown Risk"], ref: "R&G p. 117" }
+  };
+
+  function resolveHitZone(zoneId, weapon, ammoType) {
+    const z = HIT_ZONES[zoneId] || HIT_ZONES.vitals;
+    const ammo = String(ammoType || weapon?.ammoType || "Regular");
+    const ammoLow = ammo.toLowerCase();
+    const effects = z.effects.slice();
+    let dvShift = z.dvShift;
+    let apShift = z.apShift;
+
+    if (ammoLow.includes("apds")) {
+      apShift = `${z.apShift} (-4 AP APDS)`;
+    } else if (ammoLow.includes("stick") || ammoLow.includes("shock")) {
+      dvShift = `${z.dvShift} (Stun Elec)`;
+      apShift = "-5 AP (Stick-n-Shock)";
+      if (!effects.includes("Electricity")) effects.push("Electricity");
+    } else if (ammoLow.includes("flechette")) {
+      dvShift = `${z.dvShift} (+2 DV Flechette)`;
+      apShift = "+5 AP (Flechette)";
+    } else if (ammoLow.includes("gel")) {
+      dvShift = `${z.dvShift} (Stun)`;
+      apShift = "+1 AP (Gel)";
+      if (!effects.includes("Knockdown Risk")) effects.push("Knockdown Risk");
+    } else if (ammoLow.includes("explosive")) {
+      dvShift = `${z.dvShift} (+1 DV Explosive)`;
+      apShift = "-1 AP (Explosive)";
+    }
+
+    const basePool = Number(weapon?.dicePool || 0);
+    return {
+      id: z.id,
+      label: z.label,
+      poolMod: z.poolMod,
+      effectivePool: Math.max(0, basePool + z.poolMod),
+      dvShift,
+      apShift,
+      effects,
+      ammoType: ammo,
+      ref: z.ref
+    };
+  }
+
+  function selectHitZone(weaponIdx, zoneId) {
+    weaponHitZoneMap[ck(`w_${weaponIdx}`)] = zoneId;
+    rerender();
+  }
+
+  function toggleHitMap(weaponIdx) {
+    const k = ck(`w_${weaponIdx}`);
+    if (openHitMapWeapons.has(k)) openHitMapWeapons.delete(k);
+    else openHitMapWeapons.add(k);
+    rerender();
+  }
+
+  function renderHitZoneMap(weapon, ammoType, selectedZoneId, weaponIdx) {
+    const activeId = selectedZoneId || weaponHitZoneMap[ck(`w_${weaponIdx ?? 0}`)] || "vitals";
+    const resolved = resolveHitZone(activeId, weapon, ammoType);
+    const wIdx = Number.isInteger(weaponIdx) ? weaponIdx : 0;
+    const zoneStyle = (id) => activeId === id
+      ? 'fill="var(--md-primary-container, #2e3440)" stroke="var(--md-primary, #90caf9)" stroke-width="2"'
+      : 'fill="transparent" stroke="currentColor" stroke-width="1.4"';
+
+    return `
+      <div class="md-card-high p-3 rounded-xl grid grid-cols-1 sm:grid-cols-2 gap-3 items-center text-xs mono">
+        <div class="flex justify-center">
+          <svg viewBox="0 0 180 230" width="150" height="192" role="img" aria-label="Called Shot Tactical Hit Map" style="color: var(--md-on-surface-variant);">
+            <circle data-hit-zone="head" cx="90" cy="28" r="16" ${zoneStyle("head")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'head')"><title>Head / Jaw (-4)</title></circle>
+            <rect data-hit-zone="neck" x="81" y="45" width="18" height="10" rx="3" ${zoneStyle("neck")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'neck')"><title>Neck / Throat (-8)</title></rect>
+            <rect data-hit-zone="vitals" x="64" y="57" width="52" height="62" rx="8" ${zoneStyle("vitals")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'vitals')"><title>Torso / Vitals (-4, +2 DV)</title></rect>
+            <rect data-hit-zone="arm" x="38" y="60" width="22" height="52" rx="6" ${zoneStyle("arm")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'arm')"><title>Shoulder / Arm (-4)</title></rect>
+            <rect data-hit-zone="hand" x="34" y="114" width="22" height="22" rx="5" ${zoneStyle("hand")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'hand')"><title>Hand / Wrist (-4)</title></rect>
+            <rect data-hit-zone="blast_out_of_hands" x="122" y="102" width="38" height="24" rx="5" ${zoneStyle("blast_out_of_hands")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'blast_out_of_hands')"><title>Blast Out of Hands (-4)</title></rect>
+            <rect data-hit-zone="knee" x="66" y="124" width="21" height="84" rx="6" ${zoneStyle("knee")} style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'knee')"><title>Knee / Leg (-4)</title></rect>
+            <rect x="93" y="124" width="21" height="84" rx="6" fill="transparent" stroke="currentColor" stroke-width="1.2" opacity="0.6" style="cursor:pointer" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, 'knee')"/>
+          </svg>
+        </div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap gap-1">
+            ${Object.values(HIT_ZONES).map(z => `
+              <button type="button" onclick="SR5MartialCalledShots.selectHitZone(${wIdx}, '${z.id}')" class="md-chip py-0 px-2 text-[10px] ${activeId === z.id ? "selected" : ""}" style="height:22px;">
+                ${esc(z.label)} (${z.poolMod})
+              </button>
+            `).join("")}
+          </div>
+          <div class="md-card-inner p-2.5 space-y-1">
+            <div class="font-bold" style="color: var(--md-primary);">${esc(resolved.label)} (${resolved.poolMod}d6) &middot; ${esc(resolved.ref)}</div>
+            <div>Effective Pool: <b>${resolved.effectivePool}d6</b> | Ammo: <b>${esc(resolved.ammoType)}</b></div>
+            <div>DV: <b>${esc(resolved.dvShift)}</b> | AP: <b>${esc(resolved.apShift)}</b></div>
+            <div class="flex flex-wrap gap-1 pt-1">
+              ${resolved.effects.map(ef => `<span class="md-badge-tertiary px-1.5 py-0.5 text-[10px] font-bold">${esc(ef)}</span>`).join("")}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
 
   function ck(key) {
     return `${window.AppStore?.state?.uid || "default"}:${key}`;
@@ -49,60 +159,20 @@ window.SR5MartialCalledShots = (function() {
   // --------------------------------------------------------------------------
   // SR5 RUN & GUN STYLE -> ALLOWED SKILLS / WEAPONS MATRIX
   // --------------------------------------------------------------------------
-  const STYLE_RULES = [
-    // Pure Unarmed Combat styles
-    { match: /52\s*blocks/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /\baikido\b/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /boxing|drunken\s*boxing/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /capoeira/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /carromeleg/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /jeet\s*kune\s*do/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /jujitsu|jiu[\s-]*jitsu/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /\bkarate\b/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /kung\s*fu/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /muay\s*thai/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /\bsambo\b/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /\bsumo\b/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /tae\s*kwon\s*do|taekwondo/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /tai\s*chi/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /wildcat/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /wrestling|mma/i, skills: ["Unarmed Combat"], allowUnarmed: true, label: "Unarmed Combat" },
-    { match: /parkour/i, skills: ["Gymnastics", "Unarmed Combat"], allowUnarmed: true, label: "Gymnastics / Unarmed" },
-    { match: /barrens\s*brawling|brawling/i, skills: ["Unarmed Combat", "Clubs"], allowUnarmed: true, label: "Unarmed / Clubs" },
-
-    // Blades styles
-    { match: /fiore\s*dei\s*liberi/i, skills: ["Blades"], allowUnarmed: false, label: "Blades (Two-Weapon)" },
-    { match: /kenjutsu/i, skills: ["Blades"], allowUnarmed: false, label: "Blades" },
-    { match: /kunst\s*des\s*fechtens/i, skills: ["Blades"], allowUnarmed: false, label: "Blades (Longsword)" },
-    { match: /verdadera\s*destreza/i, skills: ["Blades"], allowUnarmed: false, label: "Blades (Rapier)" },
-    { match: /wudang\s*sword/i, skills: ["Blades"], allowUnarmed: false, label: "Blades (Sword)" },
-    { match: /pentjak|pencak|silat/i, skills: ["Blades", "Unarmed Combat"], allowUnarmed: true, label: "Blades / Unarmed" },
-    { match: /sangre\s*y\s*acero/i, skills: ["Blades", "Unarmed Combat"], allowUnarmed: true, label: "Blades / Unarmed" },
-    { match: /ninjutsu/i, skills: ["Unarmed Combat", "Blades", "Throwing Weapons"], allowUnarmed: true, label: "Unarmed / Blades / Throwing" },
-
-    // Clubs & hybrid melee styles
-    { match: /arnis\s*de\s*mano|eskrima|kali/i, skills: ["Clubs", "Blades", "Unarmed Combat"], allowUnarmed: true, label: "Clubs / Blades / Unarmed" },
-    { match: /bartitsu/i, skills: ["Clubs", "Unarmed Combat"], allowUnarmed: true, label: "Clubs / Unarmed" },
-    { match: /jogo\s*du\s*pau/i, skills: ["Clubs"], allowUnarmed: false, label: "Clubs (Staff)" },
-    { match: /okich[ia]taw/i, skills: ["Clubs", "Blades", "Unarmed Combat"], allowUnarmed: true, label: "Clubs / Blades / Unarmed" },
-    { match: /quarterstaff/i, skills: ["Clubs"], allowUnarmed: false, label: "Clubs (Staff)" },
-
-    // Firearms & Tactical Ranged/CQB styles
-    { match: /gun\s*kata/i, skills: ["Pistols", "Automatics", "Longarms"], allowUnarmed: false, label: "Firearms (Pistols / Automatics / Longarms)" },
-    { match: /firefight/i, skills: ["Pistols", "Automatics", "Longarms", "Unarmed Combat"], allowUnarmed: true, label: "Firearms / CQB Unarmed" },
-    { match: /knight\s*errant\s*tactical/i, skills: ["Pistols", "Automatics", "Longarms", "Clubs", "Unarmed Combat"], allowUnarmed: true, label: "Firearms / Clubs / Unarmed" },
-    { match: /lone\s*star\s*tactical/i, skills: ["Pistols", "Automatics", "Longarms", "Clubs", "Unarmed Combat"], allowUnarmed: true, label: "Firearms / Clubs / Unarmed" },
-    { match: /cowboy\s*way/i, skills: ["Pistols", "Longarms"], allowUnarmed: false, label: "Pistols / Longarms" },
-    { match: /krav\s*maga/i, skills: ["Unarmed Combat", "Blades", "Pistols"], allowUnarmed: true, label: "Unarmed / Blades / Pistols" },
-
-    // Archery & Exotic styles
-    { match: /kyujutsu/i, skills: ["Archery"], allowUnarmed: false, label: "Archery (Bows)" },
-    { match: /chakram/i, skills: ["Exotic Melee Weapon", "Exotic Ranged Weapon", "Throwing Weapons"], allowUnarmed: false, weaponFilter: /chakram|throw/i, label: "Chakram (Melee / Ranged)" }
-  ];
+  function getStyleRules() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "martialStyleRules", true) || [];
+    return rows.map(r => ({
+      match: new RegExp(r.pattern, "i"),
+      skills: Array.isArray(r.skills) ? r.skills : [],
+      allowUnarmed: Boolean(r.allowUnarmed),
+      weaponFilter: r.weaponFilterPattern ? new RegExp(r.weaponFilterPattern, "i") : undefined,
+      label: r.label || r.name
+    }));
+  }
 
   function getStyleRule(maName, maDef) {
     const nm = String(maName || "").trim();
-    for (const r of STYLE_RULES) {
+    for (const r of getStyleRules()) {
       if (r.match.test(nm)) return r;
     }
     // Fallback: inspect style name/description if custom/unlisted
@@ -189,62 +259,24 @@ window.SR5MartialCalledShots = (function() {
   }
 
   // --------------------------------------------------------------------------
-  // TECHNIQUE DESCRIPTIONS & CALLED SHOT DEFINITIONS (SR5 CORE + RUN & GUN)
+  // TECHNIQUE DESCRIPTIONS & CALLED SHOT DEFINITIONS (LOADED FROM SR5Registry)
   // --------------------------------------------------------------------------
-  const TECH_GUIDES = {
-    "called shot (disarm)": "Melee/Ranged Disarm (-4): Opposed test vs target Physical Limit (or AGI+REA) to knock held weapon/item free (R&G p.136).",
-    "called shot (entanglement)": "Entanglement (-4): Tangled/bound limb or weapon; restricts target actions until breaking free (R&G p.136).",
-    "called shot (feint)": "Feint (-4): No damage; net hits reduce target's next Defense test dice pool (R&G p.136).",
-    "called shot (pin)": "Pin (-4): Pins target's limb/clothing to surface or locks movement (R&G p.136).",
-    "called shot (vitals)": "Vitals mastery: Improves Vitals called shot (+2 DV) or reduces penalty per R&G rules.",
-    "kick attack": "Unarmed kick strike: Uses Unarmed Combat, adds +1 Reach and +1 DV over standard punch (R&G p.138).",
-    "sweep": "Sweep (-2/-3): Trips target's legs in melee; forces Knockdown / Prone test (R&G p.140).",
-    "clinch": "Clinch: Enter close grapple range; restricts ranged/long melee weapons and sets up throws/subdual (R&G p.137).",
-    "clinches": "Clinch: Enter close grapple range; restricts ranged/long melee weapons and sets up throws/subdual (R&G p.137).",
-    "riposte": "Riposte (-7 Init Interrupt): Counter-attack immediately after successfully defending against a melee attack (R&G p.139).",
-    "counterstrike": "Counterstrike (-7 Init Interrupt): Add extra defense/counter dice in melee exchange (R&G p.137).",
-    "knucklebreaker": "Knucklebreaker (-4 Called Shot): Deals Stun damage while attempting to disarm target's weapon (R&G p.138).",
-    "reversal": "Reversal (-4): Turns a grapple/close exchange into an advantageous position (R&G p.139).",
-    "two-weapon style attack": "Adds +1 DV and +1 Accuracy per rank when wielding two compatible one-handed weapons (R&G p.140).",
-    "bending of the reed": "Defensive maneuver using momentum/positioning to boost melee defense (R&G p.136).",
-    "close quarter defense": "Improves defense against firearms/attacks at point-blank range (R&G p.137).",
-    "firearm defense": "Close-quarters defense against ranged firearm attacks (R&G p.137)."
-  };
+  function getTechGuidesMap() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "martialTechGuides", true) || [];
+    const map = {};
+    for (const r of rows) map[r.key || String(r.name || "").toLowerCase()] = r.guide || "";
+    return map;
+  }
 
-  // Standard SR5 Core & Run & Gun Called Shots (requiresTech: null = available to ALL characters without Martial Arts)
-  // MA-gated Called Shots specify requiresTech (RegExp matched against learned techniques on matching styles)
-  const CALLED_SHOTS = [
-    // --- STANDARD TACTICAL CALLED SHOTS (NO MARTIAL ARTS REQUIRED) ---
-    { id: "vitals", name: "Vitals", group: "tactical", poolMod: -4, dvMod: "+2 DV", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Targets vital organs/arteries (+2 DV on hit; stacks with weapon/ammo AP). SR5 p.195." },
-    { id: "blast_out_of_hands", name: "Blast Out of Hands", group: "tactical", poolMod: -4, dvMod: "No DV / Drop", armorMod: "N/A", categories: ["ranged"], requiresTech: null, summary: "Shoots held item out of target's hand; target rolls STR + BOD vs net hits + weapon DV threshold or drops item. R&G p.111." },
-    { id: "break_weapon", name: "Break Weapon", group: "tactical", poolMod: -4, dvMod: "Gear Dmg", armorMod: "Item Armor", categories: ["ranged", "melee"], requiresTech: null, summary: "Targets enemy weapon/device directly to damage or disable it (Barrier/Device rules). R&G p.111." },
-    { id: "bullseye_burst", name: "Bullseye Double-Tap / Burst", group: "tactical", poolMod: -4, dvMod: "Base DV", armorMod: "x2-x3 Base AP", categories: ["ranged"], requiresMode: /SA|BF|FA/i, requiresTech: null, summary: "Fires 2-3 AP rounds into same point; multiplies weapon/ammo negative AP (up to x3) instead of defense penalty. R&G p.111." },
-    { id: "dirty_trick", name: "Dirty Trick", group: "tactical", poolMod: -4, dvMod: "-2 Next Pool", armorMod: "Base AP", categories: ["melee", "unarmed"], requiresTech: null, summary: "Low blow, sand in eyes, or cheap shot; imposes -2 dice pool penalty to target's next action. R&G p.111." },
-    { id: "harder_knock", name: "Harder Knock", group: "tactical", poolMod: -4, dvMod: "+2 DV (Stun)", armorMod: "Base AP", categories: ["melee", "unarmed"], requiresTech: null, summary: "Heavy non-lethal strike: +2 DV, but damage becomes Stun instead of Physical. R&G p.111." },
-    { id: "knock_down", name: "Knock Down", group: "tactical", poolMod: -4, dvMod: "Prone Risk", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Attempts to knock target prone if net hits/damage exceed target's Physical Limit. R&G p.112." },
-    { id: "ricochet", name: "Ricochet", group: "tactical", poolMod: -3, dvMod: "Base DV (-1/bounce)", armorMod: "Base AP", categories: ["ranged"], requiresTech: null, summary: "Bounces shot off hard surface around cover (-3 pool, -1 per extra bounce; halves cover bonus). R&G p.112." },
-    { id: "shake_up", name: "Shake Up", group: "tactical", poolMod: -4, dvMod: "-5 Init", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Rattles/staggers target; if attack deals damage, target loses -5 Initiative Score. R&G p.112." },
-    { id: "specific_target", name: "Specific Target / Bypass Armor", group: "tactical", poolMod: -4, dvMod: "Base DV", armorMod: "Ignore Armor", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Aims at exposed unarmored spot or specific sub-component; bypasses standard armor (GM sets penalty -4 to -6). R&G p.112." },
-    { id: "splitting_damage", name: "Splitting the Damage", group: "tactical", poolMod: -4, dvMod: "Split P/S", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Splits final unresisted damage evenly between Physical and Stun Condition Monitors. R&G p.112." },
-    { id: "trick_shot", name: "Trick Shot", group: "tactical", poolMod: -4, dvMod: "+Intimidation", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Showy/intimidating strike; net hits grant a bonus to a follow-up Intimidation test. R&G p.112." },
-
-    // --- MARTIAL ARTS TECHNIQUE-GATED CALLED SHOTS (ONLY SHOWN WHEN LEARNED ON MATCHING STYLE) ---
-    { id: "ma_disarm", name: "Disarm [MA]", group: "tactical", poolMod: -4, dvMod: "No DV / Opposed", armorMod: "N/A", categories: ["ranged", "melee", "unarmed"], requiresTech: /disarm/i, summary: "Martial Arts Technique: Opposed test vs Physical Limit (or AGI+REA) to disarm opponent cleanly. R&G p.136." },
-    { id: "ma_entanglement", name: "Entanglement [MA]", group: "tactical", poolMod: -4, dvMod: "Bind / Restrict", armorMod: "N/A", categories: ["melee", "unarmed", "ranged"], requiresTech: /entanglement/i, summary: "Martial Arts Technique: Traps target's weapon or limb, hindering movement/actions. R&G p.136." },
-    { id: "ma_feint", name: "Feint [MA]", group: "tactical", poolMod: -4, dvMod: "No DV / -Def", armorMod: "N/A", categories: ["melee", "unarmed"], requiresTech: /feint/i, summary: "Martial Arts Technique: No damage; net hits subtract from target's next Defense test. R&G p.136." },
-    { id: "ma_pin", name: "Pin [MA]", group: "tactical", poolMod: -4, dvMod: "Pin Target", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: /\bpin\b/i, summary: "Martial Arts Technique: Pins target's limb or gear to a surface, restricting movement. R&G p.136." },
-    { id: "ma_sweep", name: "Sweep [MA]", group: "tactical", poolMod: -2, dvMod: "Knockdown", armorMod: "Base AP", categories: ["melee", "unarmed"], requiresTech: /sweep/i, summary: "Martial Arts Technique: Sweeps target's legs in melee to force prone/knockdown. R&G p.140." },
-    { id: "ma_knucklebreaker", name: "Knucklebreaker [MA]", group: "tactical", poolMod: -4, dvMod: "Stun + Disarm", armorMod: "Base AP", categories: ["melee", "unarmed"], requiresTech: /knucklebreaker/i, summary: "Martial Arts Technique: Inflicts Stun damage while forcing target to drop held weapon. R&G p.138." },
-    { id: "ma_reversal", name: "Reversal [MA]", group: "tactical", poolMod: -4, dvMod: "Position Shift", armorMod: "N/A", categories: ["melee", "unarmed"], requiresTech: /reversal/i, summary: "Martial Arts Technique: Reverses grapple or melee disadvantage into superior positioning. R&G p.139." },
-
-    // --- BODY LOCATIONS (RUN & GUN p.113-122 - NO MARTIAL ARTS REQUIRED) ---
-    { id: "loc_hand_arm", name: "Hand / Forearm", group: "body", poolMod: -4, dvMod: "Drop / -2 Arm", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Targets hand/forearm; can force drop of held item or apply -2 penalty to arm actions. R&G p.115." },
-    { id: "loc_shoulder_arm", name: "Shoulder / Upper Arm", group: "body", poolMod: -4, dvMod: "Limb Impair", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Targets shoulder/upper arm; impairs arm tests and weapon handling. R&G p.114." },
-    { id: "loc_leg_foot", name: "Knee / Ankle / Foot", group: "body", poolMod: -4, dvMod: "Half Move / Prone", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Targets lower leg/foot; halves movement speed or risks Knockdown. R&G p.117." },
-    { id: "loc_torso_gut", name: "Gut / Sternum", group: "body", poolMod: -2, dvMod: "Winded / Stun", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Targets midsection/sternum; can wind target or inflict nausea/action penalties. R&G p.116." },
-    { id: "loc_head_jaw", name: "Head / Jaw / Neck", group: "body", poolMod: -4, dvMod: "Disorient / High Dmg", armorMod: "Base AP", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Targets head/jaw/neck; risks disorientation, nausea, or heavy trauma on unarmored areas. R&G p.114." },
-    { id: "eye_shot", name: "Eye / Optics", group: "body", poolMod: -6, dvMod: "Blind / Vision Loss", armorMod: "Bypass Facial", categories: ["ranged", "melee", "unarmed"], requiresTech: null, summary: "Precision strike to eyes/optics (-6); can blind target or disable vision enhancements. R&G p.114." }
-  ];
+  function getCalledShotsList() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "calledShots", true) || [];
+    return rows.map(r => ({
+      ...r,
+      id: r.code || r.id,
+      requiresMode: r.requiresModePattern ? new RegExp(r.requiresModePattern, "i") : undefined,
+      requiresTech: r.requiresTechPattern ? new RegExp(r.requiresTechPattern, "i") : null
+    }));
+  }
 
   function getStyleDef(ma) {
     const reg = window.SR5Registry;
@@ -270,7 +302,7 @@ window.SR5MartialCalledShots = (function() {
       : null;
     const key = String(tName || "").toLowerCase().trim();
     const regDesc = def ? cleanText(def.description || def.desc || def.text || def.effect || "") : "";
-    const guideDesc = TECH_GUIDES[key] || "";
+    const guideDesc = getTechGuidesMap()[key] || "";
     const src = def
       ? ([cleanText(def.source), def.page ? "p." + def.page : ""].filter(Boolean).join(" ") || "Run & Gun")
       : "Run & Gun";
@@ -285,7 +317,7 @@ window.SR5MartialCalledShots = (function() {
     const modeStr = String(w?.mode || "").toUpperCase();
     const techs = Array.isArray(learnedTechs) ? learnedTechs : [];
 
-    return CALLED_SHOTS.filter(cs => {
+    return getCalledShotsList().filter(cs => {
       if (!cs.categories.includes(kind)) return false;
       if (cs.requiresMode && !cs.requiresMode.test(modeStr)) return false;
       if (cs.requiresTech) {
@@ -469,7 +501,14 @@ window.SR5MartialCalledShots = (function() {
       learnedTechs,
       "SR5MartialCalledShots.setWeaponShotGroup",
       "SR5MartialCalledShots.setWeaponShot"
-    );
+    ) + `
+      <div class="pt-1.5">
+        <button type="button" onclick="SR5MartialCalledShots.toggleHitMap(${idx})" class="md-chip py-0 px-2.5 text-[11px] ${openHitMapWeapons.has(ck(`w_${idx}`)) ? "selected" : ""}" style="height:24px;">
+          ${openHitMapWeapons.has(ck(`w_${idx}`)) ? "Hide Hit-Zone Map" : "Tactical Hit-Zone Map (SVG)"}
+        </button>
+        ${openHitMapWeapons.has(ck(`w_${idx}`)) ? `<div class="mt-2">${renderHitZoneMap(w, w.ammoType, weaponHitZoneMap[ck(`w_${idx}`)], idx)}</div>` : ""}
+      </div>
+    `;
   }
 
   // --------------------------------------------------------------------------
@@ -630,6 +669,11 @@ window.SR5MartialCalledShots = (function() {
   }
 
   return {
+    HIT_ZONES,
+    resolveHitZone,
+    renderHitZoneMap,
+    selectHitZone,
+    toggleHitMap,
     renderPanel,
     renderWeaponCardShotBar,
     renderWeaponMartialBadge,

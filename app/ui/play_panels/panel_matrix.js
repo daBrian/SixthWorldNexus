@@ -2,7 +2,25 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
 (function(P) {
   function renderMatrixDashboard(state, sheet, swapSlot) {
     const mx = sheet.matrix || {};
-    const asdf = mx.asdf || { attack: 6, sleaze: 5, dataProc: 4, firewall: 3 };
+    const asdf = mx.asdf || { attack: 0, sleaze: 0, dataProc: 0, firewall: 0 };
+    const hasMatrixPersona = Boolean(mx.isTechnomancer || state.cyberdeck?.name || asdf.attack > 0 || asdf.sleaze > 0 || asdf.dataProc > 0 || asdf.firewall > 0);
+    if (!hasMatrixPersona) {
+      return `
+        <section class="md-card p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="md-overline block">Matrix Persona</span>
+              <h3 class="md-title">No Cyberdeck Equipped</h3>
+            </div>
+            <span class="md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold">MUNDANE / COMMLINK</span>
+          </div>
+          <p class="md-body-sm">No Cyberdeck, Rigger Command Console, or Living Persona is active. Equip one in Builder to track Matrix Attributes and Overwatch Score.</p>
+          <div>
+            <button type="button" onclick="AppStore.navigate('builder', 'magic_vehicles')" class="md-btn-tonal py-1.5 px-3 text-xs">Equip Cyberdeck / RCC</button>
+          </div>
+        </section>
+      `;
+    }
     const act = mx.matrixActions || {};
     const progs = mx.programs || [];
     const overSlots = (mx.runningProgramsCount || 0) > (mx.maxProgramSlots || 3);
@@ -17,10 +35,10 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="md-overline block truncate">${mx.isTechnomancer ? 'Living Persona' : (mx.deckModel || 'Cyberdeck HUD')}</span>
-            <h3 class="md-title truncate">ASDF Array &amp; Matrix Pools</h3>
+            <h3 class="md-title truncate">Matrix Attributes &amp; Pools</h3>
           </div>
-          <div tabindex="0" data-tip="Overwatch Score (0-${osCap}): Illegal Attack/Sleaze actions build OS. At ${osCap}, GOD converges (dumpshock, physical GPS trace, reboot). Rebooting resets OS to 0." class="${mx.overwatchScore >= (osCap - 10) ? 'md-badge-error' : 'md-card-high'} px-3 py-1.5 rounded-full flex items-center gap-1.5 mono text-xs shrink-0">
-            <span>OS</span>
+          <div tabindex="0" data-tip="Overwatch Score (0-${osCap}): Illegal Attack/Sleaze actions build Overwatch Score. At ${osCap}, GOD converges (dumpshock, physical GPS trace, reboot). Rebooting resets it to 0." class="${mx.overwatchScore >= (osCap - 10) ? 'md-badge-error' : 'md-card-high'} px-3 py-1.5 rounded-full flex items-center gap-1.5 mono text-xs shrink-0">
+            <span>Overwatch</span>
             <span class="inline-block w-11 text-right font-bold">${mx.overwatchScore || 0}/${osCap}</span>
             <button onclick="SR5AdaptivePlaySheet.modOS(1)" class="md-icon-btn w-6 h-6 text-xs">+1</button>
             <button onclick="SR5AdaptivePlaySheet.modOS(5)" class="md-icon-btn w-6 h-6 text-xs">+5</button>
@@ -127,7 +145,7 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
               <button onclick="SR5AdaptivePlaySheet.addMatrixMark()" class="md-btn-tonal py-0.5 px-2 text-xs">+ Target</button>
             </div>
             <div class="space-y-1">
-              ${(state.matrixMarks || [{ target: "Host / Target Icon", marks: 0 }]).map((mk, idx) => `
+              ${(Array.isArray(state.matrixMarks) && state.matrixMarks.length > 0) ? state.matrixMarks.map((mk, idx) => `
                 <div class="flex items-center justify-between gap-1 text-xs mono">
                   <span class="truncate">${escHtml(mk.target)}</span>
                   <div class="flex items-center gap-1 shrink-0">
@@ -139,7 +157,7 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                     <button type="button" onclick="SR5PanMatrixView.removeMarkTarget(${idx})" data-tip="Remove target from Active Matrix Marks" class="md-icon-btn w-6 h-6 text-xs ml-0.5 shrink-0">&times;</button>
                   </div>
                 </div>
-              `).join("")}
+              `).join("") : `<div class="text-xs italic" style="color: var(--md-on-surface-variant);">No active marks. Click + Target to track a Host or Device.</div>`}
             </div>
           </div>
         </div>

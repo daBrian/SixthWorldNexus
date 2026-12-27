@@ -10,13 +10,33 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
   const mx = sheet.matrix || {};
   const foci = mg.foci || { list: [], totalBondedForce: 0, addictionThreshold: 0, overAddictionRisk: false };
   const adept = mg.adeptPowers || { available: 0, spent: 0, remaining: 0, list: [] };
-  const allDecks = window.SR5Registry.getCollection("gear", "gears").filter(g => /cyberdeck|rigger command console/i.test(g.category || ""));
+  const isCleanDevice = (g) => {
+    const nm = String(g?.name || "").trim();
+    if (!nm || nm.startsWith("[")) return false;
+    const dr = String(g?.devicerating ?? g?.rating ?? "");
+    if (/\{|\}/.test(dr)) return false;
+    return true;
+  };
+  const allDecks = window.SR5Registry.getCollection("gear", "gears").filter(g => /cyberdeck|rigger command console/i.test(g.category || "") && isCleanDevice(g));
   const isTechnomancer = /technomancer/i.test(String(state.selectedTalent || "")) || Number(sheet.attrs?.RES?.total || 0) > 0;
+  const isAwakened = /magician|adept|mystic|aspected/i.test(String(state.selectedTalent || "")) || Number(sheet.attrs?.MAG?.total || 0) > 0 || Number(sheet.attrs?.MAG?.max || 0) > 0;
   const hasSelectedDeck = Boolean(state.cyberdeck && state.cyberdeck.name);
 
   return `
     <div class="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-5 items-start">
       <!-- COL 1: MAGIC, MENTOR SPIRIT, ADEPT POWERS, FOCI & INITIATION -->
+      ${!isAwakened ? `
+      <div class="md-card p-5 space-y-3 opacity-75">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="md-overline">Awakened Systems</span>
+            <h3 class="md-title">Magic, Adept &amp; Initiation</h3>
+          </div>
+          <span class="md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold">MUNDANE</span>
+        </div>
+        <p class="md-body-sm">Hidden for Mundane runners. Select Magician, Mystic Adept, Aspected Magician, or Adept in <b>1. Heritage</b> to unlock spells, adept powers, mentor spirits, and foci.</p>
+      </div>
+      ` : `
       <div class="md-card p-5 space-y-5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
@@ -185,6 +205,7 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
           </div>
         </div>
       </div>
+      `}
 
       <!-- COL 2: CYBERDECKS/RCCS, 71 MATRIX PROGRAMS & TECHNOMANCER -->
       <div class="md-card p-5 space-y-5">
@@ -200,14 +221,14 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
         </div>
         ` : `
         <div class="md-card-inner p-3.5 space-y-2.5">
-          <label class="md-overline block">Active Cyberdeck / RCC (from gear.xml)</label>
+          <label class="md-overline block">Active Cyberdeck / RCC</label>
           <select onchange="SR5OmniBuilder.selectDeck(this.value)" class="md-select w-full text-xs">
             <option value="">-- Select Cyberdeck or RCC (${allDecks.length} in DB) --</option>
             ${allDecks.map(dk => {
               const arr = window.SR5MagicMatrixMechanics.parseDeckArray ? window.SR5MagicMatrixMechanics.parseDeckArray(dk).join("/") : "--";
               const active = state.cyberdeck?.name === dk.name;
-              const rawCost = Number(dk.cost);
-              const costText = Number.isFinite(rawCost) ? rawCost.toLocaleString() : esc(dk.cost || "--");
+              const evalC = window.SR5Formula?.evalCost ? window.SR5Formula.evalCost(dk) : Number(dk.cost);
+              const costText = Number.isFinite(evalC) && evalC > 0 ? evalC.toLocaleString() : "--";
               return `<option value="${esc(dk.name)}" ${active ? 'selected' : ''}>${esc(dk.name)} [DR ${dk.devicerating || dk.rating || 3} | ${arr} | ${costText}&yen;]</option>`;
             }).join("")}
           </select>
@@ -245,6 +266,14 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
         </div>
 
         <!-- TECHNOMANCER: COMPLEX FORMS (38), SUBMERSION, ECHOES (29) & SPRITES -->
+        ${!isTechnomancer ? `
+        <div class="pt-3 border-t md-divider">
+          <div class="md-card-inner p-3 flex items-center justify-between gap-2 opacity-70">
+            <span class="md-body-sm"><b>Technomancer (Resonance):</b> Hidden for non-Technomancers.</span>
+            <span class="md-badge-secondary px-2 py-0.5 mono text-[10px]">LOCKED</span>
+          </div>
+        </div>
+        ` : `
         <div class="space-y-3 pt-3 border-t md-divider">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -296,13 +325,14 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
             `).join("")}
           </div>
         </div>
+        `}
       </div>
 
       <!-- COL 3: VEHICLES, DRONES & RIGGER COMMAND CONSOLE (RCC) -->
       <div class="md-card p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <span class="md-overline">Rigger 5.0 Fleet</span>
+            <span class="md-overline">Vehicle &amp; Drone Fleet</span>
             <h3 class="md-title">Vehicles, Drones &amp; RCC</h3>
           </div>
           <div class="flex items-center gap-1.5">
@@ -313,7 +343,7 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
 
         <!-- RIGGER COMMAND CONSOLE (RCC) QUICK PICKER -->
         ${(() => {
-          const allRccs = window.SR5Registry.getCollection("gear", "gears").filter(g => /rigger command console/i.test(String(g.category || "")));
+          const allRccs = window.SR5Registry.getCollection("gear", "gears").filter(g => /rigger command console/i.test(String(g.category || "")) && isCleanDevice(g));
           const ownedRccs = [];
           (state.gear || []).forEach((g, gIdx) => {
             const gd = window.SR5Registry.getByName("gear", "gears", g.name || g.id);
@@ -333,7 +363,11 @@ window.SR5BuilderTabs.magic_vehicles = function renderMagicVehiclesTab(state, sh
                 <span class="md-overline">Rigger Command Console (RCC)</span>
                 <select onchange="if(this.value){ SR5OmniBuilder.addRcc(this.value); this.value=''; }" class="md-select text-xs py-1 px-2 max-w-[220px]" aria-label="Add Rigger Command Console">
                   <option value="">+ Add RCC (${allRccs.length})...</option>
-                  ${allRccs.map(r => `<option value="${esc(r.name)}">${esc(r.name)} (DR ${esc(r.devicerating || r.rating || '?')} | ${Number(r.cost || 0).toLocaleString()}&yen;)</option>`).join("")}
+                  ${allRccs.map(r => {
+                    const evalC = window.SR5Formula?.evalCost ? window.SR5Formula.evalCost(r) : Number(r.cost);
+                    const cStr = Number.isFinite(evalC) && evalC > 0 ? `${evalC.toLocaleString()}&yen;` : "Var";
+                    return `<option value="${esc(r.name)}">${esc(r.name)} (DR ${esc(r.devicerating || r.rating || '?')} | ${cStr})</option>`;
+                  }).join("")}
                 </select>
               </div>
               ${ownedRccs.length ? ownedRccs.map(r => `

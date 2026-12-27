@@ -124,6 +124,8 @@ window.SR5BuilderExtraModals = (function() {
   function setBookPreset(preset) {
     const allBooks = window.SR5Registry.getCollection("books", "books", true);
     const big6 = new Set(["SR5", "RF", "CF", "SG", "DT", "R5", "RG"]);
+    // Bevara Shadowrun 2050 som helt separat era-val (aktiveras aldrig automatiskt av vanliga presets)
+    const was2050Disabled = new Set((AppStore.state.disabledBooks || []).map(x => String(x).toUpperCase())).has("2050");
     let disabled = [];
 
     if (preset === "core") {
@@ -131,10 +133,15 @@ window.SR5BuilderExtraModals = (function() {
     } else if (preset === "big6") {
       disabled = allBooks.map(b => String(b.code).toUpperCase()).filter(c => !big6.has(c));
     } else if (preset === "english") {
-      disabled = allBooks.filter(b => /german|adl|datapuls|schatten|kreuzfeuer|asphaltkrieger/i.test(b.name || "")).map(b => String(b.code).toUpperCase());
+      disabled = allBooks.filter(b => /german|adl|datapuls|schatten|kreuzfeuer|asphaltkrieger|2050/i.test(b.name || "")).map(b => String(b.code).toUpperCase());
     } else {
-      disabled = [];
+      disabled = allBooks.map(b => String(b.code).toUpperCase()).filter(c => c === "2050");
     }
+
+    const disabledSet = new Set(disabled);
+    if (was2050Disabled) disabledSet.add("2050");
+    else if (preset !== "core" && preset !== "big6") disabledSet.delete("2050");
+    disabled = Array.from(disabledSet);
 
     syncV2EngineProfile(disabled);
     AppStore.update(c => { c.disabledBooks = disabled; });
@@ -170,8 +177,26 @@ window.SR5BuilderExtraModals = (function() {
       if (!bookSearchQuery) return true;
       return `${b.name} ${b.code}`.toLowerCase().includes(bookSearchQuery);
     });
+    const book2050 = filtered.find(b => String(b.code || "").toUpperCase() === "2050");
+    const regularBooks = filtered.filter(b => String(b.code || "").toUpperCase() !== "2050");
 
-    gridEl.innerHTML = filtered.map(b => {
+    const eraBanner = book2050 ? (() => {
+      const enabled2050 = !disabledSet.has("2050");
+      return `
+        <div class="col-span-full md-card-inner p-3.5 flex flex-wrap items-center justify-between gap-3 mb-1" style="border-left: 3px solid var(--md-tertiary);">
+          <div class="min-w-0">
+            <span class="md-overline block" style="color: var(--md-tertiary);">Alternate Era / Separate Campaign Setting</span>
+            <div class="text-sm font-semibold">${escHtml(book2050.name)}</div>
+            <div class="md-body-sm">Classic 2050s retro gear &amp; rules. Kept separate from standard 2075+ sourcebooks.</div>
+          </div>
+          <button type="button" onclick="SR5OmniBuilder.toggleBookCode('2050')" class="${enabled2050 ? 'md-btn-filled' : 'md-btn-outlined'} py-1.5 px-3 text-xs mono shrink-0" aria-pressed="${enabled2050 ? 'true' : 'false'}">
+            ${enabled2050 ? '&#10003; Shadowrun 2050 ON' : 'Shadowrun 2050 OFF'}
+          </button>
+        </div>
+      `;
+    })() : "";
+
+    gridEl.innerHTML = eraBanner + regularBooks.map(b => {
       const code = String(b.code || "").toUpperCase();
       const isCore = code === "SR5";
       const enabled = isCore || !disabledSet.has(code);
@@ -189,126 +214,25 @@ window.SR5BuilderExtraModals = (function() {
     }).join("");
   }
 
-  let customDrugDraft = { name: "Custom Street Mix", components: [] };
-
-  function ensureCustomDrugModal() {
-    if (document.getElementById("sr5-custom-drug-modal")) return;
-    const m = document.createElement("div");
-    m.id = "sr5-custom-drug-modal";
-    m.className = "fixed inset-0 z-50 hidden flex items-center justify-center p-6";
-    m.style.backgroundColor = "rgba(12, 14, 19, 0.82)";
-    m.innerHTML = `
-      <div class="md-dialog max-w-4xl w-full max-h-[85vh] flex flex-col">
-        <div class="px-6 py-4 flex items-center justify-between border-b md-divider" style="background-color: var(--md-surface-container);">
-          <div>
-            <span class="md-overline block">Chrome Flesh</span>
-            <h3 class="md-headline">Custom Drug Lab</h3>
-          </div>
-          <button onclick="SR5OmniBuilder.closeCustomDrugModal()" class="md-btn-outlined">Close</button>
-        </div>
-        <div id="custom-drug-body" class="flex-1 overflow-y-auto p-6 space-y-4" style="background-color: var(--md-surface);"></div>
-      </div>
-    `;
-    document.body.appendChild(m);
-  }
-
+  // Den äldre 22-korts modalen är ersatt av SR5ChemWorkshop under Workshop -> Chem, Drugs & Toxins.
   function openCustomDrugModal() {
-    ensureCustomDrugModal();
-    customDrugDraft = { name: "Custom Street Mix", components: [] };
-    document.getElementById("sr5-custom-drug-modal").classList.remove("hidden");
-    renderCustomDrugModal();
-  }
-
-  function closeCustomDrugModal() {
-    const m = document.getElementById("sr5-custom-drug-modal");
-    if (m) m.classList.add("hidden");
-  }
-
-  function toggleDrugComp(compName) {
-    const idx = customDrugDraft.components.indexOf(compName);
-    if (idx >= 0) customDrugDraft.components.splice(idx, 1);
-    else customDrugDraft.components.push(compName);
-    renderCustomDrugModal();
-  }
-
-  function setCustomDrugName(nm) {
-    customDrugDraft.name = nm;
-  }
-
-  function saveCustomDrug() {
-    if (customDrugDraft.components.length === 0) return;
-    const allComps = window.SR5Registry.getCollection("drugcomponents", "drugcomponents");
-    let cost = 0;
-    for (const cName of customDrugDraft.components) {
-      const cDef = allComps.find(x => x.name === cName);
-      if (cDef) cost += window.SR5Formula.evalCost(cDef, { rating: 1 });
+    if (window.SR5Calculators && typeof window.SR5Calculators.close === "function") {
+      window.SR5Calculators.close();
     }
-    AppStore.update(c => {
-      c.drugs = c.drugs || [];
-      c.drugs.push({
-        id: "cdrug_" + Date.now(),
-        name: (customDrugDraft.name || "Custom Drug") + " (" + customDrugDraft.components.length + " comps)",
-        isCustom: true,
-        components: [...customDrugDraft.components],
-        customCost: Math.max(50, cost),
-        qty: 3,
-        active: false
-      });
-    });
-    closeCustomDrugModal();
-  }
-
-  function renderCustomDrugModal() {
-    const body = document.getElementById("custom-drug-body");
-    if (!body) return;
-    const allComps = window.SR5Registry.getCollection("drugcomponents", "drugcomponents");
-    let totalCost = 0, addMod = 0;
-    for (const cName of customDrugDraft.components) {
-      const cDef = allComps.find(x => x.name === cName);
-      if (cDef) {
-        totalCost += window.SR5Formula.evalCost(cDef, { rating: 1 });
-        addMod += Number(cDef.threshold || 0);
-      }
+    if (window.SR5WorkshopView && typeof window.SR5WorkshopView.setTab === "function") {
+      window.SR5WorkshopView.setTab("chem");
     }
-
-    const fmtEff = (eff) => {
-      if (!eff) return "";
-      if (typeof eff === "string") return eff;
-      const list = window.SR5Registry.ensureArray(eff.effect || eff);
-      return list.map(e => typeof e === "object" ? (e.info || e.name || JSON.stringify(e)) : String(e)).join(", ");
-    };
-
-    body.innerHTML = `
-      <div class="md-card p-4 flex flex-wrap items-center justify-between gap-3">
-        <input type="text" value="${escHtml(customDrugDraft.name)}" oninput="SR5OmniBuilder.setCustomDrugName(this.value)" class="md-input flex-1 min-w-[200px]" placeholder="Custom Drug Name..." />
-        <div class="flex items-center gap-3 mono text-xs">
-          <span class="md-badge-tertiary px-3 py-1 font-bold">Cost/Dose: ${Math.max(50, totalCost).toLocaleString()}&yen;</span>
-          <span class="md-badge-secondary px-3 py-1 font-bold">Addiction Mod: +${addMod}</span>
-          <button onclick="SR5OmniBuilder.saveCustomDrug()" ${customDrugDraft.components.length === 0 ? 'disabled' : ''} class="md-btn-filled disabled:opacity-40">+ Save to Inventory</button>
-        </div>
-      </div>
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-        ${allComps.map((comp, cIdx) => {
-          const picked = customDrugDraft.components.includes(comp.name);
-          return `
-            <button onclick="SR5OmniBuilder.toggleDrugCompByIdx(${cIdx})"
-              class="${picked ? 'md-card-high' : 'md-card-inner'} p-3 text-left border-0 cursor-pointer flex items-start justify-between gap-2">
-              <div class="min-w-0">
-                <div class="text-sm font-semibold">${picked ? '&#10003; ' : ''}${escHtml(comp.name)}</div>
-                <div class="md-body-sm mono">${escHtml(comp.category || 'Component')} | ${window.SR5Formula.evalCost(comp, {rating:1})}&yen; | Avail ${escHtml(comp.avail || comp.availability || 0)}</div>
-                <div class="text-xs mt-1" style="color: var(--md-primary);">${escHtml(fmtEff(comp.effects))}</div>
-              </div>
-            </button>
-          `;
-        }).join("")}
-      </div>
-    `;
+    if (window.AppStore) {
+      if (typeof window.AppStore.navigate === "function") window.AppStore.navigate("workshop");
+      else if (typeof window.AppStore.setView === "function") window.AppStore.setView("workshop");
+    }
   }
 
-  function toggleDrugCompByIdx(idx) {
-    const allComps = window.SR5Registry.getCollection("drugcomponents", "drugcomponents");
-    if (allComps[idx]) toggleDrugComp(allComps[idx].name);
-  }
+  function closeCustomDrugModal() {}
+  function toggleDrugComp() {}
+  function toggleDrugCompByIdx() {}
+  function setCustomDrugName() {}
+  function saveCustomDrug() {}
 
   return {
     openBooksModal, closeBooksModal, onBookSearch, setBookPreset, toggleBookCode,

@@ -1,0 +1,88 @@
+{
+  "categories": [
+    "Resonance"
+  ],
+  "mentors": [
+    {
+      "id": "swn.paragon.01_the_world_tree",
+      "name": "01 (The World Tree)",
+      "category": "Resonance",
+      "advantage": "Treat targets with at least 1 mark as having +1 effective mark.",
+      "disadvantage": "-1 limit and -1 dice pool on Matrix actions taken solely in AR.",
+      "source": "KC",
+      "page": 103
+    },
+    {
+      "id": "swn.paragon.architect",
+      "name": "Architect",
+      "category": "Resonance",
+      "advantage": "+1 limit and +1 dice pool on Edit File actions.",
+      "disadvantage": "-1 limit and -1 dice pool on Snoop actions.",
+      "source": "KC",
+      "page": 103
+    },
+    {
+      "id": "swn.paragon.archivist_the_record_keeper",
+      "name": "Archivist (The Record Keeper)",
+      "category": "Resonance",
+      "advantage": "See KC p.177.",
+      "disadvantage": "See KC p.177.",
+      "source": "KC",
+      "page": 177
+    },
+    {
+      "id": "swn.paragon.black_hat_the_cracker",
+      "name": "Black Hat (The Cracker)",
+      "category": "Resonance",
+      "advantage": "See KC p.103.",
+      "disadvantage": "See KC p.103.",
+      "source": "KC",
+      "page": 103
+    },
+    {
+      "id": "swn.paragon.daedalus_the_inventor",
+      "name": "Daedalus (The Inventor)",
+      "category": "Resonance",
+      "advantage": "See KC p.103.",
+      "disadvantage": "See KC p.103.",
+      "source": "KC",
+      "page": 103
+    },
+    {
+      "id": "swn.paragon.delphi_the_oracle",
+      "name": "Delphi (The Oracle)",
+      "category": "Resonance",
+      "advantage": "See KC p.104.",
+      "disadvantage": "See KC p.104.",
+      "source": "KC",
+      "page": 104
+    },
+    {
+      "id": "swn.paragon.intrusion_countermeasure_the_guardian",
+      "name": "Intrusion Countermeasure (The Guardian)",
+      "category": "Resonance",
+      "advantage": "See KC p.104.",
+      "disadvantage": "See KC p.104.",
+      "source": "KC",
+      "page": 104
+    },
+    {
+      "id": "swn.paragon.probe_the_scout",
+      "name": "Probe (The Scout)",
+      "category": "Resonance",
+      "advantage": "See KC p.104.",
+      "disadvantage": "See KC p.104.",
+      "source": "KC",
+      "page": 104
+    },
+    {
+      "id": "swn.paragon.shooter_the_soldier",
+      "name": "Shooter (The Soldier)",
+      "category": "Resonance",
+      "advantage": "See KC p.104.",
+      "disadvantage": "See KC p.104.",
+      "source": "KC",
+      "page": 104
+    }
+  ]
+}

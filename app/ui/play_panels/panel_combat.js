@@ -132,6 +132,9 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
             `;
           })()}
 
+          <!-- Environment Modifiers (egen hopfällbar kortpanel direkt ovanför Equipped Weapons) -->
+          ${window.SR5EnvModifierMatrix ? window.SR5EnvModifierMatrix.renderPanel(state, sheet) : ""}
+
                     <div class="space-y-3">
             <div class="flex items-center justify-between gap-2 pt-1">
               <button type="button" onclick="SR5PlayPanels.toggleEquippedSection()" class="flex items-center gap-2 text-left bg-transparent border-0 cursor-pointer p-0 text-inherit">
@@ -160,11 +163,28 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                           DV <b style="color: var(--md-error);">${w.damage || "—"}</b> | AP <b style="color: var(--md-tertiary);">${w.ap ?? 0}</b>${isMelee ? ` | Reach <b>${w.reach ?? 0}</b>` : ` | Mode <b>${w.mode || "SA"}</b> | RC <b>${w.rc ?? 0}</b>`}
                         </div>
                       </div>
-                      <div tabindex="0" class="md-badge-primary px-3.5 py-2 text-right mono shrink-0" data-tip="Attack Dice Pool (${w.skillUsed}): Roll ${w.dicePool}d6. Max kept hits capped at Accuracy Limit ${w.accuracy} unless spending Edge.">
-                        <div class="text-[11px] uppercase font-semibold opacity-90">Pick Up</div>
-                        <div class="text-base font-bold">${w.dicePool} DICE</div>
-                        <div class="text-xs opacity-90">Limit ${w.accuracy}</div>
-                      </div>
+                      ${(() => {
+                        const agiVal = Number(sheet.attrs?.AGI?.total ?? 0);
+                        const skName = String(w.skillUsed || "");
+                        const skKey = Object.keys(sheet.skillRatings || {}).find(k => k.toLowerCase() === skName.toLowerCase());
+                        const skVal = skKey ? Number(sheet.skillRatings[skKey] || 0) : 0;
+                        const modDelta = Number(w.dicePool || 0) - (agiVal + skVal);
+                        const parts = [`AGI ${agiVal}`, `${skName || "Skill"} ${skVal}`];
+                        if (modDelta !== 0) parts.push(`Mods ${modDelta > 0 ? "+" + modDelta : modDelta}`);
+                        const formulaStr = `${parts.join(" + ")} = ${w.dicePool}d6 [Limit ${w.accuracy}]`;
+                        return `
+                          <details class="shrink-0 text-right">
+                            <summary class="md-badge-primary px-3.5 py-2 text-right mono cursor-pointer list-none" title="${formulaStr}" data-tip="Attack Pool Breakdown: ${formulaStr}">
+                              <div class="text-[11px] uppercase font-semibold opacity-90">Attack Pool &#9432;</div>
+                              <div class="text-base font-bold">${w.dicePool} DICE</div>
+                              <div class="text-xs opacity-90">Limit ${w.accuracy}</div>
+                            </summary>
+                            <div class="md-card-high mt-1 px-2.5 py-1.5 text-[11px] mono text-left" style="max-width: 240px;">
+                              ${formulaStr}
+                            </div>
+                          </details>
+                        `;
+                      })()}
                     </div>
 
                     ${isCardOpen ? `
@@ -204,16 +224,6 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
             ` : ''}
           </div>
 
-          ${window.SR5EnvModifierMatrix ? `
-            <details class="swn-hud-fold">
-              <summary class="swn-hud-fold-sum">
-                <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Environment Modifiers</span></span>
-                <span class="swn-fold-meta">Visibility / Wind / Glare</span>
-              </summary>
-              <div class="swn-hud-fold-body">${window.SR5EnvModifierMatrix.renderPanel(state, sheet)}</div>
-            </details>
-          ` : ""}
-
           ${hasDrugs ? `
             <details class="swn-hud-fold">
               <summary class="swn-hud-fold-sum">
@@ -241,6 +251,7 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
           ` : ""}
         ` : `
           <div class="space-y-3">
+            ${window.SR5LeadershipCommand ? window.SR5LeadershipCommand.renderQuickBar({ leaderName: state.name || "Leader", targets: [{ id: state.uid || "active_runner", name: state.name || "Active Runner" }] }) : ""}
             ${window.SR5CoverSuppressionKnockdown ? window.SR5CoverSuppressionKnockdown.renderPanel(state, sheet) : ""}
             ${(() => {
               if (!window.SR5CombatMechanics) return "";
@@ -279,8 +290,6 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
             ${window.SR5BiomonitorStatus ? window.SR5BiomonitorStatus.renderPanel(state, sheet) : ""}
           </div>
         `}
-
-        ${window.SR5Calculators?.renderInlineWidget ? window.SR5Calculators.renderInlineWidget("combat_calcs", "Combat, Grenades, Barriers & Healing", ["grenade", "barrier", "healing", "hazards", "acoustic", "demo"]) : ""}
       </section>
     `;
   }

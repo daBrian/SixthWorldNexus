@@ -1,0 +1,700 @@
+{
+  "rules": [
+    {
+      "id": "swn.ref.sr5.hits_thresholds_buying_hits",
+      "name": "Hits, Thresholds & Buying Hits",
+      "source": "SR5",
+      "page": 45
+    },
+    {
+      "id": "swn.ref.sr5.glitches_critical_glitches",
+      "name": "Glitches & Critical Glitches",
+      "source": "SR5",
+      "page": 45
+    },
+    {
+      "id": "swn.ref.sr5.limits_physical_mental_social",
+      "name": "Limits (Physical, Mental, Social)",
+      "source": "SR5",
+      "page": 46
+    },
+    {
+      "id": "swn.ref.sr5.success_tests_opposed_tests",
+      "name": "Success Tests & Opposed Tests",
+      "source": "SR5",
+      "page": 47
+    },
+    {
+      "id": "swn.ref.sr5.extended_tests",
+      "name": "Extended Tests",
+      "source": "SR5",
+      "page": 48
+    },
+    {
+      "id": "swn.ref.sr5.teamwork_tests",
+      "name": "Teamwork Tests",
+      "source": "SR5",
+      "page": 49
+    },
+    {
+      "id": "swn.ref.sr5.using_edge_push_the_limit_second_chance_seize_the_initiative",
+      "name": "Using Edge (Push the Limit, Second Chance, Seize the Initiative)",
+      "source": "SR5",
+      "page": 56
+    },
+    {
+      "id": "swn.ref.sr5.burning_edge_smackdown",
+      "name": "Burning Edge & Smackdown",
+      "source": "SR5",
+      "page": 57
+    },
+    {
+      "id": "swn.ref.sr5.derived_attributes_limits",
+      "name": "Derived Attributes & Limits",
+      "source": "SR5",
+      "page": 52
+    },
+    {
+      "id": "swn.ref.sr5.composure_judge_intentions_memory_lift_carry",
+      "name": "Composure, Judge Intentions, Memory, Lift/Carry",
+      "source": "SR5",
+      "page": 152
+    },
+    {
+      "id": "swn.ref.sr5.priority_system_character_creation",
+      "name": "Priority System Character Creation",
+      "source": "SR5",
+      "page": 64
+    },
+    {
+      "id": "swn.ref.sr5.priority_table",
+      "name": "Priority Table",
+      "source": "SR5",
+      "page": 65
+    },
+    {
+      "id": "swn.ref.sr5.metatype_attribute_limits",
+      "name": "Metatype Attribute Limits",
+      "source": "SR5",
+      "page": 66
+    },
+    {
+      "id": "swn.ref.sr5.positive_negative_qualities",
+      "name": "Positive & Negative Qualities",
+      "source": "SR5",
+      "page": 71
+    },
+    {
+      "id": "swn.ref.sr5.spending_leftover_karma_at_creation",
+      "name": "Spending Leftover Karma at Creation",
+      "source": "SR5",
+      "page": 98
+    },
+    {
+      "id": "swn.ref.sr5.character_advancement_karma_costs",
+      "name": "Character Advancement (Karma Costs)",
+      "source": "SR5",
+      "page": 107
+    },
+    {
+      "id": "swn.ref.rf.sum_to_ten_character_creation",
+      "name": "Sum-to-Ten Character Creation",
+      "source": "RF",
+      "page": 62
+    },
+    {
+      "id": "swn.ref.rf.point_buy_karma_character_creation",
+      "name": "Point Buy (Karma) Character Creation",
+      "source": "RF",
+      "page": 64
+    },
+    {
+      "id": "swn.ref.rf.life_modules_character_creation",
+      "name": "Life Modules Character Creation",
+      "source": "RF",
+      "page": 65
+    },
+    {
+      "id": "swn.ref.rf.metavariants_metasapients",
+      "name": "Metavariants & Metasapients",
+      "source": "RF",
+      "page": 97
+    },
+    {
+      "id": "swn.ref.sr5.active_skills_skill_groups",
+      "name": "Active Skills & Skill Groups",
+      "source": "SR5",
+      "page": 128
+    },
+    {
+      "id": "swn.ref.sr5.defaulting_on_skills_1",
+      "name": "Defaulting on Skills (-1)",
+      "source": "SR5",
+      "page": 130
+    },
+    {
+      "id": "swn.ref.sr5.knowledge_language_skills",
+      "name": "Knowledge & Language Skills",
+      "source": "SR5",
+      "page": 148
+    },
+    {
+      "id": "swn.ref.sr5.social_modifiers_table_attitude_result",
+      "name": "Social Modifiers Table (Attitude & Result)",
+      "source": "SR5",
+      "page": 140
+    },
+    {
+      "id": "swn.ref.sr5.leadership_actions_direct_command_inspire_rally",
+      "name": "Leadership Actions (Direct, Command, Inspire, Rally)",
+      "source": "SR5",
+      "page": 141
+    },
+    {
+      "id": "swn.ref.sr5.perception_modifiers_table",
+      "name": "Perception Modifiers Table",
+      "source": "SR5",
+      "page": 135
+    },
+    {
+      "id": "swn.ref.ca.disguise_social_infiltration",
+      "name": "Disguise & Social Infiltration",
+      "source": "CA",
+      "page": 136
+    },
+    {
+      "id": "swn.ref.sr5.initiative_initiative_passes",
+      "name": "Initiative & Initiative Passes",
+      "source": "SR5",
+      "page": 158
+    },
+    {
+      "id": "swn.ref.sr5.surprise_tests_ambush",
+      "name": "Surprise Tests & Ambush",
+      "source": "SR5",
+      "page": 192
+    },
+    {
+      "id": "swn.ref.sr5.action_phase_free_simple_complex_interrupt_actions",
+      "name": "Action Phase: Free, Simple, Complex & Interrupt Actions",
+      "source": "SR5",
+      "page": 163
+    },
+    {
+      "id": "swn.ref.sr5.movement_walking_running_sprinting",
+      "name": "Movement (Walking, Running, Sprinting)",
+      "source": "SR5",
+      "page": 161
+    },
+    {
+      "id": "swn.ref.sr5.condition_monitors_wound_modifiers",
+      "name": "Condition Monitors & Wound Modifiers",
+      "source": "SR5",
+      "page": 170
+    },
+    {
+      "id": "swn.ref.sr5.overflow_damage_dying",
+      "name": "Overflow Damage & Dying",
+      "source": "SR5",
+      "page": 170
+    },
+    {
+      "id": "swn.ref.sr5.ranged_combat_sequence_defense",
+      "name": "Ranged Combat Sequence & Defense",
+      "source": "SR5",
+      "page": 173
+    },
+    {
+      "id": "swn.ref.sr5.environmental_modifiers_visibility_light_wind_range",
+      "name": "Environmental Modifiers (Visibility, Light, Wind, Range)",
+      "source": "SR5",
+      "page": 175
+    },
+    {
+      "id": "swn.ref.sr5.recoil_recoil_compensation",
+      "name": "Recoil & Recoil Compensation",
+      "source": "SR5",
+      "page": 175
+    },
+    {
+      "id": "swn.ref.sr5.firing_modes_ss_sa_bf_fa_suppressive_fire",
+      "name": "Firing Modes (SS, SA, BF, FA, Suppressive Fire)",
+      "source": "SR5",
+      "page": 178
+    },
+    {
+      "id": "swn.ref.sr5.grenades_scatter_blast_radius",
+      "name": "Grenades, Scatter & Blast Radius",
+      "source": "SR5",
+      "page": 181
+    },
+    {
+      "id": "swn.ref.sr5.chunky_salsa_effect_confined_blasts",
+      "name": "Chunky Salsa Effect (Confined Blasts)",
+      "source": "SR5",
+      "page": 183
+    },
+    {
+      "id": "swn.ref.sr5.weapon_ranges_table",
+      "name": "Weapon Ranges Table",
+      "source": "SR5",
+      "page": 185
+    },
+    {
+      "id": "swn.ref.sr5.melee_combat_reach_subduing",
+      "name": "Melee Combat, Reach & Subduing",
+      "source": "SR5",
+      "page": 184
+    },
+    {
+      "id": "swn.ref.sr5.defense_modifiers_cover",
+      "name": "Defense Modifiers & Cover",
+      "source": "SR5",
+      "page": 189
+    },
+    {
+      "id": "swn.ref.sr5.multiple_attacks_splitting_dice_pools",
+      "name": "Multiple Attacks & Splitting Dice Pools",
+      "source": "SR5",
+      "page": 196
+    },
+    {
+      "id": "swn.ref.sr5.called_shots_core",
+      "name": "Called Shots (Core)",
+      "source": "SR5",
+      "page": 195
+    },
+    {
+      "id": "swn.ref.sr5.barriers_structure_armor_penetration",
+      "name": "Barriers, Structure & Armor Penetration",
+      "source": "SR5",
+      "page": 197
+    },
+    {
+      "id": "swn.ref.sr5.healing_first_aid_medicine_natural_recovery",
+      "name": "Healing: First Aid, Medicine & Natural Recovery",
+      "source": "SR5",
+      "page": 205
+    },
+    {
+      "id": "swn.ref.rg.advanced_called_shots_location_effects",
+      "name": "Advanced Called Shots & Location Effects",
+      "source": "RG",
+      "page": 110
+    },
+    {
+      "id": "swn.ref.rg.martial_arts_styles_techniques",
+      "name": "Martial Arts Styles & Techniques",
+      "source": "RG",
+      "page": 128
+    },
+    {
+      "id": "swn.ref.rg.small_unit_tactics_pi_tac_networks",
+      "name": "Small Unit Tactics & PI-TAC Networks",
+      "source": "RG",
+      "page": 103
+    },
+    {
+      "id": "swn.ref.rg.demolitions_commercial_explosives",
+      "name": "Demolitions & Commercial Explosives",
+      "source": "RG",
+      "page": 189
+    },
+    {
+      "id": "swn.ref.bb.advanced_trauma_medical_care",
+      "name": "Advanced Trauma & Medical Care",
+      "source": "BB",
+      "page": 12
+    },
+    {
+      "id": "swn.ref.sr5.matrix_attributes_asdf_limits",
+      "name": "Matrix Attributes (ASDF) & Limits",
+      "source": "SR5",
+      "page": 222
+    },
+    {
+      "id": "swn.ref.sr5.marks_ownership",
+      "name": "Marks & Ownership",
+      "source": "SR5",
+      "page": 236
+    },
+    {
+      "id": "swn.ref.sr5.noise_distance_spam_static_zones",
+      "name": "Noise, Distance & Spam/Static Zones",
+      "source": "SR5",
+      "page": 230
+    },
+    {
+      "id": "swn.ref.sr5.overwatch_score_convergence",
+      "name": "Overwatch Score & Convergence",
+      "source": "SR5",
+      "page": 231
+    },
+    {
+      "id": "swn.ref.sr5.matrix_damage_biofeedback_dumpshock",
+      "name": "Matrix Damage, Biofeedback & Dumpshock",
+      "source": "SR5",
+      "page": 228
+    },
+    {
+      "id": "swn.ref.sr5.vr_modes_ar_cold_sim_hot_sim",
+      "name": "VR Modes (AR, Cold-Sim, Hot-Sim)",
+      "source": "SR5",
+      "page": 229
+    },
+    {
+      "id": "swn.ref.sr5.hosts_intrusion_countermeasures_ic_patrols",
+      "name": "Hosts, Intrusion Countermeasures (IC) & Patrols",
+      "source": "SR5",
+      "page": 246
+    },
+    {
+      "id": "swn.ref.sr5.matrix_actions_reference",
+      "name": "Matrix Actions Reference",
+      "source": "SR5",
+      "page": 237
+    },
+    {
+      "id": "swn.ref.sr5.cyberprograms_common_hacking",
+      "name": "Cyberprograms (Common & Hacking)",
+      "source": "SR5",
+      "page": 245
+    },
+    {
+      "id": "swn.ref.sr5.technomancers_living_persona",
+      "name": "Technomancers & Living Persona",
+      "source": "SR5",
+      "page": 251
+    },
+    {
+      "id": "swn.ref.sr5.threading_complex_forms_fading",
+      "name": "Threading Complex Forms & Fading",
+      "source": "SR5",
+      "page": 251
+    },
+    {
+      "id": "swn.ref.sr5.compiling_registering_sprites",
+      "name": "Compiling & Registering Sprites",
+      "source": "SR5",
+      "page": 254
+    },
+    {
+      "id": "swn.ref.sr5.submersion_echoes",
+      "name": "Submersion & Echoes",
+      "source": "SR5",
+      "page": 258
+    },
+    {
+      "id": "swn.ref.dt.foundation_runs_deep_resonance",
+      "name": "Foundation Runs & Deep Resonance",
+      "source": "DT",
+      "page": 110
+    },
+    {
+      "id": "swn.ref.dt.artificial_intelligence_characters",
+      "name": "Artificial Intelligence Characters",
+      "source": "DT",
+      "page": 135
+    },
+    {
+      "id": "swn.ref.kc.expanded_matrix_actions_paragons",
+      "name": "Expanded Matrix Actions & Paragons",
+      "source": "KC",
+      "page": 40
+    },
+    {
+      "id": "swn.ref.sr5.vehicle_control_modes_manual_remote_jumped_in",
+      "name": "Vehicle Control Modes (Manual, Remote, Jumped-In)",
+      "source": "SR5",
+      "page": 199
+    },
+    {
+      "id": "swn.ref.sr5.vehicle_chases_terrain_stunts",
+      "name": "Vehicle Chases, Terrain & Stunts",
+      "source": "SR5",
+      "page": 201
+    },
+    {
+      "id": "swn.ref.sr5.ramming_crash_damage",
+      "name": "Ramming & Crash Damage",
+      "source": "SR5",
+      "page": 203
+    },
+    {
+      "id": "swn.ref.sr5.vehicle_combat_gunnery",
+      "name": "Vehicle Combat & Gunnery",
+      "source": "SR5",
+      "page": 204
+    },
+    {
+      "id": "swn.ref.sr5.rigger_command_consoles_rcc_swarm_sharing",
+      "name": "Rigger Command Consoles (RCC) & Swarm Sharing",
+      "source": "SR5",
+      "page": 266
+    },
+    {
+      "id": "swn.ref.sr5.control_rig_bonuses_threshold_reduction",
+      "name": "Control Rig Bonuses & Threshold Reduction",
+      "source": "SR5",
+      "page": 266
+    },
+    {
+      "id": "swn.ref.sr5.autosofts_drone_pilot_programs",
+      "name": "Autosofts & Drone Pilot Programs",
+      "source": "SR5",
+      "page": 269
+    },
+    {
+      "id": "swn.ref.r5.vehicle_modification_slots_rules",
+      "name": "Vehicle Modification Slots & Rules",
+      "source": "R5",
+      "page": 152
+    },
+    {
+      "id": "swn.ref.r5.expanded_vehicle_chases_evasive_driving",
+      "name": "Expanded Vehicle Chases & Evasive Driving",
+      "source": "R5",
+      "page": 174
+    },
+    {
+      "id": "swn.ref.sr5.magic_traditions_drain_attributes",
+      "name": "Magic Traditions & Drain Attributes",
+      "source": "SR5",
+      "page": 279
+    },
+    {
+      "id": "swn.ref.sr5.spellcasting_sequence_reckless_spellcasting",
+      "name": "Spellcasting Sequence & Reckless Spellcasting",
+      "source": "SR5",
+      "page": 281
+    },
+    {
+      "id": "swn.ref.sr5.drain_resistance_physical_vs_stun_drain",
+      "name": "Drain Resistance & Physical vs Stun Drain",
+      "source": "SR5",
+      "page": 282
+    },
+    {
+      "id": "swn.ref.sr5.sustaining_spells_2_penalty",
+      "name": "Sustaining Spells (-2 Penalty)",
+      "source": "SR5",
+      "page": 282
+    },
+    {
+      "id": "swn.ref.sr5.counterspelling_spell_defense",
+      "name": "Counterspelling & Spell Defense",
+      "source": "SR5",
+      "page": 294
+    },
+    {
+      "id": "swn.ref.sr5.ritual_spellcasting",
+      "name": "Ritual Spellcasting",
+      "source": "SR5",
+      "page": 295
+    },
+    {
+      "id": "swn.ref.sr5.summoning_binding_banishing_spirits",
+      "name": "Summoning, Binding & Banishing Spirits",
+      "source": "SR5",
+      "page": 300
+    },
+    {
+      "id": "swn.ref.sr5.spirit_types_force_attribute_formulas",
+      "name": "Spirit Types & Force Attribute Formulas",
+      "source": "SR5",
+      "page": 303
+    },
+    {
+      "id": "swn.ref.sr5.alchemy_preparations_potency_decay",
+      "name": "Alchemy, Preparations & Potency Decay",
+      "source": "SR5",
+      "page": 304
+    },
+    {
+      "id": "swn.ref.sr5.adept_powers_power_points",
+      "name": "Adept Powers & Power Points",
+      "source": "SR5",
+      "page": 308
+    },
+    {
+      "id": "swn.ref.sr5.astral_space_assensing_signatures",
+      "name": "Astral Space, Assensing & Signatures",
+      "source": "SR5",
+      "page": 312
+    },
+    {
+      "id": "swn.ref.sr5.astral_projection_astral_combat",
+      "name": "Astral Projection & Astral Combat",
+      "source": "SR5",
+      "page": 313
+    },
+    {
+      "id": "swn.ref.sr5.mana_barriers_wards",
+      "name": "Mana Barriers & Wards",
+      "source": "SR5",
+      "page": 315
+    },
+    {
+      "id": "swn.ref.sr5.foci_bonding_focus_addiction",
+      "name": "Foci Bonding & Focus Addiction",
+      "source": "SR5",
+      "page": 318
+    },
+    {
+      "id": "swn.ref.sr5.initiation_metamagic",
+      "name": "Initiation & Metamagic",
+      "source": "SR5",
+      "page": 324
+    },
+    {
+      "id": "swn.ref.sg.background_counts_aspected_domains",
+      "name": "Background Counts & Aspected Domains",
+      "source": "SG",
+      "page": 30
+    },
+    {
+      "id": "swn.ref.sg.adept_ways_expanded_traditions",
+      "name": "Adept Ways & Expanded Traditions",
+      "source": "SG",
+      "page": 176
+    },
+    {
+      "id": "swn.ref.sg.blood_magic_toxic_insect_traditions",
+      "name": "Blood Magic, Toxic & Insect Traditions",
+      "source": "SG",
+      "page": 84
+    },
+    {
+      "id": "swn.ref.fa.mastery_qualities_expanded_magic",
+      "name": "Mastery Qualities & Expanded Magic",
+      "source": "FA",
+      "page": 30
+    },
+    {
+      "id": "swn.ref.sr5.sins_fake_sins_verification_scanners",
+      "name": "SINs, Fake SINs & Verification Scanners",
+      "source": "SR5",
+      "page": 363
+    },
+    {
+      "id": "swn.ref.sr5.fake_licenses_legality_r_f",
+      "name": "Fake Licenses & Legality (R / F)",
+      "source": "SR5",
+      "page": 367
+    },
+    {
+      "id": "swn.ref.sr5.lifestyles_monthly_costs",
+      "name": "Lifestyles & Monthly Costs",
+      "source": "SR5",
+      "page": 369
+    },
+    {
+      "id": "swn.ref.sr5.street_cred_notoriety_public_awareness",
+      "name": "Street Cred, Notoriety & Public Awareness",
+      "source": "SR5",
+      "page": 372
+    },
+    {
+      "id": "swn.ref.sr5.contacts_connection_loyalty",
+      "name": "Contacts, Connection & Loyalty",
+      "source": "SR5",
+      "page": 386
+    },
+    {
+      "id": "swn.ref.sr5.toxins_drugs_addiction_tests",
+      "name": "Toxins, Drugs & Addiction Tests",
+      "source": "SR5",
+      "page": 408
+    },
+    {
+      "id": "swn.ref.sr5.availability_black_market_negotiation",
+      "name": "Availability, Black Market & Negotiation",
+      "source": "SR5",
+      "page": 418
+    },
+    {
+      "id": "swn.ref.sr5.concealability_modifiers_table",
+      "name": "Concealability Modifiers Table",
+      "source": "SR5",
+      "page": 420
+    },
+    {
+      "id": "swn.ref.sr5.wireless_bonuses_overview",
+      "name": "Wireless Bonuses Overview",
+      "source": "SR5",
+      "page": 421
+    },
+    {
+      "id": "swn.ref.sr5.essence_loss_augmentation_grades_standard_alpha_beta_delta_used",
+      "name": "Essence Loss & Augmentation Grades (Standard/Alpha/Beta/Delta/Used)",
+      "source": "SR5",
+      "page": 451
+    },
+    {
+      "id": "swn.ref.sr5.cyberlimb_attribute_averaging_capacity",
+      "name": "Cyberlimb Attribute Averaging & Capacity",
+      "source": "SR5",
+      "page": 456
+    },
+    {
+      "id": "swn.ref.cf.biocompatibility_augmentation_rules",
+      "name": "Biocompatibility & Augmentation Rules",
+      "source": "CF",
+      "page": 54
+    },
+    {
+      "id": "swn.ref.cf.geneware_nanoware_cybermancy",
+      "name": "Geneware, Nanoware & Cybermancy",
+      "source": "CF",
+      "page": 146
+    },
+    {
+      "id": "swn.ref.rf.advanced_lifestyle_construction_qualities",
+      "name": "Advanced Lifestyle Construction & Qualities",
+      "source": "RF",
+      "page": 216
+    },
+    {
+      "id": "swn.ref.sr5.security_scanners_mad_cyberware_olfactory_checkpoints",
+      "name": "Security Scanners (MAD, Cyberware, Olfactory, Checkpoints)",
+      "source": "SR5",
+      "page": 359
+    },
+    {
+      "id": "swn.ref.sr5.security_zones_aaa_to_z_htr_response_times",
+      "name": "Security Zones (AAA to Z) & HTR Response Times",
+      "source": "SR5",
+      "page": 354
+    },
+    {
+      "id": "swn.ref.sr5.building_a_run_legwork",
+      "name": "Building a Run & Legwork",
+      "source": "SR5",
+      "page": 344
+    },
+    {
+      "id": "swn.ref.sr5.mission_rewards_karma_nuyen_guidelines",
+      "name": "Mission Rewards: Karma & Nuyen Guidelines",
+      "source": "SR5",
+      "page": 375
+    },
+    {
+      "id": "swn.ref.sr5.grunts_lieutenants_professional_ratings",
+      "name": "Grunts, Lieutenants & Professional Ratings",
+      "source": "SR5",
+      "page": 378
+    },
+    {
+      "id": "swn.ref.sr5.critter_powers_weaknesses",
+      "name": "Critter Powers & Weaknesses",
+      "source": "SR5",
+      "page": 394
+    },
+    {
+      "id": "swn.ref.hs.expanded_critters_infected",
+      "name": "Expanded Critters & Infected",
+      "source": "HS",
+      "page": 18
+    }
+  ]
+}

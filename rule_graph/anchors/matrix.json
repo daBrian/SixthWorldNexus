@@ -11339,6 +11339,41 @@
         ],
         "canonicalProducer": "engine/core/anchor_resolver.js#compute"
       }
+    },
+    {
+      "anchorId": "ANC.MATRIX.RESONANCE.CURRENT",
+      "parentAnchorId": null,
+      "scopeType": "character",
+      "evaluationMode": "sheet_static",
+      "temporalModel": "stateless",
+      "phase": 6,
+      "baseSource": {
+        "kind": "direct",
+        "factKey": "character.attributes.resonance.purchased"
+      },
+      "valueKind": "integer",
+      "precisionScale": 1,
+      "allowedOperations": [
+        "add_modifier",
+        "clamp_bounds",
+        "hard_override"
+      ],
+      "rounding": {
+        "mode": "none",
+        "step": 1
+      },
+      "bounds": {
+        "min": 0,
+        "max": null
+      },
+      "defaultConflictPolicy": "unresolved",
+      "binding": {
+        "canonicalProducer": "engine/core/anchor_resolver.js#compute",
+        "statePath": "derived.matrix.resonanceCurrent",
+        "consumers": [
+          "engine/core/anchor_resolver.js#compute"
+        ]
+      }
     }
   ]
 }

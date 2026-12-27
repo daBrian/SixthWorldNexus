@@ -4,8 +4,8 @@
  * samt Sixth World-helgdagar / astrala händelser.
  */
 
-const MIN_MS = Date.UTC(2075, 0, 1, 0, 0, 0);
-const MAX_MS = Date.UTC(2080, 11, 31, 23, 0, 0);
+const MIN_MS = Date.UTC(2040, 0, 1, 0, 0, 0);
+const MAX_MS = Date.UTC(2090, 11, 31, 23, 0, 0);
 const DEFAULT_MS = Date.UTC(2075, 2, 10, 8, 0, 0); // Mån 2075-03-10 08:00
 
 const WEEKDAYS = Object.freeze(["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
@@ -99,7 +99,7 @@ export function formatCalendarState(ms, lastPaidMonthKey = "2075-03") {
 export function buildMonthGrid(year, month, currentIsoDate = "") {
   const yInt = Math.trunc(Number(year) || 2075);
   const mInt = Math.trunc(Number(month) || 1);
-  const y = Math.max(2075, Math.min(2080, yInt));
+  const y = Math.max(2040, Math.min(2090, yInt));
   const m = Math.max(1, Math.min(12, mInt));
   const firstUtc = Date.UTC(y, m - 1, 1, 12, 0, 0);
   const firstDow = new Date(firstUtc).getUTCDay(); // 0=Sun..6=Sat

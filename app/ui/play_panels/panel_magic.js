@@ -58,6 +58,15 @@ window.SR5PlayMagicPanel = (function() {
     const adept = mg.adeptPowers || { list: [], spent: 0, available: 0 };
     const spells = Array.isArray(mg.spells) ? mg.spells : [];
     const astralInit = sh.derived?.initiatives?.astral || sh.derived?.initiative?.display || "--";
+    const isPureAdept = /^adept$/i.test(String(st.selectedTalent || "").trim()) &&
+      !(st.spells?.length > 0) && !(st.spirits?.length > 0);
+    const canSummonOrCast = !isPureAdept ||
+      /magician|mystic|summon|conjuring|alchemy|sorcery/i.test(String(st.selectedTalent || "")) ||
+      (st.spells?.length || 0) > 0 || (st.spirits?.length || 0) > 0;
+    const hasAstralSight = canSummonOrCast ||
+      (st.powers || []).some(p => /astral perception/i.test(String(p?.name || ""))) ||
+      (sh.computedSkills || []).some(sk => /assensing/i.test(String(sk?.name || ""))) ||
+      Boolean(sh.shapeshifterInfo?.isShapeshifter);
 
     return `
       <section class="md-card p-5 space-y-4">
@@ -85,13 +94,13 @@ window.SR5PlayMagicPanel = (function() {
             <div class="md-overline">Astral Def</div>
             <div class="font-bold text-sm mt-0.5">${Number(mg.astralDefensePool || 0)}d6</div>
           </div>
-          <div class="md-card-inner p-2 flex flex-col items-center justify-center gap-1">
+          <div class="md-card-inner p-2 flex flex-col items-center justify-center gap-1 min-w-0">
             <div class="md-overline">Reagents (Drams)</div>
-            <div class="flex items-center gap-1">
-              <button type="button" onclick="SR5AdaptivePlaySheet.modReagents(-1)" class="md-icon-btn w-5 h-5 text-xs">-</button>
-              <span class="w-7 text-center font-bold" style="color: var(--md-tertiary);">${Number(st.reagents || 0)}</span>
-              <button type="button" onclick="SR5AdaptivePlaySheet.modReagents(1)" class="md-icon-btn w-5 h-5 text-xs">+</button>
-              <button type="button" onclick="SR5AdaptivePlaySheet.modReagents(10)" class="md-btn-outlined py-0 px-1 text-[10px]">+10</button>
+            <div class="flex flex-wrap items-center justify-center gap-1">
+              <button type="button" onclick="SR5AdaptivePlaySheet.modReagents(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+              <span class="min-w-[24px] text-center font-bold" style="color: var(--md-tertiary);">${Number(st.reagents || 0)}</span>
+              <button type="button" onclick="SR5AdaptivePlaySheet.modReagents(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.modReagents(10)" class="md-btn-outlined py-0.5 px-1.5 text-[10px]">+10</button>
             </div>
           </div>
         </div>
@@ -208,7 +217,7 @@ window.SR5PlayMagicPanel = (function() {
         ` : ""}
 
 
-        ${window.SR5AstralForensics ? `
+        ${hasAstralSight && window.SR5AstralForensics ? `
           <details class="swn-hud-fold">
             <summary class="swn-hud-fold-sum">
               <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Astral Forensics &amp; Assensing</span></span>
@@ -217,7 +226,7 @@ window.SR5PlayMagicPanel = (function() {
             <div class="swn-hud-fold-body">${window.SR5AstralForensics.renderPanel(st, sh)}</div>
           </details>
         ` : ""}
-        ${window.SR5BoundEntitiesView ? `
+        ${canSummonOrCast && window.SR5BoundEntitiesView ? `
           <details class="swn-hud-fold">
             <summary class="swn-hud-fold-sum">
               <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Spirits &amp; Bound Entities</span></span>
@@ -226,7 +235,6 @@ window.SR5PlayMagicPanel = (function() {
             <div class="swn-hud-fold-body">${window.SR5BoundEntitiesView.renderPanel(st, sh)}</div>
           </details>
         ` : ""}
-        ${window.SR5Calculators?.renderInlineWidget ? window.SR5Calculators.renderInlineWidget("magic_calcs", "Alchemy, Ritual Spellcasting & Magical Healing", ["ritual", "healing"]) : ""}
       </section>
     `;
   }

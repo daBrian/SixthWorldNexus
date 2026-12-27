@@ -182,7 +182,7 @@ window.SR5MetamagicLog = (function() {
           <button type="button" onclick="SR5MetamagicLog.togglePanel()" class="flex items-center gap-2 text-left bg-transparent border-0 cursor-pointer p-0 text-inherit min-w-0">
             <span class="md-icon-btn w-6 h-6 mono text-xs font-bold shrink-0">${isExpanded ? "v" : ">"}</span>
             <div class="min-w-0">
-              <span class="md-overline block leading-tight">Street Grimoire &amp; Forbidden Arcana</span>
+              <span class="md-overline block leading-tight">Initiation, Metamagic &amp; Pacts</span>
               <div class="text-sm font-bold leading-snug">Metamagic, Spell Shaping, Spirit Pacts &amp; Edge Burn</div>
             </div>
           </button>
@@ -214,9 +214,9 @@ window.SR5MetamagicLog = (function() {
                   <div class="flex items-center justify-between">
                     <span class="md-overline text-[10px]">Initiate Grade</span>
                     <div class="flex items-center gap-1">
-                      <button type="button" onclick="SR5OmniBuilder.modInitiateGrade(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                      <button aria-label="Decrease" type="button" onclick="SR5OmniBuilder.modInitiateGrade(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                       <b class="w-6 text-center text-sm" style="color: var(--md-primary);">${initGrade}</b>
-                      <button type="button" onclick="SR5OmniBuilder.modInitiateGrade(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                      <button aria-label="Increase" type="button" onclick="SR5OmniBuilder.modInitiateGrade(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                     </div>
                   </div>
                   <div class="md-body-sm">Next (G${nextInit.nextG}): <b style="color: var(--md-tertiary);">${nextInit.finalCost} Karma</b> (Base ${nextInit.base}K)</div>
@@ -227,9 +227,9 @@ window.SR5MetamagicLog = (function() {
                   <div class="flex items-center justify-between">
                     <span class="md-overline text-[10px]">Submersion Grade</span>
                     <div class="flex items-center gap-1">
-                      <button type="button" onclick="SR5OmniBuilder.modSubmersionGrade(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                      <button aria-label="Decrease" type="button" onclick="SR5OmniBuilder.modSubmersionGrade(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                       <b class="w-6 text-center text-sm" style="color: var(--md-secondary);">${subGrade}</b>
-                      <button type="button" onclick="SR5OmniBuilder.modSubmersionGrade(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                      <button aria-label="Increase" type="button" onclick="SR5OmniBuilder.modSubmersionGrade(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                     </div>
                   </div>
                   <div class="md-body-sm">Next (G${nextSub.nextG}): <b style="color: var(--md-tertiary);">${nextSub.finalCost} Karma</b> (Base ${nextSub.base}K)</div>
@@ -296,15 +296,15 @@ window.SR5MetamagicLog = (function() {
               <div class="flex flex-wrap items-center justify-between gap-2 md-card-high p-2.5 rounded-lg">
                 <div class="flex items-center gap-1.5">
                   <span>Radius Mod (&plusmn;${Math.max(1, initGrade)}m):</span>
-                  <button type="button" onclick="SR5MetamagicLog.modShapeRadius(-1, ${Math.max(1, initGrade)})" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                  <button aria-label="Decrease" type="button" onclick="SR5MetamagicLog.modShapeRadius(-1, ${Math.max(1, initGrade)})" class="md-icon-btn w-6 h-6 text-xs">-</button>
                   <b class="w-8 text-center">${shapeRadiusDelta >= 0 ? '+' + shapeRadiusDelta : shapeRadiusDelta}m</b>
-                  <button type="button" onclick="SR5MetamagicLog.modShapeRadius(1, ${Math.max(1, initGrade)})" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                  <button aria-label="Increase" type="button" onclick="SR5MetamagicLog.modShapeRadius(1, ${Math.max(1, initGrade)})" class="md-icon-btn w-6 h-6 text-xs">+</button>
                 </div>
                 <div class="flex items-center gap-1.5">
                   <span>Safe Pockets:</span>
-                  <button type="button" onclick="SR5MetamagicLog.modSafePockets(-1, ${Math.max(1, mag || initGrade)})" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                  <button aria-label="Decrease" type="button" onclick="SR5MetamagicLog.modSafePockets(-1, ${Math.max(1, mag || initGrade)})" class="md-icon-btn w-6 h-6 text-xs">-</button>
                   <b class="w-6 text-center">${shapeSafePockets}</b>
-                  <button type="button" onclick="SR5MetamagicLog.modSafePockets(1, ${Math.max(1, mag || initGrade)})" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                  <button aria-label="Increase" type="button" onclick="SR5MetamagicLog.modSafePockets(1, ${Math.max(1, mag || initGrade)})" class="md-icon-btn w-6 h-6 text-xs">+</button>
                 </div>
                 <button type="button" onclick="SR5MetamagicLog.toggleExtendedArea()" class="md-chip py-0 px-2 text-xs ${shapeExtendedArea ? 'selected' : ''}" style="height:26px;">
                   ${shapeExtendedArea ? '&#10003; Extended Area (x2m, +2DV)' : 'Extended Area'}
@@ -341,7 +341,7 @@ window.SR5MetamagicLog = (function() {
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="SR5MetamagicLog.togglePactActive(${idx})" class="${p.active ? 'md-badge-primary' : 'md-badge-error'} px-2 py-0.5 text-[10px] font-bold border-0 cursor-pointer">${p.active ? 'ACTIVE' : 'BROKEN'}</button>
-                        <button type="button" onclick="SR5MetamagicLog.removePact(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5MetamagicLog.removePact(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
                     <div class="md-body-sm">Cost: <b>${esc(p.cost)}</b> | ${esc(p.terms)}</div>
@@ -379,7 +379,7 @@ window.SR5MetamagicLog = (function() {
                 ${burns.map((b, idx) => `
                   <div class="md-card-high px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2">
                     <div><span class="md-badge-error px-1.5 py-0.5 text-[10px] mr-1.5">${esc(b.date)}</span><span>${esc(b.reason)}</span></div>
-                    <button type="button" onclick="SR5MetamagicLog.removeBurnLog(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                    <button aria-label="Remove" type="button" onclick="SR5MetamagicLog.removeBurnLog(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                   </div>
                 `).join("") || '<div class="md-body-sm">No Edge permanently burned yet. SR5 p. 57: Burn 1 permanent Edge for Not Dead Yet or Smackdown (4 net hits).</div>'}
               </div>

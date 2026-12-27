@@ -1,0 +1,2137 @@
+{
+  "categories": [
+    "Entertainment - Asset",
+    "Entertainment - Outing",
+    "Entertainment - Service",
+    "Negative",
+    "Positive",
+    "Contracts"
+  ],
+  "lifestyles": [
+    {
+      "id": "swn.lifestyle.bolt_hole",
+      "name": "Bolt Hole",
+      "cost": 1000,
+      "dice": 1,
+      "lp": 4,
+      "multiplier": 0,
+      "source": "RF",
+      "page": 216,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "freegrids": {
+        "freegrid": {
+          "_val": "Grid Subscription",
+          "select": "Public Grid"
+        }
+      }
+    },
+    {
+      "id": "swn.lifestyle.commercial",
+      "name": "Commercial",
+      "cost": 8000,
+      "dice": 4,
+      "lp": 4,
+      "multiplier": 100,
+      "source": "RF",
+      "page": 218,
+      "_cost": {
+        "raw": "8000",
+        "type": "flat",
+        "value": 8000
+      },
+      "freegrids": {
+        "freegrid": [
+          {
+            "_val": "Grid Subscription",
+            "select": "Local Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Public Grid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle.high",
+      "name": "High",
+      "cost": 10000,
+      "dice": 5,
+      "lp": 6,
+      "multiplier": 500,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "freegrids": {
+        "freegrid": [
+          {
+            "_val": "Grid Subscription",
+            "select": "Global Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Local Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Public Grid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle.hospitalized_basic",
+      "name": "Hospitalized, Basic",
+      "cost": 500,
+      "dice": 0,
+      "lp": 0,
+      "multiplier": 0,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      },
+      "freegrids": {
+        "freegrid": [
+          {
+            "_val": "Grid Subscription",
+            "select": "Global Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Local Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Public Grid"
+          }
+        ]
+      },
+      "increment": "day"
+    },
+    {
+      "id": "swn.lifestyle.hospitalized_intensive",
+      "name": "Hospitalized, Intensive",
+      "cost": 1000,
+      "dice": 0,
+      "lp": 0,
+      "multiplier": 0,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "freegrids": {
+        "freegrid": [
+          {
+            "_val": "Grid Subscription",
+            "select": "Global Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Local Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Public Grid"
+          }
+        ]
+      },
+      "increment": "day"
+    },
+    {
+      "id": "swn.lifestyle.low",
+      "name": "Low",
+      "cost": 2000,
+      "dice": 3,
+      "lp": 3,
+      "multiplier": 60,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "2000",
+        "type": "flat",
+        "value": 2000
+      },
+      "freegrids": {
+        "freegrid": {
+          "_val": "Grid Subscription",
+          "select": "Public Grid"
+        }
+      }
+    },
+    {
+      "id": "swn.lifestyle.luxury",
+      "name": "Luxury",
+      "cost": 100000,
+      "dice": 6,
+      "lp": 12,
+      "multiplier": 1000,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "100000",
+        "type": "flat",
+        "value": 100000
+      },
+      "freegrids": {
+        "freegrid": [
+          {
+            "_val": "Grid Subscription",
+            "select": "Global Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Local Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Public Grid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle.medium",
+      "name": "Medium",
+      "cost": 5000,
+      "dice": 4,
+      "lp": 4,
+      "multiplier": 100,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "5000",
+        "type": "flat",
+        "value": 5000
+      },
+      "freegrids": {
+        "freegrid": [
+          {
+            "_val": "Grid Subscription",
+            "select": "Local Grid"
+          },
+          {
+            "_val": "Grid Subscription",
+            "select": "Public Grid"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle.squatter",
+      "name": "Squatter",
+      "cost": 500,
+      "dice": 2,
+      "lp": 2,
+      "multiplier": 40,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      },
+      "freegrids": {
+        "freegrid": {
+          "_val": "Grid Subscription",
+          "select": "Public Grid"
+        }
+      }
+    },
+    {
+      "id": "swn.lifestyle.street",
+      "name": "Street",
+      "cost": 0,
+      "dice": 1,
+      "lp": 2,
+      "multiplier": 20,
+      "source": "SR5",
+      "page": 369,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "freegrids": {
+        "freegrid": {
+          "_val": "Grid Subscription",
+          "select": "Public Grid"
+        }
+      },
+      "costforarea": 50,
+      "costforcomforts": 50,
+      "costforsecurity": 50
+    },
+    {
+      "id": "swn.lifestyle.traveler",
+      "name": "Traveler",
+      "cost": 3000,
+      "dice": 3,
+      "lp": 2,
+      "multiplier": 60,
+      "source": "RF",
+      "page": 218,
+      "_cost": {
+        "raw": "3000",
+        "type": "flat",
+        "value": 3000
+      },
+      "freegrids": {
+        "freegrid": {
+          "_val": "Grid Subscription",
+          "select": "Public Grid"
+        }
+      },
+      "allowbonuslp": true
+    }
+  ],
+  "comforts": [
+    {
+      "name": "Bolt Hole",
+      "minimum": 1,
+      "limit": 2
+    },
+    {
+      "name": "Street",
+      "minimum": 0,
+      "limit": 1
+    },
+    {
+      "name": "Squatter",
+      "minimum": 1,
+      "limit": 2
+    },
+    {
+      "name": "Low",
+      "minimum": 2,
+      "limit": 3
+    },
+    {
+      "name": "Medium",
+      "minimum": 3,
+      "limit": 4
+    },
+    {
+      "name": "High",
+      "minimum": 4,
+      "limit": 6
+    },
+    {
+      "name": "Luxury",
+      "minimum": 5,
+      "limit": 8
+    },
+    {
+      "name": "Commercial",
+      "minimum": 3,
+      "limit": 4
+    },
+    {
+      "name": "Traveler",
+      "minimum": 2,
+      "limit": 4
+    }
+  ],
+  "neighborhoods": [
+    {
+      "name": "Bolt Hole",
+      "minimum": 1,
+      "limit": 4
+    },
+    {
+      "name": "Street",
+      "minimum": 0,
+      "limit": 1
+    },
+    {
+      "name": "Squatter",
+      "minimum": 1,
+      "limit": 2
+    },
+    {
+      "name": "Low",
+      "minimum": 2,
+      "limit": 3
+    },
+    {
+      "name": "Medium",
+      "minimum": 4,
+      "limit": 5
+    },
+    {
+      "name": "High",
+      "minimum": 5,
+      "limit": 6
+    },
+    {
+      "name": "Luxury",
+      "minimum": 5,
+      "limit": 7
+    },
+    {
+      "name": "Commercial",
+      "minimum": 4,
+      "limit": 6
+    },
+    {
+      "name": "Traveler",
+      "minimum": 2,
+      "limit": 4
+    }
+  ],
+  "securities": [
+    {
+      "name": "Bolt Hole",
+      "minimum": 1,
+      "limit": 4
+    },
+    {
+      "name": "Street",
+      "minimum": 0,
+      "limit": 1
+    },
+    {
+      "name": "Squatter",
+      "minimum": 1,
+      "limit": 2
+    },
+    {
+      "name": "Low",
+      "minimum": 2,
+      "limit": 3
+    },
+    {
+      "name": "Medium",
+      "minimum": 3,
+      "limit": 4
+    },
+    {
+      "name": "High",
+      "minimum": 4,
+      "limit": 6
+    },
+    {
+      "name": "Luxury",
+      "minimum": 5,
+      "limit": 8
+    },
+    {
+      "name": "Commercial",
+      "minimum": 3,
+      "limit": 7
+    },
+    {
+      "name": "Traveler",
+      "minimum": 2,
+      "limit": 4
+    }
+  ],
+  "qualities": [
+    {
+      "id": "swn.lifestyle_quality.angry_drunk_reputation",
+      "name": "Angry Drunk Reputation",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "lifestylequality": [
+              "Local Bar Patron",
+              "Patron of the Arts (Private Club)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.ar_fashion_subscription_business",
+      "name": "AR Fashion Subscription, Business",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 100,
+      "source": "CA",
+      "page": 138,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.ar_fashion_subscription_casual",
+      "name": "AR Fashion Subscription, Casual",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 25,
+      "source": "CA",
+      "page": 138,
+      "_cost": {
+        "raw": "25",
+        "type": "flat",
+        "value": 25
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.ar_fashion_subscription_designer",
+      "name": "AR Fashion Subscription, Designer",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 1500,
+      "source": "CA",
+      "page": 138,
+      "_cost": {
+        "raw": "1500",
+        "type": "flat",
+        "value": 1500
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.ar_fashion_subscription_formal",
+      "name": "AR Fashion Subscription, Formal",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 500,
+      "source": "CA",
+      "page": 138,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.armory",
+      "name": "Armory",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 1000,
+      "source": "RF",
+      "page": 220,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.bat_cave",
+      "name": "Bat Cave",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 100,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.carnivoregold",
+      "name": "CarnivoreGold",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.cleaning_service_mage_sensitive",
+      "name": "Cleaning Service (Mage Sensitive)",
+      "category": "Entertainment - Service",
+      "lp": 1,
+      "cost": 200,
+      "source": "RF",
+      "page": 220,
+      "_cost": {
+        "raw": "200",
+        "type": "flat",
+        "value": 200
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.cleaning_service_pollution_sensitive",
+      "name": "Cleaning Service (Pollution Sensitive)",
+      "category": "Entertainment - Service",
+      "lp": 1,
+      "cost": 400,
+      "source": "RF",
+      "page": 220,
+      "_cost": {
+        "raw": "400",
+        "type": "flat",
+        "value": 400
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.cleaning_service_standard",
+      "name": "Cleaning Service (Standard)",
+      "category": "Entertainment - Service",
+      "lp": 1,
+      "cost": 100,
+      "source": "RF",
+      "page": 220,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.corporate_owned",
+      "name": "Corporate Owned",
+      "category": "Positive",
+      "lp": 3,
+      "cost": 0,
+      "source": "RF",
+      "page": 225,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "comfortsminimum": 1,
+      "securityminimum": 1,
+      "comforts": 1,
+      "security": 1,
+      "required": {
+        "oneof": [
+          {
+            "characterquality": [
+              "SINner (Corporate)",
+              "SINner (Corporate Limited)"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped",
+      "name": "Cramped",
+      "category": "Negative",
+      "lp": 1,
+      "cost": 0,
+      "source": "SR5",
+      "page": 370,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "multiplier": -10
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped_garage_airplane",
+      "name": "Cramped Garage (Airplane)",
+      "category": "Entertainment - Asset",
+      "lp": 4,
+      "cost": 18000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "18000",
+        "type": "flat",
+        "value": 18000
+      },
+      "allowed": "Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped_garage_boat",
+      "name": "Cramped Garage (Boat)",
+      "category": "Entertainment - Asset",
+      "lp": 3,
+      "cost": 4500,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "4500",
+        "type": "flat",
+        "value": 4500
+      },
+      "allowed": "High, Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped_garage_car_body_4_or_less",
+      "name": "Cramped Garage (Car (Body 4 or Less))",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 45,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "45",
+        "type": "flat",
+        "value": 45
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped_garage_car_body_5_or_more",
+      "name": "Cramped Garage (Car (Body 5 or More))",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 90,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "90",
+        "type": "flat",
+        "value": 90
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped_garage_helicopter",
+      "name": "Cramped Garage (Helicopter)",
+      "category": "Entertainment - Asset",
+      "lp": 4,
+      "cost": 9000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "9000",
+        "type": "flat",
+        "value": 9000
+      },
+      "allowed": "Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.cramped_workshop_facility",
+      "name": "Cramped Workshop/Facility",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 2250,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "2250",
+        "type": "flat",
+        "value": 2250
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": {
+          "allowEdit": true
+        }
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.dangerous_area",
+      "name": "Dangerous Area",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "SR5",
+      "page": 370,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "multiplier": -20
+    },
+    {
+      "id": "swn.lifestyle_quality.datahost_subscription",
+      "name": "Datahost Subscription",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CF",
+      "page": 80,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.discreet_candyman",
+      "name": "Discreet Candyman",
+      "category": "Entertainment - Service",
+      "lp": 3,
+      "cost": 1000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.discreet_cleaning_service",
+      "name": "Discreet Cleaning Service",
+      "category": "Entertainment - Service",
+      "lp": 4,
+      "cost": 10000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.discreet_deliveryman",
+      "name": "Discreet Deliveryman",
+      "category": "Entertainment - Service",
+      "lp": 3,
+      "cost": 100,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.docwagon_contract_basic",
+      "name": "DocWagon Contract, Basic",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 0,
+      "source": "SR5",
+      "page": 450,
+      "_cost": {
+        "raw": "5000 div 12",
+        "type": "formula",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.docwagon_contract_gold",
+      "name": "DocWagon Contract, Gold",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 0,
+      "source": "SR5",
+      "page": 450,
+      "_cost": {
+        "raw": "25000 div 12",
+        "type": "formula",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.docwagon_contract_platinum",
+      "name": "DocWagon Contract, Platinum",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 0,
+      "source": "SR5",
+      "page": 450,
+      "_cost": {
+        "raw": "50000 div 12",
+        "type": "formula",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.docwagon_contract_super_platinum",
+      "name": "DocWagon Contract, Super-Platinum",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 0,
+      "source": "SR5",
+      "page": 450,
+      "_cost": {
+        "raw": "100000 div 12",
+        "type": "formula",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.drone_maids_manservants",
+      "name": "Drone Maids/Manservants",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 7000,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "7000",
+        "type": "flat",
+        "value": 7000
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.dug_a_hole",
+      "name": "Dug a Hole",
+      "category": "Positive",
+      "lp": 0,
+      "cost": 2000,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "2000",
+        "type": "flat",
+        "value": 2000
+      },
+      "required": {
+        "lifestyle": "Bolt Hole"
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.extra_secure",
+      "name": "Extra Secure",
+      "category": "Positive",
+      "lp": 1,
+      "cost": 0,
+      "source": "SR5",
+      "page": 370,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "multiplierbaseonly": 20
+    },
+    {
+      "id": "swn.lifestyle_quality.garage_airplane",
+      "name": "Garage (Airplane)",
+      "category": "Entertainment - Asset",
+      "lp": 4,
+      "cost": 20000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "20000",
+        "type": "flat",
+        "value": 20000
+      },
+      "allowed": "Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.garage_boat",
+      "name": "Garage (Boat)",
+      "category": "Entertainment - Asset",
+      "lp": 3,
+      "cost": 5000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "5000",
+        "type": "flat",
+        "value": 5000
+      },
+      "allowed": "High, Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.garage_car_body_4_or_less",
+      "name": "Garage (Car (Body 4 or Less))",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 50,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.garage_car_body_5_or_more",
+      "name": "Garage (Car (Body 5 or More))",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 100,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.garage_helicopter",
+      "name": "Garage (Helicopter)",
+      "category": "Entertainment - Asset",
+      "lp": 4,
+      "cost": 10000,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.global_grid_subscription",
+      "name": "Global Grid Subscription",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 250,
+      "source": "HT",
+      "page": 140,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      },
+      "allowed": "High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.greenhouse",
+      "name": "Greenhouse",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 500,
+      "source": "RF",
+      "page": 221,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.grid_subscription",
+      "name": "Grid Subscription",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 50,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.gym",
+      "name": "Gym",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 300,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "300",
+        "type": "flat",
+        "value": 300
+      },
+      "allowed": "Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.hotel_california",
+      "name": "Hotel California",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.household_gremlins_i",
+      "name": "Household Gremlins I",
+      "category": "Negative",
+      "lp": 0,
+      "cost": -300,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "-300",
+        "type": "flat",
+        "value": -300
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.household_gremlins_ii",
+      "name": "Household Gremlins II",
+      "category": "Negative",
+      "lp": 0,
+      "cost": -600,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "-600",
+        "type": "flat",
+        "value": -600
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.indoor_arboretum",
+      "name": "Indoor Arboretum",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 500,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.lax_security",
+      "name": "Lax Security",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.limited_building_space",
+      "name": "Limited Building Space",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.local_bar_patron",
+      "name": "Local Bar Patron",
+      "category": "Entertainment - Outing",
+      "lp": 1,
+      "cost": 25,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "25",
+        "type": "flat",
+        "value": 25
+      },
+      "allowed": "Low,Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.local_grid_subscription",
+      "name": "Local Grid Subscription",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 50,
+      "source": "HT",
+      "page": 140,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.maid_is_out",
+      "name": "Maid is Out",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "lifestylequality": "Cleaning Service"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.maids_manservants",
+      "name": "Maids/Manservants",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 15000,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "15000",
+        "type": "flat",
+        "value": 15000
+      },
+      "allowed": "Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.mapping_system_subscription_basic",
+      "name": "Mapping System Subscription, Basic",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 50,
+      "source": "CF",
+      "page": 81,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.mapping_system_subscription_gold",
+      "name": "Mapping System Subscription, Gold",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 500,
+      "source": "CF",
+      "page": 81,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.mapping_system_subscription_silver",
+      "name": "Mapping System Subscription, Silver",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 150,
+      "source": "CF",
+      "page": 81,
+      "_cost": {
+        "raw": "150",
+        "type": "flat",
+        "value": 150
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.merchandise_goods_specific_item_avail_3",
+      "name": "Merchandise: Goods (Specific Item) (Avail 3)",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 10000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.merchandise_goods_specific_item_avail_5",
+      "name": "Merchandise: Goods (Specific Item) (Avail 5)",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 10000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.merchandise_goods_specific_item_avail_7",
+      "name": "Merchandise: Goods (Specific Item) (Avail 7)",
+      "category": "Entertainment - Asset",
+      "lp": 3,
+      "cost": 10000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.merchandise_goods_specific_item_avail_9",
+      "name": "Merchandise: Goods (Specific Item) (Avail 9)",
+      "category": "Entertainment - Asset",
+      "lp": 4,
+      "cost": 10000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.merchandise_pawn_shop_thrift_store",
+      "name": "Merchandise: Pawn Shop/Thrift Store",
+      "category": "Entertainment - Service",
+      "lp": 2,
+      "cost": 10000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Commercial"
+    },
+    {
+      "id": "swn.lifestyle_quality.merchandise_used_goods_specific_item",
+      "name": "Merchandise: Used Goods (Specific Item)",
+      "category": "Entertainment - Service",
+      "lp": 2,
+      "cost": 10000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.monalisa",
+      "name": "MonaLisa",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.no_masters",
+      "name": "No Masters",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "characterquality": [
+              "SINner (Corporate)",
+              "SINner (Corporate Limited)"
+            ]
+          }
+        ]
+      },
+      "multiplier": -10
+    },
+    {
+      "id": "swn.lifestyle_quality.not_a_home",
+      "name": "Not a Home",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "comfortsmaximum": -1
+    },
+    {
+      "id": "swn.lifestyle_quality.obscure_difficult_to_find",
+      "name": "Obscure/Difficult to Find",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "SR5",
+      "page": 370,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "lifestylequality": [
+              "Discreet Deliveryman",
+              "Discreet Candyman"
+            ]
+          }
+        ]
+      },
+      "multiplier": 10
+    },
+    {
+      "id": "swn.lifestyle_quality.one_good_thing_about_this_place",
+      "name": "One Good Thing About This Place",
+      "category": "Positive",
+      "lp": 1,
+      "cost": 0,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "bonus": {
+        "selecttext": null
+      },
+      "required": {
+        "lifestyle": "Traveler"
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.panic_room",
+      "name": "Panic Room",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 1000,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.patron_of_the_arts_concerts_events",
+      "name": "Patron of the Arts (Concerts/Events)",
+      "category": "Entertainment - Outing",
+      "lp": 1,
+      "cost": 100,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.patron_of_the_arts_private_club",
+      "name": "Patron of the Arts (Private Club)",
+      "category": "Entertainment - Outing",
+      "lp": 1,
+      "cost": 200,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "200",
+        "type": "flat",
+        "value": 200
+      },
+      "allowed": "High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.patron_of_the_arts_theme_parks",
+      "name": "Patron of the Arts (Theme Parks)",
+      "category": "Entertainment - Outing",
+      "lp": 1,
+      "cost": 100,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.patron_of_the_arts_zoo_museum",
+      "name": "Patron of the Arts (Zoo/Museum)",
+      "category": "Entertainment - Outing",
+      "lp": 1,
+      "cost": 75,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      },
+      "allowed": "Low,Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.pheromone_detection",
+      "name": "Pheromone Detection",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.private_room",
+      "name": "Private Room",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 20,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      },
+      "allowed": "Squatter,Low,Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.public_transportation",
+      "name": "Public Transportation",
+      "category": "Entertainment - Service",
+      "lp": 1,
+      "cost": 50,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      },
+      "allowed": "Low,Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.railway_pass",
+      "name": "Railway Pass",
+      "category": "Entertainment - Service",
+      "lp": 1,
+      "cost": 75,
+      "source": "RF",
+      "page": 222,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      },
+      "allowed": "Medium,High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.rough_neighborhood",
+      "name": "Rough Neighborhood",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "area": -1
+    },
+    {
+      "id": "swn.lifestyle_quality.safehouse",
+      "name": "Safehouse",
+      "category": "Positive",
+      "lp": 0,
+      "cost": 500,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.safety_third",
+      "name": "Safety Third",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "required": {
+        "oneof": [
+          {
+            "lifestylequality": [
+              "Garage (Airplane)",
+              "Garage (Boat)",
+              "Garage (Car (Body 4 or Less))",
+              "Garage (Car (Body 5 or More))",
+              "Garage (Helicopter)",
+              "Cramped Garage (Airplane)",
+              "Cramped Garage (Boat)",
+              "Cramped Garage (Car (Body 4 or Less))",
+              "Cramped Garage (Car (Body 5 or More))",
+              "Cramped Garage (Helicopter)",
+              "Workshop/Facility",
+              "Cramped Workshop/Facility"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.shooting_range",
+      "name": "Shooting Range",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 500,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      },
+      "allowed": "High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.shopsoft_network_subscription",
+      "name": "Shopsoft Network Subscription",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CF",
+      "page": 80,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.skillsoft_network_basic",
+      "name": "Skillsoft Network, Basic",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 2000,
+      "source": "CF",
+      "page": 78,
+      "_cost": {
+        "raw": "2000",
+        "type": "flat",
+        "value": 2000
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.skillsoft_network_gold",
+      "name": "Skillsoft Network, Gold",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 15000,
+      "source": "CF",
+      "page": 78,
+      "_cost": {
+        "raw": "15000",
+        "type": "flat",
+        "value": 15000
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.skillsoft_network_platinum",
+      "name": "Skillsoft Network, Platinum",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 20000,
+      "source": "CF",
+      "page": 78,
+      "_cost": {
+        "raw": "20000",
+        "type": "flat",
+        "value": 20000
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.skillsoft_network_silver",
+      "name": "Skillsoft Network, Silver",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 10000,
+      "source": "CF",
+      "page": 78,
+      "_cost": {
+        "raw": "10000",
+        "type": "flat",
+        "value": 10000
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.soy_processing_unit",
+      "name": "Soy Processing Unit",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 20,
+      "source": "RF",
+      "page": 223,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      },
+      "allowed": "Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.special_work_area",
+      "name": "Special Work Area",
+      "category": "Positive",
+      "lp": 0,
+      "cost": 1000,
+      "source": "SR5",
+      "page": 370,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.speech_template_comparison",
+      "name": "Speech Template Comparison",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.sports_court_small",
+      "name": "Sports Court - Small",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 300,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "300",
+        "type": "flat",
+        "value": 300
+      },
+      "allowed": "High,Luxury",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.subsistence_hunting_gathering_i",
+      "name": "Subsistence Hunting/Gathering I",
+      "category": "Entertainment - Outing",
+      "lp": 1,
+      "cost": 15,
+      "source": "HT",
+      "page": 140,
+      "_cost": {
+        "raw": "15",
+        "type": "flat",
+        "value": 15
+      },
+      "allowed": "Squatter,Low,Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.subsistence_hunting_gathering_ii",
+      "name": "Subsistence Hunting/Gathering II",
+      "category": "Entertainment - Outing",
+      "lp": 2,
+      "cost": 30,
+      "source": "HT",
+      "page": 140,
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      },
+      "allowed": "Squatter,Low,Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.subsistence_hunting_gathering_iii",
+      "name": "Subsistence Hunting/Gathering III",
+      "category": "Entertainment - Outing",
+      "lp": 3,
+      "cost": 45,
+      "source": "HT",
+      "page": 140,
+      "_cost": {
+        "raw": "45",
+        "type": "flat",
+        "value": 45
+      },
+      "allowed": "Squatter,Low,Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.subsistence_hunting_gathering_iv",
+      "name": "Subsistence Hunting/Gathering IV",
+      "category": "Entertainment - Outing",
+      "lp": 4,
+      "cost": 60,
+      "source": "HT",
+      "page": 140,
+      "_cost": {
+        "raw": "60",
+        "type": "flat",
+        "value": 60
+      },
+      "allowed": "Squatter,Low,Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.swimming_pool",
+      "name": "Swimming Pool",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 100,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.target_tracking_software",
+      "name": "Target Tracking Software",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.thermal_mood_reading",
+      "name": "Thermal Mood Reading",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.thrifty",
+      "name": "Thrifty",
+      "category": "Negative",
+      "lp": 2,
+      "cost": -1000,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "-1000",
+        "type": "flat",
+        "value": -1000
+      },
+      "required": {
+        "lifestyle": "Traveler"
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.vocal_tension_lie_detection",
+      "name": "Vocal Tension Lie Detection",
+      "category": "Contracts",
+      "lp": 0,
+      "cost": 250,
+      "source": "CA",
+      "page": 144,
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.w_zone",
+      "name": "W Zone",
+      "category": "Negative",
+      "lp": -1,
+      "cost": 0,
+      "source": "RF",
+      "page": 226,
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      },
+      "area": -1
+    },
+    {
+      "id": "swn.lifestyle_quality.walk_in_freezer",
+      "name": "Walk-In Freezer",
+      "category": "Entertainment - Asset",
+      "lp": 1,
+      "cost": 1000,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "allowed": "Commercial"
+    },
+    {
+      "id": "swn.lifestyle_quality.workshop_facility",
+      "name": "Workshop/Facility",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 2500,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "2500",
+        "type": "flat",
+        "value": 2500
+      },
+      "allowed": "Commercial",
+      "allowmultiple": null,
+      "bonus": {
+        "selecttext": {
+          "allowEdit": true
+        }
+      }
+    },
+    {
+      "id": "swn.lifestyle_quality.yard",
+      "name": "Yard",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 50,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      },
+      "allowed": "Low,Medium,High,Luxury",
+      "allowmultiple": null
+    },
+    {
+      "id": "swn.lifestyle_quality.zen_den",
+      "name": "Zen Den",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 100,
+      "source": "RF",
+      "page": 224,
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      },
+      "allowed": "Medium,High,Luxury"
+    },
+    {
+      "id": "swn.lifestyle_quality.zombie_maids_manservants",
+      "name": "Zombie Maids/Manservants",
+      "category": "Entertainment - Asset",
+      "lp": 2,
+      "cost": 20000,
+      "source": "HT",
+      "page": 141,
+      "_cost": {
+        "raw": "20000",
+        "type": "flat",
+        "value": 20000
+      },
+      "allowed": "High"
+    }
+  ],
+  "cities": [
+    {
+      "name": "Seattle",
+      "districts": [
+        "Auburn",
+        "Bellevue",
+        "Council Island",
+        "Downtown",
+        "Fort Lewis",
+        "Puyallup",
+        "Redmond",
+        "Renton",
+        "Snohomish",
+        "Tacoma"
+      ]
+    },
+    {
+      "name": "Denver",
+      "districts": [
+        "Aztlan Sector",
+        "CAS Sector",
+        "PCC Sector",
+        "Sioux Sector",
+        "UCAS Sector"
+      ]
+    },
+    {
+      "name": "Hong Kong",
+      "districts": [
+        "Central",
+        "Kowloon",
+        "New Territories",
+        "Victoria Peak"
+      ]
+    },
+    {
+      "name": "Berlin",
+      "districts": [
+        "Alternate Zone",
+        "Corporate Zone",
+        "Mitte",
+        "Spandau"
+      ]
+    }
+  ]
+}

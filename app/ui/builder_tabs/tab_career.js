@@ -116,7 +116,7 @@ window.SR5BuilderTabs.career = function renderCareerLedgerTab(state, sheet) {
 
         <!-- SR5 CAREER KARMA ADVANCEMENT REFERENCE -->
         <div class="md-card p-5 space-y-3">
-          <span class="md-overline block">SR5 Career Advancement Costs</span>
+          <span class="md-overline block">Career Advancement Costs</span>
           <div class="grid grid-cols-2 gap-2 text-xs mono">
             <div class="md-card-inner px-3 py-2 flex justify-between"><span>Attribute</span><b>New x 5 K</b></div>
             <div class="md-card-inner px-3 py-2 flex justify-between"><span>Active Skill</span><b>New x 2 K</b></div>
@@ -130,65 +130,71 @@ window.SR5BuilderTabs.career = function renderCareerLedgerTab(state, sheet) {
         </div>
       </div>
 
-      <!-- RIGHT: RUN & EXPENSE LEDGER (7 COLS) -->
-      <div class="lg:col-span-7 md-card p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="md-title">Career Ledger</h3>
-          </div>
-          <div class="flex gap-2 mono text-xs">
-            <span class="md-badge-secondary px-2.5 py-1 font-semibold">Total Earned: +${rep.totalEarnedKarma || 0} K</span>
-            <span class="md-badge-tertiary px-2.5 py-1 font-semibold">+${(rep.totalEarnedNuyen || 0).toLocaleString()}&yen;</span>
-            <button onclick="AppStore.resetSection('ledger', 'Career Ledger')" class="md-btn-outlined py-1 px-2 text-xs">Reset</button>
-          </div>
-        </div>
-
-        <!-- NEW LEDGER ENTRY FORM -->
-        <div class="md-card-inner p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
-          <div class="sm:col-span-3">
-            <label class="md-overline block mb-1">Date</label>
-            <input id="ledger-date" type="text" value="${esc(today)}" class="md-input w-full mono text-xs py-1.5" />
-          </div>
-          <div class="sm:col-span-4">
-            <label class="md-overline block mb-1">Run / Expense Note</label>
-            <input id="ledger-note" type="text" placeholder="e.g. Run Payout or Training" class="md-input w-full text-xs py-1.5" />
-          </div>
-          <div class="sm:col-span-2">
-            <label class="md-overline block mb-1">Karma (+/-)</label>
-            <input id="ledger-karma" type="number" value="6" class="md-input w-full mono text-xs py-1.5 text-center font-bold" />
-          </div>
-          <div class="sm:col-span-3">
-            <label class="md-overline block mb-1">Nuyen (+/-)</label>
-            <div class="flex gap-1.5">
-              <input id="ledger-nuyen" type="number" value="10000" step="500" class="md-input w-full mono text-xs py-1.5 text-center font-bold" />
-              <button onclick="SR5OmniBuilder.addLedgerEntry()" class="md-btn-filled py-1.5 px-3 shrink-0">+ Log</button>
+      <!-- RIGHT: RUN LEDGER, UPGRADE QUEUE, FIXER & SHEET DIFF (7 COLS) -->
+      <div class="lg:col-span-7 space-y-5">
+        <div class="md-card p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="md-title">Career Ledger</h3>
+            </div>
+            <div class="flex gap-2 mono text-xs">
+              <span class="md-badge-secondary px-2.5 py-1 font-semibold">Total Earned: +${rep.totalEarnedKarma || 0} K</span>
+              <span class="md-badge-tertiary px-2.5 py-1 font-semibold">+${(rep.totalEarnedNuyen || 0).toLocaleString()}&yen;</span>
+              <button onclick="AppStore.resetSection('ledger', 'Career Ledger')" class="md-btn-outlined py-1 px-2 text-xs">Reset</button>
             </div>
           </div>
+
+          <!-- NEW LEDGER ENTRY FORM -->
+          <div class="md-card-inner p-4 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+            <div class="sm:col-span-3">
+              <label class="md-overline block mb-1">Date</label>
+              <input id="ledger-date" type="text" value="${esc(today)}" class="md-input w-full mono text-xs py-1.5" />
+            </div>
+            <div class="sm:col-span-4">
+              <label class="md-overline block mb-1">Run / Expense Note</label>
+              <input id="ledger-note" type="text" placeholder="e.g. Run Payout or Training" class="md-input w-full text-xs py-1.5" />
+            </div>
+            <div class="sm:col-span-2">
+              <label class="md-overline block mb-1">Karma (+/-)</label>
+              <input id="ledger-karma" type="number" value="6" class="md-input w-full mono text-xs py-1.5 text-center font-bold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="md-overline block mb-1">Nuyen (+/-)</label>
+              <div class="flex gap-1.5">
+                <input id="ledger-nuyen" type="number" value="10000" step="500" class="md-input w-full mono text-xs py-1.5 text-center font-bold" />
+                <button onclick="SR5OmniBuilder.addLedgerEntry()" class="md-btn-filled py-1.5 px-3 shrink-0">+ Log</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEDGER HISTORY (INTERN SCROLL FÖR ATT ALDRIG KNUFFA NED RESTEN AV KOLUMNEN) -->
+          <div class="space-y-2 overflow-y-auto pr-1" style="max-height: 340px;">
+            ${ledger.map((entry, idx) => {
+              const dK = entry.autoLogged ? (entry.displayKarma || 0) : (entry.karma || 0);
+              const dN = entry.autoLogged ? (entry.displayNuyen || 0) : (entry.nuyen || 0);
+              return `
+                <div class="md-card-inner px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold flex items-center gap-1.5">
+                      ${entry.autoLogged ? `<span class="md-badge-secondary px-1.5 py-0.5 text-[10px] font-bold mono">AUTO</span>` : ''}
+                      <span>${esc(entry.note || 'Session Entry')}</span>
+                    </div>
+                    <div class="md-body-sm mono">${esc(entry.date || '--')}</div>
+                  </div>
+                  <div class="flex items-center gap-2 mono text-xs shrink-0">
+                    ${dK ? `<span class="${dK > 0 ? 'md-badge-primary' : 'md-badge-error'} px-2.5 py-1 font-bold">${dK > 0 ? '+' : ''}${dK} K</span>` : ''}
+                    ${dN ? `<span class="${dN > 0 ? 'md-badge-tertiary' : 'md-badge-error'} px-2.5 py-1 font-bold">${dN > 0 ? '+' : ''}${Number(dN).toLocaleString()}&yen;</span>` : ''}
+                    <button onclick="SR5OmniBuilder.removeListIndex('careerLedger', ${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>
+                  </div>
+                </div>
+              `;
+            }).join("") || '<div class="md-body-sm p-2">No runs or expenses logged yet. Add a session reward or expense above!</div>'}
+          </div>
         </div>
 
-        <!-- LEDGER HISTORY -->
-        <div class="space-y-2 max-h-[460px] overflow-y-auto pr-1">
-          ${ledger.map((entry, idx) => {
-            const dK = entry.autoLogged ? (entry.displayKarma || 0) : (entry.karma || 0);
-            const dN = entry.autoLogged ? (entry.displayNuyen || 0) : (entry.nuyen || 0);
-            return `
-              <div class="md-card-inner px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <div class="text-sm font-semibold flex items-center gap-1.5">
-                    ${entry.autoLogged ? `<span class="md-badge-secondary px-1.5 py-0.5 text-[10px] font-bold mono">AUTO</span>` : ''}
-                    <span>${esc(entry.note || 'Session Entry')}</span>
-                  </div>
-                  <div class="md-body-sm mono">${esc(entry.date || '--')}</div>
-                </div>
-                <div class="flex items-center gap-2 mono text-xs shrink-0">
-                  ${dK ? `<span class="${dK > 0 ? 'md-badge-primary' : 'md-badge-error'} px-2.5 py-1 font-bold">${dK > 0 ? '+' : ''}${dK} K</span>` : ''}
-                  ${dN ? `<span class="${dN > 0 ? 'md-badge-tertiary' : 'md-badge-error'} px-2.5 py-1 font-bold">${dN > 0 ? '+' : ''}${Number(dN).toLocaleString()}&yen;</span>` : ''}
-                  <button onclick="SR5OmniBuilder.removeListIndex('careerLedger', ${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>
-                </div>
-              </div>
-            `;
-          }).join("") || '<div class="md-body-sm p-2">No runs or expenses logged yet. Add a session reward or expense above!</div>'}
-        </div>
+        ${window.SR5CareerWishlist ? window.SR5CareerWishlist.renderPanel(state, sheet) : ""}
+        ${window.SR5FixerProcurement ? window.SR5FixerProcurement.renderPanel(state) : ""}
+        ${window.SR5CareerSheetDiff ? window.SR5CareerSheetDiff.renderPanel(state) : ""}
       </div>
     </div>
   `;

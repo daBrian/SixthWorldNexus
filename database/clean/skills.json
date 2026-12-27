@@ -1,0 +1,6785 @@
+{
+  "skillgroups": [
+    "Acting",
+    "Athletics",
+    "Biotech",
+    "Close Combat",
+    "Conjuring",
+    "Cracking",
+    "Electronics",
+    "Enchanting",
+    "Firearms",
+    "Influence",
+    "Engineering",
+    "Outdoors",
+    "Sorcery",
+    "Stealth",
+    "Tasking"
+  ],
+  "categories": [
+    {
+      "_val": "Combat Active",
+      "type": "active"
+    },
+    {
+      "_val": "Physical Active",
+      "type": "active"
+    },
+    {
+      "_val": "Social Active",
+      "type": "active"
+    },
+    {
+      "_val": "Magical Active",
+      "type": "active"
+    },
+    {
+      "_val": "Pseudo-Magical Active",
+      "type": "active"
+    },
+    {
+      "_val": "Resonance Active",
+      "type": "active"
+    },
+    {
+      "_val": "Technical Active",
+      "type": "active"
+    },
+    {
+      "_val": "Vehicle Active",
+      "type": "active"
+    },
+    {
+      "_val": "Academic",
+      "type": "knowledge"
+    },
+    {
+      "_val": "Interest",
+      "type": "knowledge"
+    },
+    {
+      "_val": "Language",
+      "type": "knowledge"
+    },
+    {
+      "_val": "Professional",
+      "type": "knowledge"
+    },
+    {
+      "_val": "Street",
+      "type": "knowledge"
+    }
+  ],
+  "skills": [
+    {
+      "id": "swn.skill.aeronautics_mechanic",
+      "name": "Aeronautics Mechanic",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Engineering"
+      ],
+      "specs": {
+        "spec": [
+          "Aerospace",
+          "Fixed Wing",
+          "LTA (blimp)",
+          "Rotary Wing",
+          "Tilt Wing",
+          "Vector Thrust"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.alchemy",
+      "name": "Alchemy",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Enchanting"
+      ],
+      "specs": {
+        "spec": [
+          "Combat",
+          "Command",
+          "Contact",
+          "Detection",
+          "Health",
+          "Illusion",
+          "Manipulation",
+          "Time",
+          "[Trigger]"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.animal_handling",
+      "name": "Animal Handling",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Herding",
+          "Riding",
+          "Training",
+          "[Animal Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.arcana",
+      "name": "Arcana",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Pseudo-Magical Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Focus Design",
+          "Magical Artifacts",
+          "Spell Design",
+          "Spirit Formula",
+          "Spirit Theory"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.archery",
+      "name": "Archery",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Bow",
+          "Crossbow",
+          "Non-Standard Ammunition",
+          "Slingshot"
+        ]
+      },
+      "source": "SR5",
+      "page": 130
+    },
+    {
+      "id": "swn.skill.armorer",
+      "name": "Armorer",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Armor",
+          "Artillery",
+          "Explosives",
+          "Firearms",
+          "Melee Weapons",
+          "Heavy Weapons",
+          "Weapon Accessories"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.artificing",
+      "name": "Artificing",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Enchanting"
+      ],
+      "specs": {
+        "spec": [
+          "Focus Analysis",
+          "[Focus Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.artisan",
+      "name": "Artisan",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Carpentry",
+          "Cooking",
+          "Drawing",
+          "Sculpting",
+          "Fashion",
+          "Writing",
+          "[Discipline]"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.assensing",
+      "name": "Assensing",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Aura Reading",
+          "Astral Signatures",
+          "Psychometry",
+          "[Aura Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.astral_combat",
+      "name": "Astral Combat",
+      "attribute": [
+        "WIL"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Magicians",
+          "Mana Barriers",
+          "Spirits",
+          "[Weapon Focus Type]",
+          "[Other Opponent Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.automatics",
+      "name": "Automatics",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        "Firearms"
+      ],
+      "specs": {
+        "spec": [
+          "Assault Rifles",
+          "Cyber-Implant",
+          "Machine Pistols",
+          "Submachine Guns",
+          "Carbines"
+        ]
+      },
+      "source": "SR5",
+      "page": 130
+    },
+    {
+      "id": "swn.skill.automotive_mechanic",
+      "name": "Automotive Mechanic",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Engineering"
+      ],
+      "specs": {
+        "spec": [
+          "Hover",
+          "Tracked",
+          "Walker",
+          "Wheeled"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.banishing",
+      "name": "Banishing",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Conjuring"
+      ],
+      "specs": {
+        "spec": [
+          "Spirits of Air",
+          "Spirits of Beasts",
+          "Spirits of Earth",
+          "Spirits of Fire",
+          "Spirits of Man",
+          "Spirits of Water",
+          "Guardian Spirit",
+          "Guidance Spirit",
+          "Plant Spirit",
+          "Task Spirit"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.binding",
+      "name": "Binding",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Conjuring"
+      ],
+      "specs": {
+        "spec": [
+          "Spirits of Air",
+          "Spirits of Beasts",
+          "Spirits of Earth",
+          "Spirits of Fire",
+          "Spirits of Man",
+          "Spirits of Water",
+          "Guardian Spirit",
+          "Guidance Spirit",
+          "Plant Spirit",
+          "Task Spirit"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.biotechnology",
+      "name": "Biotechnology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Biotech"
+      ],
+      "specs": {
+        "spec": [
+          "Bioinformatics",
+          "Bioware",
+          "Cloning",
+          "Gene Therapy",
+          "Vat Maintenance"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.blades",
+      "name": "Blades",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        "Close Combat"
+      ],
+      "specs": {
+        "spec": [
+          "Axes",
+          "Knives",
+          "Swords",
+          "Parrying"
+        ]
+      },
+      "source": "SR5",
+      "page": 130
+    },
+    {
+      "id": "swn.skill.chemistry",
+      "name": "Chemistry",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Analytical",
+          "Biochemistry",
+          "Drugs",
+          "Inorganic",
+          "Organic",
+          "Physical",
+          "Toxins"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.clubs",
+      "name": "Clubs",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        "Close Combat"
+      ],
+      "specs": {
+        "spec": [
+          "Batons",
+          "Hammers",
+          "Saps",
+          "Staves",
+          "Parrying"
+        ]
+      },
+      "source": "SR5",
+      "page": 131
+    },
+    {
+      "id": "swn.skill.compiling",
+      "name": "Compiling",
+      "attribute": [
+        "RES"
+      ],
+      "category": "Resonance Active",
+      "default": false,
+      "skillgroup": [
+        "Tasking"
+      ],
+      "specs": {
+        "spec": [
+          "[Sprite Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.computer",
+      "name": "Computer",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        "Electronics"
+      ],
+      "specs": {
+        "spec": [
+          "Edit File",
+          "Matrix Perception",
+          "Matrix Search",
+          "[Computer Matrix Action]"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.con",
+      "name": "Con",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        "Acting"
+      ],
+      "specs": {
+        "spec": [
+          "Fast Talk",
+          "Seduction"
+        ]
+      },
+      "source": "SR5",
+      "page": 138
+    },
+    {
+      "id": "swn.skill.counterspelling",
+      "name": "Counterspelling",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Sorcery"
+      ],
+      "specs": {
+        "spec": [
+          "Combat",
+          "Detection",
+          "Health",
+          "Illusion",
+          "Manipulation"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.cybercombat",
+      "name": "Cybercombat",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        "Cracking"
+      ],
+      "specs": {
+        "spec": [
+          "Devices",
+          "Grids",
+          "IC",
+          "Personas",
+          "Sprites",
+          "[Target Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.cybertechnology",
+      "name": "Cybertechnology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Biotech"
+      ],
+      "specs": {
+        "spec": [
+          "Bodyware",
+          "Cyberlimbs",
+          "Headware",
+          "Nanoware",
+          "Repair"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.decompiling",
+      "name": "Decompiling",
+      "attribute": [
+        "RES"
+      ],
+      "category": "Resonance Active",
+      "default": false,
+      "skillgroup": [
+        "Tasking"
+      ],
+      "specs": {
+        "spec": [
+          "[Sprite Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.demolitions",
+      "name": "Demolitions",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Commercial Explosives",
+          "Defusing",
+          "Improvised Explosives",
+          "Plastic Explosives"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.disenchanting",
+      "name": "Disenchanting",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Enchanting"
+      ],
+      "specs": {
+        "spec": [
+          "[Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.disguise",
+      "name": "Disguise",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Stealth"
+      ],
+      "specs": {
+        "spec": [
+          "Camouflage",
+          "Cosmetic",
+          "Theatrical",
+          "Trideo & Video"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.diving",
+      "name": "Diving",
+      "attribute": [
+        "BOD"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Arctic",
+          "Cave",
+          "Commercial",
+          "Controlled Hyperventilation",
+          "Liquid Breathing Apparatus",
+          "Military",
+          "Mixed Gas",
+          "Oxygen Extraction",
+          "SCUBA",
+          "[Other Breathing Apparatus]",
+          "[Other Condition]"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.electronic_warfare",
+      "name": "Electronic Warfare",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Cracking"
+      ],
+      "specs": {
+        "spec": [
+          "Communications",
+          "Encryption",
+          "Jamming",
+          "Sensor Operations",
+          "[Electronic Warfare Matrix Action]"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.escape_artist",
+      "name": "Escape Artist",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Contortionism",
+          "Cuffs",
+          "Ropes",
+          "Zip Ties",
+          "[Other Restraint]"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.etiquette",
+      "name": "Etiquette",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        "Influence"
+      ],
+      "specs": {
+        "spec": [
+          "Catholic Church",
+          "Corporate",
+          "High Society",
+          "Mafia",
+          "Magic",
+          "Matrix",
+          "Media",
+          "Mercenary",
+          "Street",
+          "Yakuza",
+          "[Culture or Subculture]"
+        ]
+      },
+      "source": "SR5",
+      "page": 138
+    },
+    {
+      "id": "swn.skill.exotic_melee_weapon",
+      "name": "Exotic Melee Weapon",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      },
+      "source": "SR5",
+      "page": 131,
+      "exotic": true
+    },
+    {
+      "id": "swn.skill.exotic_ranged_weapon",
+      "name": "Exotic Ranged Weapon",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Blowguns",
+          "Gyrojet Pistols",
+          "Flamethrowers",
+          "Lasers",
+          "Spidersilk"
+        ]
+      },
+      "source": "SR5",
+      "page": 131,
+      "exotic": true
+    },
+    {
+      "id": "swn.skill.first_aid",
+      "name": "First Aid",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        "Biotech"
+      ],
+      "specs": {
+        "spec": [
+          "Broken Bones",
+          "Burns",
+          "Gunshot Wounds",
+          "Resuscitation",
+          "[Type of Treatment]"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.flight",
+      "name": "Flight",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Physical Active",
+      "default": false,
+      "skillgroup": [
+        "Athletics"
+      ],
+      "specs": {
+        "spec": [
+          "Desert",
+          "Distance",
+          "Sprinting",
+          "Urban",
+          "Wilderness",
+          "[Terrain]"
+        ]
+      },
+      "source": "SR5",
+      "page": 394,
+      "requiresflymovement": true
+    },
+    {
+      "id": "swn.skill.forgery",
+      "name": "Forgery",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Counterfeiting",
+          "Credstick Forgery",
+          "False ID",
+          "Image Doctoring",
+          "Paper Forgery"
+        ]
+      },
+      "source": "SR5",
+      "page": 144
+    },
+    {
+      "id": "swn.skill.free_fall",
+      "name": "Free-Fall",
+      "attribute": [
+        "BOD"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "BASE Jumping",
+          "Break-Fall",
+          "Bungee",
+          "HALO",
+          "Low Altitude",
+          "Parachute",
+          "Rappelling",
+          "Static Line",
+          "Wingsuit",
+          "Zipline"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.gunnery",
+      "name": "Gunnery",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Vehicle Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Artillery",
+          "Ballistic",
+          "Energy",
+          "Guided Missile",
+          "Rocket"
+        ]
+      },
+      "source": "SR5",
+      "page": 146
+    },
+    {
+      "id": "swn.skill.gymnastics",
+      "name": "Gymnastics",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Athletics"
+      ],
+      "specs": {
+        "spec": [
+          "Balance",
+          "Climbing",
+          "Dance",
+          "Dodging",
+          "Leaping",
+          "Parkour",
+          "Rolling"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.hacking",
+      "name": "Hacking",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        "Cracking"
+      ],
+      "specs": {
+        "spec": [
+          "Devices",
+          "Files",
+          "Hosts",
+          "Personas"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.hardware",
+      "name": "Hardware",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Electronics"
+      ],
+      "specs": {
+        "spec": [
+          "Commlinks",
+          "Cyberdecks",
+          "Jack Out",
+          "Smartguns",
+          "[Hardware Type]",
+          "[Hardware Matrix Action]"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.heavy_weapons",
+      "name": "Heavy Weapons",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Assault Cannons",
+          "Grenade Launchers",
+          "Guided Missiles",
+          "Machine Guns",
+          "Rocket Launchers"
+        ]
+      },
+      "source": "SR5",
+      "page": 132
+    },
+    {
+      "id": "swn.skill.impersonation",
+      "name": "Impersonation",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        "Acting"
+      ],
+      "specs": {
+        "spec": [
+          "Dwarf",
+          "Elf",
+          "Human",
+          "Ork",
+          "Troll"
+        ]
+      },
+      "source": "SR5",
+      "page": 138
+    },
+    {
+      "id": "swn.skill.industrial_mechanic",
+      "name": "Industrial Mechanic",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Engineering"
+      ],
+      "specs": {
+        "spec": [
+          "Electrical Power Systems",
+          "Hydraulics",
+          "HVAC",
+          "Industrial Robotics",
+          "Structural",
+          "Welding"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.instruction",
+      "name": "Instruction",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "[Active or Knowledge Skill Category]"
+        ]
+      },
+      "source": "SR5",
+      "page": 138
+    },
+    {
+      "id": "swn.skill.intimidation",
+      "name": "Intimidation",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Interrogation",
+          "Mental",
+          "Physical",
+          "Torture"
+        ]
+      },
+      "source": "SR5",
+      "page": 139
+    },
+    {
+      "id": "swn.skill.leadership",
+      "name": "Leadership",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        "Influence"
+      ],
+      "specs": {
+        "spec": [
+          "Command",
+          "Direct",
+          "Inspire",
+          "Rally"
+        ]
+      },
+      "source": "SR5",
+      "page": 139
+    },
+    {
+      "id": "swn.skill.locksmith",
+      "name": "Locksmith",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Combination",
+          "Keypad",
+          "Maglock",
+          "Tumbler",
+          "Voice Recognition",
+          "[Lock Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.longarms",
+      "name": "Longarms",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        "Firearms"
+      ],
+      "specs": {
+        "spec": [
+          "Extended-Range Shots",
+          "Long-Range Shots",
+          "Shotguns",
+          "Sniper Rifles",
+          "Sporting Rifles"
+        ]
+      },
+      "source": "SR5",
+      "page": 132
+    },
+    {
+      "id": "swn.skill.medicine",
+      "name": "Medicine",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Biotech"
+      ],
+      "specs": {
+        "spec": [
+          "Cosmetic Surgery",
+          "Extended Care",
+          "Implant Surgery",
+          "Magical Health",
+          "Organ Culture",
+          "Trauma Surgery",
+          "Veterinary"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.nautical_mechanic",
+      "name": "Nautical Mechanic",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Engineering"
+      ],
+      "specs": {
+        "spec": [
+          "Motorboat",
+          "Sailboat",
+          "Ship",
+          "Submarine"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.navigation",
+      "name": "Navigation",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Technical Active",
+      "default": true,
+      "skillgroup": [
+        "Outdoors"
+      ],
+      "specs": {
+        "spec": [
+          "Augmented Reality Markers",
+          "Celestial",
+          "Compass",
+          "Maps",
+          "GPS"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.negotiation",
+      "name": "Negotiation",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        "Influence"
+      ],
+      "specs": {
+        "spec": [
+          "Bargaining",
+          "Contracts",
+          "Diplomacy"
+        ]
+      },
+      "source": "SR5",
+      "page": 139
+    },
+    {
+      "id": "swn.skill.palming",
+      "name": "Palming",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Physical Active",
+      "default": false,
+      "skillgroup": [
+        "Stealth"
+      ],
+      "specs": {
+        "spec": [
+          "Legerdemain",
+          "Pickpocket",
+          "Pilfering"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.perception",
+      "name": "Perception",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Hearing",
+          "Numinous Perception",
+          "Scent",
+          "Searching",
+          "Taste",
+          "Touch",
+          "Visual"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.performance",
+      "name": "Performance",
+      "attribute": [
+        "CHA"
+      ],
+      "category": "Social Active",
+      "default": true,
+      "skillgroup": [
+        "Acting"
+      ],
+      "specs": {
+        "spec": [
+          "Acting",
+          "Comedy",
+          "Dance",
+          "Presentation",
+          "[Musical Instrument]"
+        ]
+      },
+      "source": "SR5",
+      "page": 139
+    },
+    {
+      "id": "swn.skill.pilot_aerospace",
+      "name": "Pilot Aerospace",
+      "attribute": [
+        "REA"
+      ],
+      "category": "Vehicle Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Deep Space",
+          "Launch Craft",
+          "Remote Operation",
+          "Semiballistic",
+          "Suborbital"
+        ]
+      },
+      "source": "SR5",
+      "page": 146
+    },
+    {
+      "id": "swn.skill.pilot_aircraft",
+      "name": "Pilot Aircraft",
+      "attribute": [
+        "REA"
+      ],
+      "category": "Vehicle Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Fixed-Wing",
+          "Lighter-Than-Air",
+          "Remote Operation",
+          "Rotary Wing",
+          "Tilt Wing",
+          "Vectored Thrust"
+        ]
+      },
+      "source": "SR5",
+      "page": 147
+    },
+    {
+      "id": "swn.skill.pilot_exotic_vehicle",
+      "name": "Pilot Exotic Vehicle",
+      "attribute": [
+        "REA"
+      ],
+      "category": "Vehicle Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Festo Pigeon 2.0"
+        ]
+      },
+      "source": "SR5",
+      "page": 131,
+      "exotic": true
+    },
+    {
+      "id": "swn.skill.pilot_ground_craft",
+      "name": "Pilot Ground Craft",
+      "attribute": [
+        "REA"
+      ],
+      "category": "Vehicle Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Bike",
+          "Hovercraft",
+          "Remote Operation",
+          "Tracked",
+          "Wheeled"
+        ]
+      },
+      "source": "SR5",
+      "page": 147
+    },
+    {
+      "id": "swn.skill.pilot_walker",
+      "name": "Pilot Walker",
+      "attribute": [
+        "REA"
+      ],
+      "category": "Vehicle Active",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Biped",
+          "Multiped",
+          "Quadruped",
+          "Remote Operation"
+        ]
+      },
+      "source": "SR5",
+      "page": 147
+    },
+    {
+      "id": "swn.skill.pilot_watercraft",
+      "name": "Pilot Watercraft",
+      "attribute": [
+        "REA"
+      ],
+      "category": "Vehicle Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Hydrofoil",
+          "Motorboat",
+          "Remote Operation",
+          "Sail",
+          "Ship",
+          "Submarine"
+        ]
+      },
+      "source": "SR5",
+      "page": 147
+    },
+    {
+      "id": "swn.skill.pistols",
+      "name": "Pistols",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        "Firearms"
+      ],
+      "specs": {
+        "spec": [
+          "Holdouts",
+          "Revolvers",
+          "Semi-Automatics",
+          "Tasers"
+        ]
+      },
+      "source": "SR5",
+      "page": 132
+    },
+    {
+      "id": "swn.skill.registering",
+      "name": "Registering",
+      "attribute": [
+        "RES"
+      ],
+      "category": "Resonance Active",
+      "default": false,
+      "skillgroup": [
+        "Tasking"
+      ],
+      "specs": {
+        "spec": [
+          "[Sprite Type]"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.ritual_spellcasting",
+      "name": "Ritual Spellcasting",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Sorcery"
+      ],
+      "specs": {
+        "spec": [
+          "[Keyword]"
+        ]
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.skill.running",
+      "name": "Running",
+      "attribute": [
+        "STR"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Athletics"
+      ],
+      "specs": {
+        "spec": [
+          "Desert",
+          "Distance",
+          "Sprinting",
+          "Urban",
+          "Wilderness",
+          "[Terrain]"
+        ]
+      },
+      "source": "SR5",
+      "page": 133,
+      "requiresgroundmovement": true
+    },
+    {
+      "id": "swn.skill.sneaking",
+      "name": "Sneaking",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Stealth"
+      ],
+      "specs": {
+        "spec": [
+          "Desert",
+          "Jungle",
+          "Urban",
+          "Vehicle",
+          "Wilderness",
+          "[Terrain]"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.software",
+      "name": "Software",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Technical Active",
+      "default": false,
+      "skillgroup": [
+        "Electronics"
+      ],
+      "specs": {
+        "spec": [
+          "Data Bombs",
+          "[Complex Form]",
+          "[Program Type]",
+          "[Software Matrix Action]"
+        ]
+      },
+      "source": "SR5",
+      "page": 145
+    },
+    {
+      "id": "swn.skill.spellcasting",
+      "name": "Spellcasting",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Sorcery"
+      ],
+      "specs": {
+        "spec": [
+          "Combat",
+          "Detection",
+          "Health",
+          "Illusion",
+          "Manipulation"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.summoning",
+      "name": "Summoning",
+      "attribute": [
+        "MAG"
+      ],
+      "category": "Magical Active",
+      "default": false,
+      "skillgroup": [
+        "Conjuring"
+      ],
+      "specs": {
+        "spec": [
+          "Spirits of Air",
+          "Spirits of Beasts",
+          "Spirits of Earth",
+          "Spirits of Fire",
+          "Spirits of Man",
+          "Spirits of Water",
+          "Guardian Spirit",
+          "Guidance Spirit",
+          "Plant Spirit",
+          "Task Spirit"
+        ]
+      },
+      "source": "SR5",
+      "page": 143
+    },
+    {
+      "id": "swn.skill.survival",
+      "name": "Survival",
+      "attribute": [
+        "WIL"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Outdoors"
+      ],
+      "specs": {
+        "spec": [
+          "Desert",
+          "Forest",
+          "Jungle",
+          "Mountain",
+          "Polar",
+          "Urban",
+          "[Terrain]"
+        ]
+      },
+      "source": "SR5",
+      "page": 133
+    },
+    {
+      "id": "swn.skill.swimming",
+      "name": "Swimming",
+      "attribute": [
+        "STR"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Athletics"
+      ],
+      "specs": {
+        "spec": [
+          "Dash",
+          "Long Distance"
+        ]
+      },
+      "source": "SR5",
+      "page": 134,
+      "requiresswimmovement": true
+    },
+    {
+      "id": "swn.skill.throwing_weapons",
+      "name": "Throwing Weapons",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Aerodynamic",
+          "Blades",
+          "Non-Aerodynamic"
+        ]
+      },
+      "source": "SR5",
+      "page": 132
+    },
+    {
+      "id": "swn.skill.tracking",
+      "name": "Tracking",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Physical Active",
+      "default": true,
+      "skillgroup": [
+        "Outdoors"
+      ],
+      "specs": {
+        "spec": [
+          "Desert",
+          "Forest",
+          "Jungle",
+          "Mountain",
+          "Polar",
+          "Urban",
+          "[Terrain]"
+        ]
+      },
+      "source": "SR5",
+      "page": 134
+    },
+    {
+      "id": "swn.skill.unarmed_combat",
+      "name": "Unarmed Combat",
+      "attribute": [
+        "AGI"
+      ],
+      "category": "Combat Active",
+      "default": true,
+      "skillgroup": [
+        "Close Combat"
+      ],
+      "specs": {
+        "spec": [
+          "Blocking",
+          "Cyber Implants",
+          "Subduing Combat",
+          "[Martial Art]"
+        ]
+      },
+      "source": "SR5",
+      "page": 132
+    }
+  ],
+  "knowledgeskills": [
+    {
+      "id": "swn.kskill.administration",
+      "name": "Administration",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Corporate",
+          "Government",
+          "Religious"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.alchemy",
+      "name": "Alchemy",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Combat",
+          "Command",
+          "Contact",
+          "Detection",
+          "Health",
+          "Illusion",
+          "Manipulation",
+          "Time",
+          "[Trigger]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.alcohol",
+      "name": "Alcohol",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Beers",
+          "Coolers",
+          "Hard Liquor",
+          "Wines",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.anishinaabe",
+      "name": "Anishinaabe",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.anatomy",
+      "name": "Anatomy",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.arabic",
+      "name": "Arabic",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.architecture",
+      "name": "Architecture",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Art Nouveau",
+          "Brutalist",
+          "Commercial",
+          "Residential",
+          "Elven",
+          "Orkish",
+          "Medieval",
+          "Gothic",
+          "Renaissance",
+          "Baroque",
+          "Victorian",
+          "Neo-Classical",
+          "Modern",
+          "High-Tech"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_atlanta",
+      "name": "Area Knowledge: Atlanta",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_cheyenne",
+      "name": "Area Knowledge: Cheyenne",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_chicago",
+      "name": "Area Knowledge: Chicago",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Chicago Matrix",
+          "Containment Zone",
+          "Matrix Hot Spots",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_denver",
+      "name": "Area Knowledge: Denver",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_fdc",
+      "name": "Area Knowledge: FDC",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_hong_kong",
+      "name": "Area Knowledge: Hong Kong",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_la",
+      "name": "Area Knowledge: LA",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_manhattan",
+      "name": "Area Knowledge: Manhattan",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_neo_tokyo",
+      "name": "Area Knowledge: Neo-Tokyo",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_portland",
+      "name": "Area Knowledge: Portland",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.area_knowledge_seattle",
+      "name": "Area Knowledge: Seattle",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Auburn",
+          "Bellevue",
+          "Council Island",
+          "Downtown",
+          "Everett",
+          "Fort Lewis",
+          "Matrix Hot Spots",
+          "Puyallup",
+          "Redmond",
+          "Renton",
+          "Safe Houses",
+          "Snohomish",
+          "Outremer",
+          "Seattle Matrix",
+          "Salish-Shide",
+          "Tacoma"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.art",
+      "name": "Art",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Da Vinci",
+          "Monet",
+          "Matisse",
+          "Michelangelo",
+          "Picasso",
+          "Rembrandt",
+          "Van Gogh",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.athabaskan",
+      "name": "Athabaskan",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.bars_and_clubs",
+      "name": "Bars and Clubs",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Awakened",
+          "Biker",
+          "Cheyenne",
+          "Chicago",
+          "Corporate",
+          "Denver",
+          "Dwarf",
+          "Elf",
+          "FDC",
+          "Gay",
+          "High-Class",
+          "Hotel",
+          "Jazz",
+          "Hong Kong",
+          "LA",
+          "Low-Class",
+          "Mafia",
+          "Matrix",
+          "Manhattan",
+          "Ork",
+          "Portland",
+          "Piano",
+          "Pubs",
+          "Quebec City",
+          "Rock",
+          "Sacramento",
+          "Saskatoon",
+          "Seattle",
+          "Sports",
+          "Surge",
+          "Triad",
+          "Troll",
+          "Vory",
+          "Yakuza"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.bengali",
+      "name": "Bengali",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.biology",
+      "name": "Biology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Anatomy",
+          "Microbiology",
+          "Physiology",
+          "Parazoology"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.zoology",
+      "name": "Zoology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.black_markets",
+      "name": "Black Markets",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.btls",
+      "name": "BTLs",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Bunraku",
+          "Calhots",
+          "Crime Fantasy",
+          "Drug Emulation",
+          "Historical Fantasy",
+          "Hot-Sim Pornography",
+          "Mind Control Chips",
+          "Power Fantasy",
+          "Reality Enhancer",
+          "Revenge Fantasy",
+          "Snuff",
+          "Soma Chips",
+          "Synesthesia",
+          "Ultraviolence"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.bulgarian",
+      "name": "Bulgarian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.business",
+      "name": "Business",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Budgeting",
+          "Compliance",
+          "Digital Accountancy",
+          "Distribution",
+          "Finance",
+          "Manufacturing",
+          "Megacorp",
+          "People Management",
+          "Project Management",
+          "Reporting",
+          "Retail",
+          "Supply and Demand",
+          "Small Business",
+          "Time Management"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.cantonese",
+      "name": "Cantonese",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.charity_shelters",
+      "name": "Charity Shelters",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.chemistry",
+      "name": "Chemistry",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Industrial",
+          "Inorganic",
+          "Organic",
+          "Pharmaceuticals"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.combat_tactics",
+      "name": "Combat Tactics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Ambush",
+          "Guerrilla",
+          "Hostage Rescue",
+          "Magic",
+          "Anti-Magic",
+          "Open Field",
+          "Outer Space",
+          "Terror",
+          "Underwater",
+          "Urban",
+          "Wilderness"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.critters",
+      "name": "Critters",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Alligators",
+          "Barracudas",
+          "Bears",
+          "Boars",
+          "Chimpanzees",
+          "Cockroaches",
+          "Crows",
+          "Deer",
+          "Dogs",
+          "Dolphins",
+          "Domestic Cats",
+          "Eagles",
+          "Elephants",
+          "Ferrets",
+          "Giraffes",
+          "Great Cats",
+          "Horses",
+          "Killer Whales",
+          "Raccoons",
+          "Rats",
+          "Sea Lions",
+          "Sharks",
+          "Snakes",
+          "Spiders",
+          "Squids",
+          "Wolves"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.croatian",
+      "name": "Croatian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.crook_hangouts",
+      "name": "Crook Hangouts",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "FDC",
+          "High-Class",
+          "Hong Kong",
+          "LA",
+          "Low-Class",
+          "Manhattan",
+          "Portland",
+          "Quebec City",
+          "Sacramento",
+          "Seattle"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.danish",
+      "name": "Danish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.data_havens",
+      "name": "Data Havens",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Hacking",
+          "Magic",
+          "Matrix",
+          "Shadows",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.diy",
+      "name": "DIY",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Electronics",
+          "Carpentry",
+          "Plumbing",
+          "Sewing"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.disease",
+      "name": "Disease",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.drones",
+      "name": "Drones",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Wheeled",
+          "Walker",
+          "Hovercraft",
+          "Tracked"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.economics",
+      "name": "Economics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Micro-economics",
+          "Macro-economics",
+          "Corporate",
+          "Tribal",
+          "Underworld",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.engineering",
+      "name": "Engineering",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Chemical",
+          "Civil",
+          "Electrical",
+          "Mechanical",
+          "Nuclear"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.english",
+      "name": "English",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Cityspeak",
+          "Creole",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.eskimo_aleut",
+      "name": "Eskimo-Aleut",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.fashion",
+      "name": "Fashion",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Harajuku Scene",
+          "London Scene",
+          "New York Scene",
+          "Paris Scene"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.fashion_design",
+      "name": "Fashion Design",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Harajuku Scene",
+          "London Scene",
+          "New York Scene",
+          "Paris Scene"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.firearms",
+      "name": "Firearms",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Accessories",
+          "Ammunition",
+          "Automatics",
+          "Design",
+          "Heavy Weapons",
+          "History",
+          "Longarms",
+          "Modification",
+          "Pistols"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.blade_design",
+      "name": "Blade Design",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Accessories",
+          "Axes",
+          "Knives",
+          "Swords",
+          "Throwing Weapons",
+          "History",
+          "Modification"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.gun_trivia",
+      "name": "Gun Trivia",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Accessories",
+          "Ammunition",
+          "Automatics",
+          "Design",
+          "Heavy Weapons",
+          "History",
+          "Longarms",
+          "Modification",
+          "Pistols"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.french",
+      "name": "French",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Creole",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.gaming",
+      "name": "Gaming",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Dawn of Atlantis",
+          "Dark Eye",
+          "Grand Larceny",
+          "Killing Floor",
+          "Paranormal Crisis",
+          "Miracle Shooter",
+          "Spectrum Delta",
+          "SC IV: Protoss Gate",
+          "World of Shadows",
+          "Urban Brawl League 70",
+          "Guild Ages"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.gangs",
+      "name": "Gangs",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Ancients",
+          "Area Boys",
+          "Cirque du Sorciere",
+          "Chaos Engine",
+          "Cocotona",
+          "Comando Verdge",
+          "Cutters",
+          "Desolation Angels",
+          "First Nations",
+          "Ghost Cartels",
+          "Halloweeners",
+          "Hell's Angels",
+          "Iron Crosses",
+          "Los Verdugos",
+          "Los Angeles Ardientes",
+          "Lynch Mob",
+          "Merlyns",
+          "Numbers Gang",
+          "Spikes",
+          "Steppin Wulfs",
+          "Thunder Boys",
+          "Yardies",
+          "Vikings",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.german",
+      "name": "German",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.ghost_cartels",
+      "name": "Ghost Cartels",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "Signs",
+          "History",
+          "Organizations",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.hebrew",
+      "name": "Hebrew",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.hindi_urdu",
+      "name": "Hindi-Urdu",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.history",
+      "name": "History",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Ancient",
+          "Medieval",
+          "Modern",
+          "Art",
+          "Corporate",
+          "Military",
+          "Political",
+          "Religion",
+          "Social",
+          "Tribal",
+          "Underworld",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.indonesian",
+      "name": "Indonesian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.infected",
+      "name": "Infected",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.iroquoian",
+      "name": "Iroquoian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.italian",
+      "name": "Italian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.japanese",
+      "name": "Japanese",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Cityspeak",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.korean",
+      "name": "Korean",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.latin",
+      "name": "Latin",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.literature",
+      "name": "Literature",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Japanese",
+          "Early Twentieth Century",
+          "Science Fiction",
+          "Poetry",
+          "Fiction",
+          "Romance",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.mafia",
+      "name": "Mafia",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "Signs",
+          "History",
+          "Organizations",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.magic_traditions",
+      "name": "Magic Traditions",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Adepts",
+          "Shamans",
+          "Mages",
+          "Mystic Adepts"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.magical_theory_academic",
+      "name": "Magical Theory (Academic)",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Sorcery",
+          "Conjuring",
+          "Enchanting",
+          "Foci",
+          "Astral World",
+          "Metaplanes",
+          "Initiation",
+          "Mentor Spirits"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.magical_theory_street",
+      "name": "Magical Theory (Street)",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Sorcery",
+          "Conjuring",
+          "Enchanting",
+          "Foci",
+          "Astral World",
+          "Metaplanes",
+          "Initiation",
+          "Mentor Spirits"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.magical_security",
+      "name": "Magical Security",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Military",
+          "Private",
+          "Home",
+          "[Corporation]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.magical_threats",
+      "name": "Magical Threats",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Blood Magic",
+          "Toxic Magic",
+          "Insect Spirits",
+          "Shadow Spirits"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.mandarin",
+      "name": "Mandarin",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.mathematics",
+      "name": "Mathematics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Arithmetic",
+          "Calculus",
+          "Geometry",
+          "Algebra",
+          "Number Theory",
+          "Game Theory",
+          "Graph Theory",
+          "Group Theory",
+          "Combinatorics",
+          "Statistics"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.matrix_games",
+      "name": "Matrix Games",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Astral Dreams: Legend of Tenku",
+          "Awakening: 1949",
+          "Beat the Market",
+          "Dawn of Atlantis III",
+          "Dragon Storm",
+          "Fermat's Last Hermetic Equation",
+          "Galaxy Ten",
+          "Grand Larceny",
+          "Killing Floor",
+          "Life's a Bitch",
+          "Miracle Shooter",
+          "Noir Confidential",
+          "Run, Run Runner",
+          "Shadowrun Online",
+          "The Seelie Court"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.mechanics",
+      "name": "Mechanics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Automotive",
+          "Aeronautic",
+          "Industrial",
+          "Nautical"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.military",
+      "name": "Military",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Air Force",
+          "Army",
+          "Coast Guard",
+          "Marines",
+          "Military Magic",
+          "Navy",
+          "Special Forces"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.foreign_military",
+      "name": "Foreign Military",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Air Force",
+          "Army",
+          "Coast Guard",
+          "Marines",
+          "Military Magic",
+          "Navy",
+          "Special Forces"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.military_vehicles",
+      "name": "Military Vehicles",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Air Force",
+          "Army",
+          "Coast Guard",
+          "Marines",
+          "Navy",
+          "Special Forces"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.mixed_unit_tactics",
+      "name": "Mixed Unit Tactics",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Aerial/Aircraft",
+          "Armored Infantry",
+          "Artillery",
+          "Naval",
+          "Mechanized Infantry",
+          "Standard Infantry",
+          "[Single Unit Type]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.nan_military",
+      "name": "NAN Military",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Air Force",
+          "Army",
+          "Coast Guard",
+          "Marines",
+          "Military Magic",
+          "Navy",
+          "Special Forces"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.peacekeepers",
+      "name": "Peacekeepers",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Air Force",
+          "Army",
+          "Coast Guard",
+          "Marines",
+          "Military Magic",
+          "Navy",
+          "Special Forces"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.tir_military_vehicles",
+      "name": "Tir Military Vehicles",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Air Force",
+          "Army",
+          "Coast Guard",
+          "Marines",
+          "Navy",
+          "Special Forces"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.club_music",
+      "name": "Club Music",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Astral Rock",
+          "Electron Wave",
+          "Goblin Rock",
+          "Powernoize",
+          "Rockabilly",
+          "Sinthcore",
+          "Wizpunk",
+          "Trash Metal Troll",
+          "Retro Gothic",
+          "Elven Rap",
+          "Neo-J Pop",
+          "Nova K Rock",
+          "Beatpace",
+          "Bugstomp",
+          "Fractal",
+          "Plex"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.national_threats",
+      "name": "National Threats",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Denver",
+          "Hong Kong",
+          "Seattle",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.news",
+      "name": "News",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Business",
+          "Entertainment",
+          "Health",
+          "Science/Environment",
+          "Sports",
+          "Technology",
+          "Underworld",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.orzet",
+      "name": "Or'zet",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.parazoology",
+      "name": "Parazoology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Spirits",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.persian",
+      "name": "Persian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.polish",
+      "name": "Polish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.politics",
+      "name": "Politics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Corporate",
+          "Military",
+          "Social",
+          "Tribal",
+          "Underworld",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan",
+          "N. America",
+          "S. America",
+          "Central America",
+          "Antarctica",
+          "Africa",
+          "Western Europe",
+          "Eastern Europe",
+          "Northern Europe",
+          "Asia - Pacific",
+          "Asia - Minor",
+          "Middle East",
+          "Australia"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.portuguese",
+      "name": "Portuguese",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.punjabi",
+      "name": "Punjabi",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.religion",
+      "name": "Religion",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Islam",
+          "Judaism",
+          "Buddhism",
+          "Christianity",
+          "Hinduism",
+          "Zoroastrianism",
+          "Shinto",
+          "Paganism",
+          "Taoism"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.russian",
+      "name": "Russian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.security_companies",
+      "name": "Security Companies",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Lone Star",
+          "Knight Errant",
+          "Hard Corps",
+          "Minutemen Security",
+          "Seattle Sec Corps"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.security_design",
+      "name": "Security Design",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Bank",
+          "Corporate",
+          "Government",
+          "Home",
+          "Public Event",
+          "Vehicle",
+          "VIP"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.security_tactics",
+      "name": "Security Tactics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Corporate",
+          "Crimson Rush",
+          "Entertainment",
+          "Government",
+          "Security Company",
+          "Rapid Response",
+          "Border Patrol",
+          "Customs",
+          "VIP"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.sioux",
+      "name": "Sioux",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.small_unit_tactics",
+      "name": "Small Unit Tactics",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Arctic",
+          "Desert",
+          "Forest",
+          "Jungle",
+          "Mountains",
+          "Urban",
+          "[Terrain]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.spanish",
+      "name": "Spanish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.sperethiel",
+      "name": "Sperethiel",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.spirits",
+      "name": "Spirits",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Beast",
+          "Earth",
+          "Fire",
+          "Guardian",
+          "Guidance",
+          "Man",
+          "Plant",
+          "Task",
+          "Water",
+          "Watcher"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.sports",
+      "name": "Sports",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Baseball",
+          "Basketball",
+          "Boxing",
+          "Combat Biking",
+          "Court Ball",
+          "Drone Racing",
+          "Duello Magicae",
+          "E-Sports",
+          "Football",
+          "Hockey",
+          "Hoverball",
+          "Hurling",
+          "Piloted Racing",
+          "MMA",
+          "Soccer",
+          "Stickball",
+          "UFC",
+          "Underground Fighting",
+          "Urban Brawl",
+          "Wrestling"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.sprawl_life",
+      "name": "Sprawl Life",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Scavenging",
+          "Soup Kitchens",
+          "Squats",
+          "Street Docs",
+          "Street Rumors"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.smuggler_routes",
+      "name": "Smuggler Routes",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.smuggler_safe_houses",
+      "name": "Smuggler Safe Houses",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.street_drugs",
+      "name": "Street Drugs",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Betel",
+          "Binaural Beats",
+          "BTLs",
+          "Cram",
+          "Deepweed",
+          "Novacoke",
+          "Spike",
+          "Tempo"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.strategy",
+      "name": "Strategy",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Logistics",
+          "Reconnaissance",
+          "Offensive",
+          "Defensive"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.syndicates",
+      "name": "Syndicates",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Personalities",
+          "Ghost Cartels",
+          "Mafia",
+          "Triad",
+          "Yakuza",
+          "Vory",
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.tamazight",
+      "name": "Tamazight",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.thai",
+      "name": "Thai",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.triads",
+      "name": "Triads",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "Signs",
+          "History",
+          "Organizations",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.trids",
+      "name": "Trids",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Action",
+          "Comedy",
+          "Cop",
+          "Documentary",
+          "Drama",
+          "Fantasy",
+          "Horror",
+          "Rom-Com",
+          "Sci-fi",
+          "Thriller"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.trideo_shows",
+      "name": "Trideo Shows",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Action",
+          "Comedy",
+          "Cop",
+          "Documentary",
+          "Drama",
+          "Fantasy",
+          "Game Shows",
+          "Horror",
+          "Reality Shows",
+          "Rom-Com",
+          "Sci-fi",
+          "Thriller",
+          "BattleRun",
+          "Berlin Nights",
+          "Blood Runners",
+          "The Coffee Clutch",
+          "DASH: Star Loner!",
+          "Debonair Dave",
+          "Desert Wars",
+          "Dessert Wars",
+          "Dis is Uz",
+          "Granny Sweetspell's Magical Kitchen",
+          "Karl Kombatmage",
+          "Reloaded",
+          "The Master Wizard",
+          "Max Wild",
+          "A Murder to Kill For",
+          "Ningyo: The Digital",
+          "Geisha Diaries",
+          "On Point",
+          "Ork and Mindy",
+          "Polar Wars",
+          "Porky's Landing",
+          "Red Samurai Run",
+          "The Runners",
+          "Seas of Death: The Tale of Kane",
+          "Space Fleet",
+          "Street by Street",
+          "Temple Terror",
+          "The Wrong Shift"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.turkish",
+      "name": "Turkish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.undead",
+      "name": "Undead",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.underworld",
+      "name": "Underworld",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Arson",
+          "Black Magic",
+          "Black Market Pipeline",
+          "Blackmail",
+          "BTL",
+          "Counterfeiting",
+          "Drugs",
+          "Drug Dealers",
+          "Fencing",
+          "Financial Crime",
+          "Fixing",
+          "Forgery",
+          "Gambling",
+          "Grifting",
+          "Hijacking",
+          "Illegal Goods",
+          "Kidnapping",
+          "Loansharking",
+          "Local Runners",
+          "Medicine",
+          "Matrix Crime",
+          "Money Laundering",
+          "Organleggers",
+          "Pornography",
+          "Prostitution",
+          "Protection",
+          "Robbery",
+          "Smugglers",
+          "Smuggling",
+          "Talislegger",
+          "Tamanous groups",
+          "White Collar",
+          "Wetwork"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.vory",
+      "name": "Vory",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "Signs",
+          "History",
+          "Organizations",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.wu",
+      "name": "Wu",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.xiang",
+      "name": "Xiang",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.yakuza",
+      "name": "Yakuza",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "Signs",
+          "History",
+          "Organizations",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.astronomy",
+      "name": "Astronomy",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Comets",
+          "Mars",
+          "Moon",
+          "Stars",
+          "[category]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.awakened_hangouts",
+      "name": "Awakened Hangouts",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.city_speak",
+      "name": "City Speak",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.classical_music",
+      "name": "Classical Music",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Ballet",
+          "Baroque",
+          "Chamber Music",
+          "Medieval",
+          "Opera",
+          "Orchestral",
+          "Renaissance",
+          "[music style]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.codes",
+      "name": "Codes",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Magical",
+          "Matrix",
+          "Physical",
+          "Mathematical"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.connoisseur",
+      "name": "Connoisseur",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Fine Arts",
+          "Beers",
+          "Cuisines",
+          "Cuisine (Aztlaner)",
+          "Cuisine (French)",
+          "Cuisine (Italian)",
+          "Teas",
+          "Wines",
+          "Wine (Elven)",
+          "[Cuisine, Wine]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_ares_macrotechnology",
+      "name": "Corporation: Ares Macrotechnology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Damien Knight",
+          "Ares Arms",
+          "AresSpace",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_aztechnology",
+      "name": "Corporation: Aztechnology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_evo",
+      "name": "Corporation: Evo",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "CrashCart Medical Services",
+          "Red Star Clinics",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_horizon_group",
+      "name": "Corporation: Horizon Group",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_mitsuhama_computer_technologies",
+      "name": "Corporation: Mitsuhama Computer Technologies",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Magical Goods and Services",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_neonet",
+      "name": "Corporation: NeoNET",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_renraku_computer_systems",
+      "name": "Corporation: Renraku Computer Systems",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Haruhiko Nakada",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_saeder_krupp",
+      "name": "Corporation: Saeder-Krupp",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Saeder-Krupp Heavy Industries",
+          "Saeder-Krupp Prime",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_shiawase",
+      "name": "Corporation: Shiawase",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_wuxing_inc",
+      "name": "Corporation: Wuxing, Inc.",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Magical Goods and Services",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_brackhaven_investments",
+      "name": "Corporation: Brackhaven Investments",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Kenneth Brackhaven",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_docwagon",
+      "name": "Corporation: DocWagon",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Denny Coleman",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_federated_boeing",
+      "name": "Corporation: Federated-Boeing",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_gaeatronics",
+      "name": "Corporation: Gaeatronics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_global_technologies",
+      "name": "Corporation: Global Technologies",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_knight_errant",
+      "name": "Corporation: Knight Errant",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Damien Knight",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_kong_walmart",
+      "name": "Corporation: Kong-Walmart",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_lone_star_security_services",
+      "name": "Corporation: Lone Star Security Services",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Chicago Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_regency_megamedia",
+      "name": "Corporation: Regency MegaMedia",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_stuffer_shack",
+      "name": "Corporation: Stuffer Shack",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_telestrian_industries_corporation",
+      "name": "Corporation: Telestrian Industries Corporation",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_universal_omnitech",
+      "name": "Corporation: Universal Omnitech",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Ingersoll and Berkley",
+          "Seattle Operations",
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.corporation_zurich_orbit_gemeinschaft_bank_zog",
+      "name": "Corporation: Zurich-Orbit Gemeinschaft Bank (ZOG)",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Corporate Finances",
+          "Corporate Politics",
+          "Corporate Rumors",
+          "Corporate Security"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.creole",
+      "name": "Creole",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.cybertechnology",
+      "name": "Cybertechnology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Cyberware",
+          "Cyberware Design",
+          "SOTA"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.entertainment",
+      "name": "Entertainment",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Classical Music",
+          "Kaiju Monster Movies",
+          "Music",
+          "Neo-Classical Music",
+          "Sports",
+          "[Gambling]",
+          "[Pornography]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.fight_clubs",
+      "name": "Fight Clubs",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "Hong Kong",
+          "LA",
+          "Manhattan",
+          "FDC",
+          "Portland",
+          "Seattle",
+          "Saskatoon",
+          "Sacramento",
+          "Quebec City",
+          "Algonkian-Manitou Council",
+          "Athabaskan Council",
+          "Amazonia",
+          "Aztlan",
+          "Caribbean League",
+          "California Free State",
+          "Pueblo Corporate Council",
+          "CAS",
+          "UCAS",
+          "Quebec",
+          "Salish-Shidhe Council",
+          "Sioux",
+          "Tir Tairngire",
+          "Tsimshian Protectorate",
+          "Yucatan"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.farming",
+      "name": "Farming",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Organic",
+          "Factory",
+          "Awakened"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.forensics",
+      "name": "Forensics",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Cleaning",
+          "Thaumaturgic"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.foster_system",
+      "name": "Foster System",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "UCAS",
+          "CAS",
+          "[Jurisdiction]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.journalism",
+      "name": "Journalism",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Investigative",
+          "Editorial",
+          "Print",
+          "Trid"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.megacorp_law_street",
+      "name": "Megacorp Law (Street)",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Contracts"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.law",
+      "name": "Law",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Contracts"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.matrix",
+      "name": "Matrix",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Host Design",
+          "Host Networking"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.matrix_threats",
+      "name": "Matrix Threats",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Protosapients",
+          "Xenosapients",
+          "Technocritters",
+          "Dissonant Technomancers"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.magical_law",
+      "name": "Magical Law",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Contracts"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.metahumans",
+      "name": "Metahumans",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Dwarves",
+          "Elves",
+          "Humans",
+          "Orks",
+          "Trolls"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.medicine",
+      "name": "Medicine",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Field Medicine",
+          "Medical Advances",
+          "Technology"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.psychology",
+      "name": "Psychology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Mental Illnesses",
+          "Mental Reprogramming",
+          "Xenosapient"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.sociology",
+      "name": "Sociology",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Cultural",
+          "Medical",
+          "Behavioral",
+          "Matrix",
+          "Political"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.philosophy",
+      "name": "Philosophy",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Academic",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Christian",
+          "Buddhist",
+          "Taoist",
+          "Confucian",
+          "Kantian",
+          "Socialist",
+          "Fascist",
+          "Utilitarian",
+          "Existentialist",
+          "Rationalist",
+          "Anti-Rationalist"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.neo_classical_music",
+      "name": "Neo-Classical Music",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Rock n Roll",
+          "The (19)60's",
+          "The (19)70's",
+          "Early Millennial",
+          "Mid-century",
+          "[musical era]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.organized_crime_chicago",
+      "name": "Organized Crime: Chicago",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "Signs",
+          "History",
+          "Organizations",
+          "Safe Houses"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.police_procedures_professional",
+      "name": "Police Procedures (Professional)",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Military Security Design",
+          "Magical",
+          "Matrix",
+          "Military",
+          "Physical",
+          "Private",
+          "Home",
+          "[Corporation]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.police_procedures_street",
+      "name": "Police Procedures (Street)",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Military Security Design",
+          "Magical",
+          "Matrix",
+          "Military",
+          "Physical",
+          "Private",
+          "Home",
+          "[Corporation]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.security_procedures",
+      "name": "Security Procedures",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Military Security Design",
+          "Magical",
+          "Matrix",
+          "Military",
+          "Physical",
+          "Private",
+          "Home",
+          "[Corporation]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.law_enforcement_procedures_professional",
+      "name": "Law Enforcement Procedures (Professional)",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Magical",
+          "Matrix",
+          "Military",
+          "Physical",
+          "Private",
+          "[Corporation]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.law_enforcement_procedures_street",
+      "name": "Law Enforcement Procedures (Street)",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Magical",
+          "Matrix",
+          "Military",
+          "Physical",
+          "Private",
+          "[Corporation]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.government_procedures",
+      "name": "Government Procedures",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Magical",
+          "Matrix",
+          "Physical",
+          "Bureaucratic"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.lone_star_procedures",
+      "name": "Lone Star Procedures",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Government",
+          "Magical",
+          "Matrix",
+          "Physical",
+          "Home"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.politics_ucas",
+      "name": "Politics: UCAS",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Presidential",
+          "Congressional",
+          "[state, party, lobby group]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.popular_culture",
+      "name": "Popular Culture",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": []
+      }
+    },
+    {
+      "id": "swn.kskill.popular_music",
+      "name": "Popular Music",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Dwarven Punkbilly",
+          "Modern Punk",
+          "Feathercore",
+          "Beatpace",
+          "Bugstomp",
+          "Fractal",
+          "Plex",
+          "[genre]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.radical_groups",
+      "name": "Radical Groups",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Alamos 20K",
+          "Ex Pacis",
+          "GreenWar",
+          "Logos",
+          "Neo-Anarchist Movement",
+          "Seed",
+          "TerraFirst!",
+          "[group]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.runner_hangouts",
+      "name": "Runner Hangouts",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Atlanta",
+          "Cheyenne",
+          "Chicago",
+          "Denver",
+          "FDC",
+          "High-Class",
+          "Hong Kong",
+          "LA",
+          "Low-Class",
+          "Manhattan",
+          "Portland",
+          "Quebec City",
+          "Sacramento",
+          "Seattle"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.salish",
+      "name": "Salish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.serbo_croatian",
+      "name": "Serbo-Croatian",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.shadow_community",
+      "name": "Shadow Community",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Turf",
+          "Politics",
+          "History",
+          "Organizations",
+          "Safe Houses",
+          "News",
+          "Personalities",
+          "Rumors",
+          "Famous Shadowrunners"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.aztlaner_spanish",
+      "name": "Aztlaner Spanish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.street_gangs_seattle",
+      "name": "Street Gangs: Seattle",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "405 Hellhounds",
+          "Ancients",
+          "Black Rains",
+          "Blood Mountains Boys",
+          "Bloody Screamers",
+          "Brain Eaters",
+          "Crimson Crush",
+          "Disassemblers",
+          "First Nations",
+          "Forever Tacoma",
+          "Halloweeners",
+          "Kabuki Ronin",
+          "Lake Acids",
+          "Leather Devils",
+          "Night Hunters",
+          "Nova Rich",
+          "Princes",
+          "Reality Hackers",
+          "Red Hot Nukes",
+          "Red Rovers",
+          "Rusted Stilettos",
+          "Scatterbrains",
+          "Spiders",
+          "Spikes",
+          "The Ragers",
+          "Troll Killers"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.telesma",
+      "name": "Telesma",
+      "attribute": [
+        "LOG"
+      ],
+      "category": "Professional",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "[Focus Type]"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.tlingit",
+      "name": "Tlingit",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.triads_hong_kong",
+      "name": "Triads: Hong Kong",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Street",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Black Chrysanthemums",
+          "Red Dragons",
+          "Yellow Lotus"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.tsimshianic",
+      "name": "Tsimshianic",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.uto_aztecan",
+      "name": "Uto-Aztecan",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.vehicles",
+      "name": "Vehicles",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Interest",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Military",
+          "Aircraft",
+          "Bikes",
+          "Boats",
+          "Cars",
+          "Spacecraft",
+          "Trains",
+          "Trucks",
+          "Vintage Cars"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.yiddish",
+      "name": "Yiddish",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    },
+    {
+      "id": "swn.kskill.zuni",
+      "name": "Zuni",
+      "attribute": [
+        "INT"
+      ],
+      "category": "Language",
+      "default": false,
+      "skillgroup": [
+        null
+      ],
+      "specs": {
+        "spec": [
+          "Read/Write",
+          "Speak",
+          "[Dialect]",
+          "[Lingo]",
+          "Street",
+          "l33tspeak",
+          "Milspec",
+          "Corp",
+          "Orbital"
+        ]
+      }
+    }
+  ]
+}

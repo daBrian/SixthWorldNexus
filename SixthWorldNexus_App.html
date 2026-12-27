@@ -4,7 +4,12 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content">
   <title>Sixth World Nexus</title>
+  <meta name="theme-color" content="#111318">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="app/assets/brand/logo_icon.png">
+  <link rel="apple-touch-icon" href="app/assets/brand/logo_icon.png">
 
   <!-- 100% OFFLINE LOCAL FONTS & STYLES -->
   <link rel="stylesheet" href="app/assets/fonts/fonts.css">
@@ -31,14 +36,18 @@
   <script src="app/engine/books_supplement.js"></script>
 
   <!-- UI MODULES -->
+  <script src="app/ui/storage_db.js"></script>
+  <script src="app/ui/pwa_manager.js"></script>
   <script src="app/ui/state_store.js"></script>
   <script src="app/ui/notifications.js"></script>
   <script src="app/ui/overlay_manager.js"></script>
   <script src="app/ui/appearance_accessibility.js"></script>
   <script src="app/ui/virtual_catalog.js"></script>
+  <script src="app/ui/schematic_placeholders.js"></script>
   <script src="app/ui/mod_workbench.js"></script>
   <script src="app/ui/builder_modals.js"></script>
   <script src="app/ui/aug_synergy_links.js"></script>
+  <script src="app/ui/life_module_pathway.js"></script>
   <script src="app/ui/builder_tabs/tab_heritage.js"></script>
   <script src="app/ui/builder_tabs/tab_attributes.js"></script>
   <script src="app/ui/builder_tabs/tab_skills.js"></script>
@@ -101,6 +110,47 @@
   <script src="app/ui/sr5_calculators.js"></script>
   <script src="app/ui/quick_rules_drawer.js"></script>
   <script src="app/ui/command_palette.js"></script>
+  <script src="app/ui/branch_compare_modal.js"></script>
+  <script src="app/ui/swn_share_packs.js"></script>
+  <script src="app/ui/session_zero_wizard.js"></script>
+  <script src="app/ui/pdf_deeplink_manager.js"></script>
+  <script src="app/ui/table_sync_protocol.js"></script>
+  <script src="app/ui/table_sync_manager.js"></script>
+  <script src="app/ui/table_mode_hud.js"></script>
+  <script src="app/ui/leadership_command.js"></script>
+  <script src="app/ui/retinue_manager.js"></script>
+  <script src="app/ui/action_finder.js"></script>
+  <script src="app/ui/gm_grunt_squads.js"></script>
+  <script src="app/ui/teamwork_ritual_assistant.js"></script>
+  <script src="app/ui/anatomy_scanner.js"></script>
+  <script src="app/ui/cyberlimb_averaging.js"></script>
+  <script src="app/ui/magic_workshop.js"></script>
+  <script src="app/ui/astral_mana_ebb.js"></script>
+  <script src="app/ui/focus_sustaining_monitor.js"></script>
+  <script src="app/ui/matrix_deck_studio.js"></script>
+  <script src="app/ui/rigger_swarm_studio.js"></script>
+  <script src="app/ui/pitac_network_engine.js"></script>
+  <script src="app/ui/vehicle_pursuit_physics.js"></script>
+  <script src="app/ui/techno_foundation_studio.js"></script>
+  <script src="app/ui/ewar_stealth_helper.js"></script>
+  <script src="app/ui/campaign_wiki.js"></script>
+  <script src="app/ui/dossier_backlinks.js"></script>
+  <script src="app/ui/security_checkpoint_audit.js"></script>
+  <script src="app/ui/breaching_toolkit.js"></script>
+  <script src="app/ui/social_infiltration_studio.js"></script>
+  <script src="app/ui/post_run_debrief.js"></script>
+  <script src="app/ui/evidence_board.js"></script>
+  <script src="app/ui/gm_secret_matrix.js"></script>
+  <script src="app/ui/career_wishlist.js"></script>
+  <script src="app/ui/fixer_procurement.js"></script>
+  <script src="app/ui/lifestyle_safehouse_advanced.js"></script>
+  <script src="app/ui/campaign_chronicle.js"></script>
+  <script src="app/ui/markdown_exporter.js"></script>
+  <script src="app/ui/career_sheet_diff.js"></script>
+  <script src="app/ui/demolitions_workshop.js"></script>
+  <script src="app/ui/chem_drug_workshop.js"></script>
+  <script src="app/ui/general_crafting_workshop.js"></script>
+  <script src="app/ui/workshop_view.js"></script>
   <script src="app/ui/dashboard_view.js"></script>
   <script src="app/ui/workspace_manager.js"></script>
   <script src="app/ui/svg_canvas_engine.js"></script>
@@ -108,6 +158,7 @@
   <script src="app/ui/print_sheet_view.js"></script>
 </head>
 <body>
+  <a href="#app-root" class="swn-skip-link" onclick="const m=document.getElementById('app-root');if(m){m.focus();}">Skip to main content</a>
   <div class="md-shell">
     <!-- LEFT: M3 NAVIGATION RAIL (DESKTOP 84px / MOBILE BOTTOM BAR) -->
     <aside class="md-rail" aria-label="Main Navigation">
@@ -148,28 +199,42 @@
             <span>Play</span>
           </button>
 
-          <button type="button" id="rail-gm" onclick="AppStore.setView('gm')" class="md-rail-item" title="GM Mode">
+          <button type="button" id="rail-workshop" onclick="AppStore.setView('workshop')" class="md-rail-item swn-rail-desktop-only" title="Workshop (Mods, Crafting, Safehouses &amp; Homebrew)">
             <div class="md-rail-pill">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
             </div>
-            <span>GM Mode</span>
+            <span>Workshop</span>
           </button>
 
-          <button type="button" id="rail-run_planner" onclick="AppStore.setView('run_planner')" class="md-rail-item" title="Run Planner">
-            <div class="md-rail-pill">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
-            </div>
-            <span>Run Plan</span>
-          </button>
-
-          <button type="button" id="rail-group_overview" onclick="AppStore.setView('group_overview')" class="md-rail-item" title="Group Overview">
+          <button type="button" id="rail-group_overview" onclick="AppStore.setView('group_overview')" class="md-rail-item swn-rail-desktop-only" title="Group Overview (Downtime, Ledger, Contacts, Evidence &amp; Journal)">
             <div class="md-rail-pill">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
             </div>
             <span>Group</span>
           </button>
 
-          <button type="button" id="rail-world_overview" onclick="AppStore.setView('world_overview')" class="md-rail-item" title="World Overview">
+          <button type="button" id="rail-gm-toggle" onclick="AppStore.toggleGmTools()" class="md-rail-item" aria-pressed="false" title="Show GM Tools (GM Mode, Run Plan, World)">
+            <div class="md-rail-pill">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+            </div>
+            <span>GM Tools</span>
+          </button>
+
+          <button type="button" id="rail-gm" data-gm-nav="1" onclick="AppStore.setView('gm')" class="md-rail-item" title="GM Mode">
+            <div class="md-rail-pill">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3zm0 15c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg>
+            </div>
+            <span>GM Mode</span>
+          </button>
+
+          <button type="button" id="rail-run_planner" data-gm-nav="1" onclick="AppStore.setView('run_planner')" class="md-rail-item swn-rail-desktop-only" title="Run Planner">
+            <div class="md-rail-pill">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M20.5 3l-.16.03L15 5.1 9 3 3.36 4.9c-.21.07-.36.25-.36.48V20.5c0 .28.22.5.5.5l.16-.03L9 18.9l6 2.1 5.64-1.9c.21-.07.36-.25.36-.48V3.5c0-.28-.22-.5-.5-.5zM15 19l-6-2.11V5l6 2.11V19z"/></svg>
+            </div>
+            <span>Run Plan</span>
+          </button>
+
+          <button type="button" id="rail-world_overview" data-gm-nav="1" onclick="AppStore.setView('world_overview')" class="md-rail-item swn-rail-desktop-only" title="World Overview">
             <div class="md-rail-pill">
               <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
             </div>
@@ -221,8 +286,14 @@
     <!-- RIGHT: STANDARDIZED TOP APP BAR + FLUID WORKSPACE -->
     <div class="md-main-col">
       <header class="md-top-bar swn-topbar-3zone">
-        <!-- LEFT ZONE: VIEW BREADCRUMB & ACTIVE RUNNER SWITCHER -->
+        <!-- LEFT ZONE: BACK/FWD + VIEW BREADCRUMB & ACTIVE RUNNER SWITCHER -->
         <div class="flex items-center gap-2 min-w-0">
+          <div class="inline-flex items-center gap-1 shrink-0" role="group" aria-label="Page Navigation History">
+            <button type="button" id="topbar-nav-back" onclick="AppStore.goBack()" disabled
+              class="md-icon-btn w-7 h-7 text-xs font-bold disabled:opacity-35" title="Back (Alt+Left)" aria-label="Back">&larr;</button>
+            <button type="button" id="topbar-nav-fwd" onclick="AppStore.goForward()" disabled
+              class="md-icon-btn w-7 h-7 text-xs font-bold disabled:opacity-35" title="Forward (Alt+Right)" aria-label="Forward">&rarr;</button>
+          </div>
           <span id="topbar-breadcrumb" class="swn-breadcrumb mono text-[11px] font-bold shrink-0">BUILDER</span>
           <span class="md-headline truncate hidden" id="topbar-char-name">Sixth World Nexus</span>
           <select id="roster-select" onchange="AppStore.loadFromRoster(this.value)" class="md-select text-xs font-semibold max-w-[210px] truncate" aria-label="Active Character Roster"></select>
@@ -233,58 +304,16 @@
           <img src="app/assets/brand/Banner.svg" alt="Sixth World Nexus" style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(176, 132, 255, 0.28));" />
         </button>
 
-        <!-- RIGHT ZONE: COMPACT VITALS + SEARCH + TOOLS -->
+        <!-- RIGHT ZONE: COMPACT VITALS + SAVE STATUS + SEARCH + TOOLS -->
         <div class="flex items-center justify-end gap-2 shrink-0">
           <div id="topbar-vitals" class="flex items-center gap-1.5 mono text-xs"></div>
+          <span id="topbar-save-status" class="hidden xl:inline-flex items-center mono text-[10px] px-2 py-0.5 rounded" style="color: var(--md-on-surface-variant); border: 1px solid var(--md-outline-variant);" title="Auto-saved locally to browser storage">Saved</span>
           <button type="button" onclick="SR5CommandPalette.open()" class="md-btn-outlined py-1 px-2.5 text-xs hidden md:inline-flex" title="Search (Ctrl+K)">Search</button>
 
-          <div class="relative">
+          <div class="relative hidden md:block">
             <button type="button" id="topbar-tools-btn" onclick="SWNShell.toggleToolsMenu(event)" class="md-btn-outlined py-1 px-3 text-xs font-semibold" aria-haspopup="true" aria-expanded="false" title="Tools &amp; Settings">
               Tools &#9662;
             </button>
-            <div id="swn-tools-menu" class="swn-popover swn-popover-wide hidden" role="menu" aria-label="Global Tools Menu">
-              <div class="swn-popover-quickbar">
-                <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.undo();" class="swn-quick-btn" title="Undo (Ctrl+Z)">Undo</button>
-                <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.redo();" class="swn-quick-btn" title="Redo (Ctrl+Y)">Redo</button>
-                <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Workspace.openSplitView('cheats');" class="swn-quick-btn" title="Split View Side Panel">Split View</button>
-                <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5PrintSheet.openPreview();" class="swn-quick-btn" title="Print / Save A4 PDF">Print PDF</button>
-              </div>
-              <div class="swn-popover-grid">
-                <div class="swn-popover-col">
-                  <div class="swn-popover-group">
-                    <span class="md-overline px-2 py-1 block">Reference</span>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5QuickRules.open('cheats');" class="swn-menu-item"><span>Quick Rules</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5RulesModal.open();" class="swn-menu-item"><span>Rules &amp; Guides</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5RulesModal.openGmGuide();" class="swn-menu-item"><span>GM Manual</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Calculators.open();" class="swn-menu-item"><span>Calculators</span></button>
-                  </div>
-                  <div class="swn-popover-group border-t md-divider">
-                    <span class="md-overline px-2 py-1 block">Campaign</span>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5CampaignRules.openModal();" class="swn-menu-item"><span>House Rules</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5CustomItemBuilder.open();" class="swn-menu-item"><span>Homebrew Items</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5SyncBackup.open();" class="swn-menu-item"><span>Backup &amp; Sync</span></button>
-                  </div>
-                </div>
-                <div class="swn-popover-col swn-popover-col-right">
-                  <div class="swn-popover-group">
-                    <span class="md-overline px-2 py-1 block">Character</span>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.newBlankRunner();" class="swn-menu-item"><span>+ New Runner</span></button>
-                    <label role="menuitem" class="swn-menu-item cursor-pointer">
-                      <span>Import (.json / .chum5)</span>
-                      <input type="file" accept=".json,.chum5,.xml" onchange="SWNShell.closeToolsMenu(); AppStore.importJsonFile(this);" class="hidden" />
-                    </label>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.exportJson();" class="swn-menu-item"><span>Export (.json)</span></button>
-                  </div>
-                  <div class="swn-popover-group border-t md-divider">
-                    <span class="md-overline px-2 py-1 block">Settings &amp; Help</span>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Appearance.openModal();" class="swn-menu-item"><span>Theme &amp; Appearance</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Workspace.openSettings();" class="swn-menu-item"><span>Layout &amp; Density</span></button>
-                    <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Shortcuts.openModal();" class="swn-menu-item"><span>Shortcuts</span><span class="mono text-[11px] opacity-70">Ctrl+/</span></button>
-                    <button type="button" role="menuitem" data-tip-inspect-btn="1" onclick="SWNShell.closeToolsMenu(); SR5Tooltip.toggleInspectMode();" class="swn-menu-item"><span>Tooltip Inspect</span><span class="mono text-[11px] opacity-70">?</span></button>
-                  </div>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </header>
@@ -297,43 +326,134 @@
         <button type="button" data-tip-inspect-btn="1" onclick="SR5Tooltip.toggleInspectMode()" class="md-btn-outlined py-1 px-2.5 text-xs shrink-0" aria-pressed="false">? Info</button>
       </div>
 
+      <!-- BACKUP VAULT GUARD BANNER SLOT (>7 DAYS WITHOUT .JSON EXPORT) -->
+      <div id="swn-vault-guard-slot"></div>
+
       <!-- 100% FLUID WORKSPACE (ULTRAWIDE-CAPPED AT 1920px IN m3_theme.css) -->
-      <main id="app-root" class="md-canvas"></main>
+      <main id="app-root" class="md-canvas" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- GLOBAL TOOLS POPOVER (DESKTOP) / M3 MODAL BOTTOM SHEET (MOBILE <= 768px) — DIRECT CHILD OF BODY -->
+  <div id="swn-tools-backdrop" class="swn-mobile-sheet-backdrop hidden" onclick="SWNShell.closeToolsMenu()"></div>
+  <div id="swn-tools-menu" class="swn-popover swn-popover-wide swn-mobile-bottom-sheet hidden" role="menu" aria-label="Global Tools Menu">
+    <div class="md:hidden flex items-center justify-between pb-2 mb-2 border-b md-divider">
+      <span class="text-xs font-bold uppercase tracking-wider">Tools &amp; Campaign Views</span>
+      <button type="button" onclick="SWNShell.closeToolsMenu()" class="md-btn-outlined py-1 px-2.5 text-xs">Close</button>
+    </div>
+    <div class="md:hidden grid grid-cols-2 gap-1.5 pb-2 mb-2 border-b md-divider">
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.setView('workshop');" class="md-btn-tonal py-2 text-xs">Workshop</button>
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.setView('run_planner');" class="md-btn-tonal py-2 text-xs">Run Plan</button>
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.setView('group_overview');" class="md-btn-tonal py-2 text-xs">Group</button>
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.setView('world_overview');" class="md-btn-tonal py-2 text-xs">World</button>
+    </div>
+    <div class="swn-popover-quickbar">
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.undo();" class="swn-quick-btn" title="Undo (Ctrl+Z)">Undo</button>
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.redo();" class="swn-quick-btn" title="Redo (Ctrl+Y)">Redo</button>
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Workspace.openSplitView('cheats');" class="swn-quick-btn" title="Split View Side Panel">Split View</button>
+      <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5PrintSheet.openPreview();" class="swn-quick-btn" title="Print / Save A4 PDF">Print PDF</button>
+    </div>
+    <div class="swn-popover-grid">
+      <div class="swn-popover-col">
+        <div class="swn-popover-group">
+          <span class="md-overline px-2 py-1 block">Reference</span>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5QuickRules.open('cheats');" class="swn-menu-item"><span>Quick Rules</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5RulesModal.open();" class="swn-menu-item"><span>Rules &amp; Guides</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5RulesModal.openGmGuide();" class="swn-menu-item"><span>GM Manual</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Calculators.open();" class="swn-menu-item"><span>Calculators</span></button>
+        </div>
+        <div class="swn-popover-group border-t md-divider">
+          <span class="md-overline px-2 py-1 block">Campaign</span>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5CampaignRules.openModal();" class="swn-menu-item"><span>House Rules</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5CustomItemBuilder.open();" class="swn-menu-item"><span>Homebrew Items</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5TableSync.openModal();" class="swn-menu-item"><span>Live Table Sync</span><span class="mono text-[11px] opacity-70">LAN</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5TableSync.openTableModeWindow();" class="swn-menu-item"><span>Second-Screen HUD</span><span class="mono text-[11px] opacity-70">TV</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5SyncBackup.open();" class="swn-menu-item"><span>Backup &amp; Sync</span></button>
+        </div>
+      </div>
+      <div class="swn-popover-col swn-popover-col-right">
+        <div class="swn-popover-group">
+          <span class="md-overline px-2 py-1 block">Character</span>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.newBlankRunner();" class="swn-menu-item"><span>+ New Runner</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5BranchCompare.openCreateBranch();" class="swn-menu-item"><span>Clone as What-If</span></button>
+          <label role="menuitem" class="swn-menu-item cursor-pointer">
+            <span>Import (.json / .chum5)</span>
+            <input type="file" accept=".json,.chum5,.xml" onchange="SWNShell.closeToolsMenu(); AppStore.importJsonFile(this);" class="hidden" />
+          </label>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); AppStore.exportJson();" class="swn-menu-item"><span>Export (.json)</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5MarkdownExporter?.downloadCharacterMarkdown();" class="swn-menu-item"><span>Export Sheet (.md)</span></button>
+        </div>
+        <div class="swn-popover-group border-t md-divider">
+          <span class="md-overline px-2 py-1 block">Settings &amp; Help</span>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Appearance.openModal();" class="swn-menu-item"><span>Theme &amp; Appearance</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Workspace.openSettings();" class="swn-menu-item"><span>Layout &amp; Density</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5PdfDeepLink.openConfigModal();" class="swn-menu-item"><span>PDF Rulebook Links</span><span class="mono text-[11px] opacity-70">LOCAL</span></button>
+          <button type="button" role="menuitem" onclick="SWNShell.closeToolsMenu(); SR5Shortcuts.openModal();" class="swn-menu-item"><span>Shortcuts</span><span class="mono text-[11px] opacity-70">Ctrl+/</span></button>
+          <button type="button" role="menuitem" data-tip-inspect-btn="1" onclick="SWNShell.closeToolsMenu(); SR5Tooltip.toggleInspectMode();" class="swn-menu-item"><span>Tooltip Inspect</span><span class="mono text-[11px] opacity-70">?</span></button>
+        </div>
+      </div>
     </div>
   </div>
 
   <script>
     window.SWNShell = (function() {
+      let subnavCollapsed = false;
+      const BUILDER_TABS = [
+        { id: "heritage",       label: "1. Heritage" },
+        { id: "attributes",     label: "2. Attributes & Qualities" },
+        { id: "skills",         label: "3. Skills" },
+        { id: "augs",           label: "4. Augmentations" },
+        { id: "gear",           label: "5. Gear & Contacts" },
+        { id: "magic_vehicles", label: "6. Magic, Matrix & Rigging (Vehicles)" },
+        { id: "career",         label: "7. Career" }
+      ];
       function toggleToolsMenu(ev) {
         if (ev) ev.stopPropagation();
         const menu = document.getElementById("swn-tools-menu");
+        const backdrop = document.getElementById("swn-tools-backdrop");
         const btn = document.getElementById("topbar-tools-btn");
         if (!menu) return;
         const willOpen = menu.classList.contains("hidden");
         menu.classList.toggle("hidden", !willOpen);
+        if (backdrop) backdrop.classList.toggle("hidden", !willOpen);
         if (btn) btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
-        if (willOpen && window.SR5Overlays) { window.SR5Overlays.positionFloating(menu, btn, { align: "right", mobileSheet: true }); }
+        if (willOpen && window.innerWidth > 768 && window.SR5Overlays) {
+          window.SR5Overlays.positionFloating(menu, btn, { align: "right", mobileSheet: false });
+        } else if (willOpen && window.innerWidth <= 768) {
+          menu.style.top = "";
+          menu.style.left = "";
+          menu.style.right = "";
+          menu.style.bottom = "";
+        }
       }
       function closeToolsMenu() {
         const menu = document.getElementById("swn-tools-menu");
+        const backdrop = document.getElementById("swn-tools-backdrop");
         const btn = document.getElementById("topbar-tools-btn");
         if (menu) menu.classList.add("hidden");
+        if (backdrop) backdrop.classList.add("hidden");
         if (btn) btn.setAttribute("aria-expanded", "false");
       }
+      function toggleSubnav() {}
+      function renderSubnavSidebar() {}
       document.addEventListener("click", (e) => {
         const menu = document.getElementById("swn-tools-menu");
         if (!menu || menu.classList.contains("hidden")) return;
-        if (!menu.contains(e.target) && !e.target.closest("#topbar-tools-btn")) {
+        if (!menu.contains(e.target) && !e.target.closest("#topbar-tools-btn") && !e.target.closest(".swn-rail-mobile-only")) {
           closeToolsMenu();
         }
       });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") closeToolsMenu();
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "b") {
+          e.preventDefault();
+          toggleSubnav();
+        }
       });
-      return { toggleToolsMenu, closeToolsMenu };
+      return { toggleToolsMenu, closeToolsMenu, toggleSubnav, renderSubnavSidebar };
     })();
 
-    const ALL_PRIMARY_VIEWS = ["dashboard", "builder", "play", "gm", "run_planner", "group_overview", "world_overview"];
+    const ALL_PRIMARY_VIEWS = ["dashboard", "builder", "play", "workshop", "gm", "run_planner", "group_overview", "world_overview"];
     const GM_VIEW_META = {
       gm:             { label: "GM MODE",        title: "GM Mode",        badge: "COMBAT & SCENE" },
       run_planner:    { label: "RUN PLANNER",    title: "Run Planner",    badge: "MISSION PREP" },
@@ -352,15 +472,18 @@
 
       const bcEl = document.getElementById("topbar-breadcrumb");
       if (bcEl) {
-        bcEl.textContent = isGM ? gmMeta.label : (view === "dashboard" ? "DASHBOARD" : (view === "play" ? "PLAY SHEET" : "BUILDER"));
+        bcEl.textContent = isGM ? gmMeta.label : (view === "dashboard" ? "DASHBOARD" : (view === "play" ? "PLAY SHEET" : (view === "workshop" ? "WORKSHOP" : "BUILDER")));
       }
 
       const nameEl = document.getElementById("topbar-char-name");
       if (nameEl) {
-        const displayName = view === "dashboard" ? "Sixth World Nexus" : (isGM ? gmMeta.title : (state.name || "Unnamed Runner"));
+        const displayName = view === "dashboard" ? "Sixth World Nexus" : (state.name || "Unnamed Runner");
         nameEl.textContent = displayName;
         nameEl.title = displayName;
-        nameEl.classList.toggle("hidden", !isGM && view !== "dashboard");
+        nameEl.classList.toggle("hidden", view !== "dashboard");
+      }
+      if (window.SWNShell && typeof window.SWNShell.renderSubnavSidebar === "function") {
+        window.SWNShell.renderSubnavSidebar(view, tab);
       }
 
       const metaEl = document.getElementById("topbar-meta-badge");
@@ -376,7 +499,7 @@
         } else {
           vitalsEl.innerHTML = `
             <span class="swn-vitals-strip">
-              <span style="color: var(--cp-data, var(--md-primary));">ESS ${sheet.essence.toFixed(2)}</span>
+              <span style="color: var(--cp-data, var(--md-primary));">ESS ${window.fmtEssence ? window.fmtEssence(sheet) : (typeof sheet.essence === 'number' ? sheet.essence.toFixed(2) : '?')}</span>
               <span class="opacity-35">|</span>
               <span style="color: var(--md-tertiary);">${sheet.budgets.nuyen.remaining.toLocaleString()}&yen;</span>
               <span class="opacity-35">|</span>
@@ -387,12 +510,31 @@
       }
 
       const rSel = document.getElementById("roster-select");
+      const backBtn = document.getElementById("topbar-nav-back");
+      const fwdBtn = document.getElementById("topbar-nav-fwd");
+      if (backBtn && typeof AppStore.canGoBack === "function") backBtn.disabled = !AppStore.canGoBack();
+      if (fwdBtn && typeof AppStore.canGoForward === "function") fwdBtn.disabled = !AppStore.canGoForward();
       if (rSel) {
         rSel.style.display = isGM ? "none" : "";
         const entries = Object.values(AppStore.roster);
         const esc = window.escHtml || (s => String(s ?? ""));
-        rSel.innerHTML = entries.map(c => `<option value="${esc(c.uid)}" ${c.uid === state.uid ? 'selected' : ''}>${esc(c.name || "Unnamed Runner")}</option>`).join("");
+        const rosterOpts = entries.map(c => {
+          const prefix = c.isWhatIfBranch ? "[WHAT-IF] " : "";
+          return `<option value="${esc(c.uid)}" ${c.uid === state.uid ? 'selected' : ''}>${prefix}${esc(c.name || "Unnamed Runner")}</option>`;
+        }).join("");
+        const presetDefs = [
+          { key: "samurai", uid: "preset_samurai", label: "Razor // Street Samurai" },
+          { key: "decker",  uid: "preset_decker",  label: "ZeroCool // Matrix Decker" },
+          { key: "mage",    uid: "preset_mage",    label: "Merlin // Combat Mage" },
+          { key: "rigger",  uid: "preset_rigger",  label: "Riggs // Drone Rigger" }
+        ];
+        const missingPresets = presetDefs.filter(p => !AppStore.roster[p.uid]);
+        const presetGroup = missingPresets.length > 0
+          ? `<optgroup label="+ Load Built-in Preset">${missingPresets.map(p => `<option value="preset:${p.key}">+ ${esc(p.label)}</option>`).join("")}</optgroup>`
+          : "";
+        rSel.innerHTML = rosterOpts + presetGroup;
       }
+      if (window.SR5StorageDB?.refreshBanner) window.SR5StorageDB.refreshBanner();
 
       const calEl = document.getElementById("topbar-sr5-date"); if (calEl && window.SR5Calendar) { const cs = window.SR5Calendar.getState(); calEl.textContent = cs.isoDate + " " + cs.timeStr; calEl.title = cs.fullDisplay + " | " + cs.moonPhase + (cs.sixthWorldEvent ? " | " + cs.sixthWorldEvent : ""); }
       if (window.SR5SyncBackup) window.SR5SyncBackup.saveAutoSnapshot();
@@ -412,6 +554,7 @@
       if (view === "dashboard" && window.SR5Dashboard) root.innerHTML = window.SR5Dashboard.render(state, sheet);
       else if (view === "builder") root.innerHTML = window.SR5OmniBuilder.render(state, sheet, tab);
       else if (view === "play") root.innerHTML = window.SR5AdaptivePlaySheet.render(state, sheet);
+      else if (view === "workshop" && window.SR5WorkshopView) root.innerHTML = window.SR5WorkshopView.render(state, sheet);
       else if (isGM) root.innerHTML = window.SR5GMOverwatch.renderView(view, state, sheet);
       if (root && openFolds.size > 0) {
         root.querySelectorAll("details.swn-hud-fold").forEach(d => {
@@ -430,6 +573,10 @@
     };
     window.addEventListener("DOMContentLoaded", () => {
       try {
+        if (window.SR5TableModeHud && window.SR5TableModeHud.isTableModeUrl()) {
+          window.SR5TableModeHud.mount(document.body);
+          return;
+        }
         if (!window.SR5Registry || typeof window.SR5Registry.init !== "function") {
           throw new Error("SR5Registry is missing at startup.");
         }

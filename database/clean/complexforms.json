@@ -1,0 +1,346 @@
+{
+  "complexforms": [
+    {
+      "id": "swn.complexform.arc_feedback",
+      "name": "Arc Feedback",
+      "target": "Icon",
+      "duration": "S",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 94
+    },
+    {
+      "id": "swn.complexform.bootleg_program",
+      "name": "Bootleg Program",
+      "target": "Device",
+      "duration": "I",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 94
+    },
+    {
+      "id": "swn.complexform.causal_nexus",
+      "name": "Causal Nexus",
+      "target": "Device",
+      "duration": "P",
+      "fv": "L+0",
+      "source": "KC",
+      "page": 133
+    },
+    {
+      "id": "swn.complexform.cleaner",
+      "name": "Cleaner",
+      "target": "Persona",
+      "duration": "P",
+      "fv": "L-2",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.coriolis",
+      "name": "Coriolis",
+      "target": "Persona",
+      "duration": "E",
+      "fv": "L+3",
+      "source": "CF",
+      "page": 25
+    },
+    {
+      "id": "swn.complexform.derezz",
+      "name": "Derezz",
+      "target": "Persona",
+      "duration": "I",
+      "fv": "L+2",
+      "source": "DT",
+      "page": 58
+    },
+    {
+      "id": "swn.complexform.diffusion_of_matrix_attribute",
+      "name": "Diffusion of [Matrix Attribute]",
+      "target": "Device",
+      "duration": "S",
+      "fv": "L-2",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.dissonance_spike",
+      "name": "Dissonance Spike",
+      "target": "Device",
+      "duration": "I",
+      "fv": "L+6",
+      "source": "KC",
+      "page": 134
+    },
+    {
+      "id": "swn.complexform.editor",
+      "name": "Editor",
+      "target": "File",
+      "duration": "P",
+      "fv": "L-1",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.faq",
+      "name": "FAQ",
+      "target": "Device",
+      "duration": "P",
+      "fv": "L",
+      "source": "DT",
+      "page": 58
+    },
+    {
+      "id": "swn.complexform.forced_heuristics",
+      "name": "Forced Heuristics",
+      "target": "Host",
+      "duration": "S",
+      "fv": "L+1",
+      "source": "KC",
+      "page": 133
+    },
+    {
+      "id": "swn.complexform.host_emulator",
+      "name": "Host Emulator",
+      "target": "Self",
+      "duration": "P",
+      "fv": "L",
+      "source": "KC",
+      "page": 94
+    },
+    {
+      "id": "swn.complexform.hyperthreading",
+      "name": "Hyperthreading",
+      "target": "Persona",
+      "duration": "Special",
+      "fv": "Special",
+      "source": "KC",
+      "page": 91
+    },
+    {
+      "id": "swn.complexform.ic_tray",
+      "name": "IC Tray",
+      "target": "Host",
+      "duration": "I",
+      "fv": "L-2",
+      "source": "DT",
+      "page": 58
+    },
+    {
+      "id": "swn.complexform.infusion_of_matrix_attribute",
+      "name": "Infusion of [Matrix Attribute]",
+      "target": "Device",
+      "duration": "S",
+      "fv": "L-2",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.loto",
+      "name": "LOTO",
+      "target": "Device",
+      "duration": "I",
+      "fv": "L-1",
+      "source": "KC",
+      "page": 90
+    },
+    {
+      "id": "swn.complexform.mirrored_persona",
+      "name": "Mirrored Persona",
+      "target": "Self",
+      "duration": "I",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 95
+    },
+    {
+      "id": "swn.complexform.misread_marks",
+      "name": "Misread Marks",
+      "target": "IC",
+      "duration": "P",
+      "fv": "L+2",
+      "source": "DT",
+      "page": 58
+    },
+    {
+      "id": "swn.complexform.overdrive",
+      "name": "Overdrive",
+      "target": "Cyberware",
+      "duration": "S",
+      "fv": "L+1",
+      "source": "KC",
+      "page": 90
+    },
+    {
+      "id": "swn.complexform.pinch",
+      "name": "Pinch",
+      "target": "Self",
+      "duration": "S",
+      "fv": "L+2",
+      "source": "KC",
+      "page": 95
+    },
+    {
+      "id": "swn.complexform.primed_charge",
+      "name": "Primed Charge",
+      "target": "Self",
+      "duration": "I",
+      "fv": "L",
+      "source": "KC",
+      "page": 95
+    },
+    {
+      "id": "swn.complexform.pulse_storm",
+      "name": "Pulse Storm",
+      "target": "Persona",
+      "duration": "I",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.puppeteer",
+      "name": "Puppeteer",
+      "target": "Device",
+      "duration": "I",
+      "fv": "L+1",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.redundancy",
+      "name": "Redundancy",
+      "target": "Device",
+      "duration": "S",
+      "fv": "L",
+      "source": "DT",
+      "page": 58
+    },
+    {
+      "id": "swn.complexform.resonance_bind",
+      "name": "Resonance Bind",
+      "target": "Persona",
+      "duration": "S",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 95
+    },
+    {
+      "id": "swn.complexform.resonance_cache",
+      "name": "Resonance Cache",
+      "target": "IC",
+      "duration": "I",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 95
+    },
+    {
+      "id": "swn.complexform.resonance_channel",
+      "name": "Resonance Channel",
+      "target": "Device",
+      "duration": "S",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.resonance_spike",
+      "name": "Resonance Spike",
+      "target": "Device",
+      "duration": "I",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 253
+    },
+    {
+      "id": "swn.complexform.resonance_veil",
+      "name": "Resonance Veil",
+      "target": "Device",
+      "duration": "S",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 253
+    },
+    {
+      "id": "swn.complexform.search_history",
+      "name": "Search History",
+      "target": "Device",
+      "duration": "I",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 95
+    },
+    {
+      "id": "swn.complexform.sprite_pet",
+      "name": "Sprite Pet",
+      "target": "Persona",
+      "duration": "P",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 91
+    },
+    {
+      "id": "swn.complexform.static_bomb",
+      "name": "Static Bomb",
+      "target": "Self",
+      "duration": "I",
+      "fv": "L-1",
+      "source": "SR5",
+      "page": 253
+    },
+    {
+      "id": "swn.complexform.static_veil",
+      "name": "Static Veil",
+      "target": "Persona",
+      "duration": "S",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 252
+    },
+    {
+      "id": "swn.complexform.stitches",
+      "name": "Stitches",
+      "target": "Sprite",
+      "duration": "P",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 253
+    },
+    {
+      "id": "swn.complexform.tattletale",
+      "name": "Tattletale",
+      "target": "Persona",
+      "duration": "P",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 253
+    },
+    {
+      "id": "swn.complexform.transcendent_grid",
+      "name": "Transcendent Grid",
+      "target": "Self",
+      "duration": "I",
+      "fv": "L-3",
+      "source": "SR5",
+      "page": 253
+    },
+    {
+      "id": "swn.complexform.weaken_data_bomb",
+      "name": "Weaken Data Bomb",
+      "target": "File",
+      "duration": "I",
+      "fv": "L-2",
+      "source": "KC",
+      "page": 96
+    },
+    {
+      "id": "swn.complexform.weaken_encryption",
+      "name": "Weaken Encryption",
+      "target": "File",
+      "duration": "I",
+      "fv": "L-3",
+      "source": "KC",
+      "page": 96
+    }
+  ]
+}

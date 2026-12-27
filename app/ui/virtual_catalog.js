@@ -187,7 +187,11 @@ window.SR5CatalogModal = (function() {
     }
     if (bonusObj.limitmodifier) {
       for (const lm of ens(bonusObj.limitmodifier)) {
-        if (lm) parts.push(`+${lm.value ?? 1} ${lm.limit || ''} Limit${lm.condition ? ' (' + fmt(lm.condition) + ')' : ''}`);
+        if (lm) {
+          const vNum = Number(lm.value ?? 1);
+          const vStr = Number.isFinite(vNum) ? (vNum >= 0 ? `+${vNum}` : String(vNum)) : String(lm.value ?? "+1");
+          parts.push(`${vStr} ${lm.limit || ''} Limit${lm.condition ? ' (' + fmt(lm.condition) + ')' : ''}`);
+        }
       }
     }
     if (bonusObj.smartlink) parts.push("Smartlink (+2 Acc / +2 Dice)");
@@ -237,7 +241,8 @@ window.SR5CatalogModal = (function() {
     if (d === "weapons") {
       const sk = item.useskill || item.category || "--";
       const accs = item.accessories?.accessory ? window.SR5Registry.ensureArray(item.accessories.accessory).map(a => a.name).filter(Boolean).join(", ") : "";
-      return `DV <b>${esc(item.damage || "--")}</b> | AP <b>${esc(item.ap ?? 0)}</b> | Acc <b>${esc(item.accuracy || "--")}</b> | Mode <b>${esc(item.mode || "--")}</b> | RC <b>${esc(item.rc ?? 0)}</b> | Ammo <b>${esc(item.ammo || "--")}</b> | <b style="color: var(--md-tertiary);">${window.SR5Formula.evalCost(item, {rating: r}).toLocaleString()}&yen;</b>`
+      const dmgFmt = (window.fmtXmlText ? window.fmtXmlText(item.damage || "--") : (item.damage || "--"));
+      return `DV <b>${esc(dmgFmt)}</b> | AP <b>${esc(item.ap ?? 0)}</b> | Acc <b>${esc(item.accuracy || "--")}</b> | Mode <b>${esc(item.mode || "--")}</b> | RC <b>${esc(item.rc ?? 0)}</b> | Ammo <b>${esc(item.ammo || "--")}</b> | <b style="color: var(--md-tertiary);">${window.SR5Formula.evalCost(item, {rating: r}).toLocaleString()}&yen;</b>`
         + `<div class="mt-1 text-xs" style="color: var(--md-primary);">Skill: <b>${esc(sk)}</b> | Range: <b>${esc(item.range || (item.type === 'Melee' ? 'Reach ' + (item.reach || 0) : '--'))}</b> | Conceal: <b>${esc(item.conceal ?? 0)}</b>${accs ? ` | Incl: ${esc(accs)}` : ''}</div>`;
     }
     if (d === "cyberware" || d === "bioware") {
@@ -394,7 +399,14 @@ window.SR5CatalogModal = (function() {
         finalRating = item.levels ? Math.min(selectedRating, maxP) : 1;
       }
       activeConfig.onSelect(item, { rating: finalRating, grade: selectedGrade });
+      if (window.SR5Toast && typeof window.SR5Toast.success === "function") {
+        window.SR5Toast.success(`Added ${item.name}`);
+      }
       renderList();
+      const countEl = document.getElementById("vc-count");
+      if (countEl) {
+        countEl.innerHTML = `${countEl.textContent} &middot; <span style="color: var(--md-primary); font-weight: 700;">&#10003; Added ${window.escHtml ? window.escHtml(item.name) : item.name}</span>`;
+      }
     }
   }
 

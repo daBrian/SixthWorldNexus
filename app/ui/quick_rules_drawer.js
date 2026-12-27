@@ -163,6 +163,8 @@ window.SR5QuickRules = (function() {
         rows.push({
           name: String(item.name),
           tag: spec.tag,
+          source: String(item.source || "SR5"),
+          page: item.page ?? "?",
           src,
           summary,
           hay: `${item.name} ${spec.tag} ${item.category || ""} ${src} ${summary}`.toLowerCase()
@@ -196,6 +198,7 @@ window.SR5QuickRules = (function() {
         <div class="px-5 py-2.5 flex flex-wrap items-center gap-2 border-b md-divider" style="background-color: var(--md-surface-container-low);">
           <button id="qr-tab-search" type="button" onclick="SR5QuickRules.setMode('search')" class="md-chip selected">1. Global DB Search</button>
           <button id="qr-tab-cheats" type="button" onclick="SR5QuickRules.setMode('cheats')" class="md-chip">2. Quick Rules Cheat Sheets</button>
+          <button id="qr-tab-actions" type="button" onclick="SR5QuickRules.setMode('actions')" class="md-chip">3. My Usable Actions</button>
           <button type="button" onclick="SR5QuickRules.close(); SR5Calculators.open();" class="md-btn-outlined py-1 px-2.5 text-xs ml-auto">Open Calculators &rarr;</button>
         </div>
         <div id="qr-controls" class="px-5 py-3 space-y-2 border-b md-divider" style="background-color: var(--md-surface-container-low);">
@@ -227,7 +230,7 @@ window.SR5QuickRules = (function() {
   }
 
   function setMode(m) {
-    mode = m === "cheats" ? "cheats" : "search";
+    mode = m === "cheats" ? "cheats" : (m === "actions" ? "actions" : "search");
     render();
   }
 
@@ -250,7 +253,18 @@ window.SR5QuickRules = (function() {
 
     document.getElementById("qr-tab-search")?.classList.toggle("selected", mode === "search");
     document.getElementById("qr-tab-cheats")?.classList.toggle("selected", mode === "cheats");
+    document.getElementById("qr-tab-actions")?.classList.toggle("selected", mode === "actions");
     if (ctrlEl) ctrlEl.style.display = mode === "search" ? "" : "none";
+
+    if (mode === "actions") {
+      if (metaEl) metaEl.textContent = "Contextual Action Finder — Filtered to your active Runner's weapons, ammo, magic & deck";
+      const st = window.AppStore?.state || {};
+      const sh = window.SR5Calculator && st ? window.SR5Calculator.compute(st) : {};
+      bodyEl.innerHTML = window.SR5ActionFinder
+        ? window.SR5ActionFinder.renderPanel(st, sh)
+        : '<div class="md-body-sm p-3">Action Finder module not loaded.</div>';
+      return;
+    }
 
     if (mode === "cheats") {
       if (metaEl) metaEl.textContent = "Contextual SR5 Core & Run & Gun Tabletop Cheat Sheets (Zero Dice Rollers)";
@@ -309,7 +323,9 @@ window.SR5QuickRules = (function() {
           </div>
           ${r.summary ? `<div class="md-body-sm mono mt-1">${esc(r.summary)}</div>` : ''}
         </div>
-        <span class="md-badge-primary px-2 py-0.5 mono text-[11px] font-bold shrink-0">${esc(r.src)}</span>
+        ${window.SR5PdfDeepLink
+          ? window.SR5PdfDeepLink.renderCitation(r.source || "SR5", r.page ?? "?", { badgeClass: "md-badge-primary px-2 py-0.5 mono text-[11px] font-bold shrink-0" })
+          : `<span class="md-badge-primary px-2 py-0.5 mono text-[11px] font-bold shrink-0">${esc(r.src)}</span>`}
       </div>
     `).join("") || '<div class="md-body-sm p-3">No matching entries found in offline database.</div>';
   }

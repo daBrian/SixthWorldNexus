@@ -10,8 +10,9 @@ window.SR5Workbench = (function() {
     modal.id = "sr5-workbench-modal";
     modal.className = "fixed inset-0 z-50 hidden flex items-center justify-center p-6";
     modal.style.backgroundColor = "rgba(12, 14, 19, 0.82)";
+    modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
     modal.innerHTML = `
-      <div class="md-dialog max-w-6xl w-full max-h-[88vh] flex flex-col">
+      <div class="md-dialog max-w-6xl w-full max-h-[90vh] flex flex-col">
         <div class="px-6 py-4 flex items-center justify-between border-b md-divider" style="background-color: var(--md-surface-container);">
           <div>
             <span id="wb-subtitle" class="md-overline block">MODDING WORKBENCH</span>
@@ -32,9 +33,8 @@ window.SR5Workbench = (function() {
     renderWorkbench();
   }
   function close() { const m = document.getElementById("sr5-workbench-modal"); if (m) m.classList.add("hidden"); activeCtx = null; }
-  function onSearch(q) { searchQuery = q.trim().toLowerCase(); renderCatalogList(); }
-  function onRating(r) { modRating = Math.max(1, Math.min(12, parseInt(r, 10) || 1)); renderCatalogList(); }
-  function onToggleLocked(checked) { showLocked = checked; renderCatalogList(); }
+  function onSearch(q) { searchQuery = String(q || "").trim().toLowerCase(); if (activeCtx) renderWorkbench(); }
+  function onToggleLocked(checked) { showLocked = Boolean(checked); if (activeCtx) renderWorkbench(); }
 
   function getCapacityCost(item, rating) {
     const c = item._capacity || item._armorcapacity;
@@ -47,18 +47,30 @@ window.SR5Workbench = (function() {
 
   function parseMountOptions(mountStr) {
     if (!mountStr) return [];
-    const s = String(mountStr).trim();
-    if (!s || s.toLowerCase() === "none" || s.toLowerCase() === "internal") return [];
-    return s.split("/").map(x => x.trim()).filter(Boolean);
+    const rawList = Array.isArray(mountStr) ? mountStr : [mountStr];
+    const out = [];
+    for (const part of rawList) {
+      if (!part) continue;
+      const s = String(part).trim();
+      if (!s || s.toLowerCase() === "none" || s.toLowerCase() === "internal") continue;
+      for (const tok of s.split("/")) {
+        const clean = tok.trim();
+        if (clean && clean.toLowerCase() !== "none" && clean.toLowerCase() !== "internal") out.push(clean);
+      }
+    }
+    return [...new Set(out)];
   }
 
-  function validateModCandidate(item, state, sheet) {
+  function validateModCandidate(item, state, sheet, ctxOverride, ratingOverride) {
+    const ctx = ctxOverride || activeCtx;
+    const useRating = ratingOverride != null ? ratingOverride : modRating;
+    if (!ctx) return { allowed: false, reasons: ["No item selected"], chosenMount: null };
     const reasons = []; let chosenMount = null;
     const ensureArray = window.SR5Registry.ensureArray;
     const itemNameLower = String(item.name || "").toLowerCase();
 
-    if (activeCtx.type === "weapon") {
-      const wEntry = state.weapons?.[activeCtx.index];
+    if (ctx.type === "weapon") {
+      const wEntry = state.weapons?.[ctx.index];
       const wDef = window.SR5Registry.getByName("weapons", "weapons", wEntry?.name || wEntry?.id);
       if (!wDef) return { allowed: false, reasons: ["Weapon not found"], chosenMount: null };
       if (wDef.allowaccessory === false) reasons.push("This weapon does not accept accessories");
@@ -85,10 +97,10 @@ window.SR5Workbench = (function() {
 
       const reqMounts = parseMountOptions(item.mount);
       if (reqMounts.length > 0) {
-        if (wDef.type === "Melee") reasons.push(`Melee weapon cannot mount firearm accessory (${item.mount})`);
+        if (wDef.type === "Melee") reasons.push(`Melee weapon cannot mount firearm accessory (${reqMounts.join("/")})`);
         else {
           const matching = reqMounts.filter(rm => availMounts.some(am => am.toLowerCase() === rm.toLowerCase()));
-          if (matching.length === 0) reasons.push(`Missing mount '${item.mount}' (Weapon has: ${availMounts.join(", ") || "None"})`);
+          if (matching.length === 0) reasons.push(`Missing mount '${reqMounts.join("/")}' (Weapon has: ${availMounts.join(", ") || "None"})`);
           else {
             const freeM = matching.find(m => !occupiedMounts.has(m.toLowerCase()));
             if (!freeM) reasons.push(`Mount occupied: ${matching.map(m => `${m} (${occupiedMounts.get(m.toLowerCase())})`).join(", ")}`);
@@ -106,24 +118,24 @@ window.SR5Workbench = (function() {
         const gv = window.SR5Requirements.validateItem(item, sheet, window.SR5Registry, { hasParent: true, parentName: wDef.name });
         if (!gv.allowed) reasons.push(...gv.reasons);
       }
-    } else if (activeCtx.type === "armor") {
-      const arEntry = state.armors?.[activeCtx.index], arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
+    } else if (ctx.type === "armor") {
+      const arEntry = state.armors?.[ctx.index], arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
       const maxCap = parseInt(String(arDef?.armorcapacity || 12), 10) || 12;
-      const installed = arEntry?.mods || [], usedCap = installed.reduce((s, m) => s + Number(m.capacityCost || 1), 0);
-      const capCost = getCapacityCost(item, modRating);
+      const installed = arEntry?.mods || [], usedCap = installed.reduce((s, m) => s + Number(m.capacityCost ?? 0), 0);
+      const capCost = getCapacityCost(item, useRating);
       if (installed.some(m => String(m.name || "").toLowerCase() === itemNameLower)) reasons.push("Duplicate: Already installed on armor");
-      if (item.maxrating && modRating > Number(item.maxrating)) reasons.push(`Max rating for this mod is ${item.maxrating}`);
+      if (item.maxrating && useRating > Number(item.maxrating)) reasons.push(`Max rating for this mod is ${item.maxrating}`);
       if (usedCap + capCost > maxCap) reasons.push(`Exceeds Capacity: Needs [${capCost}], [${Math.max(0, maxCap - usedCap)}] left`);
       const gv = window.SR5Requirements.validateItem(item, sheet, window.SR5Registry, { hasParent: true, parentName: arEntry?.name });
       if (!gv.allowed) reasons.push(...gv.reasons);
-    } else if (activeCtx.type === "aug") {
-      const aug = state.augmentations?.[activeCtx.index];
-      const augDef = window.SR5Registry.getByName(aug.type === "bioware" ? "bioware" : "cyberware", aug.type === "bioware" ? "biowares" : "cyberwares", aug?.name || aug?.id);
+    } else if (ctx.type === "aug") {
+      const aug = state.augmentations?.[ctx.index];
+      const augDef = window.SR5Registry.getByName(aug?.type === "bioware" ? "bioware" : "cyberware", aug?.type === "bioware" ? "biowares" : "cyberwares", aug?.name || aug?.id);
       const isLimb = augDef?.category === "Cyberlimb";
       const baseCap = augDef?._capacity ? (augDef._capacity.per_rating ? augDef._capacity.value * (aug.rating || 1) : augDef._capacity.value) : (parseInt(String(augDef?.capacity || 0), 10) || 0);
       const installed = aug?.children || [];
-      const usedCap = (isLimb ? (Number(aug.enhancedAgi || 0) + Number(aug.enhancedStr || 0) + Number(aug.enhancedArmor || 0)) : 0) + installed.reduce((s, c) => s + Number(c.capacityCost || 1), 0);
-      const capCost = getCapacityCost(item, modRating);
+      const usedCap = (isLimb ? (Number(aug.enhancedAgi || 0) + Number(aug.enhancedStr || 0) + Number(aug.enhancedArmor || 0)) : 0) + installed.reduce((s, c) => s + Number(c.capacityCost ?? 0), 0);
+      const capCost = getCapacityCost(item, useRating);
       if (installed.some(c => String(c.name || "").toLowerCase() === itemNameLower)) reasons.push("Duplicate: Already installed in implant");
       const allowedCats = augDef?.allowsubsystems?.category ? ensureArray(augDef.allowsubsystems.category) : [];
       if (allowedCats.length > 0 && item.category && !allowedCats.some(c => String(c).toLowerCase() === String(item.category).toLowerCase())) {
@@ -133,9 +145,10 @@ window.SR5Workbench = (function() {
       const gv = window.SR5Requirements.validateItem(item, sheet, window.SR5Registry, { hasParent: true, parentName: aug?.name });
       if (!gv.allowed) reasons.push(...gv.reasons);
 
-    } else if (activeCtx.type === "vehicle") {
-      const vEntry = state.vehicles?.[activeCtx.index], compV = sheet.computedVehicles?.[activeCtx.index];
-      const installed = vEntry?.mods || [], cat = item.category || "Weapons", slotCost = Number(item.slots || 1);
+    } else if (ctx.type === "vehicle") {
+      const vEntry = state.vehicles?.[ctx.index], compV = sheet.computedVehicles?.[ctx.index];
+      const installed = vEntry?.mods || [], cat = item.category || "Weapons";
+      const slotCost = evalWorkbenchSlots(item, useRating, ctx, state, sheet);
       if (installed.some(m => String(m.name || "").toLowerCase() === itemNameLower)) reasons.push("Duplicate: Already installed on vehicle");
       // BLOCK1B_WB_DRONE_MOD_POINTS
       const slotBucket = compV?.isDrone ? compV?.modSlots?.["Drone Mod Points"] : compV?.modSlots?.[cat];
@@ -148,279 +161,974 @@ window.SR5Workbench = (function() {
     }
 
     // NIVA2C_WB_VALIDATE_GEAR: Validate Gear [Capacity] container plugins (Goggles, Glasses, Contacts, Earbuds)
-    if (activeCtx.type === "gear") {
-      const gEntry = state.gear?.[activeCtx.index];
+    if (ctx.type === "gear") {
+      const gEntry = state.gear?.[ctx.index];
       const gDef = window.SR5Registry.getByName("gear", "gears", gEntry?.name || gEntry?.id);
       const maxCap = gDef?._capacity ? (gDef._capacity.per_rating ? gDef._capacity.value * Number(gEntry?.rating || 1) : gDef._capacity.value) : (parseInt(String(gDef?.capacity || gDef?.armorcapacity || gEntry?.rating || 4).replace(/[\[\]]/g, ""), 10) || Number(gEntry?.rating || 4));
       const installed = gEntry?.children || [];
-      const usedCap = installed.reduce((s, c) => s + Number(c.capacityCost || 1), 0);
-      const capCost = getCapacityCost(item, modRating);
+      const usedCap = installed.reduce((s, c) => s + Number(c.capacityCost ?? 0), 0);
+      const capCost = getCapacityCost(item, useRating);
 
       if (installed.some(c => String(c.name || "").toLowerCase() === itemNameLower)) {
         reasons.push("Duplicate: Already installed in this gear container");
       }
-      if (usedCap + capCost > maxCap) {
+      if (capCost > 0 && usedCap + capCost > maxCap) {
         reasons.push(`Exceeds Capacity: Needs [${capCost}], [${Math.max(0, maxCap - usedCap)}] left`);
       }
     }
 
-    const avCheck = window.SR5ChargenSystems.checkItemAvailability(item, state, { rating: modRating });
+    const avCheck = window.SR5ChargenSystems.checkItemAvailability(item, state, { rating: useRating });
     if (!avCheck.allowed) reasons.push(...avCheck.reasons);
     return { allowed: reasons.length === 0, reasons, chosenMount, avInfo: avCheck };
+  }
+
+  function buildParentFormulaCtx(ctx, state, sheet, useRating, item) {
+    const r = useRating != null ? useRating : modRating;
+    const base = { rating: r, slots: 1 };
+    if (!ctx || !state) return base;
+    if (ctx.type === "vehicle") {
+      const vEntry = state.vehicles?.[ctx.index];
+      const vDef = window.SR5Registry.getByName("vehicles", "vehicles", vEntry?.name || vEntry?.id);
+      const compV = sheet?.computedVehicles?.[ctx.index] || {};
+      const parseFirstNum = (val) => {
+        if (typeof val === "number") return val;
+        const m = String(val ?? "").match(/-?\d+(?:\.\d+)?/);
+        return m ? Number(m[0]) : 0;
+      };
+      base.body = parseFirstNum(compV.stats?.body ?? vDef?.body ?? 0);
+      base.armor = parseFirstNum(compV.stats?.armor ?? vDef?.armor ?? 0);
+      base.handling = parseFirstNum(compV.stats?.handling ?? vDef?.handling ?? 0);
+      base.speed = parseFirstNum(compV.stats?.speed ?? vDef?.speed ?? 0);
+      base.acceleration = parseFirstNum(compV.stats?.accel ?? compV.stats?.acceleration ?? vDef?.accel ?? 0);
+      base.pilot = parseFirstNum(compV.stats?.pilot ?? vDef?.pilot ?? 0);
+      base.sensor = parseFirstNum(compV.stats?.sensor ?? vDef?.sensor ?? 0);
+      base.seats = parseFirstNum(vDef?.seats ?? 0);
+      base.vehicleCost = vDef ? window.SR5Formula.evalCost(vDef, { rating: 1 }) : 0;
+      base.parentCost = base.vehicleCost;
+    } else if (ctx.type === "weapon") {
+      const wEntry = state.weapons?.[ctx.index];
+      const wDef = window.SR5Registry.getByName("weapons", "weapons", wEntry?.name || wEntry?.id);
+      base.weaponCost = wDef ? window.SR5Formula.evalCost(wDef, { rating: 1 }) : 0;
+      base.parentCost = base.weaponCost;
+    } else if (ctx.type === "armor") {
+      const arEntry = state.armors?.[ctx.index];
+      const arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
+      base.armor = Number(arDef?.armor || 0);
+      base.armorCost = arDef ? window.SR5Formula.evalCost(arDef, { rating: 1 }) : 0;
+      base.parentCost = base.armorCost;
+    } else if (ctx.type === "gear") {
+      const gEntry = state.gear?.[ctx.index];
+      const gDef = window.SR5Registry.getByName("gear", "gears", gEntry?.name || gEntry?.id);
+      base.gearCost = gDef ? window.SR5Formula.evalCost(gDef, { rating: Number(gEntry?.rating || 1) }) : 0;
+      base.parentCost = base.gearCost;
+      base.childrenCost = (gEntry?.children || []).reduce((s, ch) => s + Number(ch.cost ?? 0), 0);
+    }
+    if (item && item.slots != null) {
+      const resolvedSlots = window.SR5Formula.resolveDynamicNumber(item.slots, base);
+      base.slots = Math.max(0, Math.round(resolvedSlots || 0));
+    }
+    return base;
+  }
+
+  function evalWorkbenchCost(it, useRating, ctx, state, sheet) {
+    const fCtx = buildParentFormulaCtx(ctx || activeCtx, state || window.AppStore?.state, sheet, useRating, it);
+    return Math.max(0, Math.round(window.SR5Formula.evalCost(it, fCtx)));
+  }
+
+  function evalWorkbenchSlots(it, useRating, ctx, state, sheet) {
+    if (!it || it.slots == null) return 1;
+    const fCtx = buildParentFormulaCtx(ctx || activeCtx, state || window.AppStore?.state, sheet, useRating);
+    return Math.max(0, Math.round(window.SR5Formula.resolveDynamicNumber(it.slots, fCtx)));
+  }
+
+  function isHiddenZeroBuiltIn(item) {
+    if (!item || typeof item !== "object") return false;
+    if (!Object.prototype.hasOwnProperty.call(item, "hide")) return false;
+    const raw = String(item._cost?.raw ?? item.cost ?? "0").trim();
+    return raw === "" || raw === "0";
+  }
+
+  function getCandidatesForType(ctx, state) {
+    const hasHide = (it) => Boolean(it && typeof it === "object" && Object.prototype.hasOwnProperty.call(it, "hide"));
+    if (ctx.type === "weapon") {
+      return window.SR5Registry.getCollection("weapons", "accessories").filter(a => !isHiddenZeroBuiltIn(a));
+    }
+    if (ctx.type === "armor") {
+      const arEntry = state.armors?.[ctx.index];
+      const arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
+      const allowedModCats = new Set(["General", ""]);
+      if (arDef?.addmodcategory) {
+        for (const c of window.SR5Registry.ensureArray(arDef.addmodcategory)) {
+          if (c) allowedModCats.add(String(c));
+        }
+      }
+      return window.SR5Registry.getCollection("armor", "mods").filter(m => {
+        if (hasHide(m)) return false;
+        const mCat = String(m.category || "");
+        return allowedModCats.has(mCat);
+      });
+    }
+    if (ctx.type === "aug") {
+      return window.SR5Registry.getCollection("cyberware", "cyberwares").filter(c => !hasHide(c) && String(c.capacity || "").includes("["));
+    }
+    if (ctx.type === "vehicle") return [
+      ...window.SR5Registry.getCollection("vehicles", "weaponmounts").filter(m => !isHiddenZeroBuiltIn(m)),
+      ...window.SR5Registry.getCollection("vehicles", "weaponmountmods").filter(m => !isHiddenZeroBuiltIn(m)),
+      ...window.SR5Registry.getCollection("vehicles", "mods").filter(m => m.category !== "Model-Specific" && !isHiddenZeroBuiltIn(m))
+    ];
+    if (ctx.type === "gear") {
+      // NIVA2C_WB_CANDIDATES_GEAR: Läs addoncategory direkt från rena databasen (gear.json)
+      const gEntry = state.gear?.[ctx.index];
+      const gDef = window.SR5Registry.getByName("gear", "gears", gEntry?.name || gEntry?.id);
+      const allGears = window.SR5Registry.getCollection("gear", "gears").filter(g => !hasHide(g));
+      const allowedCats = new Set();
+
+      if (gDef?.addoncategory) {
+        for (const ac of window.SR5Registry.ensureArray(gDef.addoncategory)) {
+          if (!ac || ac === "Custom") continue;
+          allowedCats.add(ac);
+          if (ac === "Sensors") allowedCats.add("Sensor Functions");
+        }
+      }
+      const pCat = String(gDef?.category || "");
+      if (pCat === "Commlinks") {
+        ["Commlink Accessories", "Commlink Apps", "Commlink/Cyberdeck Form Factors", "Electronic Modification", "Matrix Accessories"].forEach(c => allowedCats.add(c));
+      } else if (pCat === "Cyberdecks") {
+        ["Cyberdeck Modules", "Commlink/Cyberdeck Form Factors", "Electronic Modification", "Matrix Accessories"].forEach(c => allowedCats.add(c));
+      } else if (pCat === "Rigger Command Consoles") {
+        ["Electronic Modification", "Matrix Accessories", "Autosofts"].forEach(c => allowedCats.add(c));
+      }
+
+      if (allowedCats.size === 0) {
+        if (pCat === "Vision Devices") allowedCats.add("Vision Enhancements");
+        else if (pCat === "Audio Devices") { allowedCats.add("Audio Enhancements"); allowedCats.add("Sensor Functions"); }
+        else if (pCat === "Sensor Housings") allowedCats.add("Sensor Functions");
+      }
+
+      if (allowedCats.size > 0) {
+        return allGears.filter(g => allowedCats.has(g.category));
+      }
+      return allGears.filter(g => ["Vision Enhancements", "Audio Enhancements", "Sensor Functions", "Electronics Accessories", "Electronic Modification"].includes(g.category));
+    }
+    return [];
+  }
+
+  function mapVehicleCategoryToZone(cat) {
+    const c = String(cat || "Weapons").toLowerCase();
+    if (c === "powertrain" || c === "handling" || c === "speed" || c === "acceleration") return "Powertrain";
+    if (c === "protection" || c === "armor") return "Protection";
+    if (c === "weapons" || c === "size" || c === "visibility" || c === "flexibility" || c === "control") return "Weapons";
+    if (c === "electromagnetic" || c === "sensor") return "Electromagnetic";
+    if (c === "cosmetic") return "Cosmetic";
+    return "Body";
+  }
+
+  function detectArmorCoverage(name, category) {
+    const t = `${name || ""} ${category || ""}`.toLowerCase();
+    if (/\b(helmet|ballistic mask|mask|helm|hat|cap|visor|hood)\b/i.test(t) && !/full body|jumpsuit|suit/i.test(t)) {
+      return ["Head"];
+    }
+    if (/\b(forearm|bracer|glove|gauntlet|ppp arms|arm guard|shield)\b/i.test(t)) {
+      return ["Arms"];
+    }
+    if (/\b(boot|greave|pant|trouser|ppp legs|shin|leg guard)\b/i.test(t)) {
+      return ["Legs"];
+    }
+    if (/\b(vest|corset|bustier|chest|ppp vitals|cuirass)\b/i.test(t)) {
+      return ["Torso"];
+    }
+    if (/\b(jacket|coat|greatcoat|trench|shirt|cloak|poncho|cape|parka|duster)\b/i.test(t)) {
+      return ["Torso", "Arms"];
+    }
+    if (/\b(full body|jumpsuit|chameleon|mil-spec|riot control|swat|hardened|security armor|space|diving)\b/i.test(t)) {
+      return ["Head", "Torso", "Arms", "Legs"];
+    }
+    // Suits, dresses, standard armor clothing -> Torso, Arms, Legs
+    return ["Torso", "Arms", "Legs"];
+  }
+
+  function mapArmorModToBodyZone(item, coveredZones) {
+    const t = `${item?.name || ""} ${item?.category || ""}`.toLowerCase();
+    const has = (z) => !coveredZones || coveredZones.includes(z);
+
+    // Huvud-specifika moddar (Helmet, Ballistic Mask, Optics, Audio, Air Tank)
+    if (/helmet|mask|nightshade|visor|air tank|contact|vision|audio|sensor/i.test(t)) {
+      return has("Head") ? "Head" : null;
+    }
+    // Arm-/fick-/verktygsmoddar
+    if (/gear access|pocket|auto-injector|micro-hardpoint|shock frill|shock weave|pulse weave|conceal/i.test(t)) {
+      if (has("Arms")) return "Arms";
+      if (has("Torso")) return "Torso";
+      return coveredZones?.[0] || "Torso";
+    }
+    // Ytbehandling / ben / mobilitet / camo
+    if (/ruthenium|voidblack|fresnel|mirror|electrochromic|feedback|ar fashion|illuminat|restrictive|rapid transit|leather|newest|responsive interface/i.test(t)) {
+      if (has("Legs")) return "Legs";
+      if (has("Torso")) return "Torso";
+      return coveredZones?.[0] || "Torso";
+    }
+    // Torso / motstånd / foder / kärnskydd
+    if (has("Torso")) return "Torso";
+    return coveredZones?.[0] || "Torso";
+  }
+
+  // Helkropps-porträttskiss (SVG-mockup) för rustning med kroppsdels-markering (Paper Doll-princip)
+  function renderArmorPortraitSvg(ctx, meta, zones) {
+    const W = 380, H = 490;
+    const covered = meta.coveredZones || ["Torso", "Arms", "Legs"];
+    const isCovered = (zId) => covered.includes(zId);
+    const isModded = (zId) => {
+      const z = zones.find(x => x.id === zId);
+      return Boolean(z && z.installed.length > 0);
+    };
+    const partStroke = (zId) => !isCovered(zId) ? "#5a6270" : (isModded(zId) ? "#FF9442" : "#7ad4e6");
+    const partFill = (zId) => !isCovered(zId) ? "rgba(90,98,112,0.04)" : (isModded(zId) ? "rgba(255,148,66,0.16)" : "rgba(122,212,230,0.12)");
+    const partOpacity = (zId) => isCovered(zId) ? "1" : "0.24";
+
+    return `
+      <div class="w-full rounded overflow-hidden" style="background: radial-gradient(circle at 50% 42%, rgba(30,36,46,0.95), rgba(14,17,23,0.98)); border: 1px solid var(--md-outline-variant);">
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="${escHtml(meta.name)} Full-Profile Armor Schematic">
+          <defs>
+            <pattern id="wb-armor-grid-${ctx.index}" width="22" height="22" patternUnits="userSpaceOnUse">
+              <path d="M 22 0 L 0 0 0 22" fill="none" stroke="rgba(122,212,230,0.06)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#wb-armor-grid-${ctx.index})" />
+          <!-- HUD corner brackets -->
+          <path d="M 12 30 L 12 12 L 30 12 M 350 12 L 368 12 L 368 30 M 12 460 L 12 478 L 30 478 M 350 478 L 368 478 L 368 460" fill="none" stroke="#656d7a" stroke-width="1.6" />
+          <text x="22" y="30" fill="#8b95a5" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700">COVERAGE: ${escHtml(covered.join(" / ").toUpperCase())}</text>
+
+          <!-- HEAD ZONE -->
+          <g opacity="${partOpacity("Head")}">
+            <path d="M 164 62 Q 190 42 216 62 L 214 96 Q 190 106 166 96 Z" fill="${partFill("Head")}" stroke="${partStroke("Head")}" stroke-width="2" />
+            <path d="M 171 74 L 209 74 L 205 85 L 175 85 Z" fill="rgba(122,212,230,0.22)" stroke="${partStroke("Head")}" stroke-width="1.2" />
+            <rect x="176" y="102" width="28" height="14" rx="2" fill="${partFill("Head")}" stroke="${partStroke("Head")}" stroke-width="1.4" />
+          </g>
+
+          <!-- TORSO ZONE -->
+          <g opacity="${partOpacity("Torso")}">
+            <polygon points="146,120 234,120 228,236 190,250 152,236" fill="${partFill("Torso")}" stroke="${partStroke("Torso")}" stroke-width="2.2" />
+            <polygon points="158,136 222,136 216,188 190,198 164,188" fill="rgba(255,148,66,0.08)" stroke="${partStroke("Torso")}" stroke-width="1.2" stroke-dasharray="5 3" />
+            <line x1="190" y1="120" x2="190" y2="250" stroke="${partStroke("Torso")}" stroke-opacity="0.4" stroke-width="1.2" stroke-dasharray="4 4" />
+            <rect x="150" y="238" width="80" height="18" rx="2" fill="${partFill("Torso")}" stroke="${partStroke("Torso")}" stroke-width="1.6" />
+          </g>
+
+          <!-- ARMS ZONE -->
+          <g opacity="${partOpacity("Arms")}">
+            <polygon points="122,126 166,114 176,136 132,152" fill="${partFill("Arms")}" stroke="${partStroke("Arms")}" stroke-width="2" />
+            <polygon points="258,126 214,114 204,136 248,152" fill="${partFill("Arms")}" stroke="${partStroke("Arms")}" stroke-width="2" />
+            <polygon points="126,148 148,150 134,254 114,250" fill="${partFill("Arms")}" stroke="${partStroke("Arms")}" stroke-width="1.8" />
+            <polygon points="254,148 232,150 246,254 266,250" fill="${partFill("Arms")}" stroke="${partStroke("Arms")}" stroke-width="1.8" />
+          </g>
+
+          <!-- LEGS ZONE -->
+          <g opacity="${partOpacity("Legs")}">
+            <polygon points="152,256 186,256 180,368 144,368" fill="${partFill("Legs")}" stroke="${partStroke("Legs")}" stroke-width="2" />
+            <polygon points="194,256 228,256 236,368 200,368" fill="${partFill("Legs")}" stroke="${partStroke("Legs")}" stroke-width="2" />
+            <rect x="150" y="328" width="28" height="22" rx="3" fill="${partFill("Legs")}" stroke="${partStroke("Legs")}" stroke-width="1.2" />
+            <rect x="202" y="328" width="28" height="22" rx="3" fill="${partFill("Legs")}" stroke="${partStroke("Legs")}" stroke-width="1.2" />
+            <polygon points="144,368 180,368 178,434 134,434 138,414" fill="${partFill("Legs")}" stroke="${partStroke("Legs")}" stroke-width="2" />
+            <polygon points="200,368 236,368 242,414 246,434 202,434" fill="${partFill("Legs")}" stroke="${partStroke("Legs")}" stroke-width="2" />
+          </g>
+
+          <text x="22" y="468" fill="#8b95a5" font-family="JetBrains Mono, monospace" font-size="10">${escHtml(meta.hudFooter || "")}</text>
+          <text x="358" y="468" text-anchor="end" fill="#656d7a" font-family="JetBrains Mono, monospace" font-size="9">MOCKUP</text>
+        </svg>
+      </div>
+    `;
+  }
+
+  // Landskapsskiss (SVG-platshållare per DB-kategori) med interaktiva zonmarkeringar
+  function renderLandscapeBlueprintSvg(ctx, meta, zones) {
+    const W = 920, H = 220;
+    const isModded = (zId) => {
+      const z = zones.find(x => x.id === zId);
+      return Boolean(z && (z.installed.length > 0 || (z.builtIn && z.builtIn.length > 0)));
+    };
+    const zoneColor = (zId) => isModded(zId) ? "#FF9442" : "#7ad4e6";
+    const zoneLabel = (zId, fallback) => {
+      const z = zones.find(x => x.id === zId);
+      if (!z) return fallback;
+      const cnt = z.installed.length + (z.builtIn ? z.builtIn.length : 0);
+      return cnt > 0 ? `${z.shortLabel || z.label} [${cnt}]` : (z.shortLabel || z.label);
+    };
+
+    const ph = window.SR5Schematics
+      ? window.SR5Schematics.getPlaceholder(ctx.type, meta)
+      : { key: ctx.type, label: String(ctx.type || "ITEM").toUpperCase(), silhouette: "", anchors: [] };
+
+    const silhouette = ph.silhouette || "";
+    let callouts = "";
+
+    if (Array.isArray(ph.anchors) && ph.anchors.length > 0) {
+      callouts = ph.anchors.filter(p => zones.some(z => z.id === p.id)).map(p => `
+        <g>
+          <circle cx="${p.cx}" cy="${p.cy}" r="4.2" fill="${zoneColor(p.id)}" />
+          <polyline points="${p.cx},${p.cy} ${p.x2},${p.y2} ${p.x3},${p.y2}" fill="none" stroke="${zoneColor(p.id)}" stroke-width="1.2" opacity="0.9" />
+          <text x="${p.tx}" y="${p.ty}" fill="${zoneColor(p.id)}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${escHtml(zoneLabel(p.id, p.id.toUpperCase()))}</text>
+        </g>
+      `).join("");
+    } else {
+      const gPts = zones.slice(0, 4).map((z, i) => {
+        const left = i % 2 === 0;
+        const rowY = i < 2 ? 52 : 168;
+        return {
+          id: z.id,
+          cx: left ? 380 : 540,
+          cy: i < 2 ? 84 : 140,
+          x2: left ? 255 : 665,
+          y2: rowY,
+          x3: left ? 30 : 890,
+          tx: left ? 34 : 672,
+          ty: rowY - 6
+        };
+      });
+      callouts = gPts.map(p => `
+        <g>
+          <circle cx="${p.cx}" cy="${p.cy}" r="4.2" fill="${zoneColor(p.id)}" />
+          <polyline points="${p.cx},${p.cy} ${p.x2},${p.y2} ${p.x3},${p.y2}" fill="none" stroke="${zoneColor(p.id)}" stroke-width="1.2" />
+          <text x="${p.tx}" y="${p.ty}" fill="${zoneColor(p.id)}" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700">${escHtml(zoneLabel(p.id, p.id.toUpperCase()))}</text>
+        </g>
+      `).join("");
+    }
+
+    return `
+      <div class="w-full rounded overflow-hidden" style="background: radial-gradient(circle at 50% 45%, rgba(30,36,46,0.95), rgba(14,17,23,0.98)); border: 1px solid var(--md-outline-variant);">
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="${escHtml(meta.name)} Tactical Blueprint">
+          <defs>
+            <pattern id="wb-grid-${ctx.type}-${ctx.index}" width="24" height="24" patternUnits="userSpaceOnUse">
+              <path d="M 24 0 L 0 0 0 24" fill="none" stroke="rgba(122,212,230,0.06)" stroke-width="1" />
+            </pattern>
+          </defs>
+          <rect width="${W}" height="${H}" fill="url(#wb-grid-${ctx.type}-${ctx.index})" />
+          <!-- HUD corner brackets -->
+          <path d="M 12 28 L 12 12 L 28 12 M 892 12 L 908 12 L 908 28 M 12 192 L 12 208 L 28 208 M 892 208 L 908 208 L 908 192" fill="none" stroke="#656d7a" stroke-width="1.5" />
+          <text x="24" y="200" fill="#8b95a5" font-family="JetBrains Mono, monospace" font-size="10">${escHtml(meta.hudFooter || "")}</text>
+          <text x="896" y="200" text-anchor="end" fill="#656d7a" font-family="JetBrains Mono, monospace" font-size="10">PLACEHOLDER // ${escHtml(ph.label)}</text>
+          ${silhouette}
+          ${callouts}
+        </svg>
+      </div>
+    `;
+  }
+
+  function buildZonesForItem(ctx, state, sheet) {
+    const candidates = getCandidatesForType(ctx, state);
+    const legalAll = [];
+    for (const item of candidates) {
+      const val = validateModCandidate(item, state, sheet, ctx, modRating);
+      if (val.allowed) legalAll.push({ item, val });
+    }
+    legalAll.sort((a, b) => String(a.item.name || "").localeCompare(String(b.item.name || "")));
+
+    if (ctx.type === "weapon") {
+      const wEntry = state.weapons?.[ctx.index];
+      const wDef = window.SR5Registry.getByName("weapons", "weapons", wEntry?.name || wEntry?.id);
+      const builtIn = wDef?.accessories?.accessory ? window.SR5Registry.ensureArray(wDef.accessories.accessory) : [];
+      const availMounts = wDef?.accessorymounts?.mount ? window.SR5Registry.ensureArray(wDef.accessorymounts.mount) : [];
+      const installed = (wEntry?.accessories || []).map((a, idx) => ({ ...a, _idx: idx }));
+      const zoneNames = wDef?.type === "Melee" ? ["Internal"] : [...availMounts, "Internal"];
+      const uniqueZones = [...new Set(zoneNames)];
+
+      return uniqueZones.map(zName => {
+        const zLower = zName.toLowerCase();
+        const zInstalled = installed.filter(a => String(a.mount || "Internal").toLowerCase() === zLower);
+        const zBuiltIn = builtIn.filter(b => {
+          const bName = typeof b === "object" ? b.name : b;
+          let bMount = typeof b === "object" ? b.mount : null;
+          if (!bMount) {
+            const defA = window.SR5Registry.getByName("weapons", "accessories", bName);
+            const opts = parseMountOptions(defA?.mount);
+            bMount = opts.length === 1 ? opts[0] : "Internal";
+          }
+          return String(bMount || "Internal").toLowerCase() === zLower;
+        }).map(b => (typeof b === "object" ? b.name : b));
+
+        const zLegal = collapseNamedTiers(
+          legalAll.filter(({ item }) => {
+            const req = parseMountOptions(item.mount);
+            if (zLower === "internal") return req.length === 0;
+            return req.some(r => r.toLowerCase() === zLower);
+          }),
+          installed
+        );
+
+        const occupied = zLower !== "internal" && (zInstalled.length > 0 || zBuiltIn.length > 0);
+        return {
+          id: zName,
+          label: zName === "Internal" ? "Internal / General" : `${zName} Mount`,
+          shortLabel: zName.toUpperCase(),
+          badge: zLower === "internal" ? `${zInstalled.length} installed` : (occupied ? "OCCUPIED" : "OPEN"),
+          badgeTone: occupied ? "md-badge-tertiary" : "md-badge-secondary",
+          builtIn: zBuiltIn,
+          installed: zInstalled.map(a => {
+            const rInfo = getModRatingInfo("weapon", a);
+            const cleanLabel = rInfo.namedTier ? rInfo.namedTier.displayBase : a.name;
+            return { idx: a._idx, label: cleanLabel, sub: "", ratingInfo: rInfo };
+          }),
+          legal: occupied ? [] : zLegal,
+          forcedMount: zName
+        };
+      });
+    }
+
+    if (ctx.type === "vehicle") {
+      const vEntry = state.vehicles?.[ctx.index];
+      const compV = sheet.computedVehicles?.[ctx.index] || {};
+      const installed = (vEntry?.mods || []).map((m, idx) => ({ ...m, _idx: idx }));
+      const zoneDefs = [
+        { id: "Powertrain",      label: "Powertrain",               shortLabel: "POWERTRAIN" },
+        { id: "Protection",      label: "Protection & Armor",       shortLabel: "PROTECTION" },
+        { id: "Weapons",         label: "Weapons & Mounts",         shortLabel: "WEAPONS" },
+        { id: "Body",            label: "Body & Chassis",           shortLabel: "BODY" },
+        { id: "Electromagnetic", label: "Electromagnetic & Sensors",shortLabel: "ELECTRO / SENSORS" },
+        { id: "Cosmetic",        label: "Cosmetic & Interior",      shortLabel: "COSMETIC" }
+      ];
+      return zoneDefs.map(zd => {
+        const zInstalled = installed.filter(m => mapVehicleCategoryToZone(m.category) === zd.id);
+        const zLegal = legalAll.filter(({ item }) => mapVehicleCategoryToZone(item.category) === zd.id);
+        const slotBucket = compV?.isDrone ? compV?.modSlots?.["Drone Mod Points"] : compV?.modSlots?.[zd.id];
+        const badge = slotBucket ? `${slotBucket.used}/${slotBucket.max} slots` : `${zInstalled.length} installed`;
+        return {
+          id: zd.id,
+          label: zd.label,
+          shortLabel: zd.shortLabel,
+          badge,
+          badgeTone: zInstalled.length > 0 ? "md-badge-primary" : "md-badge-secondary",
+          builtIn: [],
+          installed: zInstalled.map(m => ({ idx: m._idx, label: m.name, sub: `${m.slots || 1}s`, ratingInfo: getModRatingInfo("vehicle", m) })),
+          legal: zLegal,
+          forcedMount: null
+        };
+      });
+    }
+
+    if (ctx.type === "armor") {
+      const arEntry = state.armors?.[ctx.index];
+      const arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
+      const covered = detectArmorCoverage(arEntry?.name || arDef?.name, arDef?.category);
+      const installed = (arEntry?.mods || []).map((m, idx) => ({ ...m, _idx: idx }));
+      const allBodyZones = [
+        { id: "Head",  label: "Head / Helmet & Optics",     shortLabel: "HEAD" },
+        { id: "Torso", label: "Torso / Core & Resistance",  shortLabel: "TORSO" },
+        { id: "Arms",  label: "Arms / Utility & Pockets",   shortLabel: "ARMS" },
+        { id: "Legs",  label: "Legs / Coating & Mobility",  shortLabel: "LEGS" }
+      ];
+      const activeZones = allBodyZones.filter(z => covered.includes(z.id));
+      return activeZones.map(zd => {
+        const zInstalled = installed.filter(m => mapArmorModToBodyZone(m, covered) === zd.id);
+        const zLegal = collapseNamedTiers(
+          legalAll.filter(({ item }) => mapArmorModToBodyZone(item, covered) === zd.id),
+          installed
+        );
+        return {
+          id: zd.id,
+          label: zd.label,
+          shortLabel: zd.shortLabel,
+          badge: `${zInstalled.length} installed`,
+          badgeTone: zInstalled.length > 0 ? "md-badge-primary" : "md-badge-secondary",
+          builtIn: [],
+          installed: zInstalled.map(m => {
+            const rInfo = getModRatingInfo("armor", m);
+            const cleanLabel = rInfo.namedTier ? rInfo.namedTier.displayBase : m.name;
+            return { idx: m._idx, label: cleanLabel, sub: `Cap [${m.capacityCost ?? 0}]`, ratingInfo: rInfo };
+          }),
+          legal: zLegal,
+          forcedMount: null
+        };
+      });
+    }
+
+    // Gear & Augmentations: group cleanly by DB category
+    const parentEntry = ctx.type === "aug" ? state.augmentations?.[ctx.index] : state.gear?.[ctx.index];
+    const installed = (parentEntry?.children || []).map((c, idx) => {
+      const cDef = ctx.type === "gear" ? window.SR5Registry.getByName("gear", "gears", c.name || c.id) : null;
+      return { ...c, _idx: idx, _cat: cDef?.category || "Capacity Plugins" };
+    });
+    const catSet = new Set();
+    legalAll.forEach(({ item }) => catSet.add(item.category || "Capacity Plugins"));
+    installed.forEach(c => { if (c._cat) catSet.add(c._cat); });
+    if (catSet.size === 0) catSet.add("Capacity Plugins");
+    const cats = [...catSet];
+
+    return cats.map((catName, cIdx) => {
+      const zLegal = legalAll.filter(({ item }) => (item.category || "Capacity Plugins") === catName);
+      const zInstalled = ctx.type === "gear"
+        ? installed.filter(c => c._cat === catName)
+        : (cIdx === 0 ? installed : []);
+      return {
+        id: catName,
+        label: catName,
+        shortLabel: catName.toUpperCase().slice(0, 18),
+        badge: `${zInstalled.length} installed`,
+        badgeTone: zInstalled.length > 0 ? "md-badge-primary" : "md-badge-secondary",
+        builtIn: [],
+        installed: zInstalled.map(c => ({ idx: c._idx, label: c.name, sub: `Cap [${c.capacityCost ?? 0}]`, ratingInfo: getModRatingInfo(ctx.type, c) })),
+        legal: zLegal,
+        forcedMount: null
+      };
+    });
+  }
+
+  function lookupModDef(type, modObjOrName) {
+    const idOrName = typeof modObjOrName === "object" ? (modObjOrName.id || modObjOrName.name) : modObjOrName;
+    const nameOnly = typeof modObjOrName === "object" ? modObjOrName.name : modObjOrName;
+    let def = idOrName ? (window.SR5Registry.getById(idOrName) || null) : null;
+    if (!def && type === "weapon") def = window.SR5Registry.getByName("weapons", "accessories", nameOnly);
+    else if (!def && type === "armor") def = window.SR5Registry.getByName("armor", "mods", nameOnly);
+    else if (!def && type === "aug") def = window.SR5Registry.getByName("cyberware", "cyberwares", nameOnly);
+    else if (!def && type === "vehicle") def = window.SR5Registry.getByName("vehicles", "mods", nameOnly) || window.SR5Registry.getByName("vehicles", "weaponmounts", nameOnly) || window.SR5Registry.getByName("vehicles", "weaponmountmods", nameOnly);
+    else if (!def && type === "gear") def = window.SR5Registry.getByName("gear", "gears", nameOnly);
+    return def;
+  }
+
+  // Identifierar namngivna rating-serier i DB (t.ex. "Liner - Fire Resistance (1)..(6)" och "Gas-Vent 1..3 System")
+  function parseNamedTier(name) {
+    const nm = String(name || "");
+    const liner = nm.match(/^(Liner\s*-\s*.+?)\s*\((\d+)\)$/i);
+    if (liner) {
+      return {
+        key: liner[1].toLowerCase(),
+        displayBase: liner[1],
+        rating: Number(liner[2]),
+        min: 1,
+        max: 6,
+        buildName: (r) => `${liner[1]} (${r})`
+      };
+    }
+    const gasVent = nm.match(/^(Gas-Vent)\s+([1-3])\s+(System(?:\s*\(2050\))?)$/i);
+    if (gasVent) {
+      const is2050 = /2050/.test(gasVent[3]);
+      return {
+        key: `${gasVent[1]} ${gasVent[3]}`.toLowerCase(),
+        displayBase: `${gasVent[1]} ${gasVent[3]}`,
+        rating: Number(gasVent[2]),
+        min: is2050 ? 2 : 1,
+        max: 3,
+        buildName: (r) => `${gasVent[1]} ${r} ${gasVent[3]}`
+      };
+    }
+    return null;
+  }
+
+  function getModRatingInfo(type, modObj) {
+    const tier = parseNamedTier(modObj?.name);
+    if (tier) {
+      return { rated: true, current: tier.rating, min: tier.min, max: tier.max, namedTier: tier };
+    }
+    const def = lookupModDef(type, modObj);
+    if (!def) return { rated: false, current: Number(modObj?.rating || 1), min: 1, max: 1 };
+    const rawMax = Number(def.maxrating || def.rating || 0);
+    if (rawMax > 1) return { rated: true, current: Number(modObj?.rating || 1), min: 1, max: rawMax };
+    const costStr = String(def._cost?.raw ?? def.cost ?? "");
+    if (costStr.startsWith("FixedValues(")) {
+      const vals = def._cost?.values;
+      const cnt = Array.isArray(vals) ? vals.length : costStr.slice(12, -1).split(",").length;
+      if (cnt > 1) return { rated: true, current: Number(modObj?.rating || 1), min: 1, max: cnt };
+    }
+    if (/\bRating\b/i.test(`${costStr} ${def.capacity || ""} ${def.armorcapacity || ""} ${def.slots || ""}`)) {
+      return { rated: true, current: Number(modObj?.rating || 1), min: 1, max: 6 };
+    }
+    return { rated: false, current: Number(modObj?.rating || 1), min: 1, max: 1 };
+  }
+
+  function collapseNamedTiers(legalList, installedList) {
+    const installedTierKeys = new Set(
+      (installedList || []).map(m => parseNamedTier(m?.name)?.key).filter(Boolean)
+    );
+    const seenTierKeys = new Set();
+    return legalList.filter(({ item }) => {
+      const tier = parseNamedTier(item?.name);
+      if (!tier) return true;
+      if (installedTierKeys.has(tier.key)) return false;
+      if (tier.rating !== tier.min) return false;
+      if (seenTierKeys.has(tier.key)) return false;
+      seenTierKeys.add(tier.key);
+      return true;
+    });
+  }
+
+  function formatModOptionLabel(type, item) {
+    const tier = parseNamedTier(item?.name);
+    if (tier) return `${tier.displayBase} (R${tier.min}-${tier.max})`;
+    const rInfo = getModRatingInfo(type, item);
+    if (rInfo.rated) return `${item.name} (R1-${rInfo.max})`;
+    return item.name;
+  }
+
+  function formatModCostLabel(item, cost, ctx) {
+    const raw = String(item?._cost?.raw ?? item?.cost ?? "").trim();
+    if (/^Variable\(/i.test(raw)) {
+      const m = raw.match(/^Variable\(\s*([0-9]+)\s*-\s*([0-9]+)\s*\)$/i);
+      if (m) {
+        const lo = Number(m[1]), hi = Number(m[2]);
+        if (hi <= 10000) return `Var ${lo.toLocaleString()}-${hi.toLocaleString()}&yen;`;
+      }
+      return cost > 0 ? `Var ${cost.toLocaleString()}&yen;+` : "Var";
+    }
+    if (cost > 0) return `${cost.toLocaleString()}&yen;`;
+    if (item?.category === "Electronic Modification") return "DIY";
+    if (item?.category === "Sensor Functions") return "Included";
+    if (ctx?.type === "vehicle") {
+      const rawSlots = String(item?.slots ?? "").trim();
+      if (rawSlots.startsWith("-") || Number(item?.slots) < 0) return "Refund";
+    }
+    return "Free";
+  }
+
+  function renderInstalledModRow(ctx, inst) {
+    const rInfo = inst.ratingInfo || { rated: false, current: 1, min: 1, max: 1 };
+    const minR = rInfo.min || 1;
+    const stepperHtml = rInfo.rated ? `
+      <div class="inline-flex items-center gap-0.5 shrink-0">
+        <button type="button" ${rInfo.current <= minR ? "disabled" : ""}
+          onclick="SR5Workbench.setInstalledModRating('${ctx.type}', ${ctx.index}, ${inst.idx}, ${rInfo.current - 1})"
+          class="md-icon-btn w-5 h-5 text-[11px] font-bold disabled:opacity-35" title="Decrease Rating">-</button>
+        <span class="px-1 text-[11px] font-bold">R${rInfo.current}</span>
+        <button type="button" ${rInfo.current >= rInfo.max ? "disabled" : ""}
+          onclick="SR5Workbench.setInstalledModRating('${ctx.type}', ${ctx.index}, ${inst.idx}, ${rInfo.current + 1})"
+          class="md-icon-btn w-5 h-5 text-[11px] font-bold disabled:opacity-35" title="Increase Rating (max ${rInfo.max})">+</button>
+      </div>
+    ` : "";
+    return `
+      <div class="flex items-center justify-between gap-2 px-2 py-1 rounded text-xs mono" style="background: rgba(255,148,66,0.12); border-left: 2px solid var(--cp-focus, #FF9442);">
+        <span class="truncate font-semibold">${escHtml(inst.label)} ${inst.sub ? `<span class="opacity-70 font-normal">(${escHtml(inst.sub)})</span>` : ""}</span>
+        <div class="inline-flex items-center gap-1 shrink-0">
+          ${stepperHtml}
+          <button type="button" onclick="SR5Workbench.removeFromSlot('${ctx.type}', ${ctx.index}, ${inst.idx})" class="md-icon-btn w-6 h-6 text-xs shrink-0" title="Remove mod">&times;</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderWorkbenchContent(ctx, state, sheet, options) {
+    const opts = options || {};
+    const zones = buildZonesForItem(ctx, state, sheet);
+    let subtitle = "", title = "", hudFooter = "", topExtraHtml = "", meta = { name: "", category: "", isMelee: false, hudFooter: "" };
+
+    if (ctx.type === "weapon") {
+      const wEntry = state.weapons?.[ctx.index]; if (!wEntry) return "";
+      const wDef = window.SR5Registry.getByName("weapons", "weapons", wEntry.name || wEntry.id);
+      const compW = sheet.computedWeapons?.[ctx.index] || {};
+      subtitle = "WEAPON MODS // SLOT CUSTOMIZATION";
+      title = `${wEntry.name} (Acc ${compW.accuracy ?? "-"} | RC ${compW.rc ?? 0} | Pool ${compW.dicePool ?? "-"}d6)`;
+      hudFooter = `${(wDef?.category || "Weapon").toUpperCase()} | DV ${compW.dv || wDef?.damage || "-"} | AP ${compW.ap ?? wDef?.ap ?? 0}`;
+      meta = { name: wEntry.name, category: wDef?.category || "", isMelee: wDef?.type === "Melee", hudFooter };
+    } else if (ctx.type === "armor") {
+      const arEntry = state.armors?.[ctx.index]; if (!arEntry) return "";
+      const arDef = window.SR5Registry.getByName("armor", "armors", arEntry.name || arEntry.id);
+      const maxCap = parseInt(String(arDef?.armorcapacity || 12), 10) || 12;
+      const installed = arEntry.mods || [], usedCap = installed.reduce((s, m) => s + Number(m.capacityCost ?? 0), 0);
+      const coveredZones = detectArmorCoverage(arEntry.name || arDef?.name, arDef?.category);
+      subtitle = "ARMOR MODS // BODY-PART & CAPACITY CUSTOMIZATION";
+      title = `${arEntry.name} — Capacity [${usedCap} / ${maxCap}]`;
+      hudFooter = `ARMOR ${arDef?.armor || 0} | CAPACITY REMAINING [${Math.max(0, maxCap - usedCap)}/${maxCap}]`;
+      meta = { name: arEntry.name, category: arDef?.category || "", isMelee: false, hudFooter, coveredZones };
+    } else if (ctx.type === "vehicle") {
+      const vEntry = state.vehicles?.[ctx.index]; if (!vEntry) return "";
+      const vDef = window.SR5Registry.getByName("vehicles", "vehicles", vEntry.name || vEntry.id);
+      const compV = sheet.computedVehicles?.[ctx.index] || {};
+      subtitle = "VEHICLE & DRONE MODS // SLOT CUSTOMIZATION";
+      title = `${vEntry.name} (Body ${compV.stats?.body ?? "-"} | Armor ${compV.stats?.armor ?? "-"} | Pilot ${compV.stats?.pilot ?? "-"})`;
+      hudFooter = `${compV.isDrone ? "DRONE CHASSIS" : "VEHICLE CHASSIS"} | HANDLING ${compV.stats?.handling ?? "-"} | SPEED ${compV.stats?.speed ?? "-"} | SENSOR ${compV.stats?.sensor ?? "-"}`;
+      meta = { name: vEntry.name, category: vDef?.category || compV.category || "", isMelee: false, hudFooter };
+      topExtraHtml = `
+        <!-- NIVA2D_WB_DRONE_WEAPON_PICKER -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs mono">
+          <div class="md-card-inner px-3 py-2 flex justify-between items-center">
+            <span class="font-medium">Targeting Autosoft (0-6)</span>
+            <input type="number" min="0" max="6" value="${vEntry.targetingAutosoft || 0}" onchange="SR5Workbench.setVehicleAutosoft('targetingAutosoft', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" />
+          </div>
+          <div class="md-card-inner px-3 py-2 flex justify-between items-center">
+            <span class="font-medium">Maneuvering Autosoft (0-6)</span>
+            <input type="number" min="0" max="6" value="${vEntry.maneuverAutosoft || 0}" onchange="SR5Workbench.setVehicleAutosoft('maneuverAutosoft', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" />
+          </div>
+          <div class="md-card-inner px-3 py-2 flex items-center gap-2">
+            <span class="font-medium shrink-0">Mounted Weapon:</span>
+            <select onchange="SR5Workbench.setVehicleWeapon(this.value, ${ctx.index})" class="md-select text-xs flex-1 min-w-0">
+              <option value="">-- None Mounted --</option>
+              ${window.SR5Registry.getCollection("weapons", "weapons").filter(w => w.type === "Ranged").map(w => `<option value="${escAttr(w.name)}" ${vEntry.mountedWeapon === w.name ? 'selected' : ''}>${escHtml(w.name)} (${escHtml(w.damage)} | AP ${w.ap || 0})</option>`).join("")}
+            </select>
+          </div>
+        </div>
+      `;
+    } else if (ctx.type === "gear") {
+      // NIVA2C_WB_RENDER_GEAR
+      const gEntry = state.gear?.[ctx.index]; if (!gEntry) return "";
+      const gDef = window.SR5Registry.getByName("gear", "gears", gEntry.name || gEntry.id);
+      const maxGearRating = Math.max(1, Number(gDef?.rating) || Number(gDef?.maxrating) || 1);
+      const curGearRating = Math.max(1, Math.min(maxGearRating, Number(gEntry.rating || 1)));
+      const maxCap = gDef?._capacity ? (gDef._capacity.per_rating ? gDef._capacity.value * curGearRating : gDef._capacity.value) : (parseInt(String(gDef?.capacity || gDef?.armorcapacity || curGearRating || 4).replace(/[\[\]]/g, ""), 10) || Number(curGearRating || 4));
+      const installed = gEntry.children || [];
+      const usedCap = installed.reduce((s, c) => s + Number(c.capacityCost ?? 0), 0);
+      subtitle = "GEAR MODS // CAPACITY PLUGINS";
+      title = `${gEntry.name} (R${curGearRating}) — Capacity [${usedCap} / ${maxCap}]`;
+      hudFooter = `${(gDef?.category || "Gear").toUpperCase()} | CAPACITY REMAINING [${Math.max(0, maxCap - usedCap)}/${maxCap}]`;
+      meta = { name: gEntry.name, category: gDef?.category || "", isMelee: false, hudFooter };
+      if (maxGearRating > 1) {
+        topExtraHtml = `
+          <div class="md-card-inner px-3 py-2 flex items-center justify-between text-xs mono">
+            <span class="font-medium">Base Item Rating (1-${maxGearRating})</span>
+            <input type="number" min="1" max="${maxGearRating}" value="${curGearRating}" onchange="SR5Workbench.setGearRating(this.value, ${ctx.index})" class="md-input w-16 py-0.5 text-center font-bold" />
+          </div>
+        `;
+      }
+    } else if (ctx.type === "aug") {
+      const aug = state.augmentations?.[ctx.index]; if (!aug) return "";
+      const augDef = window.SR5Registry.getByName(aug.type === "bioware" ? "bioware" : "cyberware", aug.type === "bioware" ? "biowares" : "cyberwares", aug.name || aug.id);
+      const isLimb = augDef?.category === "Cyberlimb";
+      const baseCap = augDef?._capacity ? (augDef._capacity.per_rating ? augDef._capacity.value * (aug.rating || 1) : augDef._capacity.value) : (parseInt(String(augDef?.capacity || 0), 10) || 0);
+      const metaRace = window.SR5Registry.getMetatype(state.metatype || "Human");
+      const maxA = Number(metaRace?.agimax || 6), maxS = Number(metaRace?.strmax || 6);
+      const cA = Number(aug.customAgi || 3), cS = Number(aug.customStr || 3), eA = Number(aug.enhancedAgi || 0), eS = Number(aug.enhancedStr || 0), eArm = Number(aug.enhancedArmor || 0);
+      const installed = aug.children || [], usedCap = (isLimb ? (eA + eS + eArm) : 0) + installed.reduce((s, c) => s + Number(c.capacityCost ?? 0), 0);
+      subtitle = "AUGMENTATION MODS // CAPACITY PLUGINS";
+      title = `${aug.name} [${aug.grade || "Standard"}] — Capacity [${usedCap} / ${baseCap}]`;
+      hudFooter = `CAPACITY REMAINING [${Math.max(0, baseCap - usedCap)}/${baseCap}] | 0.00 ESSENCE COST`;
+      meta = { name: aug.name, category: augDef?.category || "", isMelee: false, hudFooter };
+      if (isLimb) {
+        topExtraHtml = `
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs mono">
+            <div class="md-card-inner p-3 space-y-1.5">
+              <div class="font-semibold">Agility (Max ${maxA}) &rarr; ${cA + eA}</div>
+              <div class="flex justify-between items-center"><span class="md-body-sm">Custom (0 Cap):</span><input type="number" min="3" max="${maxA}" value="${cA}" onchange="SR5Workbench.setLimbStat('customAgi', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" /></div>
+              <div class="flex justify-between items-center"><span class="md-body-sm">Enhanced ([1]/pt):</span><input type="number" min="0" max="3" value="${eA}" onchange="SR5Workbench.setLimbStat('enhancedAgi', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" /></div>
+            </div>
+            <div class="md-card-inner p-3 space-y-1.5">
+              <div class="font-semibold">Strength (Max ${maxS}) &rarr; ${cS + eS}</div>
+              <div class="flex justify-between items-center"><span class="md-body-sm">Custom (0 Cap):</span><input type="number" min="3" max="${maxS}" value="${cS}" onchange="SR5Workbench.setLimbStat('customStr', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" /></div>
+              <div class="flex justify-between items-center"><span class="md-body-sm">Enhanced ([1]/pt):</span><input type="number" min="0" max="3" value="${eS}" onchange="SR5Workbench.setLimbStat('enhancedStr', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" /></div>
+            </div>
+            <div class="md-card-inner p-3 space-y-1.5">
+              <div class="font-semibold">Cyberlimb Armor (+${eArm})</div>
+              <div class="flex justify-between items-center"><span class="md-body-sm">Bonus (+0..3):</span><input type="number" min="0" max="3" value="${eArm}" onchange="SR5Workbench.setLimbStat('enhancedArmor', this.value, ${ctx.index})" class="md-input w-14 py-0.5 text-center font-bold" /></div>
+              <div class="md-body-sm">3,000&yen; &amp; [1] Cap per point</div>
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    const prefix = opts.inline ? "wb-inline" : "wb-modal";
+
+    const getModSkillPool = () => {
+      const logVal = Number(sheet?.attrs?.LOG?.total ?? 0);
+      const brBonus = (window.SR5GeneralCrafting && typeof window.SR5GeneralCrafting.getBuildRepairMod === "function")
+        ? Number(window.SR5GeneralCrafting.getBuildRepairMod(sheet)?.total ?? 0)
+        : 0;
+      const readSk = (nm) => {
+        const sk = state?.skills;
+        if (Array.isArray(sk)) {
+          const hit = sk.find(s => String(s?.name || "").toLowerCase() === nm.toLowerCase());
+          return Number(hit?.rating ?? 0);
+        }
+        return Number(sk?.[nm] ?? 0);
+      };
+      if (ctx.type === "weapon" || ctx.type === "armor") return { label: "Armorer + LOG", pool: Math.max(0, logVal + readSk("Armorer") + brBonus) };
+      if (ctx.type === "vehicle") {
+        const autoS = readSk("Automotive Mechanic");
+        const aeroS = readSk("Aeronautics Mechanic");
+        const nautS = readSk("Nautical Mechanic");
+        const best = Math.max(autoS, aeroS, nautS);
+        const bestNm = best === aeroS && aeroS > autoS ? "Aeronautics Mech" : (best === nautS && nautS > autoS ? "Nautical Mech" : "Automotive Mech");
+        return { label: `${bestNm} + LOG`, pool: Math.max(0, logVal + best + brBonus) };
+      }
+      if (ctx.type === "aug") return { label: "Cybertechnology + LOG", pool: Math.max(0, logVal + readSk("Cybertechnology") + brBonus) };
+      return { label: "Hardware + LOG", pool: Math.max(0, logVal + readSk("Hardware") + brBonus) };
+    };
+    const modPoolInfo = getModSkillPool();
+
+    return `
+      <div class="space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 text-xs mono">
+          <span class="md-badge-primary px-2.5 py-0.5 font-bold">Mod / Install Pool: ${modPoolInfo.pool}d6 (${escHtml(modPoolInfo.label)})</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="md-body-sm">${escHtml(hudFooter)}</span>
+            <button type="button"
+              onclick="if(window.SR5CampaignDowntime) SR5CampaignDowntime.startBranchTest('mods', 'Modify ${escAttr(meta.name || "Item").replace(/'/g, "\\'")}', ${Math.max(1, modPoolInfo.pool)}, 8, '1 Hour', '${escAttr(modPoolInfo.label)}')"
+              class="md-btn-outlined py-0.5 px-2 text-[11px]">+ Send to Downtime</button>
+          </div>
+        </div>
+        ${opts.inline ? `
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b md-divider">
+            <div>
+              <span class="md-overline block">${escHtml(subtitle)}</span>
+              <h3 class="md-headline">${escHtml(title)}</h3>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-xs mono">
+              ${opts.onCloseExpr ? `<button type="button" onclick="${opts.onCloseExpr}" class="md-btn-outlined py-1 px-3 text-xs">Close Mod</button>` : ""}
+            </div>
+          </div>
+        ` : ``}
+
+        ${ctx.type === "armor" ? `
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+            <div class="lg:col-span-5 xl:col-span-4">
+              ${renderArmorPortraitSvg(ctx, meta, zones)}
+            </div>
+            <div class="lg:col-span-7 xl:col-span-8 space-y-3">
+              ${topExtraHtml}
+              ${zones.map((z, zIdx) => {
+                const selId = `${prefix}-sel-${ctx.type}-${ctx.index}-${zIdx}`;
+                const safeMount = z.forcedMount ? escAttr(z.forcedMount) : "";
+                return `
+                  <div class="md-card-inner p-3.5 space-y-2.5 flex flex-col justify-between">
+                    <div class="space-y-2">
+                      <div class="flex items-center justify-between gap-2 pb-1.5 border-b md-divider">
+                        <span class="md-overline">${escHtml(z.label)}</span>
+                        <span class="${z.badgeTone} px-2 py-0.5 text-[10px] mono font-bold">${escHtml(z.badge)}</span>
+                      </div>
+
+                      ${(z.builtIn.length > 0 || z.installed.length > 0) ? `
+                        <div class="space-y-1">
+                          ${z.installed.map(inst => renderInstalledModRow(ctx, inst)).join("")}
+                        </div>
+                      ` : `<div class="md-body-sm text-[11px]">No mods installed in this area.</div>`}
+                    </div>
+
+                    <div class="flex items-center gap-1.5 pt-1">
+                      <select id="${selId}" class="md-select text-xs flex-1 min-w-0" ${z.legal.length === 0 ? "disabled" : ""}>
+                        ${z.legal.length > 0 ? `
+                          <option value="">-- Select mod (${z.legal.length}) --</option>
+                          ${z.legal.map(({ item, val }) => {
+                            const cost = evalWorkbenchCost(item, 1, ctx, state, sheet);
+                            const costLabel = formatModCostLabel(item, cost, ctx);
+                            const avStr = val.avInfo?.avail?.display ? ` | Av ${val.avInfo.avail.display}` : "";
+                            const dispName = formatModOptionLabel("armor", item);
+                            return `<option value="${escAttr(item.id || item.name)}">${escHtml(dispName)} (${costLabel} | Cap ${getCapacityCost(item, 1)}${avStr})</option>`;
+                          }).join("")}
+                        ` : `<option value="">-- Slot Full / No Compatible Mods --</option>`}
+                      </select>
+                      <button type="button"
+                        onclick="SR5Workbench.installFromSlot('${ctx.type}', ${ctx.index}, '${selId}', '${safeMount}')"
+                        ${z.legal.length === 0 ? "disabled" : ""}
+                        class="md-btn-filled py-1.5 px-2.5 text-xs shrink-0 disabled:opacity-35">
+                        + Add
+                      </button>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        ` : `
+        ${renderLandscapeBlueprintSvg(ctx, meta, zones)}
+
+        ${topExtraHtml}
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          ${zones.map((z, zIdx) => {
+            const selId = `${prefix}-sel-${ctx.type}-${ctx.index}-${zIdx}`;
+            const safeMount = z.forcedMount ? escAttr(z.forcedMount) : "";
+            return `
+              <div class="md-card-inner p-3.5 space-y-2.5 flex flex-col justify-between">
+                <div class="space-y-2">
+                  <div class="flex items-center justify-between gap-2 pb-1.5 border-b md-divider">
+                    <span class="md-overline">${escHtml(z.label)}</span>
+                    <span class="${z.badgeTone} px-2 py-0.5 text-[10px] mono font-bold">${escHtml(z.badge)}</span>
+                  </div>
+
+                  ${(z.builtIn.length > 0 || z.installed.length > 0) ? `
+                    <div class="space-y-1">
+                      ${z.builtIn.map(bn => `
+                        <div class="flex items-center justify-between gap-2 px-2 py-1 rounded text-xs mono" style="background: rgba(122,212,230,0.08);">
+                          <span class="truncate">${escHtml(bn)}</span>
+                          <span class="md-badge-secondary px-1.5 py-0.5 text-[10px] shrink-0">BUILT-IN</span>
+                        </div>
+                      `).join("")}
+                      ${z.installed.map(inst => renderInstalledModRow(ctx, inst)).join("")}
+                    </div>
+                  ` : `<div class="md-body-sm text-[11px]">No mods installed in this area.</div>`}
+                </div>
+
+                <div class="flex items-center gap-1.5 pt-1">
+                  <select id="${selId}" class="md-select text-xs flex-1 min-w-0" ${z.legal.length === 0 ? "disabled" : ""}>
+                    ${z.legal.length > 0 ? `
+                      <option value="">-- Select mod (${z.legal.length}) --</option>
+                      ${z.legal.map(({ item, val }) => {
+                        const cost = evalWorkbenchCost(item, 1, ctx, state, sheet);
+                        const costLabel = formatModCostLabel(item, cost, ctx);
+                        const avStr = val.avInfo?.avail?.display ? ` | Av ${val.avInfo.avail.display}` : "";
+                        const slotVal = ctx.type === "vehicle" ? evalWorkbenchSlots(item, 1, ctx, state, sheet) : 0;
+                        const slotStr = ctx.type === "vehicle" ? ` | ${slotVal}s` : (ctx.type === "armor" || ctx.type === "gear" || ctx.type === "aug" ? ` | Cap ${getCapacityCost(item, 1)}` : "");
+                        const dispName = formatModOptionLabel(ctx.type, item);
+                        return `<option value="${escAttr(item.id || item.name)}">${escHtml(dispName)} (${costLabel}${slotStr}${avStr})</option>`;
+                      }).join("")}
+                    ` : `<option value="">-- Slot Full / No Compatible Mods --</option>`}
+                  </select>
+                  <button type="button"
+                    onclick="SR5Workbench.installFromSlot('${ctx.type}', ${ctx.index}, '${selId}', '${safeMount}')"
+                    ${z.legal.length === 0 ? "disabled" : ""}
+                    class="md-btn-filled py-1.5 px-2.5 text-xs shrink-0 disabled:opacity-35">
+                    + Add
+                  </button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+        `}
+      </div>
+    `;
+  }
+
+  function renderInline(type, index, state, sheet, onCloseExpr) {
+    return renderWorkbenchContent({ type, index }, state, sheet, { inline: true, onCloseExpr });
   }
 
   function renderWorkbench() {
     if (!activeCtx) return;
     const state = window.AppStore.state, sheet = window.SR5Calculator.compute(state);
     const bodyEl = document.getElementById("wb-body");
+    if (!bodyEl) return;
 
-    if (activeCtx.type === "weapon") {
-      const wEntry = state.weapons?.[activeCtx.index]; if (!wEntry) return close();
-      const wDef = window.SR5Registry.getByName("weapons", "weapons", wEntry.name || wEntry.id);
-      const compW = sheet.computedWeapons?.[activeCtx.index] || {};
-      const builtIn = wDef?.accessories?.accessory ? window.SR5Registry.ensureArray(wDef.accessories.accessory) : [];
-      const availMounts = wDef?.accessorymounts?.mount ? window.SR5Registry.ensureArray(wDef.accessorymounts.mount) : [];
-      const installed = wEntry.accessories || [];
+    const subMap = {
+      weapon: "WEAPON MODS // SLOT CUSTOMIZATION",
+      armor: "ARMOR MODS // CAPACITY CUSTOMIZATION",
+      aug: "AUGMENTATION MODS // CAPACITY PLUGINS",
+      gear: "GEAR MODS // CAPACITY PLUGINS",
+      vehicle: "VEHICLE & DRONE MODS // SLOT CUSTOMIZATION"
+    };
+    const subEl = document.getElementById("wb-subtitle");
+    const titleEl = document.getElementById("wb-title");
+    if (subEl) subEl.textContent = subMap[activeCtx.type] || "MODDING WORKBENCH";
+    const entry = activeCtx.type === "weapon" ? state.weapons?.[activeCtx.index]
+      : activeCtx.type === "armor" ? state.armors?.[activeCtx.index]
+      : activeCtx.type === "aug" ? state.augmentations?.[activeCtx.index]
+      : activeCtx.type === "vehicle" ? state.vehicles?.[activeCtx.index]
+      : state.gear?.[activeCtx.index];
+    if (!entry) return close();
+    if (titleEl) titleEl.textContent = entry.name || "Customize Item";
 
-      document.getElementById("wb-subtitle").textContent = "WEAPON WORKBENCH // MOUNT, DUPLICATE & AVAIL VALIDATION";
-      document.getElementById("wb-title").textContent = `${wEntry.name} (Acc ${compW.accuracy} | RC ${compW.rc} | Pool ${compW.dicePool}d6)`;
-      bodyEl.innerHTML = `
-        <div class="md-card p-4 space-y-3">
-          <div class="flex flex-wrap justify-between gap-2 text-xs mono">
-            <span style="color: var(--md-primary); font-weight: 600;">MOUNTS: ${availMounts.join(" | ") || "None (Internal/Melee)"}</span>
-            <span class="md-body-sm">Built-In: ${builtIn.length} | Aftermarket: ${installed.length}</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${builtIn.map(b => `<div class="md-card-inner px-3 py-2 flex items-center justify-between"><span class="text-sm font-medium">${escHtml(typeof b === "object" ? b.name : b)}</span><span class="md-badge-secondary px-2 py-0.5 text-xs mono">BUILT-IN</span></div>`).join("")}
-            ${installed.map((a, i) => `<div class="md-card-high px-3 py-2 flex items-center justify-between gap-2"><div><span class="text-sm font-semibold">${escHtml(a.name) /* weapon */}</span> <span class="md-badge-primary px-1.5 py-0.5 text-xs mono ml-1">${escHtml(a.mount)}</span></div><button onclick="SR5Workbench.removeChild(${i})" class="md-icon-btn w-7 h-7 text-xs">X</button></div>`).join("")}
-          </div>
-        </div>
-        ${renderSearchBar()}
-        <div id="wb-catalog-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
-      `;
-    } else if (activeCtx.type === "armor") {
-      const arEntry = state.armors?.[activeCtx.index]; if (!arEntry) return close();
-      const arDef = window.SR5Registry.getByName("armor", "armors", arEntry.name || arEntry.id);
-      const maxCap = parseInt(String(arDef?.armorcapacity || 12), 10) || 12;
-      const installed = arEntry.mods || [], usedCap = installed.reduce((s, m) => s + Number(m.capacityCost || 1), 0);
-      document.getElementById("wb-subtitle").textContent = "ARMOR WORKBENCH // CAPACITY & AVAIL VALIDATION";
-      document.getElementById("wb-title").textContent = `${arEntry.name} (Capacity [${usedCap} / ${maxCap}])`;
-      bodyEl.innerHTML = `
-        <div class="md-card p-4 space-y-3">
-          <div class="flex justify-between text-xs mono">
-            <span class="md-overline">Installed Armor Mods</span>
-            <span class="${usedCap > maxCap ? 'md-badge-error' : 'md-badge-primary'} px-2.5 py-0.5 font-semibold">Remaining: [${maxCap - usedCap}] of ${maxCap}</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${installed.map((m, i) => `<div class="md-card-high px-3 py-2 flex items-center justify-between gap-2"><span class="text-sm font-semibold">${escHtml(m.name) /* armor */} (R${m.rating}) <span class="mono text-xs" style="color: var(--md-tertiary);">[Cap ${m.capacityCost}]</span></span><button onclick="SR5Workbench.removeChild(${i})" class="md-icon-btn w-7 h-7 text-xs">X</button></div>`).join("") || '<div class="md-body-sm">No armor mods installed.</div>'}
-          </div>
-        </div>
-        ${renderSearchBar()}
-        <div id="wb-catalog-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
-      `;
-    } else if (activeCtx.type === "aug") {
-      const aug = state.augmentations?.[activeCtx.index]; if (!aug) return close();
-      const augDef = window.SR5Registry.getByName(aug.type === "bioware" ? "bioware" : "cyberware", aug.type === "bioware" ? "biowares" : "cyberwares", aug.name || aug.id);
-      const isLimb = augDef?.category === "Cyberlimb";
-      const baseCap = augDef?._capacity ? (augDef._capacity.per_rating ? augDef._capacity.value * (aug.rating || 1) : augDef._capacity.value) : (parseInt(String(augDef?.capacity || 0), 10) || 0);
-      const allowedCats = augDef?.allowsubsystems?.category ? window.SR5Registry.ensureArray(augDef.allowsubsystems.category) : [];
-      const meta = window.SR5Registry.getMetatype(state.metatype || "Human");
-      const maxA = Number(meta?.agimax || 6), maxS = Number(meta?.strmax || 6);
-      const cA = Number(aug.customAgi || 3), cS = Number(aug.customStr || 3), eA = Number(aug.enhancedAgi || 0), eS = Number(aug.enhancedStr || 0), eArm = Number(aug.enhancedArmor || 0);
-      const installed = aug.children || [], usedCap = (isLimb ? (eA + eS + eArm) : 0) + installed.reduce((s, c) => s + Number(c.capacityCost || 1), 0);
-
-      document.getElementById("wb-subtitle").textContent = `CYBERWARE WORKBENCH // ALLOWED: ${allowedCats.join(", ") || "CAPACITY PLUGINS"}`;
-      document.getElementById("wb-title").textContent = `${aug.name} [${aug.grade || 'Standard'}] (Capacity [${usedCap} / ${baseCap}])`;
-      bodyEl.innerHTML = `
-        ${isLimb ? `
-          <div class="md-card p-4 space-y-3">
-            <div class="flex justify-between items-center">
-              <span class="md-overline">Cyberlimb Customization &amp; Enhancements</span>
-              <span class="md-badge-primary px-3 py-1 mono text-xs font-bold">AGI ${cA + eA} | STR ${cS + eS} | Armor +${eArm}</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs mono">
-              <div class="md-card-inner p-3 space-y-2">
-                <div class="text-sm font-semibold">Agility (Max Nat ${maxA})</div>
-                <div class="flex justify-between items-center"><span class="md-body-sm">Custom (0 Cap):</span><input type="number" min="3" max="${maxA}" value="${cA}" onchange="SR5Workbench.setLimbStat('customAgi', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-                <div class="flex justify-between items-center"><span class="md-body-sm">Enhanced ([1]/pt):</span><input type="number" min="0" max="3" value="${eA}" onchange="SR5Workbench.setLimbStat('enhancedAgi', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-              </div>
-              <div class="md-card-inner p-3 space-y-2">
-                <div class="text-sm font-semibold">Strength (Max Nat ${maxS})</div>
-                <div class="flex justify-between items-center"><span class="md-body-sm">Custom (0 Cap):</span><input type="number" min="3" max="${maxS}" value="${cS}" onchange="SR5Workbench.setLimbStat('customStr', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-                <div class="flex justify-between items-center"><span class="md-body-sm">Enhanced ([1]/pt):</span><input type="number" min="0" max="3" value="${eS}" onchange="SR5Workbench.setLimbStat('enhancedStr', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-              </div>
-              <div class="md-card-inner p-3 space-y-2">
-                <div class="text-sm font-semibold">Cyberlimb Armor</div>
-                <div class="flex justify-between items-center"><span class="md-body-sm">Bonus (+0..3):</span><input type="number" min="0" max="3" value="${eArm}" onchange="SR5Workbench.setLimbStat('enhancedArmor', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-                <div class="md-body-sm">3,000&yen; &amp; [1] Cap per point</div>
-              </div>
-            </div>
-          </div>
-        ` : ''}
-        <div class="md-card p-4 space-y-3">
-          <div class="flex justify-between text-xs mono">
-            <span class="md-overline">Installed [Capacity] Plugins (0.00 Essence)</span>
-            <span class="${usedCap > baseCap ? 'md-badge-error' : 'md-badge-primary'} px-2.5 py-0.5 font-semibold">Remaining: [${baseCap - usedCap}] of ${baseCap}</span>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${installed.map((c, i) => `<div class="md-card-high px-3 py-2 flex items-center justify-between gap-2"><span class="text-sm font-semibold">${escHtml(c.name) /* aug */} ${c.rating > 1 ? '(R'+c.rating+')' : ''} <span class="mono text-xs" style="color: var(--md-primary);">[Cap ${c.capacityCost}]</span></span><button onclick="SR5Workbench.removeChild(${i})" class="md-icon-btn w-7 h-7 text-xs">X</button></div>`).join("") || '<div class="md-body-sm">No capacity plugins installed.</div>'}
-          </div>
-        </div>
-        ${renderSearchBar()}
-        <div id="wb-catalog-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
-      `;
-    } else if (activeCtx.type === "gear") {
-      // NIVA2C_WB_RENDER_GEAR
-      const gEntry = state.gear?.[activeCtx.index]; if (!gEntry) return close();
-      const gDef = window.SR5Registry.getByName("gear", "gears", gEntry.name || gEntry.id);
-      const maxGearRating = Math.max(1, Number(gDef?.rating) || Number(gDef?.maxrating) || 1);
-      const curGearRating = Math.max(1, Math.min(maxGearRating, Number(gEntry.rating || 1)));
-      const maxCap = gDef?._capacity ? (gDef._capacity.per_rating ? gDef._capacity.value * curGearRating : gDef._capacity.value) : (parseInt(String(gDef?.capacity || gDef?.armorcapacity || curGearRating || 4).replace(/[\[\]]/g, ""), 10) || Number(curGearRating || 4));
-      const installed = gEntry.children || [];
-      const usedCap = installed.reduce((s, c) => s + Number(c.capacityCost || 1), 0);
-      document.getElementById("wb-subtitle").textContent = "GEAR CAPACITY WORKBENCH // VISION, AUDIO & SENSOR ENHANCEMENTS";
-      document.getElementById("wb-title").textContent = `${gEntry.name} (R${curGearRating}) -- Capacity [${usedCap} / ${maxCap}]`;
-      bodyEl.innerHTML = `
-        <div class="md-card p-4 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs mono">
-            <span class="md-overline">Installed Gear Enhancements</span>
-            <div class="flex flex-wrap items-center gap-2">
-              ${maxGearRating > 1 ? `
-                <label class="flex items-center gap-1.5">
-                  <span class="md-body-sm">Item Rating (1-${maxGearRating}):</span>
-                  <input type="number" min="1" max="${maxGearRating}" value="${curGearRating}" onchange="SR5Workbench.setGearRating(this.value)" class="md-input w-14 py-0.5 text-center font-bold" />
-                </label>
-              ` : ''}
-              <span class="${usedCap > maxCap ? 'md-badge-error' : 'md-badge-primary'} px-2.5 py-0.5 font-semibold">Remaining: [${maxCap - usedCap}] of ${maxCap}</span>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${installed.map((c, i) => `<div class="md-card-high px-3 py-2 flex items-center justify-between gap-2"><span class="text-sm font-semibold">${escHtml(c.name) /* gear */} ${c.rating > 1 ? '(R'+c.rating+')' : ''} <span class="mono text-xs" style="color: var(--md-primary);">[Cap ${c.capacityCost}]</span></span><button onclick="SR5Workbench.removeChild(${i})" class="md-icon-btn w-7 h-7 text-xs">X</button></div>`).join("") || '<div class="md-body-sm">No enhancements installed in this gear item.</div>'}
-          </div>
-        </div>
-        ${renderSearchBar()}
-        <div id="wb-catalog-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
-      `;
-    } else if (activeCtx.type === "vehicle") {
-      const vEntry = state.vehicles?.[activeCtx.index]; if (!vEntry) return close();
-      const compV = sheet.computedVehicles?.[activeCtx.index] || {}, installed = vEntry.mods || [];
-      document.getElementById("wb-subtitle").textContent = "RIGGER 5.0 WORKBENCH // SLOT, DUPLICATE & AVAIL VALIDATION";
-      document.getElementById("wb-title").textContent = `${vEntry.name} (Body ${compV.stats?.body} | Armor ${compV.stats?.armor} | Pilot ${compV.stats?.pilot})`;
-      bodyEl.innerHTML = `
-        <!-- NIVA2D_WB_DRONE_WEAPON_PICKER -->
-        <div class="md-card p-4 space-y-3">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mono">
-            <div class="md-card-inner p-3 flex justify-between items-center"><span class="text-sm font-medium">Targeting Autosoft (0-6)</span><input type="number" min="0" max="6" value="${vEntry.targetingAutosoft || 0}" onchange="SR5Workbench.setVehicleAutosoft('targetingAutosoft', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-            <div class="md-card-inner p-3 flex justify-between items-center"><span class="text-sm font-medium">Maneuvering Autosoft (0-6)</span><input type="number" min="0" max="6" value="${vEntry.maneuverAutosoft || 0}" onchange="SR5Workbench.setVehicleAutosoft('maneuverAutosoft', this.value)" class="md-input w-14 py-0.5 text-center font-bold" /></div>
-          </div>
-          <div class="md-card-inner p-3 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-sm font-medium">Mounted Weapon (in Weapon Mount):</span>
-            <select onchange="SR5Workbench.setVehicleWeapon(this.value)" class="md-select text-xs flex-1 min-w-[220px]">
-              <option value="">-- No Weapon Mounted --</option>
-              ${window.SR5Registry.getCollection("weapons", "weapons").filter(w => w.type === "Ranged").map(w => `<option value="${w.name.replace(/"/g, '&quot;')}" ${vEntry.mountedWeapon === w.name ? 'selected' : ''}>${w.name} (${w.category} | DV ${w.damage} | AP ${w.ap || 0} | ${window.SR5Formula.evalCost(w, {rating:1}).toLocaleString()}&yen;)</option>`).join("")}
-            </select>
-          </div>
-        </div>
-        <div class="md-card p-4 space-y-3">
-          <span class="md-overline block">Installed Vehicle &amp; Drone Mods (${installed.length})</span>
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
-            ${installed.map((m, i) => `<div class="md-card-high px-3 py-2 flex items-center justify-between gap-2"><span class="text-sm font-semibold">${m.name} <span class="md-body-sm mono">(${m.category} | ${m.slots}s)</span></span><button onclick="SR5Workbench.removeChild(${i})" class="md-icon-btn w-7 h-7 text-xs">X</button></div>`).join("") || '<div class="md-body-sm">No vehicle mods installed.</div>'}
-          </div>
-        </div>
-        ${renderSearchBar()}
-        <div id="wb-catalog-list" class="grid grid-cols-1 lg:grid-cols-2 gap-2.5"></div>
-      `;
-    }
-    renderCatalogList();
+    bodyEl.innerHTML = renderWorkbenchContent(activeCtx, state, sheet, { inline: false });
   }
 
-  function renderSearchBar() {
-    return `
-      <div class="flex flex-wrap items-center gap-3">
-        <input type="text" placeholder="Search compatible modifications or accessories..." value="${searchQuery}" oninput="SR5Workbench.onSearch(this.value)" class="md-search-bar flex-1 min-w-[240px]" />
-        <div class="flex items-center gap-2 md-card-inner px-3 py-1.5 text-xs mono">
-          <span class="md-body-sm">Rating:</span>
-          <input type="number" min="1" max="12" value="${modRating}" onchange="SR5Workbench.onRating(this.value)" class="md-input w-14 py-0.5 text-center font-bold" />
-        </div>
-        <label class="md-chip ${showLocked ? 'selected' : ''} cursor-pointer select-none">
-          <input type="checkbox" ${showLocked ? "checked" : ""} onchange="SR5Workbench.onToggleLocked(this.checked)" class="accent-cyan-400" />
-          <span>Show Locked</span>
-        </label>
-      </div>
-    `;
+  function onRating(r) {
+    modRating = Math.max(1, Math.min(12, parseInt(r, 10) || 1));
+    if (activeCtx) renderWorkbench();
+    else if (window.AppStore) window.AppStore.update(() => {});
   }
 
-  function renderCatalogList() {
-    const listEl = document.getElementById("wb-catalog-list");
-    if (!listEl || !activeCtx) return;
-    const state = window.AppStore.state, sheet = window.SR5Calculator.compute(state);
-
-    let candidates = [];
-    if (activeCtx.type === "weapon") candidates = window.SR5Registry.getCollection("weapons", "accessories");
-    else if (activeCtx.type === "armor") candidates = window.SR5Registry.getCollection("armor", "mods");
-    else if (activeCtx.type === "aug") candidates = window.SR5Registry.getCollection("cyberware", "cyberwares").filter(c => String(c.capacity || "").includes("["));
-    else if (activeCtx.type === "vehicle") candidates = [...window.SR5Registry.getCollection("vehicles", "weaponmounts"), ...window.SR5Registry.getCollection("vehicles", "weaponmountmods"), ...window.SR5Registry.getCollection("vehicles", "mods")];
-    else if (activeCtx.type === "gear") {
-      // NIVA2C_WB_CANDIDATES_GEAR
-      const gEntry = state.gear?.[activeCtx.index];
-      const gDef = window.SR5Registry.getByName("gear", "gears", gEntry?.name || gEntry?.id);
-      const pText = `${gEntry?.name || ""} ${gDef?.category || ""}`.toLowerCase();
-      const allGears = window.SR5Registry.getCollection("gear", "gears");
-      if (/goggles|glasses|contacts|monocle|binoculars|camera|vision|optical|mage sight/i.test(pText)) {
-        candidates = allGears.filter(g => g.category === "Vision Enhancements");
-      } else if (/earbuds|headphones|microphone|audio/i.test(pText)) {
-        candidates = allGears.filter(g => g.category === "Audio Enhancements");
-      } else {
-        candidates = allGears.filter(g => ["Vision Enhancements", "Audio Enhancements", "Sensor Functions", "Electronic Accessories"].includes(g.category) || String(g.capacity || g.armorcapacity || "").includes("["));
-      }
-    }
-
-    const evaluated = [];
-    for (const item of candidates) {
-      if (searchQuery && !`${item.name} ${item.category || ""} ${item.mount || ""} ${item.source || ""}`.toLowerCase().includes(searchQuery)) continue;
-      const val = validateModCandidate(item, state, sheet);
-      if (!showLocked && !val.allowed) continue;
-      evaluated.push({ item, val });
-    }
-    evaluated.sort((a, b) => (a.val.allowed === b.val.allowed) ? 0 : (a.val.allowed ? -1 : 1));
-
-    listEl.innerHTML = evaluated.slice(0, 75).map(({ item, val }) => {
-      const evalWorkbenchCost = (it) => {
-        if (it.cost && String(it.cost).includes("Slots")) {
-          return window.SR5Formula.resolveDynamicNumber(String(it.cost).replace(/\bSlots\b/gi, String(it.slots || 1)), { rating: modRating });
-        }
-        return window.SR5Formula.evalCost(it, { rating: modRating });
-      };
-      const locked = !val.allowed, cost = evalWorkbenchCost(item), cap = getCapacityCost(item, modRating);
-      const safeId = escAttr(String(item.id || item.name).replace(/'/g, "\\'"));
-      const avCls = val.avInfo?.avail.legality === "F" ? "md-badge-error" : (val.avInfo?.avail.legality === "R" ? "md-badge-tertiary" : "md-badge-primary");
-
-      let meta = `<b style="color: var(--md-tertiary);">${cost.toLocaleString()}&yen;</b> | ${escHtml(item.source || 'SR5')} p.${escHtml(item.page || '?')}`;
-      if (activeCtx.type === "weapon") meta = `Mount <b>${escHtml(item.mount || 'Internal')}</b> | RC ${item.rc || 0} | Acc ${item.accuracy || 0} | ` + meta;
-      else if (activeCtx.type === "armor" || activeCtx.type === "aug" || activeCtx.type === "gear") meta = `${escHtml(item.category || activeCtx.type)} | Cap <b>[${cap}]</b> | ` + meta;
-      else if (activeCtx.type === "vehicle") meta = `${escHtml(item.category || 'Weapons')} | Slots <b>${item.slots || 1}</b> | ` + meta;
-
-      return `
-        <div class="${locked ? 'md-card' : 'md-card-inner'} p-3.5 flex flex-col justify-between gap-2" style="${locked ? 'opacity: 0.85;' : ''}">
-          <div class="space-y-1">
-            <div class="flex flex-wrap items-center gap-2">
-              <span class="text-sm font-semibold">${escHtml(item.name) /* wb-cat */}</span>
-              ${val.avInfo ? `<span class="${avCls} px-2 py-0.5 text-xs font-semibold mono">AVAIL ${escHtml(val.avInfo.avail.display)}</span>` : ''}
-            </div>
-            <div class="md-body-sm mono">${meta}</div>
-            ${locked ? `<div class="md-badge-error px-2.5 py-1 text-xs font-medium">[LOCKED] ${escHtml(val.reasons.join(" | "))}</div>` : ''}
-          </div>
-          <div class="flex justify-end">
-            <button onclick="SR5Workbench.installMod('${safeId}', ${locked})" class="${locked ? 'md-btn-outlined' : 'md-btn-filled'} py-1.5">
-              ${locked ? 'Force Add' : '+ Install'}
-            </button>
-          </div>
-        </div>
-      `;
-    }).join("") || '<div class="md-body-sm p-2">No matching modifications found.</div>';
+  function installFromSlot(type, index, selectId, forcedMount) {
+    const sel = document.getElementById(selectId);
+    if (!sel || !sel.value) return;
+    const prevCtx = activeCtx;
+    const prevRating = modRating;
+    activeCtx = { type, index };
+    modRating = 1;
+    installMod(sel.value, false, forcedMount || null);
+    modRating = prevRating;
+    if (!prevCtx) activeCtx = null;
   }
 
-  function installMod(name, isForced) {
+  function removeFromSlot(type, index, childIdx) {
+    const prevCtx = activeCtx;
+    activeCtx = { type, index };
+    removeChild(childIdx);
+    if (!prevCtx) activeCtx = null;
+  }
+
+  function installMod(name, isForced, forcedMount) {
     if (!activeCtx) return;
     const state = window.AppStore.state, sheet = window.SR5Calculator.compute(state);
     let itemDef = window.SR5Registry.getById(name) || null;
@@ -431,45 +1139,172 @@ window.SR5Workbench = (function() {
     else if (!itemDef && activeCtx.type === "gear") itemDef = window.SR5Registry.getByName("gear", "gears", name);
     if (!itemDef) return;
 
-    const val = validateModCandidate(itemDef, state, sheet);
+    const val = validateModCandidate(itemDef, state, sheet, activeCtx, modRating);
     if (!val.allowed && !isForced) return;
 
+    const ctxCopy = { ...activeCtx };
+    const resolvedCost = evalWorkbenchCost(itemDef, modRating, ctxCopy, state, sheet);
+    const resolvedSlots = ctxCopy.type === "vehicle" ? evalWorkbenchSlots(itemDef, modRating, ctxCopy, state, sheet) : 1;
     window.AppStore.update(c => {
-      if (activeCtx.type === "weapon") (c.weapons[activeCtx.index].accessories = c.weapons[activeCtx.index].accessories || []).push({ id: itemDef.id, name: itemDef.name, mount: val.chosenMount || itemDef.mount || "Internal", rating: modRating, cost: window.SR5Formula.evalCost(itemDef, { rating: modRating }) });
-      else if (activeCtx.type === "armor") (c.armors[activeCtx.index].mods = c.armors[activeCtx.index].mods || []).push({ id: itemDef.id, name: itemDef.name, rating: modRating, capacityCost: getCapacityCost(itemDef, modRating), cost: window.SR5Formula.evalCost(itemDef, { rating: modRating }) });
-      else if (activeCtx.type === "aug") (c.augmentations[activeCtx.index].children = c.augmentations[activeCtx.index].children || []).push({ id: itemDef.id, name: itemDef.name, rating: modRating, capacityCost: getCapacityCost(itemDef, modRating), cost: window.SR5Formula.evalCost(itemDef, { rating: modRating }) });
-      else if (activeCtx.type === "vehicle") (c.vehicles[activeCtx.index].mods = c.vehicles[activeCtx.index].mods || []).push({ id: itemDef.id, name: itemDef.name, category: itemDef.category || "Weapons", slots: Number(itemDef.slots || 1), rating: modRating, cost: window.SR5Formula.evalCost(itemDef, { rating: modRating }) });
-      else if (activeCtx.type === "gear") (c.gear[activeCtx.index].children = c.gear[activeCtx.index].children || []).push({ id: itemDef.id, name: itemDef.name, rating: modRating, capacityCost: getCapacityCost(itemDef, modRating), cost: window.SR5Formula.evalCost(itemDef, { rating: modRating }) });
+      if (ctxCopy.type === "weapon") (c.weapons[ctxCopy.index].accessories = c.weapons[ctxCopy.index].accessories || []).push({ id: itemDef.id, name: itemDef.name, mount: forcedMount || val.chosenMount || itemDef.mount || "Internal", rating: modRating, cost: resolvedCost });
+      else if (ctxCopy.type === "armor") (c.armors[ctxCopy.index].mods = c.armors[ctxCopy.index].mods || []).push({ id: itemDef.id, name: itemDef.name, rating: modRating, capacityCost: getCapacityCost(itemDef, modRating), cost: resolvedCost });
+      else if (ctxCopy.type === "aug") (c.augmentations[ctxCopy.index].children = c.augmentations[ctxCopy.index].children || []).push({ id: itemDef.id, name: itemDef.name, rating: modRating, capacityCost: getCapacityCost(itemDef, modRating), cost: resolvedCost });
+      else if (ctxCopy.type === "vehicle") (c.vehicles[ctxCopy.index].mods = c.vehicles[ctxCopy.index].mods || []).push({ id: itemDef.id, name: itemDef.name, category: itemDef.category || "Weapons", slots: resolvedSlots, rating: modRating, cost: resolvedCost });
+      else if (ctxCopy.type === "gear") (c.gear[ctxCopy.index].children = c.gear[ctxCopy.index].children || []).push({ id: itemDef.id, name: itemDef.name, rating: modRating, capacityCost: getCapacityCost(itemDef, modRating), cost: resolvedCost });
     });
-    renderWorkbench();
+    const modalEl = document.getElementById("sr5-workbench-modal");
+    const isModalOpen = modalEl && (typeof modalEl.classList?.contains === "function" ? !modalEl.classList.contains("hidden") : true);
+    if (document.getElementById("wb-body") && isModalOpen) {
+      renderWorkbench();
+    }
   }
 
   function removeChild(childIdx) {
     if (!activeCtx) return;
+    const ctxCopy = { ...activeCtx };
     window.AppStore.update(c => {
-      if (activeCtx.type === "weapon") c.weapons?.[activeCtx.index]?.accessories?.splice(childIdx, 1);
-      else if (activeCtx.type === "armor") c.armors?.[activeCtx.index]?.mods?.splice(childIdx, 1);
-      else if (activeCtx.type === "aug") c.augmentations?.[activeCtx.index]?.children?.splice(childIdx, 1);
-      else if (activeCtx.type === "vehicle") c.vehicles?.[activeCtx.index]?.mods?.splice(childIdx, 1);
-      else if (activeCtx.type === "gear") c.gear?.[activeCtx.index]?.children?.splice(childIdx, 1);
+      if (ctxCopy.type === "weapon") c.weapons?.[ctxCopy.index]?.accessories?.splice(childIdx, 1);
+      else if (ctxCopy.type === "armor") c.armors?.[ctxCopy.index]?.mods?.splice(childIdx, 1);
+      else if (ctxCopy.type === "aug") c.augmentations?.[ctxCopy.index]?.children?.splice(childIdx, 1);
+      else if (ctxCopy.type === "vehicle") c.vehicles?.[ctxCopy.index]?.mods?.splice(childIdx, 1);
+      else if (ctxCopy.type === "gear") c.gear?.[ctxCopy.index]?.children?.splice(childIdx, 1);
     });
-    renderWorkbench();
+    const modalEl = document.getElementById("sr5-workbench-modal");
+    const isModalOpen = modalEl && (typeof modalEl.classList?.contains === "function" ? !modalEl.classList.contains("hidden") : true);
+    if (document.getElementById("wb-body") && isModalOpen) {
+      renderWorkbench();
+    }
   }
 
-  function setLimbStat(field, val) { if (activeCtx?.type === "aug") { window.AppStore.update(c => { if (c.augmentations?.[activeCtx.index]) c.augmentations[activeCtx.index][field] = parseInt(val, 10) || 0; }); renderWorkbench(); } }
-  function setGearRating(val) {
-    if (activeCtx?.type !== "gear") return;
+  function setLimbStat(field, val, idxOverride) {
+    const idx = idxOverride != null ? idxOverride : activeCtx?.index;
+    if (idx == null) return;
+    window.AppStore.update(c => { if (c.augmentations?.[idx]) c.augmentations[idx][field] = parseInt(val, 10) || 0; });
+    if (activeCtx) renderWorkbench();
+  }
+  function setGearRating(val, idxOverride) {
+    const idx = idxOverride != null ? idxOverride : activeCtx?.index;
+    if (idx == null) return;
     window.AppStore.update(c => {
-      const gEntry = c.gear?.[activeCtx.index];
+      const gEntry = c.gear?.[idx];
       if (!gEntry) return;
       const gDef = window.SR5Registry.getByName("gear", "gears", gEntry.name || gEntry.id);
       const maxR = Math.max(1, Number(gDef?.rating) || Number(gDef?.maxrating) || 12);
       gEntry.rating = Math.max(1, Math.min(maxR, parseInt(val, 10) || 1));
     });
-    renderWorkbench();
+    if (activeCtx) renderWorkbench();
   }
-  function setVehicleAutosoft(field, val) { if (activeCtx?.type === "vehicle") { window.AppStore.update(c => { if (c.vehicles?.[activeCtx.index]) c.vehicles[activeCtx.index][field] = Math.max(0, Math.min(6, parseInt(val, 10) || 0)); }); renderWorkbench(); } }
-  function setVehicleWeapon(wName) { if (activeCtx?.type === "vehicle") { window.AppStore.update(c => { if (c.vehicles?.[activeCtx.index]) c.vehicles[activeCtx.index].mountedWeapon = wName || null; }); renderWorkbench(); } }
+  function setVehicleAutosoft(field, val, idxOverride) {
+    const idx = idxOverride != null ? idxOverride : activeCtx?.index;
+    if (idx == null) return;
+    window.AppStore.update(c => { if (c.vehicles?.[idx]) c.vehicles[idx][field] = Math.max(0, Math.min(6, parseInt(val, 10) || 0)); });
+    if (activeCtx) renderWorkbench();
+  }
+  function setVehicleWeapon(wName, idxOverride) {
+    const idx = idxOverride != null ? idxOverride : activeCtx?.index;
+    if (idx == null) return;
+    window.AppStore.update(c => { if (c.vehicles?.[idx]) c.vehicles[idx].mountedWeapon = wName || null; });
+    if (activeCtx) renderWorkbench();
+  }
 
-  return { open, close, onSearch, onRating, onToggleLocked, installMod, removeChild, setLimbStat, setGearRating, setVehicleAutosoft, setVehicleWeapon };
+  function setInstalledModRating(type, itemIdx, childIdx, nextRating) {
+    const state = window.AppStore.state, sheet = window.SR5Calculator.compute(state);
+    const ctx = { type, index: itemIdx };
+    const list = type === "weapon" ? state.weapons?.[itemIdx]?.accessories
+      : type === "armor" ? state.armors?.[itemIdx]?.mods
+      : type === "aug" ? state.augmentations?.[itemIdx]?.children
+      : type === "vehicle" ? state.vehicles?.[itemIdx]?.mods
+      : state.gear?.[itemIdx]?.children;
+    const mod = list?.[childIdx];
+    if (!mod) return;
+
+    const rInfo = getModRatingInfo(type, mod);
+    const minR = rInfo.min || 1;
+    const targetR = Math.max(minR, Math.min(rInfo.max || 1, parseInt(nextRating, 10) || minR));
+    if (targetR === rInfo.current) return;
+
+    // Byt ut namngivna nivå-moddar (t.ex. Liner (1)-(6) eller Gas-Vent 1-3 System) mot motsvarande DB-post
+    let targetDef = null;
+    if (rInfo.namedTier) {
+      targetDef = lookupModDef(type, rInfo.namedTier.buildName(targetR));
+    } else {
+      targetDef = lookupModDef(type, mod);
+    }
+    if (!targetDef) return;
+
+    const newCost = evalWorkbenchCost(targetDef, targetR, ctx, state, sheet);
+    const newCap = getCapacityCost(targetDef, targetR);
+    const newSlots = type === "vehicle" ? evalWorkbenchSlots(targetDef, targetR, ctx, state, sheet) : 1;
+
+    // Kontrollera kapacitet / slots innan höjning
+    if (type === "armor") {
+      const arEntry = state.armors?.[itemIdx];
+      const arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
+      const maxCap = parseInt(String(arDef?.armorcapacity || 12), 10) || 12;
+      const otherUsed = (arEntry?.mods || []).reduce((s, m, i) => i === childIdx ? s : s + Number(m.capacityCost ?? 1), 0);
+      if (otherUsed + newCap > maxCap) {
+        window.SR5Toast?.warn?.(`Exceeds armor capacity: needs [${newCap}], [${Math.max(0, maxCap - otherUsed)}] left.`);
+        return;
+      }
+    } else if (type === "gear") {
+      const gEntry = state.gear?.[itemIdx];
+      const gDef = window.SR5Registry.getByName("gear", "gears", gEntry?.name || gEntry?.id);
+      const curR = Number(gEntry?.rating || 1);
+      const maxCap = gDef?._capacity ? (gDef._capacity.per_rating ? gDef._capacity.value * curR : gDef._capacity.value) : (parseInt(String(gDef?.capacity || gDef?.armorcapacity || curR || 4).replace(/[\[\]]/g, ""), 10) || curR);
+      const otherUsed = (gEntry?.children || []).reduce((s, c, i) => i === childIdx ? s : s + Number(c.capacityCost ?? 0), 0);
+      if (newCap > 0 && otherUsed + newCap > maxCap) {
+        window.SR5Toast?.warn?.(`Exceeds gear capacity: needs [${newCap}], [${Math.max(0, maxCap - otherUsed)}] left.`);
+        return;
+      }
+    } else if (type === "aug") {
+      const aug = state.augmentations?.[itemIdx];
+      const augDef = window.SR5Registry.getByName(aug?.type === "bioware" ? "bioware" : "cyberware", aug?.type === "bioware" ? "biowares" : "cyberwares", aug?.name || aug?.id);
+      const isLimb = augDef?.category === "Cyberlimb";
+      const baseCap = augDef?._capacity ? (augDef._capacity.per_rating ? augDef._capacity.value * (aug.rating || 1) : augDef._capacity.value) : (parseInt(String(augDef?.capacity || 0), 10) || 0);
+      const limbUsed = isLimb ? (Number(aug.enhancedAgi || 0) + Number(aug.enhancedStr || 0) + Number(aug.enhancedArmor || 0)) : 0;
+      const otherUsed = limbUsed + (aug?.children || []).reduce((s, c, i) => i === childIdx ? s : s + Number(c.capacityCost ?? 1), 0);
+      if (otherUsed + newCap > baseCap) {
+        window.SR5Toast?.warn?.(`Exceeds implant capacity: needs [${newCap}], [${Math.max(0, baseCap - otherUsed)}] left.`);
+        return;
+      }
+    } else if (type === "vehicle") {
+      const compV = sheet.computedVehicles?.[itemIdx];
+      const cat = mod.category || targetDef.category || "Weapons";
+      const slotBucket = compV?.isDrone ? compV?.modSlots?.["Drone Mod Points"] : compV?.modSlots?.[cat];
+      if (slotBucket) {
+        const delta = newSlots - Number(mod.slots || 1);
+        if (delta > (slotBucket.max - slotBucket.used)) {
+          window.SR5Toast?.warn?.(`Not enough vehicle slots for Rating ${targetR}.`);
+          return;
+        }
+      }
+    }
+
+    window.AppStore.update(c => {
+      const arr = type === "weapon" ? c.weapons?.[itemIdx]?.accessories
+        : type === "armor" ? c.armors?.[itemIdx]?.mods
+        : type === "aug" ? c.augmentations?.[itemIdx]?.children
+        : type === "vehicle" ? c.vehicles?.[itemIdx]?.mods
+        : c.gear?.[itemIdx]?.children;
+      if (!arr || !arr[childIdx]) return;
+      arr[childIdx].id = targetDef.id;
+      arr[childIdx].name = targetDef.name;
+      arr[childIdx].rating = targetR;
+      arr[childIdx].cost = newCost;
+      if (type === "armor" || type === "gear" || type === "aug") arr[childIdx].capacityCost = newCap;
+      if (type === "vehicle") arr[childIdx].slots = newSlots;
+    });
+
+    const modalEl = document.getElementById("sr5-workbench-modal");
+    const isModalOpen = modalEl && (typeof modalEl.classList?.contains === "function" ? !modalEl.classList.contains("hidden") : true);
+    if (document.getElementById("wb-body") && isModalOpen) {
+      renderWorkbench();
+    }
+  }
+
+  return {
+    open, close, onSearch, onRating, onToggleLocked,
+    installMod, removeChild, installFromSlot, removeFromSlot, setInstalledModRating,
+    renderInline, setLimbStat, setGearRating, setVehicleAutosoft, setVehicleWeapon
+  };
 })();

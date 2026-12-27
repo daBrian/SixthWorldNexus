@@ -12,54 +12,16 @@ window.SR5CritterCompanions = (function() {
 
   const COMMAND_STATES = ["Heel / Follow", "Guard / Alert", "Track / Hunt", "Attack Target", "Stay / Hold", "Jumped-In (Biodrone)"];
 
-  const PRESETS = [
-    {
-      name: "Hellhound", species: "Hellhound", kind: "Paracritter", isBiodrone: false, ccsRating: 0,
-      stats: { BOD: 5, AGI: 5, REA: 5, STR: 5, WIL: 4, LOG: 2, INT: 5, CHA: 4 },
-      armor: 2, walkMult: 3, runMult: 6, atkPool: 11, atkDesc: "Bite 7P (AP -1) / Fire Breath 8P (AP -2)",
-      powers: ["Enhanced Senses (Smell/Low-Light)", "Elemental Attack (Fire)", "Natural Weapon (Bite)"]
-    },
-    {
-      name: "Barghest", species: "Barghest", kind: "Paracritter", isBiodrone: false, ccsRating: 0,
-      stats: { BOD: 6, AGI: 5, REA: 6, STR: 6, WIL: 5, LOG: 2, INT: 5, CHA: 5 },
-      armor: 4, walkMult: 3, runMult: 6, atkPool: 12, atkDesc: "Bite 8P (AP -1) / Paralyzing Howl",
-      powers: ["Dual Natured", "Fear", "Paralyzing Howl", "Natural Weapon (Bite)"]
-    },
-    {
-      name: "Guard Mastiff / Dog", species: "Dog", kind: "Trained Animal", isBiodrone: false, ccsRating: 0,
-      stats: { BOD: 4, AGI: 4, REA: 4, STR: 4, WIL: 3, LOG: 2, INT: 4, CHA: 3 },
-      armor: 0, walkMult: 3, runMult: 6, atkPool: 8, atkDesc: "Bite 5P (AP -1)",
-      powers: ["Enhanced Senses (Smell/Hearing)", "Natural Weapon (Bite)"]
-    },
-    {
-      name: "Peregrine Scout Falcon", species: "Falcon", kind: "Trained Animal", isBiodrone: false, ccsRating: 0,
-      stats: { BOD: 1, AGI: 5, REA: 6, STR: 1, WIL: 3, LOG: 2, INT: 5, CHA: 3 },
-      armor: 0, walkMult: 2, runMult: 12, atkPool: 9, atkDesc: "Talons 3P (Flight Scout)",
-      powers: ["Enhanced Senses (Vision)", "Flight (High Speed)", "Natural Weapon (Talons)"]
-    },
-    {
-      name: "Shadowhound", species: "Shadowhound", kind: "Paracritter", isBiodrone: false, ccsRating: 0,
-      stats: { BOD: 5, AGI: 6, REA: 6, STR: 5, WIL: 4, LOG: 2, INT: 5, CHA: 4 },
-      armor: 2, walkMult: 3, runMult: 6, atkPool: 12, atkDesc: "Bite 7P (AP -1)",
-      powers: ["Concealment (Self)", "Dual Natured", "Enhanced Senses (Smell)", "Natural Weapon"]
-    },
-    {
-      name: "Cyber-Mastiff Biodrone", species: "Biodrone Dog", kind: "Biodrone", isBiodrone: true, ccsRating: 3,
-      stats: { BOD: 5, AGI: 5, REA: 5, STR: 5, WIL: 3, LOG: 2, INT: 4, CHA: 2 },
-      armor: 6, walkMult: 3, runMult: 6, atkPool: 10, atkDesc: "Cyber-Jaws 7P (AP -2) | Armor Jacket",
-      powers: ["Cybernetic Control System (CCS R3)", "Enhanced Senses (Thermographic)", "Dermal Plating"]
-    }
-  ];
+  function getCritterPresets() {
+    return window.SR5Registry?.getCollection?.("reference_tables", "critterPresets", true) || [];
+  }
 
-  const POWER_HINTS = {
-    "fear": "Complex Action (Opposed MAG+CHA vs WIL+LOG): Target flees for net hits Combat Turns.",
-    "accident": "Complex Action (Opposed MAG+Edge vs REA+INT): Target suffers a sudden mishap or trip.",
-    "venom": "Injected toxin on melee hit (BOD + WIL resist; see Howling Shadows).",
-    "paralyzing howl": "Area sonic attack (Opposed vs WIL+LOG): Paralyzes targets in earshot.",
-    "dual natured": "Active on both Physical and Astral planes simultaneously; can attack Astral foes.",
-    "concealment": "Adds Magic rating as negative dice pool modifier to Perception tests to spot target.",
-    "enhanced senses": "Grants Low-Light, Thermographic, or +2 Perception dice on designated sense."
-  };
+  function getPowerHintsMap() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "critterPowerHints", true) || [];
+    const map = {};
+    for (const r of rows) map[r.key || String(r.name || "").toLowerCase()] = r.hint || "";
+    return map;
+  }
 
   function esc(s) {
     return (window.escHtml || (v => String(v ?? "")))(s);
@@ -67,7 +29,7 @@ window.SR5CritterCompanions = (function() {
 
   function powerHint(pName) {
     const low = String(pName || "").toLowerCase();
-    for (const [k, v] of Object.entries(POWER_HINTS)) {
+    for (const [k, v] of Object.entries(getPowerHintsMap())) {
       if (low.includes(k)) return v;
     }
     const pDef = window.SR5Registry?.getByName?.("critterpowers", "powers", pName);
@@ -79,7 +41,7 @@ window.SR5CritterCompanions = (function() {
   function setSearch(q) { dbSearch = String(q || ""); AppStore.update(() => {}); }
 
   function addPreset(pIdx) {
-    const tpl = PRESETS[pIdx];
+    const tpl = getCritterPresets()[pIdx];
     if (!tpl) return;
     AppStore.update(st => {
       st.companions = Array.isArray(st.companions) ? st.companions : [];
@@ -211,7 +173,7 @@ window.SR5CritterCompanions = (function() {
           <button type="button" onclick="SR5CritterCompanions.togglePanel()" class="flex items-center gap-2 text-left bg-transparent border-0 cursor-pointer p-0 text-inherit min-w-0">
             <span class="md-icon-btn w-6 h-6 mono text-xs font-bold shrink-0">${isExpanded ? "v" : ">"}</span>
             <div class="min-w-0">
-              <span class="md-overline block leading-tight">Howling Shadows // Critter Handler</span>
+              <span class="md-overline block leading-tight">Critter &amp; Biodrone Handler</span>
               <div class="text-sm font-bold leading-snug">Critters, Pets &amp; Biodrones</div>
             </div>
           </button>
@@ -227,7 +189,7 @@ window.SR5CritterCompanions = (function() {
             <div class="space-y-1.5">
               <span class="md-overline block text-[10px]">Quick Add Companion / Paracritter / Biodrone</span>
               <div class="flex flex-wrap gap-1.5">
-                ${PRESETS.map((p, idx) => `
+                ${getCritterPresets().map((p, idx) => `
                   <button type="button" onclick="SR5CritterCompanions.addPreset(${idx})" class="md-btn-tonal py-1 px-2.5 text-[11px]">+ ${esc(p.name)}</button>
                 `).join("")}
               </div>
@@ -274,7 +236,7 @@ window.SR5CritterCompanions = (function() {
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="SR5CritterCompanions.sendToGmTracker(${idx})" title="Spawn companion into GM Combat Tracker" class="md-btn-outlined py-0.5 px-2 text-[10px]">+ GM</button>
-                        <button type="button" onclick="SR5CritterCompanions.removeCompanion(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5CritterCompanions.removeCompanion(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
 
@@ -292,12 +254,12 @@ window.SR5CritterCompanions = (function() {
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t md-divider">
                       <div class="flex items-center gap-1">
                         <span style="color: var(--md-error);">P:${c.physDmg || 0}/${maxPhys}</span>
-                        <button type="button" onclick="SR5CritterCompanions.modField(${idx}, 'physDmg', -1, 0, ${maxPhys})" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                        <button aria-label="Decrease" type="button" onclick="SR5CritterCompanions.modField(${idx}, 'physDmg', -1, 0, ${maxPhys})" class="md-icon-btn w-6 h-6 text-xs">-</button>
                         <button type="button" onclick="SR5CritterCompanions.modField(${idx}, 'physDmg', 1, 0, ${maxPhys})" class="md-btn-error py-0 px-1.5 text-[10px]" style="height:22px;">+1</button>
                       </div>
                       <div class="flex items-center gap-1">
                         <span style="color: var(--md-tertiary);">S:${c.stunDmg || 0}/${maxStun}</span>
-                        <button type="button" onclick="SR5CritterCompanions.modField(${idx}, 'stunDmg', -1, 0, ${maxStun})" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                        <button aria-label="Decrease" type="button" onclick="SR5CritterCompanions.modField(${idx}, 'stunDmg', -1, 0, ${maxStun})" class="md-icon-btn w-6 h-6 text-xs">-</button>
                         <button type="button" onclick="SR5CritterCompanions.modField(${idx}, 'stunDmg', 1, 0, ${maxStun})" class="md-btn-tonal py-0 px-1.5 text-[10px]" style="height:22px;">+1</button>
                       </div>
                       <button type="button" onclick="SR5CritterCompanions.healCompanion(${idx})" class="md-btn-outlined py-0 px-2 text-[10px]" style="height:22px;">Heal</button>
@@ -306,9 +268,9 @@ window.SR5CritterCompanions = (function() {
                     <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t md-divider">
                       <div class="flex items-center gap-1">
                         <span>Loyalty:</span>
-                        <button type="button" onclick="SR5CritterCompanions.modField(${idx}, 'loyalty', -1, 1, 6)" class="md-icon-btn w-5 h-5 text-xs">-</button>
+                        <button aria-label="Decrease" type="button" onclick="SR5CritterCompanions.modField(${idx}, 'loyalty', -1, 1, 6)" class="md-icon-btn w-5 h-5 text-xs">-</button>
                         <b class="w-4 text-center">${c.loyalty || 3}</b>
-                        <button type="button" onclick="SR5CritterCompanions.modField(${idx}, 'loyalty', 1, 1, 6)" class="md-icon-btn w-5 h-5 text-xs">+</button>
+                        <button aria-label="Increase" type="button" onclick="SR5CritterCompanions.modField(${idx}, 'loyalty', 1, 1, 6)" class="md-icon-btn w-5 h-5 text-xs">+</button>
                       </div>
                       <select onchange="SR5CritterCompanions.setCommand(${idx}, this.value)" class="md-select py-0.5 px-1.5 text-[11px] flex-1 min-w-[120px]">
                         ${COMMAND_STATES.map(cm => `<option value="${esc(cm)}" ${c.command === cm ? 'selected' : ''}>${esc(cm)}</option>`).join("")}

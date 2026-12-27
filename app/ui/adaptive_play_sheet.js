@@ -8,7 +8,38 @@ window.SR5AdaptivePlaySheet = (function() {
 
   function render(state, sheet) {
     const d = sheet.derived;
-    const mods = { combat: true, matrix: false, magic: false, rigger: false, social: true, gear: false, ...(state.activeModules || {}) };
+    const installedPiTac = window.SR5PiTacNetwork?.detectInstalledPiTac ? window.SR5PiTacNetwork.detectInstalledPiTac(state) : null;
+    const hasMagic = Boolean(
+      (sheet.attrs?.MAG?.total || 0) > 0 ||
+      (sheet.attrs?.MAG?.max || 0) > 0 ||
+      /magician|adept|mystic|aspected/i.test(String(state.selectedTalent || "")) ||
+      (state.spells?.length || 0) > 0 ||
+      (state.powers?.length || 0) > 0 ||
+      (state.foci?.length || 0) > 0 ||
+      (state.spirits?.length || 0) > 0
+    );
+    const hasMatrix = Boolean(
+      sheet.isAI ||
+      (sheet.attrs?.RES?.total || 0) > 0 ||
+      (sheet.attrs?.DEP?.total || 0) > 0 ||
+      /technomancer|a\.i\./i.test(String(state.selectedTalent || "")) ||
+      Boolean(state.cyberdeck?.name) ||
+      (sheet.matrix?.asdf?.attack || 0) > 0 ||
+      (sheet.matrix?.asdf?.sleaze || 0) > 0 ||
+      (sheet.matrix?.asdf?.dataProc || 0) > 0 ||
+      (sheet.matrix?.asdf?.firewall || 0) > 0
+    );
+    const hasRigger = Boolean(
+      (sheet.controlRigRating || 0) > 0 ||
+      (sheet.computedVehicles?.length || 0) > 0 ||
+      (state.vehicles?.length || 0) > 0 ||
+      (state.gear || []).some(g => /rigger command console|\brcc\b/i.test(String(g?.category || g?.name || "")))
+    );
+    const mods = { combat: true, matrix: false, magic: false, rigger: false, social: true, gear: false, pitac: false, ...(state.activeModules || {}) };
+    if (!hasMagic) mods.magic = false;
+    if (!hasMatrix) mods.matrix = false;
+    if (!hasRigger) mods.rigger = false;
+    if (!installedPiTac) mods.pitac = false;
 
     return `
       <div class="space-y-3">
@@ -31,18 +62,19 @@ window.SR5AdaptivePlaySheet = (function() {
               <button onclick="SR5AdaptivePlaySheet.modEdge(1)" class="md-btn-tonal px-2 py-1 text-xs">+1</button>
             </div>
             <span class="${d.woundPenalty < 0 ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-1 font-bold">W:${d.woundPenalty}</span>
-            <button type="button" data-tip-inspect-btn="1" onclick="SR5Tooltip.toggleInspectMode()" class="md-btn-outlined px-2 py-1 text-xs font-bold shrink-0" aria-pressed="${window.SR5Tooltip?.isInspectMode?.() ? 'true' : 'false'}">?</button>
+            <button aria-label="Help" type="button" data-tip-inspect-btn="1" onclick="SR5Tooltip.toggleInspectMode()" class="md-btn-outlined px-2 py-1 text-xs font-bold shrink-0" aria-pressed="${window.SR5Tooltip?.isInspectMode?.() ? 'true' : 'false'}">?</button>
           </div>
           <div class="flex items-center gap-1.5 overflow-x-auto pb-0.5 text-xs">
             ${[
               { id: "all", label: "All" },
               { id: "combat", label: "Combat" },
               { id: "skills", label: "Skills" },
-              { id: "magic", label: "Magic" },
-              { id: "matrix", label: "Matrix" },
-              { id: "rigger", label: "Rigger" },
+              ...(hasMagic ? [{ id: "magic", label: "Magic" }] : []),
+              ...(hasMatrix ? [{ id: "matrix", label: "Matrix" }] : []),
+              ...(hasRigger ? [{ id: "rigger", label: "Rigger" }] : []),
               { id: "social", label: "Social" },
-              { id: "gear", label: "Gear" }
+              { id: "gear", label: "Gear" },
+              ...(installedPiTac ? [{ id: "pitac", label: `PI-TAC L${installedPiTac.level}` }] : [])
             ].map(tab => {
               const curTab = state.mobilePlayTab || "all";
               return `<button onclick="SR5AdaptivePlaySheet.setMobileTab('${tab.id}')" class="md-chip shrink-0 ${curTab === tab.id ? 'selected' : ''}" style="min-height: 32px;">${tab.label}</button>`;
@@ -50,32 +82,67 @@ window.SR5AdaptivePlaySheet = (function() {
           </div>
         </div>
         <!-- TOP BIOMETRICS, CONDITION MONITORS & M3 FILTER CHIPS -->
-        <div class="md-card p-3.5 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b md-divider" data-tip="Combat status, Edge, active kit &amp; visible Play Sheet panels">
+        <div class="md-card p-3.5 space-y-2.5">
+          <div class="hidden md:flex flex-wrap items-center justify-between gap-2 pb-2 border-b md-divider" data-tip="Combat status, Edge &amp; active kit">
             <!-- NIVA2A_PLAY_TOP_BAR -->
             <div class="flex flex-wrap items-center gap-2 mono text-xs">
-              <span tabindex="0" class="md-badge-primary px-3 py-1.5 font-semibold" data-tip="Initiative: ${d.initiative.display} (REA + INT + augmentations)" title="Initiative: ${d.initiative.display} (REA + INT + augmentations)">INIT ${d.initiative.display}</span>
-              <span tabindex="0" class="md-badge-tertiary px-3 py-1.5 font-semibold" data-tip="Armor Rating: ${d.armor.total} (Soak pool = BOD ${sheet.attrs.BOD.total} + Armor ${d.armor.total} = ${d.soakPool}d6)" title="Armor Rating: ${d.armor.total} (Soak pool = BOD + Armor)">ARMOR ${d.armor.total}</span>
-              <span tabindex="0" class="md-badge-secondary px-3 py-1.5 font-semibold" data-tip="Movement per Combat Turn (Walk AGI x2 / Run AGI x4 / Sprint)" title="Movement per Combat Turn (Walk / Run / Sprint)">MOVE ${d.movement?.display || '--'}</span>
-              <span tabindex="0" class="md-badge-secondary px-3 py-1.5 font-semibold" data-tip="Inherent Limits (max kept hits unless spending Edge): Physical ${d.limits.Physical}, Mental ${d.limits.Mental}, Social ${d.limits.Social}, Astral ${d.limits.Astral}" title="Inherent Limits: Physical, Mental, Social, Astral">LIMITS P:${d.limits.Physical} M:${d.limits.Mental} S:${d.limits.Social} A:${d.limits.Astral}</span>
-              <span tabindex="0" class="${d.woundPenalty < 0 ? 'md-badge-error' : (d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? 'md-badge-tertiary' : 'md-badge-secondary')} px-3 py-1.5 font-semibold" data-tip="${d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? `Pain Editor active: suppressing ${d.biomonitor.rawWoundPenalty} wound dice` : `Wound Modifier: ${d.woundPenalty} dice (-1 per 3 boxes on Physical or Stun monitor)`}" title="${d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? `Pain Editor active (Raw ${d.biomonitor.rawWoundPenalty}d6)` : `Wound Modifier: ${d.woundPenalty} dice`}">
-                WOUND MOD: ${d.woundPenalty} DICE${d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? ' (PE)' : ''}
-              </span>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('init')" class="md-badge-primary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Initiative: ${d.initiative.display} (REA + INT + augmentations)" title="Click to inspect Initiative formula &amp; SR5 source">INIT ${d.initiative.display} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('armor')" class="md-badge-tertiary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Armor ${d.armor.total} (Soak ${d.soakPool}d6)" title="Click to inspect Armor &amp; Soak formula &amp; SR5 source">ARMOR ${d.armor.total} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('move')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Movement (Walk / Run / Sprint)" title="Click to inspect Movement formula &amp; SR5 source">MOVE ${d.movement?.display || '--'} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('limits')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Inherent Limits P:${d.limits.Physical} M:${d.limits.Mental} S:${d.limits.Social} A:${d.limits.Astral}" title="Click to inspect Inherent Limits formula &amp; SR5 source">LIMITS P:${d.limits.Physical} M:${d.limits.Mental} S:${d.limits.Social} A:${d.limits.Astral} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('wound')" class="${d.woundPenalty < 0 ? 'md-badge-error' : (d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? 'md-badge-tertiary' : 'md-badge-secondary')} swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Wound Modifier: ${d.woundPenalty} dice" title="Click to inspect Wound Modifier formula &amp; SR5 source">
+                WOUND MOD: ${d.woundPenalty} DICE${d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? ' (Pain Ed.)' : ''} &#9432;
+              </button>
               ${window.SR5PlayLoadouts && window.SR5PlayLoadouts.renderCompactSelector ? window.SR5PlayLoadouts.renderCompactSelector(state) : ""}
-              <!-- INTERACTIVE EDGE MENU (PUSH THE LIMIT + BLITZ + TRACKER) -->
-              <div class="md-card-high px-3 py-1.5 rounded-2xl flex flex-wrap items-center gap-1.5">
-                <span style="color: var(--md-tertiary); font-weight: 700;">EDGE ${d.edge?.current ?? sheet.attrs.EDG.total}/${d.edge?.max ?? sheet.attrs.EDG.total}</span>
-                <button onclick="SR5AdaptivePlaySheet.modEdge(-1)" class="md-btn-tonal py-0.5 px-2 text-xs" title="Spend 1 Edge">-1</button>
-                <button onclick="SR5AdaptivePlaySheet.modEdge(1)" class="md-icon-btn w-6 h-6 text-xs" title="Recover 1 Edge">+</button>
-                <button onclick="SR5AdaptivePlaySheet.modEdge(99)" class="md-btn-outlined py-0.5 px-2 text-xs" title="Reset Edge to Max">Refresh</button>
-                <button onclick="SR5AdaptivePlaySheet.toggleEdgePush()" class="md-chip ${d.edge?.pushActive ? 'selected' : ''}" style="height:26px; padding:0 9px;" title="Push the Limit (SR5 p. 56): Add +EDG to dice pools, ignore Limits, exploding 6s">
-                  ${d.edge?.pushActive ? `&#10003; Push Limit (+${d.edge.pushBonus}d6, No Lim)` : `Push Limit (+${d.edge?.max ?? sheet.attrs.EDG.total}d6)`}
+            </div>
+            <!-- INTERACTIVE EDGE MENU (PUSH THE LIMIT + BLITZ + TRACKER) -->
+            <div class="md-card-high px-3 py-1.5 rounded-2xl flex flex-wrap items-center gap-1.5 mono text-xs">
+              <span style="color: var(--md-tertiary); font-weight: 700;">EDGE ${d.edge?.current ?? sheet.attrs.EDG.total}/${d.edge?.max ?? sheet.attrs.EDG.total}</span>
+              <button onclick="SR5AdaptivePlaySheet.modEdge(-1)" class="md-btn-tonal py-0.5 px-2 text-xs" title="Spend 1 Edge">-1</button>
+              <button onclick="SR5AdaptivePlaySheet.modEdge(1)" class="md-icon-btn w-6 h-6 text-xs" title="Recover 1 Edge">+</button>
+              <button onclick="SR5AdaptivePlaySheet.modEdge(99)" class="md-btn-outlined py-0.5 px-2 text-xs" title="Reset Edge to Max">Refresh</button>
+              <button onclick="SR5AdaptivePlaySheet.toggleEdgePush()" class="md-chip ${d.edge?.pushActive ? 'selected' : ''}" style="height:26px; padding:0 9px;" title="Push the Limit (SR5 p. 56): Add +EDG to dice pools, ignore Limits, exploding 6s">
+                Push Limit (+${d.edge?.pushActive ? d.edge.pushBonus : (d.edge?.max ?? sheet.attrs.EDG.total)}d6)
+              </button>
+              <button onclick="SR5AdaptivePlaySheet.toggleEdgeBlitz()" class="md-chip ${d.edge?.blitzActive ? 'selected' : ''}" style="height:26px; padding:0 9px;" title="Blitz (SR5 p. 56): Roll 5d6 for Physical Initiative this turn">
+                Blitz (5d6)
+              </button>
+              <button onclick="SR5AdaptivePlaySheet.toggleEdgeHelp()" class="md-icon-btn w-6 h-6 text-xs" title="Show all Edge Combat Actions">?</button>
+            </div>
+          </div>
+
+          <!-- DEDICATED STABLE VIEWS BAR (ALDRIG RADHOPP VID KLICK; dold på mobil <768px där mobilfliken sköter filter) -->
+          <div class="hidden md:flex flex-wrap items-center justify-between gap-2 pb-2 border-b md-divider" data-tip="Toggle visible Play Sheet domain panels">
+            <div class="flex flex-wrap items-center gap-2">
+              <!-- NIVA3_GAP_SHIFTER_TOGGLE -->
+              ${sheet.shapeshifterInfo?.isShapeshifter ? `
+                <div class="flex items-center gap-1 mr-3">
+                  <span class="md-overline mr-1">Form:</span>
+                  <button onclick="SR5AdaptivePlaySheet.setShifterForm('metahuman')" class="md-chip ${sheet.shapeshifterInfo.activeForm === 'metahuman' ? 'selected' : ''}">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full" style="background: ${sheet.shapeshifterInfo.activeForm === 'metahuman' ? 'currentColor' : 'var(--md-outline)'}; opacity: ${sheet.shapeshifterInfo.activeForm === 'metahuman' ? '1' : '0.45'};"></span>
+                    <span>${sheet.shapeshifterInfo.metahumanName}</span>
+                  </button>
+                  <button onclick="SR5AdaptivePlaySheet.setShifterForm('animal')" class="md-chip ${sheet.shapeshifterInfo.activeForm === 'animal' ? 'selected' : ''}">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full" style="background: ${sheet.shapeshifterInfo.activeForm === 'animal' ? 'currentColor' : 'var(--md-outline)'}; opacity: ${sheet.shapeshifterInfo.activeForm === 'animal' ? '1' : '0.45'};"></span>
+                    <span>${sheet.shapeshifterInfo.animalName}</span>
+                  </button>
+                </div>
+              ` : ''}
+              <span class="md-overline mr-1">Views:</span>
+              ${[
+                { id: "combat", label: "Combat" },
+                ...(hasMatrix ? [{ id: "matrix", label: "Matrix" }] : []),
+                ...(hasMagic ? [{ id: "magic", label: "Magic" }] : []),
+                ...(hasRigger ? [{ id: "rigger", label: "Rigger" }] : []),
+                { id: "social", label: "Social" },
+                { id: "gear",   label: "Gear" },
+                ...(installedPiTac ? [{ id: "pitac", label: `PI-TAC L${installedPiTac.level}` }] : [])
+              ].map(chip => `
+                <button onclick="SR5AdaptivePlaySheet.toggleMod('${chip.id}')" class="md-chip ${mods[chip.id] ? 'selected' : ''}" aria-pressed="${mods[chip.id] ? 'true' : 'false'}">
+                  <span class="inline-block w-1.5 h-1.5 rounded-full" style="background: ${mods[chip.id] ? 'currentColor' : 'var(--md-outline)'}; opacity: ${mods[chip.id] ? '1' : '0.45'};"></span>
+                  <span>${chip.label}</span>
                 </button>
-                <button onclick="SR5AdaptivePlaySheet.toggleEdgeBlitz()" class="md-chip ${d.edge?.blitzActive ? 'selected' : ''}" style="height:26px; padding:0 9px;" title="Blitz (SR5 p. 56): Roll 5d6 for Physical Initiative this turn">
-                  ${d.edge?.blitzActive ? '&#10003; Blitz (5d6 Init)' : 'Blitz (5d6)'}
-                </button>
-                <button onclick="SR5AdaptivePlaySheet.toggleEdgeHelp()" class="md-icon-btn w-6 h-6 text-xs" title="Show all Edge Combat Actions">?</button>
-              </div>
+              `).join("")}
             </div>
             <!-- BLOCK3D_EDGE_HELP_PANEL -->
             ${d.edge?.pushActive ? `<div class="w-full md-badge-primary px-3 py-1 text-xs mono font-bold">PUSH THE LIMIT ACTIVE: +${d.edge.pushBonus} DICE ADDED TO POOLS | LIMITS IGNORED | RULE OF 6 (EXPLODING 6s)</div>` : ''}
@@ -98,44 +165,21 @@ window.SR5AdaptivePlaySheet = (function() {
             ${(d.conditionalLimits && d.conditionalLimits.length > 0) ? `
               <div class="w-full flex flex-wrap items-center gap-1.5 pt-1 text-xs mono">
                 <span class="md-overline">Limit Bonuses:</span>
-                ${d.conditionalLimits.map(cl => `<span class="md-badge-primary px-2 py-0.5">+${cl.value} ${escHtml(cl.limit)} (${escHtml((window.fmtXmlText || (s=>s))(cl.source))})</span>`).join("")}
+                ${d.conditionalLimits.map(cl => `<span class="md-badge-primary px-2 py-0.5">${Number(cl.value) >= 0 ? '+' : ''}${cl.value} ${escHtml(cl.limit)} (${escHtml((window.fmtXmlText || (s=>s))(cl.source))})</span>`).join("")}
               </div>
             ` : ''}
-
-            <!-- M3 FILTER CHIPS FOR ADAPTIVE ROLE VIEWS -->
-            <div class="flex flex-wrap items-center gap-2">
-              <!-- NIVA3_GAP_SHIFTER_TOGGLE -->
-              ${sheet.shapeshifterInfo?.isShapeshifter ? `
-                <div class="flex items-center gap-1 mr-3">
-                  <span class="md-overline mr-1">Form:</span>
-                  <button onclick="SR5AdaptivePlaySheet.setShifterForm('metahuman')" class="md-chip ${sheet.shapeshifterInfo.activeForm === 'metahuman' ? 'selected' : ''}">
-                    ${sheet.shapeshifterInfo.activeForm === 'metahuman' ? '&#10003; ' : ''}${sheet.shapeshifterInfo.metahumanName}
-                  </button>
-                  <button onclick="SR5AdaptivePlaySheet.setShifterForm('animal')" class="md-chip ${sheet.shapeshifterInfo.activeForm === 'animal' ? 'selected' : ''}">
-                    ${sheet.shapeshifterInfo.activeForm === 'animal' ? '&#10003; ' : ''}${sheet.shapeshifterInfo.animalName}
-                  </button>
-                </div>
-              ` : ''}
-              <span class="md-overline mr-1">Views:</span>
-              ${[
-                { id: "combat", label: "Combat" },
-                { id: "matrix", label: "Matrix" },
-                { id: "magic",  label: "Magic" },
-                { id: "rigger", label: "Rigger" },
-                { id: "social", label: "Social" },
-              { id: "gear", label: "Gear" }
-              ].map(chip => `
-                <button onclick="SR5AdaptivePlaySheet.toggleMod('${chip.id}')" class="md-chip ${mods[chip.id] ? 'selected' : ''}">
-                  ${mods[chip.id] ? '<span>&#10003;</span>' : ''}<span>${chip.label}</span>
-                </button>
-              `).join("")}
-            </div>
           </div>
 
           <!-- ATTRIBUTES ROW + PHYSICAL & STUN MONITORS -->
           <div class="ps-bio-grid">
             <div class="ps-attr-grid">
-              ${["BOD", "AGI", "REA", "STR", "WIL", "LOG", "INT", "CHA", "EDG", ...(sheet.isAI || (sheet.attrs.DEP?.total || 0) > 0 ? ["DEP"] : ["MAG", "RES"])].map(k => {
+              ${(() => {
+                const isAi = sheet.isAI || (sheet.attrs.DEP?.total || 0) > 0;
+                const hasMag = (sheet.attrs.MAG?.total || 0) > 0 || (sheet.attrs.MAG?.max || 0) > 0;
+                const hasRes = (sheet.attrs.RES?.total || 0) > 0 || (sheet.attrs.RES?.max || 0) > 0;
+                const keys = ["BOD", "AGI", "REA", "STR", "WIL", "LOG", "INT", "CHA", "EDG", ...(isAi ? ["DEP"] : [...(hasMag ? ["MAG"] : []), ...(hasRes ? ["RES"] : [])])];
+                return keys;
+              })().map(k => {
                 const a = sheet.attrs[k] || { nat: 0, aug: 0, total: 0 };
                 const names = { BOD: "Body", AGI: "Agility", REA: "Reaction", STR: "Strength", WIL: "Willpower", LOG: "Logic", INT: "Intuition", CHA: "Charisma", EDG: "Edge", MAG: "Magic", RES: "Resonance", DEP: "Depth (AI)" };
                 const tip = `${names[k] || k}: Total ${a.total} (Natural ${a.nat}${a.aug > 0 ? ` + Aug ${a.aug}` : ""})`;
@@ -152,9 +196,12 @@ window.SR5AdaptivePlaySheet = (function() {
             <div class="ps-monitors-grid">
               <!-- PHYSICAL MONITOR -->
               <div class="md-card-inner p-2.5 space-y-1.5">
-                <div class="flex justify-between items-center text-xs">
+                <div class="flex flex-wrap justify-between items-center gap-1.5 text-xs">
                   <span class="font-semibold" style="color: var(--md-error);">Physical Damage <span class="mono">(${state.damage?.physical || 0}/${d.monitors.maxPhysical === null ? '?' : d.monitors.maxPhysical})</span></span>
-                  <span class="md-body-sm mono">Overflow ${d.monitors.overflow === null ? '?' : d.monitors.overflow}</span>
+                  <div class="flex items-center gap-1.5 mono">
+                    <span class="${d.woundPenalty < 0 ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 text-[11px] font-bold" title="Active Wound Modifier applied to dice pools">Wound: ${d.woundPenalty}${d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? ' (Pain Ed.)' : ((d.monitors?.painToleranceOffset || 0) > 0 ? ` (Pain Tol ${d.monitors.painToleranceOffset})` : '')}</span>
+                    <span class="md-body-sm">Overflow ${d.monitors.overflow === null ? '?' : d.monitors.overflow}</span>
+                  </div>
                 </div>
                 <div class="flex flex-wrap gap-1">
                   ${d.monitors.maxPhysical === null
@@ -163,8 +210,11 @@ window.SR5AdaptivePlaySheet = (function() {
                       ? '<span class="md-body-sm mono">0/0 (No Physical monitor)</span>'
                       : Array.from({ length: d.monitors.maxPhysical }, (_, i) => {
                           const box = i + 1, filled = box <= (state.damage?.physical || 0);
-                          return `<button onclick="SR5AdaptivePlaySheet.setDmg('physical', ${filled && box === state.damage?.physical ? box - 1 : box})"
-                            class="ps-dmg-box mono"
+                          const penTxt = box % 3 === 0 ? `, -${box / 3} wound modifier` : "";
+                          return `<button type="button" onclick="SR5AdaptivePlaySheet.setDmg('physical', ${filled && box === state.damage?.physical ? box - 1 : box})"
+                            aria-pressed="${filled ? 'true' : 'false'}"
+                            aria-label="Physical damage box ${box}${penTxt}${filled ? ', filled' : ', empty'}"
+                            class="ps-dmg-box mono ${filled ? 'ps-dmg-filled' : ''}"
                             style="${filled ? 'background-color: var(--md-error-container); color: var(--md-on-error-container);' : 'background-color: var(--md-surface-container-high); color: var(--md-on-surface-variant);'}">${box % 3 === 0 ? '-' + (box / 3) : box}</button>`;
                         }).join("")
                       + (Number(d.monitors.overflow || 0) > 0
@@ -173,9 +223,11 @@ window.SR5AdaptivePlaySheet = (function() {
                               const ovTotal = d.monitors.maxPhysical + j + 1;
                               const isLast = j === Number(d.monitors.overflow) - 1;
                               const filled = ovTotal <= (state.damage?.physical || 0);
-                              return `<button onclick="SR5AdaptivePlaySheet.setDmg('physical', ${filled && ovTotal === state.damage?.physical ? ovTotal - 1 : ovTotal})"
+                              return `<button type="button" onclick="SR5AdaptivePlaySheet.setDmg('physical', ${filled && ovTotal === state.damage?.physical ? ovTotal - 1 : ovTotal})"
+                                aria-pressed="${filled ? 'true' : 'false'}"
+                                aria-label="Physical overflow box ${j + 1} of ${d.monitors.overflow}${isLast ? ' (Dead if filled)' : ''}${filled ? ', filled' : ', empty'}"
                                 title="Physical Overflow ${j + 1}/${d.monitors.overflow}${isLast ? ' (Dead if filled)' : ''}"
-                                class="ps-dmg-box mono"
+                                class="ps-dmg-box mono ${filled ? 'ps-dmg-filled' : ''}"
                                 style="border-color: var(--md-error); ${filled ? 'background-color: #b71c1c; color: #ffffff;' : 'background-color: rgba(183, 28, 28, 0.14); color: var(--md-error);'}">${isLast ? 'X' : 'O' + (j + 1)}</button>`;
                             }).join("")
                         : ""))}
@@ -186,7 +238,7 @@ window.SR5AdaptivePlaySheet = (function() {
               <div class="md-card-inner p-2.5 space-y-1.5">
                 <div class="flex justify-between items-center text-xs">
                   <span class="font-semibold" style="color: var(--md-tertiary);">Stun Damage <span class="mono">(${state.damage?.stun || 0}/${d.monitors.maxStun === null ? '?' : d.monitors.maxStun})</span></span>
-                  <button onclick="SR5AdaptivePlaySheet.healAll()" class="md-btn-outlined py-0.5 px-2.5 text-xs">Heal All</button>
+                  <button type="button" onclick="SR5AdaptivePlaySheet.healAll()" class="md-btn-outlined py-0.5 px-2.5 text-xs" title="Reset both Physical and Stun damage tracks to 0">Heal All (P+S)</button>
                 </div>
                 <div class="flex flex-wrap gap-1">
                   ${d.monitors.maxStun === null
@@ -195,8 +247,11 @@ window.SR5AdaptivePlaySheet = (function() {
                       ? '<span class="md-body-sm mono">0/0 (No Stun monitor)</span>'
                       : Array.from({ length: d.monitors.maxStun }, (_, i) => {
                           const box = i + 1, filled = box <= (state.damage?.stun || 0);
-                          return `<button onclick="SR5AdaptivePlaySheet.setDmg('stun', ${filled && box === state.damage?.stun ? box - 1 : box})"
-                            class="ps-dmg-box mono"
+                          const penTxt = box % 3 === 0 ? `, -${box / 3} wound modifier` : "";
+                          return `<button type="button" onclick="SR5AdaptivePlaySheet.setDmg('stun', ${filled && box === state.damage?.stun ? box - 1 : box})"
+                            aria-pressed="${filled ? 'true' : 'false'}"
+                            aria-label="Stun damage box ${box}${penTxt}${filled ? ', filled' : ', empty'}"
+                            class="ps-dmg-box mono ${filled ? 'ps-dmg-filled' : ''}"
                             style="${filled ? 'background-color: var(--md-tertiary-container); color: var(--md-on-tertiary-container);' : 'background-color: var(--md-surface-container-high); color: var(--md-on-surface-variant);'}">${box % 3 === 0 ? '-' + (box / 3) : box}</button>`;
                         }).join(""))}
                 </div>
@@ -207,13 +262,24 @@ window.SR5AdaptivePlaySheet = (function() {
 
         <!-- PINNED FULL-WIDTH TRAINED SKILLS STRIP (UNDER STATS & MONITORS) -->
         ${(() => {
-          const mTab = state.mobilePlayTab || "all";
+          const isMobileVp = (window.innerWidth || 1440) <= 768;
+          const mTab = isMobileVp ? (state.mobilePlayTab || "all") : "all";
           return (mTab === "all" || mTab === "skills") ? renderSkillsSummaryCard(state, sheet) : "";
+        })()}
+
+        <!-- DEDICATED FULL-WIDTH PI-TAC TAB (ONLY WHEN PI-TAC HARDWARE IS INSTALLED / TEAM-LINKED) -->
+        ${(() => {
+          if (!installedPiTac || !window.SR5PiTacNetwork) return "";
+          const isMobileVp = (window.innerWidth || 1440) <= 768;
+          const mTab = isMobileVp ? (state.mobilePlayTab || "all") : "all";
+          const showPitac = mTab === "pitac" || (mTab === "all" && Boolean(mods.pitac));
+          return showPitac ? window.SR5PiTacNetwork.renderPanel(state) : "";
         })()}
 
         <!-- STABLE ADAPTIVE COCKPIT COLUMNS (NO JUMPING ON EXPAND, PARENT + CHILD GROUPS LOCKED) -->
         ${(() => {
-          const mTab = state.mobilePlayTab || "all";
+          const isMobileVp = (window.innerWidth || 1440) <= 768;
+          const mTab = isMobileVp ? (state.mobilePlayTab || "all") : "all";
           const show = (id, enabled) => (mTab === "all" ? enabled : mTab === id);
           const defaultOrder = ["combat", "matrix", "magic", "rigger", "social", "gear"];
           const savedOrder = Array.isArray(state.moduleOrder) ? state.moduleOrder : [];
@@ -236,37 +302,90 @@ window.SR5AdaptivePlaySheet = (function() {
             return `<details class="swn-hud-fold"><summary class="swn-hud-fold-sum"><span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>${title}</span></span>${meta ? `<span class="swn-fold-meta">${meta}</span>` : ""}</summary><div class="swn-hud-fold-body">${inner}</div></details>`;
           };
 
+          const hasChemOrAddiction = Boolean(
+            (state.drugs?.length || 0) > 0 ||
+            (state.activeChems?.length || 0) > 0 ||
+            (state.qualities || []).some(q => /addiction/i.test(String(q?.name || "")))
+          );
+          const isTechno = Boolean(
+            sheet.matrix?.isTechnomancer ||
+            (sheet.attrs?.RES?.total || 0) > 0 ||
+            /technomancer/i.test(String(state.selectedTalent || "")) ||
+            (state.complexForms?.length || 0) > 0 ||
+            (state.sprites?.length || 0) > 0
+          );
+          const isPureAdept = /^adept$/i.test(String(state.selectedTalent || "").trim()) &&
+            !(state.spells?.length > 0) && !(state.spirits?.length > 0);
+          const canSummonOrCast = !isPureAdept ||
+            /magician|mystic|summon|conjuring|alchemy|sorcery/i.test(String(state.selectedTalent || "")) ||
+            (state.spells?.length || 0) > 0 || (state.spirits?.length || 0) > 0;
+          const hasAstralSight = canSummonOrCast ||
+            (state.powers || []).some(p => /astral perception/i.test(String(p?.name || ""))) ||
+            (sheet.computedSkills || []).some(sk => /assensing/i.test(String(sk?.name || ""))) ||
+            Boolean(sheet.shapeshifterInfo?.isShapeshifter);
+          const hasFociOrSpells = (state.foci?.length || 0) > 0 ||
+            (sheet.magic?.foci?.list?.length || 0) > 0 ||
+            (state.spells?.length || 0) > 0 ||
+            (sheet.magic?.spells?.length || 0) > 0;
+          const hasInitiation = Number(sheet.magic?.initiateGrade || state.initiateGrade || 0) > 0 ||
+            (state.metamagics?.length || 0) > 0;
+          const hasRccOrDrones = Boolean(
+            (state.gear || []).some(g => /rigger command console|\brcc\b/i.test(String(g?.category || g?.name || ""))) ||
+            (sheet.computedVehicles || []).some(v => v.isDrone) ||
+            (state.vehicles || []).some(v => /drone/i.test(String(v?.category || v?.type || v?.name || "")))
+          );
+          const hasCritters = Boolean(
+            (state.critters?.length || 0) > 0 ||
+            (state.companions?.length || 0) > 0 ||
+            (sheet.computedSkills || []).some(sk => /animal handling/i.test(String(sk?.name || "")))
+          );
+          const hasSpecialForms = Boolean(
+            sheet.shapeshifterInfo?.isShapeshifter ||
+            /vampire|ghoul|banshee|wendigo|nosferatu|infected|changeling|surge|shapeshifter|drake/i.test(
+              String(state.metatype || "") + " " + (state.qualities || []).map(q => q?.name || "").join(" ")
+            )
+          );
+
           for (const modId of orderedIds) {
             if (!show(modId, mods[modId])) continue;
             if (modId === "combat") {
               buildGroup("combat", [
                 renderCombatDashboard(state, sheet),
-                foldExtra("Chem & Addiction Tracker", "Doses / Crash", window.SR5ChemTracker ? window.SR5ChemTracker.renderPanel(state, sheet) : "")
+                window.SR5RetinueManager ? window.SR5RetinueManager.renderPanel(state, sheet) : "",
+                hasChemOrAddiction ? foldExtra("Chem & Addiction Tracker", "Doses / Crash", window.SR5ChemTracker ? window.SR5ChemTracker.renderPanel(state, sheet) : "") : ""
               ]);
             } else if (modId === "matrix") {
-              buildGroup("matrix", [renderMatrixDashboard(state, sheet)]);
+              buildGroup("matrix", [
+                renderMatrixDashboard(state, sheet),
+                foldExtra("Matrix Deck Presets & Mark Tracker", "ASDF / Marks", window.SR5MatrixDeckStudio ? window.SR5MatrixDeckStudio.renderPanel(state, sheet) : ""),
+                isTechno ? foldExtra("Technomancer Resonance & Foundation Map", "Living Persona", window.SR5TechnoStudio ? window.SR5TechnoStudio.renderPanel(state, sheet) : "") : ""
+              ]);
             } else if (modId === "magic") {
               buildGroup("magic", [
                 renderMagicDashboard(state, sheet),
-                foldExtra("Metamagic & Pacts", "Initiation", window.SR5MetamagicLog ? window.SR5MetamagicLog.renderPanel(state, sheet) : ""),
-                foldExtra("Ally Spirit & Homunculus", "Ritual", window.SR5AllyHomunculus ? window.SR5AllyHomunculus.renderPanel(state, sheet) : "")
+                hasFociOrSpells ? foldExtra("Focus Addiction & Sustaining Safety", "Foci / Penalties", window.SR5FocusSustainingMonitor ? window.SR5FocusSustainingMonitor.renderPanel(state, sheet) : "") : "",
+                canSummonOrCast ? foldExtra("Spirit Summoning & Active Preparations", "Spirits / Potency", window.SR5MagicWorkshop ? (window.SR5MagicWorkshop.renderPlayPanel ? window.SR5MagicWorkshop.renderPlayPanel(state, sheet) : window.SR5MagicWorkshop.renderPanel(state, sheet)) : "") : "",
+                canSummonOrCast ? foldExtra("Watchers & Active Constructs", "Watchers / Allies", window.SR5AllyHomunculus && window.SR5AllyHomunculus.renderPlayPanel ? window.SR5AllyHomunculus.renderPlayPanel(state, sheet) : "") : "",
+                hasAstralSight ? foldExtra("Astral Space & Mana Ebb", "BGC / Wards", window.SR5AstralManaEbb ? window.SR5AstralManaEbb.renderPanel(state, sheet) : "") : "",
+                hasInitiation ? foldExtra("Metamagic & Pacts", "Initiation", window.SR5MetamagicLog ? window.SR5MetamagicLog.renderPanel(state, sheet) : "") : ""
               ]);
             } else if (modId === "rigger") {
               buildGroup("rigger", [
                 renderRiggerDashboard(state, sheet),
-                foldExtra("Rigger Console & Swarm", "RCC / Autosofts", window.SR5RiggerConsole ? window.SR5RiggerConsole.renderPanel(state, sheet) : "")
+                hasRccOrDrones ? foldExtra("RCC Swarm Tactical HUD", "Wireframes / Slots", window.SR5RiggerSwarmStudio ? window.SR5RiggerSwarmStudio.renderPanel(state, sheet) : "") : "",
+                foldExtra("Vehicle Sensor Lock & Crash Physics", "Pursuit / Ramming", window.SR5VehiclePursuit ? window.SR5VehiclePursuit.renderPanel(state, sheet) : ""),
+                hasRccOrDrones ? foldExtra("Rigger Console & Swarm", "RCC / Autosofts", window.SR5RiggerConsole ? window.SR5RiggerConsole.renderPanel(state, sheet) : "") : ""
               ]);
             } else if (modId === "social") {
               buildGroup("social", [
                 renderSocialDashboard(state, sheet),
                 foldExtra("Paydata & Fence Calculator", "Negotiation", window.SR5PaydataFence ? window.SR5PaydataFence.renderPanel(state, sheet) : ""),
-                foldExtra("Critters & Companions", "Animal / Pet", window.SR5CritterCompanions ? window.SR5CritterCompanions.renderPanel(state, sheet) : ""),
-                foldExtra("Special Forms & Infected", "SURGE / HMHVV", window.SR5SpecialForms ? window.SR5SpecialForms.renderPanel(state, sheet) : "")
+                hasCritters ? foldExtra("Critters & Companions", "Animal / Pet", window.SR5CritterCompanions ? window.SR5CritterCompanions.renderPanel(state, sheet) : "") : "",
+                hasSpecialForms ? foldExtra("Special Forms & Infected", "SURGE / HMHVV", window.SR5SpecialForms ? window.SR5SpecialForms.renderPanel(state, sheet) : "") : ""
               ]);
             } else if (modId === "gear") {
               buildGroup("gear", [
-                renderGearDashboard(state, sheet),
-                foldExtra("Lifestyle & Safehouses", "Monthly Upkeep", window.SR5LifestyleSafehouse ? window.SR5LifestyleSafehouse.renderPanel(state, sheet) : "")
+                renderGearDashboard(state, sheet)
               ]);
             }
           }
@@ -276,7 +395,7 @@ window.SR5AdaptivePlaySheet = (function() {
           }
 
           const vw = window.innerWidth || 1440;
-          const maxColsForViewport = vw >= 1440 ? 3 : (vw >= 1024 ? 2 : 1);
+          const maxColsForViewport = vw >= 1680 ? 3 : (vw >= 1024 ? 2 : 1);
           const colCount = Math.min(maxColsForViewport, Math.max(1, groups.length));
           const columns = Array.from({ length: colCount }, () => []);
           groups.forEach((gHtml, idx) => {
@@ -463,7 +582,7 @@ window.SR5AdaptivePlaySheet = (function() {
   }
   function setMatrixMark(idx, marks) {
     AppStore.update(c => {
-      c.matrixMarks = c.matrixMarks || [{ target: "Host / Target Icon", marks: 0 }];
+      c.matrixMarks = Array.isArray(c.matrixMarks) ? c.matrixMarks : [];
       if (c.matrixMarks[idx]) c.matrixMarks[idx].marks = marks;
     });
   }
@@ -491,5 +610,82 @@ window.SR5AdaptivePlaySheet = (function() {
     });
   }
 
-  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark };
+  function showTrace(kind) {
+    const st = window.AppStore?.state || {};
+    const sh = window.AppStore?.sheet || (window.SR5Calculator ? window.SR5Calculator.compute(st) : null);
+    if (!sh) return;
+    const d = sh.derived || {};
+    const a = sh.attrs || {};
+    const v2 = sh.v2Sheet?.anchors || {};
+    const rows = [];
+    let title = "Rule Trace Inspector";
+    let ref = "SR5 Core";
+
+    if (kind === "init") {
+      title = `Initiative (${d.initiative?.display || "--"})`;
+      ref = "SR5 Core p. 159";
+      rows.push(["Formula", `REA (${a.REA?.total || 0}) + INT (${a.INT?.total || 0}) + Augmentations`]);
+      rows.push(["Base Score / Dice", `${d.initiative?.base ?? "--"} + ${d.initiative?.dice ?? 1}d6`]);
+      if (v2["ANC.INIT.PHYSICAL.SCORE"]?.trace?.length) {
+        rows.push(["V2 Anchor Trace", v2["ANC.INIT.PHYSICAL.SCORE"].trace.map(t => t.ruleId || t.id).filter(Boolean).join(", ")]);
+      }
+    } else if (kind === "armor") {
+      title = `Armor (${d.armor?.total ?? 0}) & Soak (${d.soakPool ?? 0}d6)`;
+      ref = "SR5 Core p. 169";
+      rows.push(["Formula", `BOD (${a.BOD?.total || 0}) + Effective Armor (${d.armor?.total ?? 0}) + Damage Resist Mods`]);
+      rows.push(["Soak Pool", `${d.soakPool ?? 0}d6`]);
+      if (v2["ANC.ARMOR.EFFECTIVE"]?.trace?.length) {
+        rows.push(["V2 Anchor Trace", v2["ANC.ARMOR.EFFECTIVE"].trace.map(t => t.ruleId || t.id).filter(Boolean).join(", ")]);
+      }
+    } else if (kind === "move") {
+      title = `Movement (${d.movement?.display || "--"})`;
+      ref = "SR5 Core p. 161";
+      rows.push(["Walk / Run", `Walk = AGI (${a.AGI?.total || 0}) × 2m | Run = AGI × 4m`]);
+      rows.push(["Active Display", d.movement?.display || "--"]);
+    } else if (kind === "limits") {
+      title = "Inherent Limits";
+      ref = "SR5 Core p. 47";
+      rows.push(["Physical", `ceil((STR×2 + BOD + REA) / 3) = ${d.limits?.Physical ?? "--"}`]);
+      rows.push(["Mental", `ceil((LOG×2 + INT + WIL) / 3) = ${d.limits?.Mental ?? "--"}`]);
+      rows.push(["Social", `ceil((CHA×2 + WIL + ceil(ESS)) / 3) = ${d.limits?.Social ?? "--"}`]);
+      rows.push(["Astral", `max(Mental, Social) = ${d.limits?.Astral ?? "--"}`]);
+    } else if (kind === "wound") {
+      title = `Wound Modifier (${d.woundPenalty ?? 0} dice)`;
+      ref = "SR5 Core p. 169";
+      rows.push(["Damage Taken", `Physical ${st.damage?.physical || 0}/${d.monitors?.maxPhysical ?? "?"} | Stun ${st.damage?.stun || 0}/${d.monitors?.maxStun ?? "?"}`]);
+      rows.push(["Threshold", `-1 dice per 3 boxes${(d.monitors?.painToleranceOffset || 0) > 0 ? ` (+${d.monitors.painToleranceOffset} High Pain Tolerance ignored)` : ""}`]);
+      if (d.biomonitor?.painEditorActive) rows.push(["Pain Editor", `Active (suppressing raw ${d.biomonitor.rawWoundPenalty}d6 penalty)`]);
+    }
+
+    const existing = document.getElementById("swn-trace-popover");
+    if (existing) existing.remove();
+    const esc = window.escHtml || (s => String(s ?? ""));
+    const overlay = document.createElement("div");
+    overlay.id = "swn-trace-popover";
+    overlay.className = "fixed inset-0 z-50 flex items-center justify-center p-4";
+    overlay.style.background = "rgba(12, 14, 19, 0.72)";
+    overlay.addEventListener("click", (e) => { if (e.target === overlay) overlay.remove(); });
+    overlay.innerHTML = `
+      <div class="md-dialog max-w-lg w-full p-5 space-y-3 text-xs" role="dialog" aria-modal="true" aria-label="${esc(title)}">
+        <div class="flex items-start justify-between gap-2 border-b md-divider pb-2.5">
+          <div>
+            <span class="md-overline">Trace Inspector &middot; ${esc(ref)}</span>
+            <h3 class="md-title">${esc(title)}</h3>
+          </div>
+          <button type="button" onclick="document.getElementById('swn-trace-popover')?.remove()" class="md-btn-outlined py-0.5 px-2.5 text-xs">Close</button>
+        </div>
+        <div class="space-y-2">
+          ${rows.map(([k, v]) => `
+            <div class="md-card-inner p-2.5 flex flex-col gap-0.5">
+              <span class="md-overline text-[10px]">${esc(k)}</span>
+              <span class="mono font-semibold">${esc(v)}</span>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, showTrace };
 })();

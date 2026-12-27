@@ -470,18 +470,18 @@ window.SR5PanMatrixView = (function() {
                 <div class="md-card-high px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2" data-tip="Spam Zone (crowded urban ads) or Static Zone (Barrens/wilderness) rating.">
                   <span>Spam / Static</span>
                   <div class="flex items-center gap-1">
-                    <button type="button" onclick="SR5PanMatrixView.modNoiseField('zoneNoise', -1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                    <button aria-label="Decrease" type="button" onclick="SR5PanMatrixView.modNoiseField('zoneNoise', -1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                     <span class="w-6 text-center font-bold">+${nb.zone}</span>
-                    <button type="button" onclick="SR5PanMatrixView.modNoiseField('zoneNoise', 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                    <button aria-label="Increase" type="button" onclick="SR5PanMatrixView.modNoiseField('zoneNoise', 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                   </div>
                 </div>
 
                 <div class="md-card-high px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2" data-tip="Extra manual Noise Reduction (e.g. directional antennae, custom mod).">
                   <span>Extra NR</span>
                   <div class="flex items-center gap-1">
-                    <button type="button" onclick="SR5PanMatrixView.modNoiseField('manualNR', -1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                    <button aria-label="Decrease" type="button" onclick="SR5PanMatrixView.modNoiseField('manualNR', -1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                     <span class="w-6 text-center font-bold" style="color: var(--md-primary);">${Number(ps.manualNR || 0)}</span>
-                    <button type="button" onclick="SR5PanMatrixView.modNoiseField('manualNR', 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                    <button aria-label="Increase" type="button" onclick="SR5PanMatrixView.modNoiseField('manualNR', 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                   </div>
                 </div>
               </div>
@@ -512,7 +512,7 @@ window.SR5PanMatrixView = (function() {
                   <div class="text-sm font-bold mt-0.5" style="color: ${traceRisk ? 'var(--md-error)' : 'var(--md-on-surface)'};">${hostileMarks} / 3 Marks</div>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="SR5PanMatrixView.modHostileMarks(-1)" class="md-icon-btn w-7 h-7 text-xs">-</button>
+                  <button aria-label="Decrease" type="button" onclick="SR5PanMatrixView.modHostileMarks(-1)" class="md-icon-btn w-7 h-7 text-xs">-</button>
                   <button type="button" onclick="SR5PanMatrixView.modHostileMarks(1)" class="md-btn-error py-1 px-2.5 text-xs">+1 Mark</button>
                 </div>
               </div>
@@ -554,7 +554,7 @@ window.SR5PanMatrixView = (function() {
           ${activeTab === "perception" ? `
             <div class="md-card-inner p-3 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b md-divider mono">
-                <span class="md-overline">Matrix Perception (SR5 p.235)</span>
+                <span class="md-overline">Matrix Perception</span>
                 <span class="md-badge-primary px-2.5 py-0.5 font-bold" data-tip="Computer + INT [Data Processing] adjusted for current Noise &amp; modifiers.">Pool ${percPool}d6 [Lim ${percLimit}]</span>
               </div>
               <div class="space-y-1.5">

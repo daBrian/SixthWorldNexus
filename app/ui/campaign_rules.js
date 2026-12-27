@@ -47,7 +47,9 @@ window.SR5CampaignRules = (function() {
 
   function load() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = (window.SR5StorageDB && typeof window.SR5StorageDB.getSync === "function")
+        ? window.SR5StorageDB.getSync(STORAGE_KEY)
+        : localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
@@ -63,7 +65,14 @@ window.SR5CampaignRules = (function() {
   }
 
   function save() {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rules)); } catch (_) {}
+    try {
+      const serialized = JSON.stringify(rules);
+      if (window.SR5StorageDB && typeof window.SR5StorageDB.setSync === "function") {
+        window.SR5StorageDB.setSync(STORAGE_KEY, serialized);
+      } else {
+        localStorage.setItem(STORAGE_KEY, serialized);
+      }
+    } catch (_) {}
   }
 
   load();
@@ -76,7 +85,7 @@ window.SR5CampaignRules = (function() {
     return rules;
   }
 
-  // Engelsk UI-översättning för de 26 regelkonflikterna i rule_graph/source_conflicts.json
+  // Engelsk UI-översättning för samtliga 28 regelkonflikter i rule_graph/source_conflicts.json
   const CONFLICT_EN = {
     "CFL-ESS-USED-BIOCOMP-ADAPSIN": {
       title: "Essence Stacking: Grade + Biocompatibility + Adapsin",
@@ -315,6 +324,90 @@ window.SR5CampaignRules = (function() {
     return "";
   }
 
+  // Beslut #5: 1-till-1-mappning av UI-husregelflaggor till deklarativa AST-husregler för V2-motorn
+  function buildAstHouseRules(flagsObj) {
+    const flags = flagsObj || {};
+    const out = [];
+    if (flags.extraKnowledgeMult) {
+      out.push({
+        houseRuleId: "HR-CAMPAIGN-EXTRA-KNOWLEDGE-MULT",
+        flagId: "extraKnowledgeMult",
+        title: "Expanded Knowledge Pool ((INT + LOG) x 3)",
+        domain: "skills",
+        replacesRuleId: "RUL-SKL-CORE-FREE-KNOWLEDGE-LANG-POINTS",
+        predicate: {
+          requiredFacts: [],
+          conditionalRequiredFacts: [],
+          expression: {
+            and: [
+              { gte: [{ anchor: "ANC.ATTR.INT.EFFECTIVE" }, 1] },
+              { gte: [{ anchor: "ANC.ATTR.LOG.EFFECTIVE" }, 1] }
+            ]
+          }
+        },
+        effect: {
+          targetAnchorId: "ANC.SKILL.FREE_KNOWLEDGE_LANG_POINTS",
+          operation: "base",
+          valueExpr: {
+            mul: [
+              {
+                add: [
+                  { anchor: "ANC.ATTR.INT.EFFECTIVE" },
+                  { anchor: "ANC.ATTR.LOG.EFFECTIVE" }
+                ]
+              },
+              3
+            ]
+          },
+          stackingGroup: "free_kl_points_base",
+          resolutionPolicy: "single_base"
+        }
+      });
+    }
+    if (flags.ignoreGridPenalties) {
+      out.push({
+        houseRuleId: "HR-CAMPAIGN-IGNORE-GRID-PENALTIES",
+        flagId: "ignoreGridPenalties",
+        title: "Ignore Matrix Cross-Grid Penalty (Kill Code)",
+        domain: "matrix",
+        replacesRuleId: "RUL-MAT-CORE-GRID-CROSS-PENALTY",
+        predicate: {
+          requiredFacts: [],
+          conditionalRequiredFacts: [],
+          expression: true
+        },
+        effect: {
+          targetAnchorId: "ANC.MATRIX.ACTION.GRID_MODIFIER",
+          operation: "hard_override",
+          value: 0,
+          stackingGroup: "matrix_grid_cross_penalty",
+          resolutionPolicy: "house_rule_wins"
+        }
+      });
+    }
+    if (flags.allowBetaChargen) {
+      out.push({
+        houseRuleId: "HR-CAMPAIGN-ALLOW-BETA-CHARGEN",
+        flagId: "allowBetaChargen",
+        title: "Allow Betaware at Chargen",
+        domain: "creation",
+        predicate: { requiredFacts: [], conditionalRequiredFacts: [], expression: true },
+        effect: null
+      });
+    }
+    if (flags.allowGroupBreakChargen) {
+      out.push({
+        houseRuleId: "HR-CAMPAIGN-ALLOW-GROUP-BREAK-CHARGEN",
+        flagId: "allowGroupBreakChargen",
+        title: "Allow Breaking Skill Groups in Chargen",
+        domain: "creation",
+        predicate: { requiredFacts: [], conditionalRequiredFacts: [], expression: true },
+        effect: null
+      });
+    }
+    return out;
+  }
+
   function syncV2CampaignProfile() {
     if (!window.SR5Calculator || typeof window.SR5Calculator.rebuildWithProfile !== "function") return;
     const baseProf = typeof window.SR5Calculator.getDefaultProfile === "function"
@@ -328,9 +421,7 @@ window.SR5CampaignRules = (function() {
           conflictSelections: {},
           houseRules: []
         };
-    const activeFlags = Object.entries(rules.houseRules || {})
-      .filter(([, enabled]) => Boolean(enabled))
-      .map(([id]) => ({ id, enabled: true }));
+    const astHouseRules = buildAstHouseRules(rules.houseRules || {});
     const mergedConflicts = { ...(baseProf.conflictSelections || {}) };
     for (const [cid, rawSel] of Object.entries(rules.conflictSelections || {})) {
       const optId = getOptionIdFromSelection(rawSel);
@@ -344,7 +435,7 @@ window.SR5CampaignRules = (function() {
       ...baseProf,
       campaignName: rules.campaignName,
       conflictSelections: mergedConflicts,
-      houseRules: activeFlags
+      houseRules: astHouseRules
     });
   }
 
@@ -380,6 +471,20 @@ window.SR5CampaignRules = (function() {
     rules.conflictSelections = rules.conflictSelections || {};
     if (!optionId) delete rules.conflictSelections[conflictId];
     else rules.conflictSelections[conflictId] = String(optionId);
+    refreshAll();
+  }
+
+  /**
+   * Tillämpar importerade kampanjregler (t.ex. från ett .swn-pack.json) och bygger om V2-regelmotorn.
+   */
+  function applyRulesData(parsed) {
+    if (!parsed || typeof parsed !== "object") return;
+    rules = {
+      ...DEFAULT_RULES,
+      ...parsed,
+      houseRules: { ...DEFAULT_RULES.houseRules, ...(parsed.houseRules || {}) },
+      conflictSelections: { ...(parsed.conflictSelections || {}) }
+    };
     refreshAll();
   }
 
@@ -465,10 +570,11 @@ window.SR5CampaignRules = (function() {
             <span class="${activeCount > 0 ? 'md-badge-tertiary' : 'md-badge-primary'} px-3 py-1 mono text-xs font-bold">
               ${activeCount > 0 ? `${activeCount} House Rule(s) Active` : 'Pure SR5 Core Rules'}
             </span>
-            <button type="button" onclick="SR5CampaignRules.exportJson()" class="md-btn-filled py-1.5 px-3">Export campaign_rules.json</button>
-            <label class="md-btn-tonal py-1.5 px-3 cursor-pointer">
-              <span>Import .json</span>
-              <input type="file" accept=".json" onchange="SR5CampaignRules.importJson(this)" class="hidden" />
+            <button type="button" onclick="SR5SessionZeroWizard.open()" class="md-btn-tonal py-1.5 px-3" title="Guided 4-step campaign setup wizard">Session Zero Wizard</button>
+            <button type="button" onclick="SR5SharePacks.exportCampaignPack()" class="md-btn-filled py-1.5 px-3" title="Export house rules, conflict rulings, custom items, and custom factions as a Campaign Pack">Export Pack (.swn-pack.json)</button>
+            <label class="md-btn-tonal py-1.5 px-3 cursor-pointer" title="Import a Campaign Pack (.swn-pack.json) or legacy campaign_rules.json">
+              <span>Import Pack (.swn-pack.json)</span>
+              <input type="file" accept=".json,.swn-pack.json" onchange="SR5SharePacks.importCampaignPackFile(this)" class="hidden" />
             </label>
             <button type="button" onclick="SR5CampaignRules.resetDefaults()" class="md-btn-outlined py-1.5 px-3">Reset SR5 Default</button>
           </div>
@@ -520,12 +626,26 @@ window.SR5CampaignRules = (function() {
               { id: "core", label: "Core Only (SR5)" },
               { id: "big6", label: "Core + Big 6" },
               { id: "english", label: "All English" },
-              { id: "all", label: "All Sourcebooks" }
+              { id: "all", label: "All Sourcebooks (2075+)" }
             ].map(bp => `
               <button type="button" onclick="SR5CampaignRules.setField('bookPreset', '${bp.id}')" class="md-chip ${rules.bookPreset === bp.id ? 'selected' : ''}">
                 ${bp.label}
               </button>
             `).join("")}
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t md-divider">
+            <div>
+              <span class="md-overline block" style="color: var(--md-tertiary);">Alternate Era Selection</span>
+              <span class="md-body-sm">Enable <b>Shadowrun 2050</b> separately from standard 2075+ sourcebook presets.</span>
+            </div>
+            ${(() => {
+              const is2050On = !new Set((window.AppStore?.state?.disabledBooks || []).map(x => String(x).toUpperCase())).has("2050");
+              return `
+                <button type="button" onclick="SR5OmniBuilder.toggleBookCode('2050')" class="${is2050On ? 'md-btn-filled' : 'md-btn-outlined'} py-1 px-3 text-xs mono" aria-pressed="${is2050On ? 'true' : 'false'}">
+                  ${is2050On ? '&#10003; Shadowrun 2050 Enabled' : 'Shadowrun 2050 Disabled'}
+                </button>
+              `;
+            })()}
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" onclick="SR5CampaignRules.applyToActiveRunner()" class="md-btn-filled py-1.5 px-3">Apply Level &amp; Books to Active Runner</button>
@@ -662,6 +782,7 @@ window.SR5CampaignRules = (function() {
 
   return {
     getRules,
+    applyRulesData,
     setField,
     toggleHouseRule,
     setConflictSelection,

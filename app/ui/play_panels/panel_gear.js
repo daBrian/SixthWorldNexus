@@ -34,7 +34,7 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
           ${[
             { id: "loadouts", label: `Loadouts & Equip (${activeKitLabel})`, tip: "Switch equipment presets, link Fake SINs and toggle individual equipped weapons." },
             { id: "stash", label: "Stash & Movement", tip: "Carry weight, armor encumbrance, movement speeds and storage places (vehicles/safehouses)." },
-            { id: "body", label: "Paper Doll", tip: "Interactive body zone silhouette showing mapped armor, cyberware and weapons." }
+            { id: "body", label: "Paper Doll & Cyber", tip: "Unified anatomical silhouette (all metatypes, CYBER/BIO/NANO layers, Cranial HUD) & Cyberlimb averaging." }
           ].map(t => `
             <button type="button"
                     onclick="SR5PlayPanels.setGearSubTab('${t.id}')" data-tip="${t.tip}"
@@ -62,11 +62,9 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
         ${gearSubTab === "body" ? `
           <div class="space-y-3">
             ${window.SR5PaperDollSilhouette ? window.SR5PaperDollSilhouette.renderPanel(state, sheet) : ""}
+            ${(state?.augmentations || []).some(a => /cyberarm|cyberleg|cyberhand|cyberfoot|cyberlimb|cyberskull|cybertorso/i.test(String(a?.name || a?.category || ""))) && window.SR5CyberlimbAveraging ? window.SR5CyberlimbAveraging.renderPanel(state, sheet) : ""}
           </div>
         ` : ""}
-
-        ${window.SR5Calculators?.renderCraftingHub ? window.SR5Calculators.renderCraftingHub(state, true) : ""}
-        ${window.SR5Calculators?.renderInlineWidget ? window.SR5Calculators.renderInlineWidget("gear_calcs", "Demolitions, Barriers & Medkit Healing", ["demo", "barrier", "healing"]) : ""}
       </section>
     `;
   }

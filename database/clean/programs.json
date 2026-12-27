@@ -1,0 +1,1594 @@
+{
+  "categories": [
+    "Advanced Programs",
+    "Autosofts",
+    "Common Programs",
+    "Hacking Programs",
+    "Software"
+  ],
+  "programs": [
+    {
+      "id": "swn.program.model_evasion_autosoft",
+      "name": "[Model] Evasion Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "SR5",
+      "page": 269,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.model_maneuvering_autosoft",
+      "name": "[Model] Maneuvering Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "SR5",
+      "page": 269,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.model_stealth_autosoft",
+      "name": "[Model] Stealth Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "SR5",
+      "page": 270,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.weapon_melee_autosoft",
+      "name": "[Weapon] Melee Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "R5",
+      "page": 127,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.weapon_targeting_autosoft",
+      "name": "[Weapon] Targeting Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "SR5",
+      "page": 270,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.abduction",
+      "name": "Abduction",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 158,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.agent",
+      "name": "Agent",
+      "category": "Software",
+      "avail": "Rating * 3",
+      "cost": "FixedValues([1000],[2000],[3000],[8000],[10000],[12000])",
+      "source": "SR5",
+      "page": 246,
+      "_avail": {
+        "raw": "Rating * 3",
+        "base": 0,
+        "per_rating": 3,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "FixedValues([1000],[2000],[3000],[8000],[10000],[12000])",
+        "type": "fixed_values",
+        "values": [
+          1000,
+          2000,
+          3000,
+          8000,
+          10000,
+          12000
+        ]
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.armor",
+      "name": "Armor",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.authority",
+      "name": "Authority",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 158,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.baby_monitor",
+      "name": "Baby Monitor",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.biofeedback",
+      "name": "Biofeedback",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.biofeedback_filter",
+      "name": "Biofeedback Filter",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.blackout",
+      "name": "Blackout",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.bootstrap",
+      "name": "Bootstrap",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "DT",
+      "page": 56,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.browse",
+      "name": "Browse",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.cascade",
+      "name": "Cascade",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 158,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.cats_paw",
+      "name": "Cat's Paw",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 56,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.clearsight_autosoft",
+      "name": "Clearsight Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "SR5",
+      "page": 269,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.cloudless",
+      "name": "Cloudless",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 56,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.configurator",
+      "name": "Configurator",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.crash_program",
+      "name": "Crash (Program)",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.decryption",
+      "name": "Decryption",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.defuse",
+      "name": "Defuse",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.demolition",
+      "name": "Demolition",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.detonator",
+      "name": "Detonator",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 500,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.program.edit",
+      "name": "Edit",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.eguchi_smile",
+      "name": "Eguchi Smile",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 158,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.electronic_warfare_autosoft",
+      "name": "Electronic Warfare Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "SR5",
+      "page": 269,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.encryption",
+      "name": "Encryption",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.evaluate",
+      "name": "Evaluate",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.exploit",
+      "name": "Exploit",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.fly_on_a_wall",
+      "name": "Fly on a Wall",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.fnord",
+      "name": "Fnord",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 158,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.fork",
+      "name": "Fork",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.group_autosoft",
+      "name": "Group Autosoft",
+      "category": "Autosofts",
+      "avail": 4,
+      "cost": 1000,
+      "source": "R5",
+      "page": 127,
+      "_avail": {
+        "raw": "4",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      },
+      "rating": 2,
+      "minrating": 2
+    },
+    {
+      "id": "swn.program.guard",
+      "name": "Guard",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.hammer",
+      "name": "Hammer",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.hitchhiker",
+      "name": "Hitchhiker",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.lockdown",
+      "name": "Lockdown",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.medic",
+      "name": "Medic",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 159,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.mugger",
+      "name": "Mugger",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.nuke_from_orbit",
+      "name": "Nuke-from-Orbit",
+      "category": "Hacking Programs",
+      "avail": "12F",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.nyetworking",
+      "name": "Nyetworking",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 159,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.paintjob",
+      "name": "Paintjob",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.poke",
+      "name": "Poke",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 159,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.psychotropic_biofeedback",
+      "name": "Psychotropic Biofeedback",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.rootkit",
+      "name": "Rootkit",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.rust",
+      "name": "Rust",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.search",
+      "name": "Search",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "DT",
+      "page": 56,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.shell",
+      "name": "Shell",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.shredder",
+      "name": "Shredder",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "DT",
+      "page": 56,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.shunt",
+      "name": "Shunt",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.signal_scrub",
+      "name": "Signal Scrub",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.skill_autosoft",
+      "name": "Skill Autosoft",
+      "category": "Autosofts",
+      "avail": "Rating * 2",
+      "cost": "Rating * 500",
+      "source": "R5",
+      "page": 127,
+      "_avail": {
+        "raw": "Rating * 2",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.skill_autosoft_restricted",
+      "name": "Skill Autosoft (Restricted)",
+      "category": "Autosofts",
+      "avail": "(Rating * 2)R",
+      "cost": "Rating * 500",
+      "source": "R5",
+      "page": 127,
+      "_avail": {
+        "raw": "(Rating * 2)R",
+        "base": 0,
+        "per_rating": 2,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "Rating * 500",
+        "type": "per_rating",
+        "value": 500
+      },
+      "rating": 6
+    },
+    {
+      "id": "swn.program.smartsoft",
+      "name": "Smartsoft",
+      "category": "Autosofts",
+      "avail": "6R",
+      "cost": 1500,
+      "source": "R5",
+      "page": 127,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1500",
+        "type": "flat",
+        "value": 1500
+      },
+      "rating": 3,
+      "minrating": 3
+    },
+    {
+      "id": "swn.program.smoke_and_mirrors",
+      "name": "Smoke and Mirrors",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.sneak",
+      "name": "Sneak",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.spotter",
+      "name": "Spotter",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.stealth",
+      "name": "Stealth",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.swarm",
+      "name": "Swarm",
+      "category": "Software",
+      "avail": 0,
+      "cost": 600,
+      "source": "R5",
+      "page": 31,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "600",
+        "type": "flat",
+        "value": 600
+      }
+    },
+    {
+      "id": "swn.program.swerve",
+      "name": "Swerve",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.tantrum",
+      "name": "Tantrum",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.tarball",
+      "name": "Tarball",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "DT",
+      "page": 57,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.teergrube",
+      "name": "Teergrube",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.toolbox",
+      "name": "Toolbox",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.track",
+      "name": "Track",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.uncertainty",
+      "name": "Uncertainty",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.program.virtual_machine",
+      "name": "Virtual Machine",
+      "category": "Common Programs",
+      "avail": 0,
+      "cost": 80,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "0",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.program.wrapper",
+      "name": "Wrapper",
+      "category": "Hacking Programs",
+      "avail": "4R",
+      "cost": 250,
+      "source": "SR5",
+      "page": 245,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.program.wtlm",
+      "name": "WTLM",
+      "category": "Advanced Programs",
+      "avail": "0F",
+      "cost": 0,
+      "source": "DT",
+      "page": 160,
+      "_avail": {
+        "raw": "0F",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "0",
+        "type": "flat",
+        "value": 0
+      }
+    }
+  ]
+}

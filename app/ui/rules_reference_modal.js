@@ -4,7 +4,7 @@
  * 100% offline (file:///), zero dice rollers.
  */
 window.SR5RulesModal = (function() {
-  let activeTab = "actions"; // 'actions' | 'rules' | 'guide' | 'gm_guide'
+  let activeTab = "usable"; // 'usable' | 'actions' | 'rules' | 'guide' | 'gm_guide'
   let searchQuery = "";
   let actionTypeFilter = "ALL";
   let actionCatFilter = "ALL";
@@ -107,6 +107,7 @@ window.SR5RulesModal = (function() {
     "hide": "Vanish from an enemy icon that spotted you on the Matrix.",
     "invite mark": "Voluntarily grant an ally Marks on your device or Host.",
     "jack out": "Emergency disconnect from the Matrix (dumpshock if link-locked/VR).",
+    "load/swap cyberprogram": "Load, unload, or swap a running Cyberprogram on your Cyberdeck or RCC (Free/Simple Action).",
     "jam signals": "Add Noise equal to net hits to local wireless traffic.",
     "jump into rigged device": "Enter VR control of a vehicle/drone (needs 3 Marks/ownership).",
     "matrix perception": "Spot hidden icons, inspect ratings, detect Data Bombs or Marks.",
@@ -140,7 +141,8 @@ window.SR5RulesModal = (function() {
     if (ACTION_EFFECTS[nameKey]) return ACTION_EFFECTS[nameKey];
 
     for (const [k, txt] of Object.entries(ACTION_EFFECTS)) {
-      if (nameKey.includes(k)) return txt;
+      const escaped = k.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      if (new RegExp(`(^|[^a-z0-9])${escaped}([^a-z0-9]|$)`, "i").test(nameKey)) return txt;
     }
     if (/called shot/i.test(nameKey)) {
       return "Precision attack trading dice pool penalties for extra DV, armor bypass, or status effects.";
@@ -233,10 +235,11 @@ window.SR5RulesModal = (function() {
 
         <div class="px-5 pt-2 flex items-center justify-between border-b md-divider overflow-x-auto shrink-0" style="background-color: var(--md-surface-container-low);">
           <div class="md-tabs border-b-0 shrink-0">
-            <button type="button" id="rules-tab-actions" onclick="SR5RulesModal.setTab('actions')" class="md-tab active">1. Actions</button>
-            <button type="button" id="rules-tab-rules" onclick="SR5RulesModal.setTab('rules')" class="md-tab">2. Rulebook Index</button>
-            <button type="button" id="rules-tab-guide" onclick="SR5RulesModal.setTab('guide')" class="md-tab">3. Player Guide</button>
-            <button type="button" id="rules-tab-gm_guide" onclick="SR5RulesModal.setTab('gm_guide')" class="md-tab">4. GM Guide</button>
+            <button type="button" id="rules-tab-usable" onclick="SR5RulesModal.setTab('usable')" class="md-tab active">My Usable Actions</button>
+            <button type="button" id="rules-tab-actions" onclick="SR5RulesModal.setTab('actions')" class="md-tab">All Actions</button>
+            <button type="button" id="rules-tab-rules" onclick="SR5RulesModal.setTab('rules')" class="md-tab">Rulebook Index</button>
+            <button type="button" id="rules-tab-guide" onclick="SR5RulesModal.setTab('guide')" class="md-tab">Player Guide</button>
+            <button type="button" id="rules-tab-gm_guide" onclick="SR5RulesModal.setTab('gm_guide')" class="md-tab">GM Guide</button>
           </div>
         </div>
 
@@ -259,33 +262,44 @@ window.SR5RulesModal = (function() {
     }
   });
 
+  let lastFocusedEl = null;
+
   function open() {
+    lastFocusedEl = typeof document !== "undefined" ? document.activeElement : null;
     ensureModalDOM();
-    setTab("actions");
+    setTab("usable");
     document.getElementById("sr5-rules-modal").classList.remove("hidden");
     document.getElementById("rules-search-input")?.focus();
   }
 
   function openGuide() {
+    lastFocusedEl = typeof document !== "undefined" ? document.activeElement : null;
     ensureModalDOM();
     setTab("guide");
     document.getElementById("sr5-rules-modal").classList.remove("hidden");
+    document.getElementById("sr5-rules-modal")?.querySelector("button")?.focus();
   }
 
   function openGmGuide() {
+    lastFocusedEl = typeof document !== "undefined" ? document.activeElement : null;
     ensureModalDOM();
     setTab("gm_guide");
     document.getElementById("sr5-rules-modal").classList.remove("hidden");
+    document.getElementById("sr5-rules-modal")?.querySelector("button")?.focus();
   }
 
   function close() {
     const m = document.getElementById("sr5-rules-modal");
     if (m) m.classList.add("hidden");
+    if (lastFocusedEl && typeof lastFocusedEl.focus === "function" && lastFocusedEl !== document.body) {
+      try { lastFocusedEl.focus(); } catch (_) {}
+    }
+    lastFocusedEl = null;
   }
 
   function setTab(tab) {
     activeTab = tab;
-    ["actions", "rules", "guide", "gm_guide"].forEach(t => {
+    ["usable", "actions", "rules", "guide", "gm_guide"].forEach(t => {
       document.getElementById("rules-tab-" + t)?.classList.toggle("active", t === tab);
     });
     render();
@@ -471,6 +485,32 @@ window.SR5RulesModal = (function() {
           </div>
         </div>
 
+        <!-- WIRELESS SYNC & FILE SHARING SETUP GUIDE (TODO_SUNDAY G) -->
+        <div class="md-card p-4 space-y-2.5" style="border-left: 3px solid var(--md-primary);">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="md-overline" style="color: var(--md-primary);">Wireless Table Sync &amp; File Sharing Guide</span>
+            <span class="md-badge-secondary px-2 py-0.5 mono text-[10px]">100% Offline &bull; No Cloud Required</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs">
+            <div class="md-card-inner p-3 space-y-1">
+              <div class="font-bold" style="color: var(--md-primary);">1. Same-Device / TV Second Screen (Tier A)</div>
+              <p class="md-body-sm">Open <b>Tools &rarr; Second-Screen HUD</b> to launch a player-safe TV window (<code>?mode=table</code>). Syncs live over browser <code>BroadcastChannel</code> with zero setup; hidden GM notes never leak.</p>
+            </div>
+            <div class="md-card-inner p-3 space-y-1">
+              <div class="font-bold" style="color: var(--md-primary);">2. Direct Wi-Fi Peer-to-Peer (Tier B &mdash; WebRTC)</div>
+              <p class="md-body-sm">Open <b>Tools &rarr; Live Table Sync &rarr; P2P</b>. GM creates an Offer code, shares it over local chat, and pastes back the Player Answer code. Works across laptops/tablets on Wi-Fi with no server.</p>
+            </div>
+            <div class="md-card-inner p-3 space-y-1">
+              <div class="font-bold" style="color: var(--md-primary);">3. Multi-Device Wi-Fi / LAN Relay (Tier C)</div>
+              <p class="md-body-sm">On the GM's laptop run <code class="mono">node scripts/lan_sync_relay.js</code> (zero external packages). All phones/tablets on the same Wi-Fi connect to <code class="mono">ws://&lt;GM-LAN-IP&gt;:8766</code> in <b>Live Table Sync</b>.</p>
+            </div>
+            <div class="md-card-inner p-3 space-y-1">
+              <div class="font-bold" style="color: var(--md-primary);">4. Offline File Sharing (.swn.json &amp; .swn-pack.json)</div>
+              <p class="md-body-sm">Use <b>Tools &rarr; Backup &amp; Sync</b> to export a single runner (<code>.swn.json</code>), a full Campaign Pack (<code>.swn-pack.json</code> with rules, homebrew &amp; factions), or import Chummer5a (<code>.chum5</code>).</p>
+            </div>
+          </div>
+        </div>
+
         <!-- GM GLOSSARY -->
         <div class="md-card p-4 space-y-2.5">
           <div class="flex items-center justify-between gap-2">
@@ -554,7 +594,9 @@ window.SR5RulesModal = (function() {
                     </div>
                     ${note ? `<div class="md-body-sm leading-snug mt-0.5">${esc(note)}</div>` : ""}
                   </div>
-                  <span class="md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold shrink-0 self-start sm:self-center">${esc(a.source || "SR5")} p.${esc(a.page || "?")}</span>
+                  ${window.SR5PdfDeepLink
+                    ? window.SR5PdfDeepLink.renderCitation(a.source || "SR5", a.page || "?", { badgeClass: "md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold shrink-0 self-start sm:self-center" })
+                    : `<span class="md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold shrink-0 self-start sm:self-center">${esc(a.source || "SR5")} p.${esc(a.page || "?")}</span>`}
                 </div>
               `;
             }).join("")}
@@ -595,7 +637,9 @@ window.SR5RulesModal = (function() {
                 <span class="md-badge-secondary px-1.5 py-0 text-[10px] mono shrink-0">${esc(tp)}</span>
                 <span class="font-medium truncate">${esc(r.name)}</span>
               </div>
-              <span class="md-badge-primary px-2 py-0.5 text-[11px] font-bold mono shrink-0">${esc(r.source || "SR5")} p.${esc(r.page || "?")}</span>
+              ${window.SR5PdfDeepLink
+                ? window.SR5PdfDeepLink.renderCitation(r.source || "SR5", r.page || "?", { badgeClass: "md-badge-primary px-2 py-0.5 text-[11px] font-bold mono shrink-0" })
+                : `<span class="md-badge-primary px-2 py-0.5 text-[11px] font-bold mono shrink-0">${esc(r.source || "SR5")} p.${esc(r.page || "?")}</span>`}
             </div>
           `;
         }).join("")}
@@ -605,10 +649,56 @@ window.SR5RulesModal = (function() {
     return filterBar + (filtered.length ? listHtml : '<div class="md-body-sm p-2">No matching rule references found.</div>');
   }
 
+  function renderUsableActionsTab(countEl) {
+    const st = window.AppStore?.state || {};
+    const sh = window.AppStore?.sheet || (window.SR5Calculator ? window.SR5Calculator.compute(st) : {});
+    const actions = window.SR5ActionFinder?.getUsableActions ? window.SR5ActionFinder.getUsableActions(st, sh) : [];
+    const filtered = actions.filter(a => !searchQuery || `${a.name} ${a.category} ${a.detail}`.toLowerCase().includes(searchQuery));
+    if (countEl) countEl.textContent = `${filtered.length} usable actions`;
+
+    return `
+      <div class="space-y-3 text-xs">
+        <div class="md-card-inner p-3 flex flex-wrap items-center justify-between gap-2" style="border-left: 3px solid var(--md-primary);">
+          <div>
+            <b>Actions for ${esc(st.name || "Active Runner")}</b> &mdash; filtered to your equipped weapons, skills, spells, and Matrix gear, with live dice pools.
+          </div>
+          <button type="button" onclick="SR5RulesModal.setTab('actions')" class="md-btn-outlined py-1 px-2.5 text-xs">Browse All 260+ Actions &rarr;</button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+          ${filtered.map(a => `
+            <div class="md-card-inner p-3 flex items-start justify-between gap-3">
+              <div class="min-w-0 space-y-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="md-badge-secondary px-1.5 py-0 mono text-[10px] font-bold">${esc(a.category || "ACTION")}</span>
+                  <span class="font-bold text-sm">${esc(a.name)}</span>
+                </div>
+                <div class="md-body-sm leading-snug">${esc(a.detail || "")}</div>
+              </div>
+              <div class="text-right mono shrink-0">
+                <div class="md-badge-primary px-2.5 py-0.5 font-bold text-xs">${Number(a.pool || 0)}d6</div>
+                ${a.limit ? `<div class="md-body-sm text-[10px] mt-0.5">Limit ${esc(a.limit)}</div>` : ""}
+              </div>
+            </div>
+          `).join("") || `
+            <div class="md-card-inner p-4 md:col-span-2 flex flex-wrap items-center justify-between gap-2">
+              <span class="md-body-sm">No matching usable actions for the current runner.</span>
+              <button type="button" onclick="SR5RulesModal.setTab('actions')" class="md-btn-tonal py-1 px-3 text-xs">View All SR5 Actions</button>
+            </div>
+          `}
+        </div>
+      </div>
+    `;
+  }
+
   function render() {
     const gridEl = document.getElementById("rules-results-grid");
     const countEl = document.getElementById("rules-results-count");
     if (!gridEl) return;
+
+    if (activeTab === "usable") {
+      gridEl.innerHTML = renderUsableActionsTab(countEl);
+      return;
+    }
 
     if (activeTab === "guide") {
       if (countEl) countEl.textContent = "Player Guide";
@@ -629,5 +719,5 @@ window.SR5RulesModal = (function() {
     }
   }
 
-  return { open, openGuide, openGmGuide, close, setTab, onSearch, setTypeFilter, setCategoryFilter, setRuleTopic };
+  return { getActionNote, open, openGuide, openGmGuide, close, setTab, onSearch, setTypeFilter, setCategoryFilter, setRuleTopic };
 })();

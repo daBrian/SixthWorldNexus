@@ -18,7 +18,10 @@ window.SR5Calculators = (function() {
     acoustic: { label: "Acoustic",         short: "Acoustic" },
     os:       { label: "Overwatch (OS)",   short: "OS" },
     med_cfd:  { label: "Med / CFD / Env",  short: "Med/CFD" },
-    kc_pursuit:{ label: "KC / Pursuit / Social", short: "KC/R5/CA" }
+    kc_pursuit:{ label: "KC / Pursuit / Social", short: "KC/R5/CA" },
+    teamwork: { label: "Teamwork & Ritual", short: "Teamwork" },
+    ewar:     { label: "EWAR & Stealth",    short: "EWAR" },
+    locks:    { label: "Lockpicking / B&E", short: "Maglocks" }
   };
 
   const st = {
@@ -63,46 +66,28 @@ window.SR5Calculators = (function() {
     kcAction: "calibration", r5Action: "catch_up", caManeuver: "fast_talk", goodwill: 1
   };
 
-  const GRENADES = {
-    he:       { name: "High Explosive (HE)",  dv: 16, track: "P", ap: -2, falloff: 2, note: "Concussive blast; devastating in confined spaces." },
-    frag:     { name: "Fragmentation",        dv: 18, track: "P", ap: 5,  falloff: 1, note: "Wide 18m shrapnel radius; poor armor penetration (+5 AP)." },
-    flash:    { name: "Flash-Bang",           dv: 10, track: "S", ap: -4, falloff: 1, note: "10m radius; disorients/blinds targets without flare comp/damper." },
-    smoke:    { name: "Thermal Smoke",        dv: 0,  track: "",  ap: 0,  falloff: 0, note: "10m radius cloud: -6 Visibility (blocks Thermographic too)." },
-    neuro:    { name: "Gas (Neuro-Stun VIII)",dv: 10, track: "S", ap: 0,  falloff: 0, note: "10m radius cloud; Inhalation/Contact toxin, Speed 1 Combat Turn." }
-  };
+  function getGrenadesMap() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "grenades", true) || [];
+    const map = {};
+    for (const r of rows) map[r.code || r.id] = r;
+    return map;
+  }
 
-  const EXPLOSIVES = {
-    anfo:       { name: "ANFO (Improvised)", rating: 4,  falloff: 1, costKg: 50 },
-    commercial: { name: "Commercial",        rating: 5,  falloff: 1, costKg: 100 },
-    foam:       { name: "Foam Explosive",    rating: 6,  falloff: 2, costKg: 150 },
-    c4:         { name: "Plastic (C4)",      rating: 6,  falloff: 2, costKg: 200 },
-    c12:        { name: "Plastic (C12)",     rating: 12, falloff: 2, costKg: 500 }
-  };
+  function getExplosivesMap() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "explosives", true) || [];
+    const map = {};
+    for (const r of rows) map[r.code || r.id] = r;
+    return map;
+  }
 
-  const BARRIERS = [
-    { name: "Fragile (Glass / Drywall)",          struct: 1,  armor: 2,  note: "Interior walls, windows, cubicles" },
-    { name: "Cheap Material (Plywood / Plastic)", struct: 3,  armor: 4,  note: "Hollow doors, cheap crates, fences" },
-    { name: "Chain-Link / Wire Fence",            struct: 4,  armor: 6,  note: "Perimeter fencing" },
-    { name: "Average (Heavy Wood / Ballistic Glass)", struct: 6, armor: 8, note: "Solid oak door, car windshield, office tables" },
-    { name: "Heavy (Brick / Standard Concrete)",  struct: 8,  armor: 10, note: "Urban walls, vehicle doors, thick trees" },
-    { name: "Standard Security Door / Masonry",   struct: 10, armor: 14, note: "Corp interior security doors, cinderblock" },
-    { name: "Reinforced Concrete / Plascrete",    struct: 12, armor: 16, note: "Corporate load-bearing walls, highway dividers" },
-    { name: "Armored Steel / Heavy Vault Door",   struct: 14, armor: 20, note: "Armored vans, safe rooms, blast shutters" },
-    { name: "Hardened Military Bunker / Bank Vault", struct: 16, armor: 24, note: "Zero-Zone vaults, tank hull plating" },
-    { name: "Milspec Nanocomposite / Megacorp Core", struct: 20, armor: 30, note: "Top-secret black-site vault cores" }
-  ];
+  function getBarriersList() {
+    return window.SR5Registry?.getCollection?.("reference_tables", "barriers", true) || [];
+  }
 
-  const SOUNDS = [
-    { id: "whisper",    label: "Whisper / Quiet Breathing",         thresh: 4, radius: 5 },
-    { id: "footsteps",  label: "Footsteps (Hard Floor / Gravel)",   thresh: 3, radius: 15 },
-    { id: "speech",     label: "Normal Conversation",               thresh: 2, radius: 25 },
-    { id: "subsonic",   label: "Silenced + Subsonic Ammo",          thresh: 4, radius: 15 },
-    { id: "suppressed", label: "Suppressed Firearm (-4 Perc mod)",  thresh: 3, radius: 40 },
-    { id: "shout",      label: "Shouting / Breaking Glass",         thresh: 1, radius: 75 },
-    { id: "pistol",     label: "Unsuppressed Pistol / SMG",         thresh: 1, radius: 150 },
-    { id: "rifle",      label: "Assault Rifle / Shotgun / Sniper",  thresh: 1, radius: 300 },
-    { id: "explosion",  label: "Grenade / Explosive Detonation",    thresh: 1, radius: 600 }
-  ];
+  function getSoundsList() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "sounds", true) || [];
+    return rows.map(r => ({ id: r.code || r.id, label: r.label || r.name, thresh: r.thresh, radius: r.radius }));
+  }
 
   function esc(s) {
     return (window.escHtml || (v => String(v ?? "")))(s);
@@ -199,7 +184,8 @@ window.SR5Calculators = (function() {
     const wound = Number(sheet.derived?.woundPenalty || 0);
 
     if (tabId === "grenade") {
-      const g = GRENADES[st.grenadeType] || GRENADES.he;
+      const grenades = getGrenadesMap();
+      const g = grenades[st.grenadeType] || grenades.he || Object.values(grenades)[0] || { name: "Unknown", dv: 0, track: "", ap: 0, falloff: 0, note: "" };
       const dist = Math.max(0, Number(st.grenadeDist || 0));
       const directDv = g.dv > 0 ? Math.max(0, g.dv - (dist * g.falloff)) : 0;
       const wDist = Math.max(1, Number(st.wallDist || 3));
@@ -215,7 +201,7 @@ window.SR5Calculators = (function() {
             <div>
               <label class="md-overline block mb-1">Grenade / Warhead</label>
               <select onchange="SR5Calculators.setVal('grenadeType', this.value)" class="md-select w-full py-1.5 text-xs">
-                ${Object.entries(GRENADES).map(([k, v]) => `<option value="${k}" ${st.grenadeType === k ? 'selected' : ''}>${esc(v.name)} (${v.dv ? v.dv + v.track : 'Cloud'})</option>`).join("")}
+                ${Object.entries(grenades).map(([k, v]) => `<option value="${k}" ${st.grenadeType === k ? 'selected' : ''}>${esc(v.name)} (${v.dv ? v.dv + v.track : 'Cloud'})</option>`).join("")}
               </select>
             </div>
             <div>
@@ -261,7 +247,8 @@ window.SR5Calculators = (function() {
     }
 
     if (tabId === "demo") {
-      const ex = EXPLOSIVES[st.expType] || EXPLOSIVES.c12;
+      const explosives = getExplosivesMap();
+      const ex = explosives[st.expType] || explosives.c12 || Object.values(explosives)[0] || { name: "Unknown", rating: 0, falloff: 1, costKg: 0 };
       const kg = Math.max(0.1, Number(st.expKg || 1));
       const hits = Math.max(0, Number(st.expHits || 0));
       const baseDv = Math.round(ex.rating * Math.sqrt(kg));
@@ -276,7 +263,7 @@ window.SR5Calculators = (function() {
             <div>
               <label class="md-overline block mb-1">Explosive Type</label>
               <select onchange="SR5Calculators.setVal('expType', this.value)" class="md-select w-full py-1.5 text-xs">
-                ${Object.entries(EXPLOSIVES).map(([k, v]) => `<option value="${k}" ${st.expType === k ? 'selected' : ''}>${esc(v.name)} (R${v.rating})</option>`).join("")}
+                ${Object.entries(explosives).map(([k, v]) => `<option value="${k}" ${st.expType === k ? 'selected' : ''}>${esc(v.name)} (R${v.rating})</option>`).join("")}
               </select>
             </div>
             <div>
@@ -287,7 +274,7 @@ window.SR5Calculators = (function() {
               <label class="md-overline block mb-1">Demolitions Hits</label>
               <input type="number" min="0" max="20" value="${hits}" onchange="SR5Calculators.setVal('expHits', this.value)" class="md-input w-full py-1.5 text-center font-bold" />
             </div>
-            <div class="flex flex-col justify-end gap-1.5">
+            <div class="flex flex-col justify-end gap-2">
               <button type="button" onclick="SR5Calculators.setVal('expTamped')" class="md-chip ${st.expTamped ? 'selected' : ''}">${st.expTamped ? '&#10003; ' : ''}Tamped (x2)</button>
               <button type="button" onclick="SR5Calculators.setVal('expShaped')" class="md-chip ${st.expShaped ? 'selected' : ''}">${st.expShaped ? '&#10003; ' : ''}Shaped</button>
             </div>
@@ -295,19 +282,19 @@ window.SR5Calculators = (function() {
 
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-center">
             <div class="md-card-high p-2.5 rounded-xl">
-              <div class="md-overline text-[10px]">Base Formula (R &times; &radic;kg)</div>
-              <div class="text-lg font-bold mt-0.5" style="color: var(--md-primary);">${withHits}P (AP -2)</div>
-              <div class="md-body-sm">Raw ${baseDv}P + ${hits} Demo Hits</div>
+              <div class="md-overline text-[10px] whitespace-nowrap">Base (R &times; &radic;kg)</div>
+              <div class="text-lg font-bold mt-0.5 whitespace-nowrap" style="color: var(--md-primary);">${withHits}P (AP -2)</div>
+              <div class="md-body-sm">Raw ${baseDv}P + ${hits} Hits</div>
             </div>
             <div class="md-card-high p-2.5 rounded-xl">
-              <div class="md-overline text-[10px]">Effective Breach DV</div>
-              <div class="text-lg font-bold mt-0.5" style="color: var(--md-error);">${tampedDv}P ${st.expShaped ? '(AP -6 Cone)' : '(AP -2)'}</div>
-              <div class="md-body-sm">${st.expTamped ? 'Tamped x2 vs Barrier' : 'Untamped'} | Falloff -${ex.falloff}/m</div>
+              <div class="md-overline text-[10px] whitespace-nowrap">Effective Breach DV</div>
+              <div class="text-lg font-bold mt-0.5 whitespace-nowrap" style="color: var(--md-error);">${tampedDv}P ${st.expShaped ? '(AP -6)' : '(AP -2)'}</div>
+              <div class="md-body-sm whitespace-nowrap">${st.expTamped ? 'Tamped x2' : 'Untamped'} | -${ex.falloff}/m</div>
             </div>
             <div class="md-card-high p-2.5 rounded-xl">
-              <div class="md-overline text-[10px]">Blast Radius &amp; Cost</div>
-              <div class="text-sm font-bold mt-1" style="color: var(--md-tertiary);">${blastRad}m | ${matCost.toLocaleString()}&yen;</div>
-              <div class="md-body-sm">Your Demolitions Pool: ${Math.max(0, (attrs.LOG?.total || 1) + (sk["demolitions"] || 0) + wound)}d6</div>
+              <div class="md-overline text-[10px] whitespace-nowrap">Radius &amp; Cost</div>
+              <div class="text-sm font-bold mt-1 whitespace-nowrap" style="color: var(--md-tertiary);">${blastRad}m | ${matCost.toLocaleString()}&yen;</div>
+              <div class="md-body-sm whitespace-nowrap">Demo Pool: ${Math.max(0, (attrs.LOG?.total || 1) + (sk["demolitions"] || 0) + wound)}d6</div>
             </div>
           </div>
           <div class="md-body-sm">SR5 Core p. 436 &amp; Run &amp; Gun p. 191: Base DV = Rating &times; &radic;kg + Demolitions hits.</div>
@@ -353,13 +340,13 @@ window.SR5Calculators = (function() {
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <div class="md-card-high p-3 rounded-xl space-y-1">
-              <div class="md-overline" style="color: var(--md-primary);">Alchemy Preparation (SR5 p. 304)</div>
+              <div class="md-overline" style="color: var(--md-primary);">Alchemy Preparation</div>
               <div>Pool: <b>${alchPool}d6</b> vs Force <b>${f}d6</b> | Drain Resist: <b>${drainPool}d6</b></div>
               <div>Prep Time: <b>${f} min</b> | Drain: <b style="color: var(--md-error);">${prepDrain}${f > (attrs.MAG?.total || 0) ? 'P' : 'S'}</b></div>
               <div>Full Potency (${pot}): <b>${durationHrs}h</b> (Trigger Pool: <b>${pot + f}d6</b>)</div>
             </div>
             <div class="md-card-high p-3 rounded-xl space-y-1">
-              <div class="md-overline" style="color: var(--md-tertiary);">Ritual Spellcasting (SR5 p. 295)</div>
+              <div class="md-overline" style="color: var(--md-tertiary);">Ritual Spellcasting</div>
               <div>Leader Pool: <b>${ritPool}d6</b> | Lodge Min Force: <b>F${f}</b></div>
               <div>Seal Time: <b>${f}h</b> | Reagents: <b>${f} drams (${reagentCost.toLocaleString()}&yen;)</b></div>
               <div>Drain: <b>2 &times; Opposed Hits</b> (min 2; Physical if F &gt; MAG)</div>
@@ -369,11 +356,19 @@ window.SR5Calculators = (function() {
       `;
     }
 
+    if (tabId === "teamwork") {
+      return window.SR5TeamworkRitual ? window.SR5TeamworkRitual.renderPanel() : '<div class="md-body-sm p-3">Teamwork &amp; Ritual Assistant not loaded.</div>';
+    }
+    if (tabId === "ewar") {
+      return window.SR5EwarStealth ? window.SR5EwarStealth.renderPanel() : '<div class="md-body-sm p-3">EWAR &amp; Stealth Helper not loaded.</div>';
+    }
+
     if (tabId === "healing") {
-      const ess = Number(sheet.essence ?? 6);
-      const essLost = Math.max(0, 6 - ess);
-      const firstAidEssPen = -Math.floor(essLost / 2);
-      const magicHealEssPen = -Math.floor(essLost);
+      const essKnown = typeof sheet.essence === "number" && Number.isFinite(sheet.essence);
+      const ess = essKnown ? sheet.essence : null;
+      const essLost = essKnown ? Math.max(0, 6 - ess) : 0;
+      const firstAidEssPen = essKnown ? -Math.floor(essLost / 2) : 0;
+      const magicHealEssPen = essKnown ? -Math.floor(essLost) : 0;
       const awkPen = st.healAwakenedTarget ? -2 : 0;
       const faSkill = Number(sk["first aid"] || 0);
       const medR = Math.max(0, Math.min(6, Number(st.medkitRating || 0)));
@@ -433,7 +428,8 @@ window.SR5Calculators = (function() {
 
     if (tabId === "barrier") {
       const q = String(st.barSearch || "").toLowerCase();
-      const selBar = BARRIERS[st.barIdx] || BARRIERS[4];
+      const barriers = getBarriersList();
+      const selBar = barriers[st.barIdx] || barriers[4] || barriers[0] || { name: "Unknown", struct: 0, armor: 0, note: "" };
       const modArm = Math.max(0, selBar.armor + Number(st.barAp || 0));
       const penetrates = Number(st.barDv || 0) > modArm;
       const barrierSoak = selBar.struct + modArm;
@@ -459,7 +455,7 @@ window.SR5Calculators = (function() {
           <input id="sr5-bar-search-${esc(contextSuffix)}" type="text" value="${esc(st.barSearch)}" oninput="SR5Calculators.setVal('barSearch', this.value)" placeholder="Filter materials (glass, wood, concrete, steel, vault)..." class="md-search-bar w-full" style="height:34px;" />
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto pr-1">
-            ${BARRIERS.map((b, i) => {
+            ${barriers.map((b, i) => {
               if (q && !`${b.name} ${b.note}`.toLowerCase().includes(q)) return "";
               const act = i === st.barIdx;
               return `
@@ -492,7 +488,7 @@ window.SR5Calculators = (function() {
         <div class="space-y-3 text-xs mono">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="md-card p-3.5 space-y-2.5">
-              <span class="md-overline block" style="color: var(--md-error);">Falling Damage (SR5 p. 172)</span>
+              <span class="md-overline block" style="color: var(--md-error);">Falling Damage</span>
               <div class="grid grid-cols-3 gap-2">
                 <div><label class="md-overline block text-[10px] mb-1">Height (m)</label><input type="number" min="0" max="200" value="${m}" onchange="SR5Calculators.setVal('fallMeters', this.value)" class="md-input w-full py-1 text-center font-bold" /></div>
                 <div><label class="md-overline block text-[10px] mb-1">Gym Hits</label><input type="number" min="0" max="20" value="${st.fallGymHits}" onchange="SR5Calculators.setVal('fallGymHits', this.value)" class="md-input w-full py-1 text-center font-bold" /></div>
@@ -505,7 +501,7 @@ window.SR5Calculators = (function() {
             </div>
 
             <div class="md-card p-3.5 space-y-2.5">
-              <span class="md-overline block" style="color: var(--md-primary);">Breath-Holding (SR5 p. 173)</span>
+              <span class="md-overline block" style="color: var(--md-primary);">Breath-Holding</span>
               <div class="flex items-center justify-between gap-2">
                 <span>BOD + WIL: <b>${breathPool}d6</b></span>
                 <label class="flex items-center gap-1.5"><span>Hits (+15s):</span><input type="number" min="0" max="20" value="${st.breathHits}" onchange="SR5Calculators.setVal('breathHits', this.value)" class="md-input w-14 py-1 text-center font-bold" /></label>
@@ -518,7 +514,7 @@ window.SR5Calculators = (function() {
           </div>
 
           <div class="md-card p-3.5 space-y-2">
-            <span class="md-overline block">Elemental Secondary Effects (SR5 p. 170)</span>
+            <span class="md-overline block">Elemental Secondary Effects</span>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               <div class="md-card-inner p-2"><b style="color: var(--md-error);">Fire:</b> Armor + Fire Resist vs AP -6; failure ignites (3P/turn, +1/turn).</div>
               <div class="md-card-inner p-2"><b style="color: var(--md-primary);">Electricity:</b> <b>-5 Init</b> and <b>-1 all actions</b> for 1 Combat Turn.</div>
@@ -531,7 +527,8 @@ window.SR5Calculators = (function() {
     }
 
     if (tabId === "acoustic") {
-      const snd = SOUNDS.find(x => x.id === st.soundId) || SOUNDS[4];
+      const sounds = getSoundsList();
+      const snd = sounds.find(x => x.id === st.soundId) || sounds[4] || sounds[0] || { id: "unknown", label: "Unknown", thresh: 1, radius: 0 };
       const effThresh = Math.max(1, snd.thresh + Number(st.ambientMod || 0));
       const effRadius = Math.max(3, Math.round(snd.radius * (st.ambientMod >= 4 ? 0.4 : (st.ambientMod >= 2 ? 0.65 : (st.ambientMod < 0 ? 1.4 : 1.0)))));
 
@@ -541,7 +538,7 @@ window.SR5Calculators = (function() {
             <div>
               <label class="md-overline block mb-1">Sound Source</label>
               <select onchange="SR5Calculators.setVal('soundId', this.value)" class="md-select w-full py-1.5 text-xs">
-                ${SOUNDS.map(s => `<option value="${s.id}" ${st.soundId === s.id ? 'selected' : ''}>${esc(s.label)} (Base ${s.thresh})</option>`).join("")}
+                ${sounds.map(s => `<option value="${s.id}" ${st.soundId === s.id ? 'selected' : ''}>${esc(s.label)} (Base ${s.thresh})</option>`).join("")}
               </select>
             </div>
             <div>
@@ -574,7 +571,7 @@ window.SR5Calculators = (function() {
           <!-- KILL CODE 11 ACTIONS -->
           <div class="md-card p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="md-overline" style="color: var(--md-primary);">Kill Code // Matrix Actions</span>
+              <span class="md-overline" style="color: var(--md-primary);">Advanced Matrix Actions</span>
               <select onchange="SR5Calculators.setVal('kcAction', this.value)" class="md-select py-1 text-xs">
                 ${S.KILL_CODE_ACTIONS.map(a => `<option value="${a.id}" ${st.kcAction === a.id ? 'selected' : ''}>${esc(a.name)} (${a.type})</option>`).join("")}
               </select>
@@ -589,7 +586,7 @@ window.SR5Calculators = (function() {
           <!-- RIGGER 5.0 MAXIMUM PURSUIT (28 VEHICLE ACTIONS) -->
           <div class="md-card p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="md-overline" style="color: var(--md-tertiary);">Rigger 5.0 // Maximum Pursuit &amp; Vehicle Actions</span>
+              <span class="md-overline" style="color: var(--md-tertiary);">Pursuit &amp; Vehicle Actions</span>
               <select onchange="SR5Calculators.setVal('r5Action', this.value)" class="md-select py-1 text-xs">
                 ${S.VEHICLE_ACTIONS_28.map(a => `<option value="${a.id}" ${st.r5Action === a.id ? 'selected' : ''}>${esc(a.name)} (${a.type})</option>`).join("")}
               </select>
@@ -603,7 +600,7 @@ window.SR5Calculators = (function() {
           <!-- CUTTING ACES & BETTER THAN BAD -->
           <div class="md-card p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="md-overline">Cutting Aces &amp; Better Than Bad (Social / Hooding)</span>
+              <span class="md-overline">Social Maneuvers &amp; Street Cred</span>
               <div class="flex items-center gap-1.5">
                 <select onchange="SR5Calculators.setVal('caManeuver', this.value)" class="md-select py-1 text-xs">
                   ${S.SOCIAL_MANEUVERS.map(m => `<option value="${m.id}" ${st.caManeuver === m.id ? 'selected' : ''}>${esc(m.name)}</option>`).join("")}
@@ -649,7 +646,7 @@ window.SR5Calculators = (function() {
 
             <div class="md-card p-3.5 space-y-2.5">
               <div class="flex items-center justify-between gap-2">
-                <span class="md-overline" style="color: var(--md-primary);">Nanoware &amp; Nanohive (Chrome Flesh)</span>
+                <span class="md-overline" style="color: var(--md-primary);">Nanoware &amp; Nanohive</span>
                 <span class="${nano.protectedByHive ? 'md-badge-primary' : 'md-badge-tertiary'} px-2 py-0.5 font-bold">Eff R${nano.effectiveRating}</span>
               </div>
               <div class="grid grid-cols-3 gap-1.5">
@@ -688,7 +685,7 @@ window.SR5Calculators = (function() {
           <!-- EXTREME ENVIRONMENTS -->
           <div class="md-card p-3.5 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span class="md-overline">Extreme Environments (Run &amp; Gun)</span>
+              <span class="md-overline">Extreme Environments</span>
               <select onchange="SR5Calculators.setVal('envHazard', this.value)" class="md-select py-1 text-xs">
                 ${Object.entries(E.EXTREME_ENVIRONMENTS).map(([k, v]) => `<option value="${k}" ${st.envHazard === k ? 'selected' : ''}>${esc(v.label)}</option>`).join("")}
               </select>
@@ -740,6 +737,12 @@ window.SR5Calculators = (function() {
       `;
     }
 
+    if (tabId === "locks") {
+      return window.SR5BreachingToolkit
+        ? window.SR5BreachingToolkit.renderPanel()
+        : `<div class="md-card p-4 md-body-sm">Breaching toolkit module not loaded.</div>`;
+    }
+
     return "";
   }
 
@@ -758,7 +761,10 @@ window.SR5Calculators = (function() {
       { id: "acoustic", label: "7. Acoustic" },
       { id: "os",       label: "8. Overwatch (OS)" },
       { id: "med_cfd",  label: "9. Med / CFD / Env" },
-      { id: "kc_pursuit", label: "10. KC / Pursuit / Social" }
+      { id: "kc_pursuit", label: "10. KC / Pursuit / Social" },
+      { id: "teamwork", label: "11. Teamwork & Ritual" },
+      { id: "ewar",     label: "12. EWAR & Stealth" },
+      { id: "locks",    label: "13. Lockpicking / B&E" }
     ];
 
     tabsEl.innerHTML = TABS.map(t => `
@@ -910,6 +916,8 @@ window.SR5Calculators = (function() {
   return {
     open,
     close,
+    render,
+    refreshInlineWidgets,
     setTab,
     setVal,
     modOS,

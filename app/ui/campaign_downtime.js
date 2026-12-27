@@ -15,23 +15,18 @@ window.SR5CampaignDowntime = (function() {
     custom:      { label: "Custom Downtime Project" }
   };
 
-  const INTERVAL_UNITS = ["Combat Turn", "1 Minute", "10 Minutes", "1 Hour", "1 Day", "1 Week"];
+  const INTERVAL_UNITS = ["Combat Turn", "1 Minute", "10 Minutes", "1 Hour", "8 Hours", "1 Day", "1 Week"];
 
   let stateData = {
     totalHours: 8, // Day 1, 08:00
     lastPaidMonth: 1,
-    tasks: [
-      { id: "dt_1", type: "avail_wait", name: "Order: APDS Ammo & Trauma Patch (Avail 12)", totalHours: 96, elapsedHours: 24, notes: "Fixer delivery in 4 days" },
-      { id: "dt_2", type: "skill_train", name: "Train Sneaking -> Rating 5", totalHours: 840, elapsedHours: 168, notes: "5 weeks (1/5 completed)" }
-    ],
-    extendedTests: [
-      { id: "et_1", name: "Decrypt Corporate Paydata Drive", basePool: 12, threshold: 18, hits: 7, intervals: 2, unit: "1 Hour", notes: "Software + LOG [Data Processing]" },
-      { id: "et_2", name: "Repair Damaged Cyberarm", basePool: 10, threshold: 12, hits: 4, intervals: 1, unit: "1 Day", notes: "Cybertechnology + LOG [Mental]" }
-    ]
+    tasks: [],
+    extendedTests: []
   };
 
   let draftTask = { type: "skill_train", name: "", targetRating: 5, customHours: 24, notes: "" };
   let draftTest = { name: "", basePool: 10, threshold: 12, unit: "1 Hour", notes: "" };
+  let branchDrafts = {}; // branch -> { name, basePool, threshold, unit, notes }
   let rollHitDrafts = {}; // testId -> number of physical dice hits to log
 
   function load() {
@@ -114,17 +109,28 @@ window.SR5CampaignDowntime = (function() {
 
   function advanceMonthReal() {
     if (window.SR5Calendar) window.SR5Calendar.advanceMonths(1);
+    calViewYear = null;
+    calViewMonth = null;
     advanceTime(720, true);
   }
 
   function setCalendarDate(isoDate) {
-    if (window.SR5Calendar && isoDate) window.SR5Calendar.setDate(isoDate);
+    if (window.SR5Calendar && isoDate) {
+      window.SR5Calendar.setDate(isoDate);
+      calViewYear = null;
+      calViewMonth = null;
+    }
     rerender();
   }
 
   function advanceTime(deltaHours, skipCal) {
     const d = Number(deltaHours || 0);
-    if (!skipCal && window.SR5Calendar) window.SR5Calendar.advanceHours(d); stateData.totalHours = Math.max(0, Number(stateData.totalHours || 0) + d);
+    if (!skipCal && window.SR5Calendar) {
+      window.SR5Calendar.advanceHours(d);
+      calViewYear = null;
+      calViewMonth = null;
+    }
+    stateData.totalHours = Math.max(0, Number(stateData.totalHours || 0) + d);
     if (d > 0) {
       (stateData.tasks || []).forEach(t => {
         t.elapsedHours = Math.min(Number(t.totalHours || 1), Number(t.elapsedHours || 0) + d);
@@ -133,7 +139,10 @@ window.SR5CampaignDowntime = (function() {
     rerender();
   }
 
-  function resetCalendar() { if (window.SR5Calendar) window.SR5Calendar.reset();
+  function resetCalendar() {
+    if (window.SR5Calendar) window.SR5Calendar.reset();
+    calViewYear = null;
+    calViewMonth = null;
     stateData.totalHours = 8;
     stateData.lastPaidMonth = 1;
     rerender();
@@ -234,12 +243,28 @@ window.SR5CampaignDowntime = (function() {
     rollHitDrafts[testId] = Math.max(0, Math.min(30, parseInt(val, 10) || 0));
   }
 
+  function deliverRewardIfComplete(et) {
+    if (!et || et.delivered || !et.rewardPayload || !et.rewardPayload.listKey || !et.rewardPayload.item) return false;
+    if (Number(et.hits ?? 0) < Number(et.threshold ?? 1)) return false;
+    if (!window.AppStore || typeof window.AppStore.update !== "function") return false;
+    const key = String(et.rewardPayload.listKey);
+    const payload = JSON.parse(JSON.stringify(et.rewardPayload.item));
+    if (!payload.id) payload.id = `crafted_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+    et.delivered = true;
+    window.AppStore.update(st => {
+      st[key] = Array.isArray(st[key]) ? st[key] : [];
+      st[key].unshift(payload);
+    });
+    return true;
+  }
+
   function logExtendedInterval(idx, customHits) {
     const et = stateData.extendedTests?.[idx];
     if (!et) return;
     const addH = customHits !== undefined ? Number(customHits) : Number(rollHitDrafts[et.id] ?? 2);
     et.hits = Math.max(0, Number(et.hits || 0) + Math.max(0, addH));
     et.intervals = Number(et.intervals || 0) + 1;
+    deliverRewardIfComplete(et);
     rerender();
   }
 
@@ -254,6 +279,58 @@ window.SR5CampaignDowntime = (function() {
   function removeExtendedTest(idx) {
     if (idx >= 0 && idx < stateData.extendedTests.length) {
       stateData.extendedTests.splice(idx, 1);
+      rerender();
+    }
+  }
+
+  let calViewYear = null;
+  let calViewMonth = null;
+  let calGridOpen = false;
+
+  function setCalendarGridOpen(isOpen) {
+    calGridOpen = Boolean(isOpen);
+  }
+
+  function jumpToTodayView() {
+    calViewYear = null;
+    calViewMonth = null;
+    calGridOpen = true;
+    rerender();
+  }
+
+  function shiftCalendarView(deltaMonths) {
+    const cal = window.SR5Calendar?.getState?.();
+    const baseY = calViewYear ?? cal?.year ?? 2075;
+    const baseM = calViewMonth ?? cal?.month ?? 3;
+    const dt = new Date(Date.UTC(baseY, baseM - 1 + Number(deltaMonths || 0), 1, 12, 0, 0));
+    const ny = Math.max(2040, Math.min(2090, dt.getUTCFullYear()));
+    calViewYear = ny;
+    calViewMonth = dt.getUTCMonth() + 1;
+    calGridOpen = true;
+    rerender();
+  }
+
+  function setCalendarViewYear(yearVal) {
+    calViewYear = Math.max(2040, Math.min(2090, parseInt(yearVal, 10) || 2075));
+    calGridOpen = true;
+    rerender();
+  }
+
+  function addCalendarEventFromInput(isoDate) {
+    const inp = document.getElementById("swn-cal-custom-event-input");
+    const title = String(inp?.value || "").trim();
+    if (!title || !window.SR5Calendar?.addCustomEvent) return;
+    calGridOpen = true;
+    if (window.SR5Calendar.addCustomEvent(isoDate, title)) {
+      if (inp) inp.value = "";
+      rerender();
+    }
+  }
+
+  function removeCalendarEvent(id) {
+    if (window.SR5Calendar?.removeCustomEvent) {
+      calGridOpen = true;
+      window.SR5Calendar.removeCustomEvent(id);
       rerender();
     }
   }
@@ -279,7 +356,7 @@ window.SR5CampaignDowntime = (function() {
             <div>
               <span class="md-overline">Campaign Calendar &amp; Upkeep</span>
               <h2 class="md-headline">${esc(cal ? cal.fullDisplay : "Mon, 10 March 2075 (08:00)")}</h2>
-              ${cal ? `<div class="flex flex-wrap items-center gap-2 mt-1.5 mono text-[11px]"><span class="md-badge-secondary px-2 py-0.5">${esc(cal.season)} &bull; ${esc(cal.moonPhase)}</span>${cal.sixthWorldEvent ? `<span class="md-badge-tertiary px-2 py-0.5 font-bold">${esc(cal.sixthWorldEvent)}</span>` : ""}<label class="inline-flex items-center gap-1"><span class="md-body-sm">Jump Date:</span><input type="date" min="2075-01-01" max="2080-12-31" value="${esc(cal.isoDate)}" onchange="SR5CampaignDowntime.setCalendarDate(this.value)" class="md-input py-0 px-1.5 text-[11px]" /></label></div>` : ""}
+              ${cal ? `<div class="flex flex-wrap items-center gap-2 mt-1.5 mono text-[11px]"><span class="md-badge-secondary px-2 py-0.5">${esc(cal.season)} &bull; ${esc(cal.moonPhase)}</span>${cal.sixthWorldEvent ? `<span class="md-badge-tertiary px-2 py-0.5 font-bold">${esc(cal.sixthWorldEvent)}</span>` : ""}<label class="inline-flex items-center gap-1"><span class="md-body-sm">Jump Date:</span><input type="date" min="2040-01-01" max="2090-12-31" value="${esc(cal.isoDate)}" onchange="SR5CampaignDowntime.setCalendarDate(this.value)" class="md-input py-0 px-1.5 text-[11px]" /></label></div>` : ""}
             </div>
             <div class="flex flex-wrap items-center gap-1.5 mono">
               <button type="button" onclick="SR5CampaignDowntime.advanceTime(1)" class="md-btn-outlined py-1.5 px-2.5">+1 Hr</button>
@@ -315,6 +392,88 @@ window.SR5CampaignDowntime = (function() {
               <button type="button" onclick="SR5CampaignDowntime.payMonthUpkeep()" class="${upkeepDue ? 'md-btn-filled' : 'md-btn-tonal'} py-1 px-2.5 text-xs shrink-0">Pay ${monthlyLife.toLocaleString()}&yen;</button>
             </div>
           </div>
+
+          ${cal && window.SR5Calendar?.buildMonthGrid ? (() => {
+            const viewY = calViewYear ?? cal.year;
+            const viewM = calViewMonth ?? cal.month;
+            const grid = window.SR5Calendar.buildMonthGrid(viewY, viewM);
+            const monthEvents = grid.days.flatMap(d => (d.customEvents || []).map(ev => ({ ...ev, day: d.day })));
+            const todayEvents = window.SR5Calendar.getCustomEvents ? window.SR5Calendar.getCustomEvents(cal.isoDate) : [];
+            const years = [];
+            for (let yr = 2040; yr <= 2090; yr++) years.push(yr);
+            return `
+              <details class="swn-hud-fold" data-fold-id="campaign_calendar_grid" ${calGridOpen ? "open" : ""} ontoggle="SR5CampaignDowntime.setCalendarGridOpen(this.open)">
+                <summary class="swn-hud-fold-sum">
+                  <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Interactive Calendar (${esc(grid.monthName)} ${grid.year} &bull; 2040&ndash;2090)</span></span>
+                  <span class="swn-fold-meta mono">${todayEvents.length ? `${todayEvents.length} event(s) today` : "Click to expand grid"}</span>
+                </summary>
+                <div class="swn-hud-fold-body space-y-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2 mono">
+                    <div class="flex items-center gap-1.5">
+                      <button type="button" onclick="SR5CampaignDowntime.shiftCalendarView(-1)" class="md-btn-outlined py-1 px-2.5 text-xs" aria-label="Previous month">&larr;</button>
+                      <span class="font-bold text-sm px-1">${esc(grid.monthName)}</span>
+                      <select onchange="SR5CampaignDowntime.setCalendarViewYear(this.value)" class="md-select py-1 px-2 text-xs mono" aria-label="Calendar Year">
+                        ${years.map(yr => `<option value="${yr}" ${yr === grid.year ? "selected" : ""}>${yr}</option>`).join("")}
+                      </select>
+                      <button type="button" onclick="SR5CampaignDowntime.shiftCalendarView(1)" class="md-btn-outlined py-1 px-2.5 text-xs" aria-label="Next month">&rarr;</button>
+                      ${(grid.year !== cal.year || grid.month !== cal.month) ? `<button type="button" onclick="SR5CampaignDowntime.jumpToTodayView()" class="md-btn-tonal py-1 px-2 text-xs">Today</button>` : ""}
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-[10px] opacity-80">
+                      <span><b>&yen;</b> Rent</span>
+                      <span><b>&#9733;</b> Holiday</span>
+                      <span><b>&#9679;</b> Custom</span>
+                      <span><b>&#9789;</b> Moon</span>
+                    </div>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1 text-center mono text-[10px] font-bold opacity-75" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));">
+                    <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div><div>Sun</div>
+                  </div>
+                  <div class="grid grid-cols-7 gap-1 mono" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));">
+                    ${Array.from({ length: grid.leadingBlanks }).map(() => `<div class="p-1.5 rounded opacity-20"></div>`).join("")}
+                    ${grid.days.map(d => {
+                      const hasEv = d.customEvents && d.customEvents.length > 0;
+                      const tipParts = [d.isoDate, d.moonPhase];
+                      if (d.isRentDay) tipParts.push("Rent Due");
+                      if (d.sixthWorldEvent) tipParts.push(d.sixthWorldEvent);
+                      if (hasEv) tipParts.push(d.customEvents.map(e => e.title).join("; "));
+                      return `
+                        <button type="button" onclick="SR5CampaignDowntime.setCalendarDate('${esc(d.isoDate)}')" title="${esc(tipParts.join(" | "))}"
+                          class="p-1.5 rounded text-left border cursor-pointer transition min-h-[42px] flex flex-col justify-between"
+                          style="background: ${d.isToday ? "var(--md-primary-container)" : "var(--md-surface-container-high)"}; color: ${d.isToday ? "var(--md-on-primary-container)" : "var(--md-on-surface)"}; border-color: ${d.isToday ? "var(--md-primary)" : "var(--md-outline-variant)"};">
+                          <div class="flex items-center justify-between text-[11px] font-bold">
+                            <span>${d.day}</span>
+                            <span class="text-[9px]">${d.isFullMoon ? "&#9789;" : (d.isNewMoon ? "&#9790;" : "")}</span>
+                          </div>
+                          <div class="flex flex-wrap gap-0.5 text-[9px] leading-none">
+                            ${d.isRentDay ? `<span style="color: var(--md-tertiary); font-weight:700;">&yen;</span>` : ""}
+                            ${d.sixthWorldEvent ? `<span style="color: var(--md-primary);">&#9733;</span>` : ""}
+                            ${hasEv ? `<span style="color: var(--md-error);">&#9679;</span>` : ""}
+                          </div>
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                  <div class="pt-2 border-t md-divider space-y-2">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="md-overline text-[10px]">Add Event on ${esc(cal.isoDate)}:</span>
+                      <input id="swn-cal-custom-event-input" type="text" onkeydown="if(event.key==='Enter'){event.preventDefault();SR5CampaignDowntime.addCalendarEventFromInput('${esc(cal.isoDate)}');}" placeholder="e.g. Mr. Johnson meet at Dante's Inferno..." class="md-input flex-1 min-w-[180px] py-1 px-2 text-xs" />
+                      <button type="button" onclick="SR5CampaignDowntime.addCalendarEventFromInput('${esc(cal.isoDate)}')" class="md-btn-tonal py-1 px-3 text-xs">+ Add Event</button>
+                    </div>
+                    ${monthEvents.length ? `
+                      <div class="space-y-1">
+                        ${monthEvents.map(ev => `
+                          <div class="md-card-inner px-2.5 py-1 flex items-center justify-between gap-2 text-[11px] mono">
+                            <span><b>${esc(ev.isoDate)}</b> &mdash; ${esc(ev.title)}</span>
+                            <button type="button" onclick="SR5CampaignDowntime.removeCalendarEvent('${esc(ev.id)}')" class="md-icon-btn w-6 h-6 text-[10px]" aria-label="Remove event">X</button>
+                          </div>
+                        `).join("")}
+                      </div>
+                    ` : `<div class="md-body-sm opacity-75">No custom events in ${esc(grid.monthName)} ${grid.year}.</div>`}
+                  </div>
+                </div>
+              </details>
+            `;
+          })() : ""}
         </section>
 
         <!-- 2-COLUMN WORKSPACE: EXTENDED TEST INTERVALS + TRAINING/DELIVERY TIMELINE -->
@@ -323,7 +482,7 @@ window.SR5CampaignDowntime = (function() {
           <section class="md-card p-5 space-y-4">
             <div class="flex items-center justify-between gap-2 pb-2 border-b md-divider">
               <div>
-                <span class="md-overline">SR5 p. 48 (-1 die per retry)</span>
+                <span class="md-overline">Extended Tests (-1 die per retry)</span>
                 <h3 class="md-title">Extended Tests (${stateData.extendedTests.length})</h3>
               </div>
               <span class="md-body-sm mono">Physical Dice Only</span>
@@ -352,15 +511,18 @@ window.SR5CampaignDowntime = (function() {
                   <div class="md-card-inner p-3.5 space-y-2.5 mono" style="${done ? 'outline: 1px solid var(--md-primary);' : (stalled ? 'outline: 1px solid var(--md-error);' : '')}">
                     <div class="flex items-start justify-between gap-2">
                       <div class="min-w-0">
-                        <div class="text-sm font-bold truncate">${esc(et.name)}</div>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="text-sm font-bold truncate">${esc(et.name)}</span>
+                          ${et.branch ? `<span class="md-badge-secondary px-1.5 py-0.5 text-[10px] uppercase">${esc(et.branch)}</span>` : ""}
+                        </div>
                         <div class="md-body-sm">Interval: <b>${esc(et.unit)}</b> | Elapsed: <b>${et.intervals}</b> (-${et.intervals}d6)</div>
                         ${et.notes ? `<div class="md-body-sm">${esc(et.notes)}</div>` : ''}
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
                         <span class="${done ? 'md-badge-primary' : (stalled ? 'md-badge-error' : 'md-badge-tertiary')} px-2.5 py-0.5 font-bold">
-                          ${done ? 'COMPLETE' : (stalled ? 'POOL ZEROED' : `${et.hits}/${et.threshold} Hits`)}
+                          ${done ? (et.delivered ? 'DELIVERED' : 'COMPLETE') : (stalled ? 'POOL ZEROED' : `${et.hits}/${et.threshold} Hits`)}
                         </span>
-                        <button type="button" onclick="SR5CampaignDowntime.removeExtendedTest(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5CampaignDowntime.removeExtendedTest(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
 
@@ -426,7 +588,7 @@ window.SR5CampaignDowntime = (function() {
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <span class="${done ? 'md-badge-primary' : 'md-badge-secondary'} px-2 py-0.5 font-bold">${done ? 'READY' : 'ACTIVE'}</span>
-                        <button type="button" onclick="SR5CampaignDowntime.removeTask(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5CampaignDowntime.removeTask(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
                     <div class="w-full h-2 rounded-full overflow-hidden" style="background-color: var(--md-surface-container-highest);">
@@ -486,8 +648,175 @@ window.SR5CampaignDowntime = (function() {
     if (m) m.classList.add("hidden");
   }
 
+  function addExternalTask(task) {
+    const t = task || {};
+    stateData.tasks.unshift({
+      id: "dt_" + Date.now().toString(36),
+      type: TASK_TYPES[t.type] ? t.type : "custom",
+      name: String(t.name || "Downtime Event"),
+      totalHours: Math.max(1, Number(t.totalHours || 24)),
+      elapsedHours: 0,
+      notes: String(t.notes || "")
+    });
+    rerender();
+  }
+
+  function ensureBranchDraft(branch, defaults) {
+    const key = String(branch || "general");
+    if (!branchDrafts[key]) {
+      const d = defaults || {};
+      branchDrafts[key] = {
+        name: "",
+        basePool: Math.max(1, Number(d.defaultPool ?? 8)),
+        threshold: Math.max(1, Number(d.defaultThreshold ?? 12)),
+        unit: INTERVAL_UNITS.includes(d.defaultUnit) ? d.defaultUnit : "1 Hour",
+        notes: String(d.defaultNotes || "")
+      };
+    }
+    return branchDrafts[key];
+  }
+
+  function setBranchDraft(branch, field, val) {
+    const d = ensureBranchDraft(branch);
+    if (field === "basePool" || field === "threshold") {
+      d[field] = Math.max(1, parseInt(String(val), 10) || 1);
+    } else {
+      d[field] = String(val ?? "");
+    }
+  }
+
+  function startBranchTest(branch, fallbackName, fallbackPool, fallbackThreshold, fallbackUnit, fallbackNotes, rewardPayload) {
+    const key = String(branch || "general");
+    const hasRewardExport = Boolean(rewardPayload && rewardPayload.listKey && rewardPayload.item);
+    const d = ensureBranchDraft(key, {
+      defaultPool: fallbackPool,
+      defaultThreshold: fallbackThreshold,
+      defaultUnit: fallbackUnit,
+      defaultNotes: fallbackNotes
+    });
+    // Vid export från en arbetsbänk (+ Send to Downtime) ska bänkens exakta namn, pool, tröskel och intervall alltid gälla framför utkastet i toppfältet
+    const nm = hasRewardExport
+      ? String(fallbackName || `Extended Test (${key})`)
+      : ((d.name || "").trim() || String(fallbackName || `Extended Test (${key})`));
+    const resolvedPool = hasRewardExport
+      ? Math.max(1, Number(fallbackPool ?? d.basePool ?? 8))
+      : Math.max(1, Number(d.basePool ?? fallbackPool ?? 8));
+    const resolvedThreshold = hasRewardExport
+      ? Math.max(1, Number(fallbackThreshold ?? d.threshold ?? 12))
+      : Math.max(1, Number(d.threshold ?? fallbackThreshold ?? 12));
+    const resolvedUnit = hasRewardExport
+      ? (INTERVAL_UNITS.includes(fallbackUnit) ? fallbackUnit : (d.unit || "1 Hour"))
+      : (d.unit || fallbackUnit || "1 Hour");
+    const resolvedNotes = hasRewardExport
+      ? String(fallbackNotes || "").trim()
+      : (d.notes || fallbackNotes || "").trim();
+    stateData.extendedTests.unshift({
+      id: "et_" + Date.now() + "_" + Math.random().toString(36).slice(2, 5),
+      branch: key,
+      name: nm,
+      basePool: resolvedPool,
+      threshold: resolvedThreshold,
+      hits: 0,
+      intervals: 0,
+      unit: resolvedUnit,
+      notes: resolvedNotes,
+      rewardPayload: hasRewardExport ? rewardPayload : null,
+      delivered: false
+    });
+    if (!hasRewardExport) d.name = "";
+    rerender();
+  }
+
+  function renderBranchExtendedPanel(branch, opts) {
+    const key = String(branch || "general");
+    const o = opts || {};
+    const d = ensureBranchDraft(key, o);
+    const activePool = Math.max(1, Number(o.livePool ?? d.basePool ?? 8));
+    if (o.syncPool && o.livePool != null) d.basePool = activePool;
+    const branchTests = (stateData.extendedTests || [])
+      .map((et, globalIdx) => ({ et, globalIdx }))
+      .filter(({ et }) => et.branch === key);
+    const safeNotes = String(o.defaultNotes || d.notes || "").replace(/'/g, "\\'");
+    const safeFallbackName = String(o.defaultName || `${o.title || key} Project`).replace(/'/g, "\\'");
+    const safeUnit = String(d.unit || o.defaultUnit || "1 Hour").replace(/'/g, "\\'");
+
+    return `
+      <details class="swn-hud-fold" ${branchTests.length > 0 ? "open" : ""} data-fold-id="ws-ext-${esc(key)}">
+        <summary class="swn-hud-fold-sum">
+          <span class="swn-fold-left">
+            <span class="swn-fold-chevron">&gt;</span>
+            <span>Extended Test &mdash; ${esc(o.title || "Workshop")}</span>
+            <span class="${branchTests.length > 0 ? "md-badge-primary" : "md-badge-secondary"} px-2 py-0.5 text-[10px] mono font-bold">${branchTests.length} Active</span>
+          </span>
+          <button type="button"
+            onclick="event.preventDefault(); event.stopPropagation(); SR5CampaignDowntime.openModal()"
+            class="md-btn-outlined py-0.5 px-2.5 text-[11px] mono shrink-0">
+            Downtime Overview &rarr;
+          </button>
+        </summary>
+        <div class="swn-fold-body space-y-3 text-xs mono">
+          <div class="md-card-inner p-3 space-y-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" value="${esc(d.name)}" oninput="SR5CampaignDowntime.setBranchDraft('${esc(key)}', 'name', this.value)"
+                placeholder="${esc(o.placeholder || "Project / Extended Test name...")}" class="md-input flex-1 min-w-[160px] py-1 text-xs" />
+              <label class="flex items-center gap-1"><span>Pool:</span><input type="number" min="1" max="40" value="${d.basePool}" oninput="SR5CampaignDowntime.setBranchDraft('${esc(key)}', 'basePool', this.value)" class="md-input w-14 py-1 text-center font-bold" /></label>
+              <label class="flex items-center gap-1"><span>Thresh:</span><input type="number" min="1" max="100" value="${d.threshold}" oninput="SR5CampaignDowntime.setBranchDraft('${esc(key)}', 'threshold', this.value)" class="md-input w-14 py-1 text-center font-bold" /></label>
+              <select onchange="SR5CampaignDowntime.setBranchDraft('${esc(key)}', 'unit', this.value)" class="md-select py-1 text-xs">
+                ${INTERVAL_UNITS.map(u => `<option value="${esc(u)}" ${d.unit === u ? "selected" : ""}>${esc(u)}</option>`).join("")}
+              </select>
+              <button type="button"
+                onclick="SR5CampaignDowntime.startBranchTest('${esc(key)}', '${esc(safeFallbackName)}', ${d.basePool}, ${d.threshold}, '${esc(safeUnit)}', '${esc(safeNotes)}')"
+                class="md-btn-filled py-1 px-3 text-xs">+ Log Extended Test</button>
+            </div>
+            ${o.hint ? `<div class="md-body-sm text-[11px]">${esc(o.hint)}</div>` : ""}
+          </div>
+
+          ${branchTests.length > 0 ? `
+            <div class="space-y-2">
+              ${branchTests.map(({ et, globalIdx }) => {
+                const remPool = Math.max(0, Number(et.basePool || 0) - Number(et.intervals || 0));
+                const done = Number(et.hits || 0) >= Number(et.threshold || 1);
+                const pct = Math.min(100, Math.round((Number(et.hits || 0) / Math.max(1, Number(et.threshold || 1))) * 100));
+                const rollVal = rollHitDrafts[et.id] ?? Math.max(1, Math.floor(remPool / 3));
+                return `
+                  <div class="md-card-inner p-3 space-y-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <span class="font-bold">${esc(et.name)}</span>
+                        <span class="${done ? "md-badge-primary" : "md-badge-tertiary"} px-1.5 py-0.5 ml-1 text-[10px] font-bold">${done ? (et.delivered ? "DELIVERED TO GEAR" : "COMPLETE") : `${et.hits}/${et.threshold} hits`}</span>
+                        ${et.rewardPayload && !et.delivered ? `<span class="md-badge-secondary px-1.5 py-0.5 ml-1 text-[10px]">Auto-delivers</span>` : ""}
+                        <span class="md-body-sm ml-1">(${et.intervals}x ${esc(et.unit)} | Next Pool: <b>${remPool}d6</b>)</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${!done && remPool > 0 ? `
+                          <input type="number" min="0" max="30" value="${rollVal}" oninput="SR5CampaignDowntime.setRollInput('${esc(et.id)}', this.value)" class="md-input w-12 py-0.5 text-center font-bold text-xs" title="Physical dice hits" />
+                          <button type="button" onclick="SR5CampaignDowntime.logExtendedInterval(${globalIdx})" class="md-btn-tonal py-0.5 px-2 text-[11px]">+ Roll</button>
+                        ` : ""}
+                        <button type="button" onclick="SR5CampaignDowntime.resetExtendedTest(${globalIdx})" class="md-btn-outlined py-0.5 px-2 text-[11px]">Reset</button>
+                        <button aria-label="Remove" type="button" onclick="SR5CampaignDowntime.removeExtendedTest(${globalIdx})" class="md-icon-btn w-6 h-6 text-xs">&times;</button>
+                      </div>
+                    </div>
+                    <div class="w-full h-1.5 rounded overflow-hidden" style="background: var(--md-surface-container-highest);">
+                      <div class="h-full" style="width:${pct}%; background: ${done ? "var(--md-primary)" : "var(--md-tertiary)"};"></div>
+                    </div>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : `<div class="md-body-sm text-[11px]">No active ${esc(o.title || key)} extended tests logged yet. Tests started here automatically sync to the Downtime Overview.</div>`}
+        </div>
+      </details>
+    `;
+  }
+
   return {
+    addExternalTask,
+    setBranchDraft,
+    startBranchTest,
+    renderBranchExtendedPanel,
     advanceTime, advanceMonthReal, setCalendarDate,
+    setCalendarGridOpen, jumpToTodayView,
+    shiftCalendarView, setCalendarViewYear, addCalendarEventFromInput, removeCalendarEvent,
     resetCalendar,
     payMonthUpkeep,
     setDraftTask,

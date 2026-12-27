@@ -146,6 +146,15 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
             <div class="swn-hud-fold-body">${window.SR5SocialDisguiseCon.renderPanel(state, sheet)}</div>
           </details>
         ` : ""}
+        ${window.SR5SocialInfiltration ? `
+          <details class="swn-hud-fold">
+            <summary class="swn-hud-fold-sum">
+              <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Social Infiltration Matrix &amp; Cover Identities</span></span>
+              <span class="swn-fold-meta">Disguise / Social</span>
+            </summary>
+            <div class="swn-hud-fold-body">${window.SR5SocialInfiltration.renderPanel(state, sheet)}</div>
+          </details>
+        ` : ""}
         ${window.SR5SinWallet ? `
           <details class="swn-hud-fold">
             <summary class="swn-hud-fold-sum">

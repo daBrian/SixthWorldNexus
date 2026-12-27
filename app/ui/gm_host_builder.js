@@ -7,21 +7,12 @@
 window.SR5GMHostBuilder = (function() {
   const STORAGE_KEY = "chummernext_gm_hosts_v1";
 
-  const IC_CATALOG = {
-    "Patrol IC":   { limit: "dataProc", effect: "Scans icons (Matrix Perception) to spot intruders & Silent icons; alerts Spider/Host." },
-    "Probe IC":    { limit: "attack",   effect: "Places Host Marks on intruder persona (enables Track/Scramble/Killer combos)." },
-    "Tar Baby IC": { limit: "attack",   effect: "Link-Locks intruder persona (cannot Jack Out without opposed test) or adds Mark." },
-    "Track IC":    { limit: "dataProc", effect: "Requires 2+ Host Marks: locks intruder's exact physical GPS coordinates!" },
-    "Acid IC":     { limit: "attack",   effect: "Reduces target's Firewall by 1 per net hit (or deals Matrix dmg if FW 0)." },
-    "Binder IC":   { limit: "attack",   effect: "Reduces target's Data Processing by 1 per net hit." },
-    "Jammer IC":   { limit: "attack",   effect: "Reduces target's Attack rating by 1 per net hit." },
-    "Marker IC":   { limit: "attack",   effect: "Reduces target's Sleaze rating by 1 per net hit." },
-    "Scramble IC": { limit: "attack",   effect: "Requires 3 Marks: forces instant Reboot & Dumpshock on target persona." },
-    "Killer IC":   { limit: "attack",   effect: "Deals Attack + net hits (+2/Mark) Matrix damage directly to deck/persona." },
-    "Sparky IC":   { limit: "attack",   effect: "Deals Matrix damage + Stun Biofeedback (even in Cold-Sim VR)." },
-    "Blaster IC":  { limit: "attack",   effect: "Link-Locks target AND deals Stun Biofeedback + Matrix damage." },
-    "Black IC":    { limit: "attack",   effect: "LETHAL: Link-Locks + Physical Biofeedback (Hot-Sim) + Matrix damage!" }
-  };
+  function getIcCatalog() {
+    const rows = window.SR5Registry?.getCollection?.("reference_tables", "icCatalog", true) || [];
+    const map = {};
+    for (const r of rows) map[r.name] = { limit: r.limit, effect: r.effect };
+    return map;
+  }
 
   const ASDF_PRESETS = {
     balanced: { label: "Balanced",     offsets: { attack: 0, sleaze: 1, dataProc: 2, firewall: 3 } },
@@ -540,7 +531,7 @@ window.SR5GMHostBuilder = (function() {
     const icName = h?.icQueue?.[idx];
     if (!h || !icName || !window.SR5GMOverwatch?.spawnNpcEntry) return;
     const r = Number(h.rating || 5);
-    const info = IC_CATALOG[icName] || { limit: "attack", effect: "Host Countermeasure" };
+    const info = getIcCatalog()[icName] || { limit: "attack", effect: "Host Countermeasure" };
     const dp = Number(h.asdf?.dataProc || r);
     window.SR5GMOverwatch.spawnNpcEntry({
       name: `${icName} [${h.name.slice(0, 18)} R${r}]`,
@@ -646,7 +637,7 @@ window.SR5GMHostBuilder = (function() {
             <button type="button" onclick="SR5GMHostBuilder.cycleSubsystemStatus(${idx})" class="md-btn-tonal py-1 px-2.5 text-xs">Status: ${esc(s.status)}</button>
             <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('sub', ${idx}, 2)" class="md-btn-error py-1 px-2 text-xs">+2 Dmg</button>
             <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('sub', ${idx}, -99)" class="md-btn-outlined py-1 px-2 text-xs">Repair / Reboot</button>
-            <button type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
+            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
         </div>
       `;
@@ -668,7 +659,7 @@ window.SR5GMHostBuilder = (function() {
             <button type="button" onclick="SR5GMHostBuilder.cycleDeviceStatus(${idx})" class="md-btn-tonal py-1 px-2.5 text-xs">${esc(d.status)}</button>
             <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('dev', ${idx}, 2)" class="md-btn-error py-1 px-2 text-xs">+2 Dmg</button>
             <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('dev', ${idx}, -99)" class="md-btn-outlined py-1 px-2 text-xs">Repair</button>
-            <button type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
+            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
         </div>
       `;
@@ -686,7 +677,7 @@ window.SR5GMHostBuilder = (function() {
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
             ${subOpts(f.subsystemId, `SR5GMHostBuilder.setFileSubsystem(${idx}, this.value)`)}
             <button type="button" onclick="SR5GMHostBuilder.cycleFileStatus(${idx})" class="md-btn-tonal py-1 px-2.5 text-xs">${esc(f.status)}</button>
-            <button type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
+            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
         </div>
       `;
@@ -694,7 +685,7 @@ window.SR5GMHostBuilder = (function() {
 
     if (type === "ic" && h.icQueue?.[idx]) {
       const icName = h.icQueue[idx];
-      const info = IC_CATALOG[icName] || { limit: "attack", effect: "" };
+      const info = getIcCatalog()[icName] || { limit: "attack", effect: "" };
       const icInit = (h.asdf.dataProc || r) + r;
       const icCm = 8 + Math.ceil(r / 2);
       return `
@@ -706,7 +697,7 @@ window.SR5GMHostBuilder = (function() {
           </div>
           <div class="flex flex-wrap items-center gap-1.5 shrink-0">
             <button type="button" onclick="SR5GMHostBuilder.launchIc(${idx})" class="md-btn-error py-1 px-3 text-xs">+ Launch into Matrix</button>
-            <button type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
+            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
         </div>
       `;
@@ -844,7 +835,7 @@ window.SR5GMHostBuilder = (function() {
                         </div>
                         <div class="flex items-center gap-1 shrink-0">
                           <button type="button" onclick="SR5GMHostBuilder.cycleSubsystemStatus(${idx})" class="${stCls} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${esc(s.status)}</button>
-                          <button type="button" onclick="SR5GMHostBuilder.removeSubsystem(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                          <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.removeSubsystem(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                         </div>
                       </div>
                       <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t md-divider">
@@ -903,7 +894,7 @@ window.SR5GMHostBuilder = (function() {
                           </div>
                           <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="SR5GMHostBuilder.cycleDeviceStatus(${idx})" class="${stCls} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${esc(d.status)}</button>
-                            <button type="button" onclick="SR5GMHostBuilder.removeSlavedDevice(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.removeSlavedDevice(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                           </div>
                         </div>
                         <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t md-divider">
@@ -964,7 +955,7 @@ window.SR5GMHostBuilder = (function() {
                           </div>
                           <div class="flex items-center gap-1 shrink-0">
                             <button type="button" onclick="SR5GMHostBuilder.cycleFileStatus(${idx})" class="${stCls} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${esc(f.status)}</button>
-                            <button type="button" onclick="SR5GMHostBuilder.removePaydataFile(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.removePaydataFile(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                           </div>
                         </div>
                         <select onchange="SR5GMHostBuilder.setFileSubsystem(${idx}, this.value)" class="md-select w-full py-0.5 px-1.5 text-[11px]">
@@ -987,7 +978,7 @@ window.SR5GMHostBuilder = (function() {
                 </div>
                 <div class="flex items-center gap-1.5">
                   <select onchange="SR5GMHostBuilder.setDraft('ic', 'name', this.value)" class="md-select py-1 text-xs">
-                    ${Object.keys(IC_CATALOG).map(ic => `<option value="${esc(ic)}" ${draftIc === ic ? 'selected' : ''}>${esc(ic)}</option>`).join("")}
+                    ${Object.keys(getIcCatalog()).map(ic => `<option value="${esc(ic)}" ${draftIc === ic ? 'selected' : ''}>${esc(ic)}</option>`).join("")}
                   </select>
                   <button type="button" onclick="SR5GMHostBuilder.addIcToQueue()" class="md-btn-filled py-1 px-3">+ Queue IC</button>
                 </div>
@@ -995,7 +986,7 @@ window.SR5GMHostBuilder = (function() {
 
               <div class="space-y-1.5">
                 ${(h.icQueue || []).map((icName, idx) => {
-                  const info = IC_CATALOG[icName] || { limit: "attack", effect: "" };
+                  const info = getIcCatalog()[icName] || { limit: "attack", effect: "" };
                   const limVal = h.asdf?.[info.limit] || r;
                   const isLethal = /black|killer|blaster|sparky/i.test(icName);
                   return `
@@ -1012,7 +1003,7 @@ window.SR5GMHostBuilder = (function() {
                         <button type="button" onclick="SR5GMHostBuilder.moveIc(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="md-icon-btn w-6 h-6 text-xs disabled:opacity-30">&uarr;</button>
                         <button type="button" onclick="SR5GMHostBuilder.moveIc(${idx}, 1)" ${idx === h.icQueue.length - 1 ? 'disabled' : ''} class="md-icon-btn w-6 h-6 text-xs disabled:opacity-30">&darr;</button>
                         <button type="button" onclick="SR5GMHostBuilder.launchIc(${idx})" class="${isLethal ? 'md-btn-error' : 'md-btn-tonal'} py-1 px-2.5 text-xs">+ Launch IC</button>
-                        <button type="button" onclick="SR5GMHostBuilder.removeIc(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.removeIc(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
                   `;
@@ -1026,7 +1017,7 @@ window.SR5GMHostBuilder = (function() {
             <!-- LINKED SUB-HOSTS (NESTED ARCHITECTURE) -->
             <section class="md-card p-5 space-y-3 text-xs">
               <div>
-                <span class="md-overline">Nested Architecture (Kill Code)</span>
+                <span class="md-overline">Nested Host Architecture</span>
                 <h3 class="md-title">Linked Sub-Hosts (${(h.linkedHostIds || []).length})</h3>
               </div>
               <div class="flex gap-1.5">
@@ -1046,7 +1037,7 @@ window.SR5GMHostBuilder = (function() {
                         <div class="font-bold truncate" style="color: var(--md-primary);">&rarr; ${esc(lh.name)} (R${lh.rating})</div>
                         <div class="md-body-sm mono">Click to enter Sub-Host map</div>
                       </button>
-                      <button type="button" onclick="SR5GMHostBuilder.removeLinkedHost(${lIdx})" class="md-icon-btn w-6 h-6 text-xs shrink-0">X</button>
+                      <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.removeLinkedHost(${lIdx})" class="md-icon-btn w-6 h-6 text-xs shrink-0">X</button>
                     </div>
                   `;
                 }).join("") || '<div class="md-body-sm">No nested Sub-Hosts linked yet.</div>'}
@@ -1078,7 +1069,7 @@ window.SR5GMHostBuilder = (function() {
                       </button>
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="SR5GMHostBuilder.cloneHost(${idx})" title="Clone Host" class="md-btn-outlined py-0.5 px-2 text-[10px]">Clone</button>
-                        ${hosts.length > 1 ? `<button type="button" onclick="SR5GMHostBuilder.deleteHost(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>` : ''}
+                        ${hosts.length > 1 ? `<button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.deleteHost(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>` : ''}
                       </div>
                     </div>
                   `;

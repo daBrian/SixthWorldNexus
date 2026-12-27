@@ -1,0 +1,2740 @@
+{
+  "martialarts": [
+    {
+      "id": "swn.martial_art.52_blocks",
+      "name": "52 Blocks",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "52 Blocks"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Multiple Opponent Defense (Defender has Defended)"
+          },
+          {
+            "name": "Pouncing Dragon"
+          },
+          {
+            "name": "Randori (Dirty Trick)"
+          },
+          {
+            "name": "Rooted Tree"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 128
+    },
+    {
+      "id": "swn.martial_art.aikido",
+      "name": "Aikido",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Aikido"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Constrictor's Crush"
+          },
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Throw Person"
+          },
+          {
+            "name": "Yielding Force (Counterstrike)"
+          },
+          {
+            "name": "Yielding Force (Throw)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 128
+    },
+    {
+      "id": "swn.martial_art.arnis_de_mano",
+      "name": "Arnis De Mano",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Clubs"
+          ],
+          "spec": [
+            "Arnis De Mano"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Randori (Vitals)"
+          },
+          {
+            "name": "Two-Weapon Style Attack"
+          },
+          {
+            "name": "Two-Weapon Style Defense"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 128
+    },
+    {
+      "id": "swn.martial_art.bartitsu",
+      "name": "Bartitsu",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Clubs"
+          ],
+          "spec": [
+            "Bartitsu"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Ballestra"
+          },
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 128
+    },
+    {
+      "id": "swn.martial_art.boxing_brawler_style",
+      "name": "Boxing (Brawler Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Boxing (Brawler Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Full Offense"
+          },
+          {
+            "name": "Haymaker"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Thunder Strike"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 129
+    },
+    {
+      "id": "swn.martial_art.boxing_classic_style",
+      "name": "Boxing (Classic Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Boxing (Classic Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Called Shot (Feint)"
+          },
+          {
+            "name": "Haymaker"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Knocked Down)"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Silken Storm"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 129
+    },
+    {
+      "id": "swn.martial_art.boxing_swarmer_style",
+      "name": "Boxing (Swarmer Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Boxing (Swarmer Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Called Shot (Feint)"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Haymaker"
+          },
+          {
+            "name": "Silken Storm"
+          },
+          {
+            "name": "Two-Headed Snake"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 129
+    },
+    {
+      "id": "swn.martial_art.capoeira",
+      "name": "Capoeira",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Capoeira"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Called Shot (Feint)"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Kip-Up"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 129
+    },
+    {
+      "id": "swn.martial_art.carromeleg",
+      "name": "Carromeleg",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Carromeleg"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Iaijutsu"
+          },
+          {
+            "name": "Imposing Stone"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Shadow Block"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 129
+    },
+    {
+      "id": "swn.martial_art.chakram_fighting",
+      "name": "Chakram Fighting",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Pin)"
+          },
+          {
+            "name": "Close Quarter Firearms (Thrown Weapons)"
+          },
+          {
+            "name": "Knucklebreaker (Disarm)"
+          },
+          {
+            "name": "Multiple Opponent Defense (Friends in Melee)"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Ti Khao"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 129
+    },
+    {
+      "id": "swn.martial_art.drunken_boxing",
+      "name": "Drunken Boxing",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Drunken Boxing"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Called Shot (Feint)"
+          },
+          {
+            "name": "Defiant Dance"
+          },
+          {
+            "name": "Full Offense"
+          },
+          {
+            "name": "Karmic Response"
+          },
+          {
+            "name": "Two-Headed Snake"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 130
+    },
+    {
+      "id": "swn.martial_art.fiore_dei_liberi",
+      "name": "Fiore Dei Liberi",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Fiore dei Liberi"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Two-Weapon Style Attack"
+          },
+          {
+            "name": "Two-Weapon Style Defense"
+          },
+          {
+            "name": "Yielding Force (Riposte)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 130
+    },
+    {
+      "id": "swn.martial_art.firefight",
+      "name": "Firefight",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skills": {
+            "skill": [
+              "Pistols",
+              "Longarms",
+              "Automatics"
+            ]
+          },
+          "spec": [
+            "Firefight"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Close Quarter Firearms (Pistols)"
+          },
+          {
+            "name": "Multiple Opponent Defense (Friends in Melee)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Knocked Down)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Charged)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 130
+    },
+    {
+      "id": "swn.martial_art.gun_kata",
+      "name": "Gun Kata",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skills": {
+            "skill": [
+              "Pistols",
+              "Longarms",
+              "Automatics"
+            ]
+          },
+          "spec": [
+            "Gun Kata"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Close Quarter Firearms (Pistols)"
+          },
+          {
+            "name": "Kip-Up"
+          },
+          {
+            "name": "Multiple Opponent Defense (Friends in Melee)"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 130
+    },
+    {
+      "id": "swn.martial_art.jeet_kune_do",
+      "name": "Jeet Kune Do",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Jeet Kune Do"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Randori (Vitals)"
+          },
+          {
+            "name": "Yielding Force (Counterstrike)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 130
+    },
+    {
+      "id": "swn.martial_art.jogo_du_pau",
+      "name": "Jogo Du Pau",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Clubs"
+          ],
+          "spec": [
+            "Jogo Du Pau"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Barbed Hooks"
+          },
+          {
+            "name": "Herding"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Charged)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Knocked Down)"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Pouncing Dragon"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 130
+    },
+    {
+      "id": "swn.martial_art.jujitsu",
+      "name": "Jujitsu",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Jujitsu"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Chin Na"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Sacrificial Throw"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Throw Person"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 131
+    },
+    {
+      "id": "swn.martial_art.karate",
+      "name": "Karate",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Karate"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Kip-Up"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Yielding Force (Counterstrike)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 131
+    },
+    {
+      "id": "swn.martial_art.kenjutsu",
+      "name": "Kenjutsu",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Kenjutsu"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Finishing Move"
+          },
+          {
+            "name": "Iaijutsu"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Multiple Opponent Defense (Friends in Melee)"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 131
+    },
+    {
+      "id": "swn.martial_art.knight_errant_tactical",
+      "name": "Knight Errant Tactical",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Barbed Hooks"
+          },
+          {
+            "name": "Broken Fang"
+          },
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Imposing Stone"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 132
+    },
+    {
+      "id": "swn.martial_art.krav_maga",
+      "name": "Krav Maga",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Krav Maga"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Constrictor's Crush"
+          },
+          {
+            "name": "Imposing Stone"
+          },
+          {
+            "name": "Releasing Talons"
+          },
+          {
+            "name": "Ti Khao"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 132
+    },
+    {
+      "id": "swn.martial_art.kunst_des_fechtens",
+      "name": "Kunst Des Fechtens",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Kunst Des Fechtens (Long Sword Fighting)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Half Sword"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Pouncing Dragon"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Yielding Force (Riposte)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 132
+    },
+    {
+      "id": "swn.martial_art.kyujutsu",
+      "name": "Kyujutsu",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Archery"
+          ],
+          "spec": [
+            "Kyujutsu"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Pin)"
+          },
+          {
+            "name": "Close Quarter Firearms (Archery)"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Knucklebreaker (Blast Out of Hands)"
+          },
+          {
+            "name": "Soaring Shackles"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 132
+    },
+    {
+      "id": "swn.martial_art.la_verdadera_destreza",
+      "name": "La Verdadera Destreza",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "La Verdadera Destreza (Rapier Fighting)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Ballestra"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Multiple Opponent Defense (Friends in Melee)"
+          },
+          {
+            "name": "Multiple Opponent Defense (Defender has Defended)"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Yielding Force (Riposte)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 132
+    },
+    {
+      "id": "swn.martial_art.lone_star_tactical",
+      "name": "Lone Star Tactical",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Herding"
+          },
+          {
+            "name": "Multiple Opponent Defense (Defender has Defended)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Charged)"
+          },
+          {
+            "name": "Rooted Tree"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 132
+    },
+    {
+      "id": "swn.martial_art.muay_thai",
+      "name": "Muay Thai",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Muay Thai"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Crushing Jaws"
+          },
+          {
+            "name": "Finishing Move"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Thunder Strike"
+          },
+          {
+            "name": "Ti Khao"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.ninjutsu",
+      "name": "Ninjutsu",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Dim Mak"
+          },
+          {
+            "name": "Flying Kick"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Randori (Dirty Trick)"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.okichitaw",
+      "name": "Okichitaw",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Clubs"
+          ],
+          "spec": [
+            "Okichitaw"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Pin)"
+          },
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Randori (Vitals)"
+          },
+          {
+            "name": "Shadow Block"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.parkour",
+      "name": "Parkour",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Gymnastics"
+          ],
+          "spec": [
+            "Parkour"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Kip-Up"
+          },
+          {
+            "name": "Leaping Mantis"
+          },
+          {
+            "name": "Monkey Climb"
+          },
+          {
+            "name": "Rolling Clouds"
+          },
+          {
+            "name": "Shadow Block"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.pentjak_silat",
+      "name": "Pentjak-Silat",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Pentjak-Silat"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Dim Mak"
+          },
+          {
+            "name": "Jiao Di (Charge)"
+          },
+          {
+            "name": "Randori (Vitals)"
+          },
+          {
+            "name": "Silken Storm"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.quarterstaff_fighting",
+      "name": "Quarterstaff Fighting",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Clubs"
+          ],
+          "spec": [
+            "Quarterstaff Fighting"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Jiao Di (Knock Down)"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Thunder Strike"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.sangre_y_acero",
+      "name": "Sangre Y Acero",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Sangre Y Acero"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Crushing Jaws"
+          },
+          {
+            "name": "Finishing Move"
+          },
+          {
+            "name": "Pouncing Dragon"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.tae_kwon_do",
+      "name": "Tae Kwon Do",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Tae Kwon Do"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Flying Kick"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Opposing Force (Block)"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.the_cowboy_way",
+      "name": "The Cowboy Way",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skills": {
+            "skill": [
+              "Pistols",
+              "Longarms",
+              "Automatics"
+            ]
+          },
+          "spec": [
+            "The Cowboy Way"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Entanglement)"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Haymaker"
+          },
+          {
+            "name": "Knucklebreaker (Blast Out of Hands)"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 133
+    },
+    {
+      "id": "swn.martial_art.turkish_archery",
+      "name": "Turkish Archery",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Archery"
+          ],
+          "spec": [
+            "Turkish Archery"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Pin)"
+          },
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Silken Storm"
+          },
+          {
+            "name": "Soaring Shackles"
+          },
+          {
+            "name": "Thunder Strike"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 134
+    },
+    {
+      "id": "swn.martial_art.whip_fighting",
+      "name": "Whip Fighting",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Called Shot (Entanglement)"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Herding"
+          },
+          {
+            "name": "Multiple Opponent Defense (Friends in Melee)"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 134
+    },
+    {
+      "id": "swn.martial_art.wildcat",
+      "name": "Wildcat",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Wildcat"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Dim Mak"
+          },
+          {
+            "name": "Finishing Move"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Ti Khao"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 134
+    },
+    {
+      "id": "swn.martial_art.wrestling_sport_style",
+      "name": "Wrestling (Sport Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Wrestling (Sport Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Constrictor's Crush"
+          },
+          {
+            "name": "Jiao Di (Knock Down)"
+          },
+          {
+            "name": "Karmic Response"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Throw Person"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 134
+    },
+    {
+      "id": "swn.martial_art.wrestling_sumo_style",
+      "name": "Wrestling (Sumo Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Wrestling (Sumo Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Barbed Hooks"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Herding"
+          },
+          {
+            "name": "Jiao Di (Knock Down)"
+          },
+          {
+            "name": "Rooted Tree"
+          },
+          {
+            "name": "Throw Person"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 134
+    },
+    {
+      "id": "swn.martial_art.wrestling_professional_style",
+      "name": "Wrestling (Professional Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Wrestling (Professional Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Jiao Di (Charge)"
+          },
+          {
+            "name": "Karmic Response"
+          },
+          {
+            "name": "Sacrifice Throw"
+          },
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Yielding Force (Throw)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 134
+    },
+    {
+      "id": "swn.martial_art.wrestling_mma_style",
+      "name": "Wrestling (MMA Style)",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Wrestling (MMA Style)"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Constrictor's Crush"
+          },
+          {
+            "name": "Crushing Jaws"
+          },
+          {
+            "name": "Jiao Di (Knock Down)"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Pouncing Dragon"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 135
+    },
+    {
+      "id": "swn.martial_art.wudang_sword",
+      "name": "Wudang Sword",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Wudang Sword"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Ballestra"
+          },
+          {
+            "name": "Finishing Move"
+          },
+          {
+            "name": "Flying Kick"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Iaijutsu"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "RG",
+      "page": 135
+    },
+    {
+      "id": "swn.martial_art.one_trick_pony",
+      "name": "One Trick Pony",
+      "isquality": true,
+      "alltechniques": null,
+      "source": "RG",
+      "page": 127
+    },
+    {
+      "id": "swn.martial_art.way_of_unified_mana_hapsum_do",
+      "name": "Way of Unified Mana (Hapsum-Do)",
+      "cost": 15,
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Mana Choke"
+          },
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Yielding Force (Counterstrike)"
+          },
+          {
+            "name": "Yielding Force (Throw)"
+          },
+          {
+            "name": "Mana Strike"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "required": {
+        "allof": [
+          {
+            "magenabled": null
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 101,
+      "_cost": {
+        "raw": "15",
+        "type": "flat",
+        "value": 15
+      }
+    },
+    {
+      "id": "swn.martial_art.alpine_wrestling",
+      "name": "Alpine Wrestling",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Oaken Stance (Defense Against Being Knocked Down)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Charged)"
+          },
+          {
+            "name": "Rooted Tree"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Karmic Response"
+          },
+          {
+            "name": "Throw Person"
+          },
+          {
+            "name": "Imposing Stone"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 17
+    },
+    {
+      "id": "swn.martial_art.german_jujitsu",
+      "name": "German Jujitsu",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Disarm)"
+          },
+          {
+            "name": "Sweep"
+          },
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Throw Person"
+          },
+          {
+            "name": "Defiant Dance"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 17
+    },
+    {
+      "id": "swn.martial_art.esdo",
+      "name": "Esdo",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Oaken Stance (Defense Against Being Knocked Down)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Charged)"
+          },
+          {
+            "name": "Bending of the Reed"
+          },
+          {
+            "name": "Counterstrike"
+          },
+          {
+            "name": "Kick Attack"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Yielding Force (Counterstrike)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 17
+    },
+    {
+      "id": "swn.martial_art.urban_brawl_parkour",
+      "name": "Urban Brawl Parkour",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Tricking"
+          },
+          {
+            "name": "Monkey Climb"
+          },
+          {
+            "name": "Close Quarter Firearms (Pistols)"
+          },
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Rolling Clouds"
+          },
+          {
+            "name": "Leaping Mantis"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 17
+    },
+    {
+      "id": "swn.martial_art.sternschutz_tactical",
+      "name": "Sternschutz Tactical",
+      "techniques": {
+        "technique": [
+          {
+            "name": "Oaken Stance (Defense Against Being Knocked Down)"
+          },
+          {
+            "name": "Oaken Stance (Defense Against Being Charged)"
+          },
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Broken Fang"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Opposing Force (Parry)"
+          },
+          {
+            "name": "Close Quarter Defense Against Firearms"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SAG",
+      "page": 17
+    },
+    {
+      "id": "swn.martial_art.arbeitskreis_ini",
+      "name": "Arbeitskreis INI",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Arbeitskreis INI"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Finishing Move"
+          },
+          {
+            "name": "Half Sword"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Jiao Di (Charge)"
+          },
+          {
+            "name": "Jiao Di (Knock Down)"
+          },
+          {
+            "name": "Knucklebreaker (Disarm)"
+          },
+          {
+            "name": "Knucklebreaker (Blast Out of Hands)"
+          },
+          {
+            "name": "Full Offense"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 6
+    },
+    {
+      "id": "swn.martial_art.circle_fencing",
+      "name": "Circle Fencing",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Blades"
+          ],
+          "spec": [
+            "Circle Fencing"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Called Shot (Feint)"
+          },
+          {
+            "name": "Called Shot (Break Weapon)"
+          },
+          {
+            "name": "Broken Fang"
+          },
+          {
+            "name": "Herding"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Two-Headed Snake"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 5
+    },
+    {
+      "id": "swn.martial_art.kreussler_fencing",
+      "name": "Kreussler Fencing",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skills": {
+            "skill": [
+              "Blades",
+              "Clubs"
+            ]
+          },
+          "spec": [
+            "Kreussler Fencing"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Ballestra"
+          },
+          {
+            "name": "Hammerfist"
+          },
+          {
+            "name": "Iaijutsu"
+          },
+          {
+            "name": "Knucklebreaker (Disarm)"
+          },
+          {
+            "name": "Knucklebreaker (Blast Out of Hands)"
+          },
+          {
+            "name": "Riposte"
+          },
+          {
+            "name": "Yielding Force (Riposte)"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 5
+    },
+    {
+      "id": "swn.martial_art.asthenologica",
+      "name": "Asthenologica",
+      "bonus": {
+        "addskillspecializationoption": {
+          "skill": [
+            "Unarmed Combat"
+          ],
+          "spec": [
+            "Asthenologica"
+          ]
+        }
+      },
+      "techniques": {
+        "technique": [
+          {
+            "name": "Clinch"
+          },
+          {
+            "name": "Dim Mak"
+          },
+          {
+            "name": "Multiple Opponent Combat"
+          },
+          {
+            "name": "Defiant Dance"
+          },
+          {
+            "name": "Stagger"
+          },
+          {
+            "name": "Karmic Response"
+          },
+          {
+            "name": "Neijia"
+          },
+          {
+            "name": "Strike the Darkness"
+          }
+        ]
+      },
+      "source": "SOTG",
+      "page": 6
+    }
+  ],
+  "techniques": [
+    {
+      "id": "swn.martial_technique.ballestra",
+      "name": "Ballestra",
+      "source": "RG",
+      "page": 119
+    },
+    {
+      "id": "swn.martial_technique.barbed_hooks",
+      "name": "Barbed Hooks",
+      "source": "RG",
+      "page": 135
+    },
+    {
+      "id": "swn.martial_technique.bending_of_the_reed",
+      "name": "Bending of the Reed",
+      "source": "RG",
+      "page": 135
+    },
+    {
+      "id": "swn.martial_technique.broken_fang",
+      "name": "Broken Fang",
+      "source": "RG",
+      "page": 135
+    },
+    {
+      "id": "swn.martial_technique.called_shot_break_weapon",
+      "name": "Called Shot (Break Weapon)",
+      "source": "RG",
+      "page": 111
+    },
+    {
+      "id": "swn.martial_technique.called_shot_disarm",
+      "name": "Called Shot (Disarm)",
+      "source": "RG",
+      "page": 111
+    },
+    {
+      "id": "swn.martial_technique.called_shot_entanglement",
+      "name": "Called Shot (Entanglement)",
+      "source": "RG",
+      "page": 111
+    },
+    {
+      "id": "swn.martial_technique.called_shot_feint",
+      "name": "Called Shot (Feint)",
+      "source": "RG",
+      "page": 111
+    },
+    {
+      "id": "swn.martial_technique.called_shot_pin",
+      "name": "Called Shot (Pin)",
+      "source": "RG",
+      "page": 112
+    },
+    {
+      "id": "swn.martial_technique.chin_na",
+      "name": "Chin Na",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.clinch",
+      "name": "Clinch",
+      "source": "RG",
+      "page": 119
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_archery",
+      "name": "Close Quarter Firearms (Archery)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_thrown_weapons",
+      "name": "Close Quarter Firearms (Thrown Weapons)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_automatics",
+      "name": "Close Quarter Firearms (Automatics)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_exotic_ranged_weapon",
+      "name": "Close Quarter Firearms (Exotic Ranged Weapon)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_heavy_weapons",
+      "name": "Close Quarter Firearms (Heavy Weapons)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_longarms",
+      "name": "Close Quarter Firearms (Longarms)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_firearms_pistols",
+      "name": "Close Quarter Firearms (Pistols)",
+      "source": "RG",
+      "page": 136
+    },
+    {
+      "id": "swn.martial_technique.close_quarter_defense_against_firearms",
+      "name": "Close Quarter Defense Against Firearms",
+      "source": "RG",
+      "page": 137
+    },
+    {
+      "id": "swn.martial_technique.constrictor_s_crush",
+      "name": "Constrictor's Crush",
+      "source": "RG",
+      "page": 137
+    },
+    {
+      "id": "swn.martial_technique.counterstrike",
+      "name": "Counterstrike",
+      "source": "RG",
+      "page": 124
+    },
+    {
+      "id": "swn.martial_technique.crushing_jaws",
+      "name": "Crushing Jaws",
+      "source": "RG",
+      "page": 137
+    },
+    {
+      "id": "swn.martial_technique.defiant_dance",
+      "name": "Defiant Dance",
+      "source": "RG",
+      "page": 137
+    },
+    {
+      "id": "swn.martial_technique.dim_mak",
+      "name": "Dim Mak",
+      "source": "RG",
+      "page": 137
+    },
+    {
+      "id": "swn.martial_technique.finishing_move",
+      "name": "Finishing Move",
+      "source": "RG",
+      "page": 120
+    },
+    {
+      "id": "swn.martial_technique.flying_kick",
+      "name": "Flying Kick",
+      "source": "RG",
+      "page": 121
+    },
+    {
+      "id": "swn.martial_technique.full_offense",
+      "name": "Full Offense",
+      "source": "RG",
+      "page": 121
+    },
+    {
+      "id": "swn.martial_technique.grasping_vines",
+      "name": "Grasping Vines",
+      "source": "RG",
+      "page": 137
+    },
+    {
+      "id": "swn.martial_technique.half_sword",
+      "name": "Half Sword",
+      "source": "RG",
+      "page": 121
+    },
+    {
+      "id": "swn.martial_technique.hammerfist",
+      "name": "Hammerfist",
+      "source": "RG",
+      "page": 138
+    },
+    {
+      "id": "swn.martial_technique.haymaker",
+      "name": "Haymaker",
+      "source": "RG",
+      "page": 121
+    },
+    {
+      "id": "swn.martial_technique.herding",
+      "name": "Herding",
+      "source": "RG",
+      "page": 121
+    },
+    {
+      "id": "swn.martial_technique.iaijutsu",
+      "name": "Iaijutsu",
+      "source": "RG",
+      "page": 122
+    },
+    {
+      "id": "swn.martial_technique.imposing_stone",
+      "name": "Imposing Stone",
+      "source": "RG",
+      "page": 138
+    },
+    {
+      "id": "swn.martial_technique.jiao_di_charge",
+      "name": "Jiao Di (Charge)",
+      "source": "RG",
+      "page": 138
+    },
+    {
+      "id": "swn.martial_technique.jiao_di_knock_down",
+      "name": "Jiao Di (Knock Down)",
+      "source": "RG",
+      "page": 138
+    },
+    {
+      "id": "swn.martial_technique.karmic_response",
+      "name": "Karmic Response",
+      "source": "RG",
+      "page": 138
+    },
+    {
+      "id": "swn.martial_technique.kick_attack",
+      "name": "Kick Attack",
+      "bonus": {
+        "unarmedreach": 1
+      },
+      "source": "RG",
+      "page": 138
+    },
+    {
+      "id": "swn.martial_technique.kip_up",
+      "name": "Kip-Up",
+      "source": "RG",
+      "page": 122
+    },
+    {
+      "id": "swn.martial_technique.knucklebreaker_disarm",
+      "name": "Knucklebreaker (Disarm)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.knucklebreaker_blast_out_of_hands",
+      "name": "Knucklebreaker (Blast Out of Hands)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.leaping_mantis",
+      "name": "Leaping Mantis",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.monkey_climb",
+      "name": "Monkey Climb",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.multiple_opponent_combat",
+      "name": "Multiple Opponent Combat",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.multiple_opponent_defense_friends_in_melee",
+      "name": "Multiple Opponent Defense (Friends in Melee)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.multiple_opponent_defense_defender_has_defended",
+      "name": "Multiple Opponent Defense (Defender has Defended)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.oaken_stance_defense_against_being_knocked_down",
+      "name": "Oaken Stance (Defense Against Being Knocked Down)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.oaken_stance_defense_against_being_charged",
+      "name": "Oaken Stance (Defense Against Being Charged)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.opposing_force_block",
+      "name": "Opposing Force (Block)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.opposing_force_parry",
+      "name": "Opposing Force (Parry)",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.releasing_talons",
+      "name": "Releasing Talons",
+      "source": "RG",
+      "page": 139
+    },
+    {
+      "id": "swn.martial_technique.randori_dirty_trick",
+      "name": "Randori (Dirty Trick)",
+      "source": "RG",
+      "page": 140
+    },
+    {
+      "id": "swn.martial_technique.randori_vitals",
+      "name": "Randori (Vitals)",
+      "source": "RG",
+      "page": 140
+    },
+    {
+      "id": "swn.martial_technique.randori_specific_location",
+      "name": "Randori (Specific Location)",
+      "source": "RG",
+      "page": 140
+    },
+    {
+      "id": "swn.martial_technique.riposte",
+      "name": "Riposte",
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.martial_technique.rooted_tree",
+      "name": "Rooted Tree",
+      "source": "RG",
+      "page": 140
+    },
+    {
+      "id": "swn.martial_technique.sacrifice_throw",
+      "name": "Sacrifice Throw",
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.martial_technique.shadow_block",
+      "name": "Shadow Block",
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.martial_technique.silken_storm",
+      "name": "Silken Storm",
+      "source": "RG",
+      "page": 140
+    },
+    {
+      "id": "swn.martial_technique.soaring_shackles",
+      "name": "Soaring Shackles",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.stagger",
+      "name": "Stagger",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.pouncing_dragon",
+      "name": "Pouncing Dragon",
+      "source": "RG",
+      "page": 122
+    },
+    {
+      "id": "swn.martial_technique.rolling_clouds",
+      "name": "Rolling Clouds",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.sweep",
+      "name": "Sweep",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.throw_person",
+      "name": "Throw Person",
+      "source": "RG",
+      "page": 123
+    },
+    {
+      "id": "swn.martial_technique.thunder_strike",
+      "name": "Thunder Strike",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.ti_khao",
+      "name": "Ti Khao",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.tricking",
+      "name": "Tricking",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.two_headed_snake",
+      "name": "Two-Headed Snake",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.two_weapon_style_attack",
+      "name": "Two-Weapon Style Attack",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.two_weapon_style_defense",
+      "name": "Two-Weapon Style Defense",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.yielding_force_riposte",
+      "name": "Yielding Force (Riposte)",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.yielding_force_counterstrike",
+      "name": "Yielding Force (Counterstrike)",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.yielding_force_throw",
+      "name": "Yielding Force (Throw)",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.neijia",
+      "name": "Neijia",
+      "source": "RG",
+      "page": 140
+    },
+    {
+      "id": "swn.martial_technique.strike_the_darkness",
+      "name": "Strike the Darkness",
+      "source": "RG",
+      "page": 141
+    },
+    {
+      "id": "swn.martial_technique.sacrificial_throw",
+      "name": "Sacrificial Throw",
+      "source": "RG",
+      "page": 131
+    },
+    {
+      "id": "swn.martial_technique.mana_choke",
+      "name": "Mana Choke",
+      "source": "FA",
+      "page": 102,
+      "required": {
+        "allof": [
+          {
+            "magenabled": null
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.martial_technique.mana_strike",
+      "name": "Mana Strike",
+      "source": "FA",
+      "page": 102,
+      "required": {
+        "allof": [
+          {
+            "magenabled": null
+          }
+        ]
+      }
+    }
+  ]
+}

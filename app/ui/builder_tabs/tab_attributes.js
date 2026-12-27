@@ -12,16 +12,29 @@ window.SR5BuilderTabs.setAttrPayMode = function(mode) {
 window.SR5BuilderTabs.attributes = function renderAttributesQualitiesTab(state, sheet) {
   const esc = window.escHtml || (s => String(s ?? ""));
   const coreKeys = ["BOD", "AGI", "REA", "STR", "WIL", "LOG", "INT", "CHA"];
-  const specKeys = (sheet.attrs.DEP?.total > 0 || /a\.i\./i.test(state.selectedTalent || "") || /a\.i\./i.test(state.metatype || ""))
+  const isAiChar = sheet.attrs.DEP?.total > 0 || /a\.i\./i.test(state.selectedTalent || "") || /a\.i\./i.test(state.metatype || "");
+  const hasMagic = Number(sheet.attrs.MAG?.max || 0) > 0 || Number(sheet.attrs.MAG?.total || 0) > 0;
+  const hasResonance = Number(sheet.attrs.RES?.max || 0) > 0 || Number(sheet.attrs.RES?.total || 0) > 0;
+  const specKeys = isAiChar
     ? ["EDG", "DEP"]
-    : ["EDG", "MAG", "RES"];
+    : ["EDG", ...(hasMagic ? ["MAG"] : []), ...(hasResonance ? ["RES"] : [])];
   const useKarma = Boolean(state.careerMode) || window.SR5BuilderTabs._attrPayMode === "karma";
+  const attrBudget = sheet.budgets?.attrPoints || { available: 0, spent: 0, remaining: 0 };
+  const specBudget = sheet.budgets?.specialPoints || { available: 0, spent: 0, remaining: 0 };
+  const attrRem = attrBudget.remaining ?? Math.max(0, (attrBudget.available || 0) - (attrBudget.spent || 0));
+  const specRem = specBudget.remaining ?? Math.max(0, (specBudget.available || 0) - (specBudget.spent || 0));
 
   return `
     <div class="space-y-5">
       <div class="md-card p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 class="md-title">Attributes (${esc(sheet.metatypeName)})</h3>
+          <div class="flex flex-wrap items-center gap-2">
+            <h3 class="md-title">Attributes (${esc(sheet.metatypeName)})</h3>
+            ${!state.careerMode ? `
+              <span class="${attrRem < 0 ? 'md-badge-error' : (attrRem === 0 ? 'md-badge-primary' : 'md-badge-tertiary')} px-2.5 py-0.5 mono text-xs font-bold" title="Core Attribute Points remaining / total">Attr: ${attrRem}/${attrBudget.available || 0} left</span>
+              <span class="${specRem < 0 ? 'md-badge-error' : (specRem === 0 ? 'md-badge-primary' : 'md-badge-secondary')} px-2.5 py-0.5 mono text-xs font-bold" title="Special Attribute Points (Edge/Magic/Resonance) remaining / total">Special: ${specRem}/${specBudget.available || 0} left</span>
+            ` : ''}
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             ${!state.careerMode ? `
               <div class="inline-flex items-center gap-1" role="group" aria-label="Attribute Spending Mode">
@@ -81,6 +94,11 @@ window.SR5BuilderTabs.attributes = function renderAttributesQualitiesTab(state, 
               </div>
             `;
           }).join("")}
+          ${(!isAiChar && !hasMagic && !hasResonance) ? `
+            <div class="md-card-inner p-3.5 flex items-center justify-between gap-2 opacity-65 sm:col-span-2 lg:col-span-3">
+              <div class="md-body-sm"><b>Mundane Runner:</b> Magic (MAG) and Resonance (RES) are hidden. Select an Awakened or Technomancer talent in <b>1. Heritage</b> to unlock them.</div>
+            </div>
+          ` : ''}
         </div>
       </div>
 

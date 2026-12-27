@@ -113,6 +113,13 @@ window.SR5Dashboard = (function() {
     AppStore.setView(targetView || "play");
   }
 
+  function tryArchetype(key) {
+    if (window.AppStore && typeof window.AppStore.loadArchetype === "function") {
+      window.AppStore.loadArchetype(key);
+      window.AppStore.setView("play");
+    }
+  }
+
   function evaluateRosterHealth() {
     const roster = window.AppStore?.roster || {};
     const list = [];
@@ -120,7 +127,8 @@ window.SR5Dashboard = (function() {
       if (!ch || !ch.uid) continue;
       let errCount = 0;
       let warnCount = 0;
-      let ess = 6.0;
+      let ess = null;
+      let essDisplay = "?";
       let metaName = ch.metatype || "Human";
       let talName = ch.selectedTalent || "Mundane";
       let karmaRem = 0;
@@ -130,7 +138,8 @@ window.SR5Dashboard = (function() {
           const sh = window.SR5Calculator.compute(ch);
           errCount = sh.legality?.errors?.length || 0;
           warnCount = sh.legality?.warnings?.length || 0;
-          ess = Number(sh.essence ?? 6);
+          ess = typeof sh.essence === "number" ? sh.essence : null;
+          essDisplay = window.fmtEssence ? window.fmtEssence(sh) : (ess !== null ? ess.toFixed(2) : "?");
           metaName = sh.metatypeName || metaName;
           talName = sh.talentName || talName;
           karmaRem = Number(sh.budgets?.karma?.remainingKarma ?? 0);
@@ -143,7 +152,11 @@ window.SR5Dashboard = (function() {
         metatype: metaName,
         talent: talName,
         careerMode: Boolean(ch.careerMode),
+        isWhatIfBranch: Boolean(ch.isWhatIfBranch),
+        branchOf: ch.branchOf || null,
+        branchLabel: ch.branchLabel || "",
         essence: ess,
+        essDisplay,
         karmaRem,
         nuyenRem,
         errCount,
@@ -166,7 +179,10 @@ window.SR5Dashboard = (function() {
     const gmActive = safeParseLS("chummernext_gm_active_v1") || window.SR5GMOverwatch?.getState?.() || {};
     const combatants = Array.isArray(gmActive.combatants) ? gmActive.combatants : [];
     const missionsRaw = safeParseLS("chummernext_gm_missions_v1");
-    const missions = Array.isArray(missionsRaw) ? missionsRaw : (Array.isArray(missionsRaw?.missions) ? missionsRaw.missions : []);
+    const lsMissions = Array.isArray(missionsRaw) ? missionsRaw : (Array.isArray(missionsRaw?.missions) ? missionsRaw.missions : []);
+    const missions = lsMissions.length > 0
+      ? lsMissions
+      : (window.SR5GMMissionBriefing?.getMissions?.() || []);
     const dtRaw = safeParseLS("chummernext_campaign_downtime_v1");
     const projects = Array.isArray(dtRaw?.projects) ? dtRaw.projects : (Array.isArray(dtRaw?.tests) ? dtRaw.tests : []);
     const encounters = safeParseLS("chummernext_gm_encounters_v1") || {};
@@ -197,8 +213,8 @@ window.SR5Dashboard = (function() {
         ${!meta.onboardingDismissed ? `
           <section class="md-card p-5 space-y-4" style="border-left: 3px solid var(--md-primary);">
             <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="space-y-1">
-                <span class="md-overline" style="color: var(--md-primary);">Sixth World Nexus // SR5</span>
+              <div class="space-y-1.5">
+                <img src="app/assets/brand/Banner.svg" alt="Shadowrun 5e" style="height: 36px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(176, 132, 255, 0.28));" />
                 <h1 class="md-headline">Shadowrun 5e Character &amp; GM Tool</h1>
                 <p class="md-body-sm max-w-3xl">
                   Offline character builder, play sheet, and GM tools. Press <b class="mono">Ctrl+K</b> to search rules, runners, or tools.
@@ -209,27 +225,32 @@ window.SR5Dashboard = (function() {
 
             <div class="swn-grid-3 text-xs">
               <div class="md-card-inner p-3.5 space-y-1.5">
-                <div class="font-bold" style="color: var(--md-primary);">1. Build or Import a Runner</div>
-                <div class="md-body-sm">Build with Priority, Sum-to-Ten, Point Buy, or Life Modules, or import <code>.chum5</code> / <code>.json</code> files.</div>
+                <div class="font-bold" style="color: var(--md-primary);">1. Try a Ready Runner (1 Click)</div>
+                <div class="md-body-sm">Open a 100% legal runner directly in <b>Play Sheet</b> to test damage, Edge, and dice pools first.</div>
                 <div class="pt-1 flex flex-wrap gap-1.5">
-                  <button type="button" onclick="AppStore.newBlankRunner()" class="md-btn-filled py-1 px-3 text-xs">+ New Runner</button>
-                  <button type="button" onclick="SR5RulesModal.openGuide()" class="md-btn-outlined py-1 px-2.5 text-xs">New Player Guide</button>
+                  <button type="button" onclick="SR5Dashboard.tryArchetype('samurai')" class="md-btn-filled py-1 px-2.5 text-xs">Samurai</button>
+                  <button type="button" onclick="SR5Dashboard.tryArchetype('decker')" class="md-btn-tonal py-1 px-2.5 text-xs">Decker</button>
+                  <button type="button" onclick="SR5Dashboard.tryArchetype('mage')" class="md-btn-tonal py-1 px-2.5 text-xs">Mage</button>
+                  <button type="button" onclick="SR5Dashboard.tryArchetype('rigger')" class="md-btn-tonal py-1 px-2.5 text-xs">Rigger</button>
                 </div>
               </div>
               <div class="md-card-inner p-3.5 space-y-1.5">
-                <div class="font-bold" style="color: var(--md-tertiary);">2. Play at the Table</div>
-                <div class="md-body-sm">Use <b>Play Sheet</b> for dice pools, condition monitors, Edge, Matrix ASDF, and Magic Force.</div>
+                <div class="font-bold" style="color: var(--md-tertiary);">2. Build New Runner</div>
+                <div class="md-body-sm">Launch <b>Character Builder</b> with Standard Priority (A&ndash;E) preselected, or switch to Sum-to-Ten / Point Buy / Life Modules.</div>
                 <div class="pt-1 flex flex-wrap gap-1.5">
-                  <button type="button" onclick="AppStore.setView('play')" class="md-btn-tonal py-1 px-3 text-xs">Open Play Sheet</button>
-                  <button type="button" onclick="SR5QuickRules.open('cheats')" class="md-btn-outlined py-1 px-2.5 text-xs">Cheat Sheets</button>
+                  <button type="button" onclick="AppStore.newBlankRunner()" class="md-btn-filled py-1 px-3 text-xs">+ Build New Runner</button>
+                  <button type="button" onclick="SR5RulesModal.openGuide()" class="md-btn-outlined py-1 px-2.5 text-xs">Player Guide</button>
                 </div>
               </div>
               <div class="md-card-inner p-3.5 space-y-1.5">
-                <div class="font-bold" style="color: var(--md-secondary);">3. Run the Game (GM)</div>
-                <div class="md-body-sm">Combat, runs, group funds, and world notes are organized across <b>GM Mode</b>, <b>Run Planner</b>, <b>Group</b>, and <b>World</b>.</div>
+                <div class="font-bold" style="color: var(--md-secondary);">3. Import .chum5 / .swn.json</div>
+                <div class="md-body-sm">Bring in an existing Chummer5 character or a Nexus backup file without overwriting your roster.</div>
                 <div class="pt-1 flex flex-wrap gap-1.5">
-                  <button type="button" onclick="AppStore.setView('gm')" class="md-btn-tonal py-1 px-3 text-xs">GM Mode</button>
-                  <button type="button" onclick="AppStore.setView('run_planner')" class="md-btn-outlined py-1 px-2.5 text-xs">Run Planner</button>
+                  <label class="md-btn-tonal py-1 px-3 text-xs cursor-pointer">
+                    <span>Import Runner File</span>
+                    <input type="file" accept=".json,.swn.json,.chum5,.xml" onchange="SR5SharePacks.importRunnerFile(this)" class="hidden" />
+                  </label>
+                  <button type="button" onclick="SR5SyncBackup.open()" class="md-btn-outlined py-1 px-2.5 text-xs">Backup &amp; Sync</button>
                 </div>
               </div>
             </div>
@@ -254,10 +275,11 @@ window.SR5Dashboard = (function() {
               <div class="flex flex-wrap items-center gap-2 min-w-0">
                 <h2 class="md-title truncate">${esc(state?.name || "Unnamed Runner")}</h2>
                 <span class="swn-status-tag ${state?.careerMode ? "swn-status-ok" : "swn-status-warn"} mono">${state?.careerMode ? "CAREER" : "CHARGEN"}</span>
+                ${state?.isWhatIfBranch ? '<span class="swn-status-tag swn-status-warn mono">WHAT-IF BRANCH</span>' : ""}
               </div>
               <div class="flex flex-wrap items-center gap-1.5 mono text-xs">
                 <span class="md-badge-secondary px-2 py-0.5">${esc(sheet?.metatypeName || "Human")} | ${esc(sheet?.talentName || "Mundane")}</span>
-                <span class="md-badge-primary px-2 py-0.5 font-bold">ESS ${Number(sheet?.essence ?? 6).toFixed(2)}</span>
+                <span class="md-badge-primary px-2 py-0.5 font-bold">ESS ${window.fmtEssence ? window.fmtEssence(sheet) : (typeof sheet?.essence === 'number' ? sheet.essence.toFixed(2) : '?')}</span>
                 <span class="md-badge-tertiary px-2 py-0.5 font-bold">${fmtNuyen(sheet?.budgets?.nuyen?.remaining || 0)}</span>
                 <span class="md-badge-secondary px-2 py-0.5 font-bold">${Number(sheet?.budgets?.karma?.remainingKarma ?? 0)} K</span>
               </div>
@@ -268,13 +290,17 @@ window.SR5Dashboard = (function() {
                 <button type="button" onclick="AppStore.setView('builder')" class="md-btn-tonal py-1 px-3 text-xs">Edit in Builder</button>
               </div>
               <div class="flex flex-wrap gap-1.5">
+                ${state?.isWhatIfBranch
+                  ? `<button type="button" onclick="SR5BranchCompare.openCompare('${esc(state.uid).replace(/'/g, "\\'")}')" class="md-btn-tonal py-1 px-2.5 text-xs">Compare with Main</button>`
+                  : `<button type="button" onclick="SR5BranchCompare.openCreateBranch('${esc(state?.uid || "").replace(/'/g, "\\'")}')" class="md-btn-outlined py-1 px-2.5 text-xs">What-If Fork</button>`}
                 <button type="button" onclick="SR5PrintSheet.openPreview()" class="md-btn-outlined py-1 px-2.5 text-xs">Print PDF</button>
                 <button type="button" onclick="SR5SyncBackup.open()" class="md-btn-outlined py-1 px-2.5 text-xs">Sync / Backup</button>
               </div>
             </div>
           </section>
 
-          <!-- GM WORKSPACE CARD -->
+          <!-- GM WORKSPACE CARD (PROGRESSIVE DISCLOSURE: COLLAPSED IN PLAYER PROFILE) -->
+          ${(window.AppStore?.getWorkspaceProfile?.() === "gm") ? `
           <section class="md-card p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -296,9 +322,27 @@ window.SR5Dashboard = (function() {
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" onclick="AppStore.setView('group_overview')" class="md-btn-outlined py-1 px-2.5 text-xs">Group</button>
                 <button type="button" onclick="AppStore.setView('world_overview')" class="md-btn-outlined py-1 px-2.5 text-xs">World</button>
+                <button type="button" onclick="SR5TableSync.openTableModeWindow()" class="md-btn-outlined py-1 px-2.5 text-xs">Player TV HUD</button>
+                <button type="button" onclick="AppStore.setWorkspaceProfile('player')" class="md-btn-text py-1 px-2 text-xs">Hide GM</button>
               </div>
             </div>
           </section>
+          ` : `
+          <section class="md-card p-4 flex flex-col justify-between gap-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="md-title">Player Workspace Active</h2>
+                <p class="md-body-sm mt-0.5">GM Mode, Run Planner, and World tabs are hidden to keep the table clean.</p>
+              </div>
+              <span class="swn-status-tag swn-status-ok mono">PLAYER</span>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t md-divider">
+              <button type="button" onclick="AppStore.setWorkspaceProfile('gm')" class="md-btn-tonal py-1 px-3.5 text-xs">Show GM Tools</button>
+              <button type="button" onclick="SR5TableSync.openModal()" class="md-btn-outlined py-1 px-2.5 text-xs">Table Sync</button>
+              <button type="button" onclick="SR5RulesModal.open()" class="md-btn-outlined py-1 px-2.5 text-xs">My Usable Actions</button>
+            </div>
+          </section>
+          `}
         </div>
 
         <!-- MAIN SPLIT: ROSTER & HEALTH (LEFT) + RECENT VIEWS, CAMPAIGN & DISCOVERABILITY (RIGHT) -->
@@ -309,10 +353,21 @@ window.SR5Dashboard = (function() {
               <div>
                 <h2 class="md-title">Roster (${rosterList.length})</h2>
               </div>
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-2">
                 ${illegalRunners.length > 0
                   ? `<span class="swn-status-tag swn-status-danger mono">${illegalRunners.length} Need Attention</span>`
                   : `<span class="swn-status-tag swn-status-ok mono">All Roster Legal</span>`}
+                <label class="md-btn-outlined py-1 px-2.5 text-xs cursor-pointer" title="Import single runner (.swn.json or .chum5) without overwriting roster">
+                  <span>Import .swn.json</span>
+                  <input type="file" accept=".json,.swn.json,.chum5,.xml" onchange="SR5SharePacks.importRunnerFile(this)" class="hidden" />
+                </label>
+                <select onchange="if(this.value){ SR5Dashboard.tryArchetype(this.value); this.value=''; }" class="md-select py-1 px-2 text-xs" aria-label="Load Built-in Preset">
+                  <option value="">+ Load Preset...</option>
+                  <option value="samurai">Razor // Street Samurai</option>
+                  <option value="decker">ZeroCool // Matrix Decker</option>
+                  <option value="mage">Merlin // Combat Mage</option>
+                  <option value="rigger">Riggs // Drone Rigger</option>
+                </select>
                 <button type="button" onclick="AppStore.newBlankRunner()" class="md-btn-tonal py-1 px-3 text-xs">+ New Blank</button>
               </div>
             </div>
@@ -321,12 +376,16 @@ window.SR5Dashboard = (function() {
               ${rosterList.map(r => {
                 const isAct = r.uid === activeUid;
                 const safeUid = esc(r.uid).replace(/'/g, "\\'");
+                const parentName = (r.isWhatIfBranch && r.branchOf && window.AppStore?.roster?.[r.branchOf]?.name) || "";
+                const branchCount = !r.isWhatIfBranch ? rosterList.filter(x => x.isWhatIfBranch && x.branchOf === r.uid).length : 0;
                 return `
-                  <div class="swn-tactical-row" style="${isAct ? "outline: 1px solid var(--md-primary);" : ""}">
-                    <div class="min-w-0 flex-1 space-y-0.5">
+                  <div class="swn-tactical-row" style="${isAct ? "outline: 1px solid var(--md-primary);" : ""}${r.isWhatIfBranch ? "border-left: 3px solid var(--md-tertiary);" : ""}">
+                    <div class="flex-1 space-y-0.5" style="min-width: min(210px, 100%);">
                       <div class="flex flex-wrap items-center gap-2">
                         <span class="text-sm font-bold truncate">${esc(r.name)}</span>
                         ${isAct ? '<span class="swn-status-tag swn-status-ok mono">ACTIVE</span>' : ""}
+                        ${r.isWhatIfBranch ? '<span class="swn-status-tag swn-status-warn mono">WHAT-IF</span>' : ""}
+                        ${branchCount > 0 ? `<span class="swn-status-tag swn-status-neutral mono">${branchCount} Fork${branchCount === 1 ? "" : "s"}</span>` : ""}
                         ${r.errCount > 0
                           ? `<span class="swn-status-tag swn-status-danger mono">${r.errCount} Error${r.errCount === 1 ? "" : "s"}</span>`
                           : (r.warnCount > 0
@@ -334,12 +393,20 @@ window.SR5Dashboard = (function() {
                             : '<span class="swn-status-tag swn-status-ok mono">LEGAL</span>')}
                       </div>
                       <div class="md-body-sm mono text-xs">
-                        ${esc(r.metatype)} &bull; ${esc(r.talent)} &bull; ESS ${r.essence.toFixed(2)} &bull; ${fmtNuyen(r.nuyenRem)} &bull; ${r.karmaRem}K
+                        ${parentName ? `Fork of ${esc(parentName)} &bull; ` : ""}${esc(r.metatype)} &bull; ${esc(r.talent)} &bull; ESS ${esc(r.essDisplay || (typeof r.essence === 'number' ? r.essence.toFixed(2) : '?'))} &bull; ${fmtNuyen(r.nuyenRem)} &bull; ${r.karmaRem}K
                       </div>
                     </div>
-                    <div class="flex items-center gap-1.5 shrink-0">
-                      <button type="button" onclick="SR5Dashboard.openRunner('${safeUid}', 'play')" class="md-btn-tonal py-1 px-3 text-xs">Play</button>
-                      <button type="button" onclick="SR5Dashboard.openRunner('${safeUid}', 'builder')" class="md-btn-outlined py-1 px-2.5 text-xs">Build</button>
+                    <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                      ${r.isWhatIfBranch ? `
+                        <button type="button" onclick="SR5BranchCompare.openCompare('${safeUid}')" class="md-btn-tonal py-1 px-2.5 text-xs">Compare</button>
+                        <button type="button" onclick="SR5Dashboard.openRunner('${safeUid}', 'builder')" class="md-btn-outlined py-1 px-2.5 text-xs">Build</button>
+                        <button type="button" onclick="SR5BranchCompare.discardBranch('${safeUid}')" class="md-btn-text py-1 px-2 text-xs">Discard</button>
+                      ` : `
+                        <button type="button" onclick="SR5Dashboard.openRunner('${safeUid}', 'play')" class="md-btn-tonal py-1 px-3 text-xs">Play</button>
+                        <button type="button" onclick="SR5Dashboard.openRunner('${safeUid}', 'builder')" class="md-btn-outlined py-1 px-2.5 text-xs">Build</button>
+                        <button type="button" onclick="SR5BranchCompare.openCreateBranch('${safeUid}')" class="md-btn-outlined py-1 px-2 text-xs" title="Clone as What-If Branch">What-If</button>
+                        <button type="button" onclick="SR5SharePacks.exportRunner('${safeUid}')" class="md-btn-text py-1 px-2 text-xs" title="Export single runner (.swn.json)">Export</button>
+                      `}
                     </div>
                   </div>
                 `;
@@ -420,6 +487,10 @@ window.SR5Dashboard = (function() {
               </div>
               ${meta.showProTips ? `
                 <div class="space-y-1.5">
+                  <button type="button" onclick="SR5SessionZeroWizard.open()" class="swn-tactical-row w-full text-left border-0 cursor-pointer text-inherit">
+                    <div><b>Session Zero Wizard</b><div class="md-body-sm">Configure campaign name, date, books, play level &amp; rule preset</div></div>
+                    <span class="md-badge-primary px-2 py-0.5 mono text-[10px] font-bold">SETUP</span>
+                  </button>
                   <button type="button" onclick="SR5CommandPalette.open()" class="swn-tactical-row w-full text-left border-0 cursor-pointer text-inherit">
                     <div><b>Quick Search</b><div class="md-body-sm">Search rules, gear, runners, and GM notes</div></div>
                     <span class="md-badge-primary px-2 py-0.5 mono text-[10px] font-bold">Ctrl+K</span>
@@ -436,6 +507,26 @@ window.SR5Dashboard = (function() {
                     <div><b>SR5 Calculators</b><div class="md-body-sm">Grenades, demolitions, healing, barriers, and OS</div></div>
                     <span class="md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold">CALCS</span>
                   </button>
+                  <button type="button" onclick="SR5PdfDeepLink.openConfigModal()" class="swn-tactical-row w-full text-left border-0 cursor-pointer text-inherit">
+                    <div><b>PDF Rulebook Links</b><div class="md-body-sm">Link your local SR5 PDFs so page citations open directly</div></div>
+                    <span class="md-badge-secondary px-2 py-0.5 mono text-[10px] font-bold">PDF</span>
+                  </button>
+                  <button type="button" onclick="SR5TableSync.openModal()" class="swn-tactical-row w-full text-left border-0 cursor-pointer text-inherit">
+                    <div><b>Live Table Sync &amp; Second Screen</b><div class="md-body-sm">Launch a spoiler-free Player TV HUD or sync devices over local LAN</div></div>
+                    <span class="md-badge-primary px-2 py-0.5 mono text-[10px] font-bold">SYNC</span>
+                  </button>
+                  ${window.SR5PwaManager?.canInstall?.() ? `
+                    <button type="button" onclick="SR5PwaManager.promptInstall()" class="swn-tactical-row w-full text-left border-0 cursor-pointer text-inherit">
+                      <div><b>Install Offline App</b><div class="md-body-sm">Add Sixth World Nexus to your home screen for offline use</div></div>
+                      <span class="md-badge-primary px-2 py-0.5 mono text-[10px] font-bold">PWA</span>
+                    </button>
+                  ` : ""}
+                  ${window.SR5PwaManager?.getStatus?.()?.updateAvailable ? `
+                    <button type="button" onclick="SR5PwaManager.applyUpdate()" class="swn-tactical-row w-full text-left border-0 cursor-pointer text-inherit">
+                      <div><b>Offline Update Ready</b><div class="md-body-sm">Reload to activate the newly cached release</div></div>
+                      <span class="md-badge-tertiary px-2 py-0.5 mono text-[10px] font-bold">UPDATE</span>
+                    </button>
+                  ` : ""}
                 </div>
               ` : '<div class="md-body-sm">Hidden. Click Show for shortcuts and tools.</div>'}
             </div>
@@ -455,6 +546,7 @@ window.SR5Dashboard = (function() {
     dismissOnboarding,
     showOnboarding,
     toggleProTips,
-    openRunner
+    openRunner,
+    tryArchetype
   };
 })();

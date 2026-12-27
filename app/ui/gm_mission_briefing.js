@@ -11,7 +11,13 @@ window.SR5GMMissionBriefing = (function() {
 
   const STATUS_OPTS = ["Briefing", "In Progress", "Completed", "Burned"];
 
-  const { DRAW_TOOLS, DRAW_COLORS, PIN_TYPES, BLUEPRINTS, cloneBlueprintShapes } = window.SR5MissionVectorStudio;
+  const {
+    DRAW_TOOLS, POLY_PRESETS, SHAPE_KINDS, WALL_THICKNESSES, DOOR_STYLES, ROUTE_STYLES,
+    BARRIER_PRESETS, COVER_PRESETS, LOCK_TYPES, SENSOR_TYPES,
+    MAP_LAYERS, OVERLAY_MODES, OVERLAY_PRESETS, DRAW_COLORS, PIN_TYPES, BLUEPRINTS,
+    renderPinGlyphSvg, buildPolygonPoints, computeDistanceMeters, formatMeasureReadout, formatItemSpecSummary,
+    inferDefaultLayer, resolveItemLayer, countLayerItems, renderScaleBar, renderOverlayLegend, cloneBlueprintShapes
+  } = window.SR5MissionVectorStudio;
 
   const DEFAULT_MISSIONS = [
     {
@@ -57,18 +63,31 @@ window.SR5GMMissionBriefing = (function() {
   let missions = JSON.parse(JSON.stringify(DEFAULT_MISSIONS)).map(normalizeMission);
   let mapLibrary = [];
   let selectedId = missions[0].id;
-  let playerSafeMode = true;
+  let playerSafeMode = false;
 
   // Vector drawing state
-  let drawTool = "pin"; // pin | wall | room | zone | door | freehand | text | erase
+  let drawTool = "pan"; // pan | move | pin | wall | room | zone | circle | door | freehand | text | erase
   let drawColor = "#7AD4E6";
+  let activeLayer = "physical"; // physical | matrix | astral
+  let overlayMode = "all"; // all | physical | matrix | astral
+  let visibleLayers = { physical: true, matrix: true, astral: true };
+  let lockedLayers = { physical: false, matrix: false, astral: false };
+  let collapsedLayers = { physical: false, matrix: false, astral: false };
   let snapGrid = true;
   let doorVertical = false;
-  let placePinMode = true; // Kept for backward compatibility
   let draftPinType = "entry";
+  let draftShapeKind = "rect"; // rect | circle | triangle | diamond | pentagon | hexagon | octagon
+  let draftPolyPreset = "hexagon";
+  let draftWallThickness = 3; // 2 | 3 | 5 | 8
+  let draftDoorStyle = "standard"; // standard | double | sliding | maglock | vault | window | window_armored
+  let draftRouteStyle = "route"; // route | duct
   let draftPinLabel = "";
   let draftTextLabel = "";
   let draftMapName = "";
+  let lastMeasureText = "";
+  let mapKeyFilter = "all"; // all | security | matrix | astral | architecture | nav
+  let mapKeyQuery = "";
+  let mapKeyCollapsed = {};
 
   // Briefing drafts
   let draftObjText = "";
@@ -89,16 +108,25 @@ window.SR5GMMissionBriefing = (function() {
   let mapView = { scale: 1, vx: 0, vy: 0, _raf: 0 };
   let activeDrag = null;
   let dragRaf = 0;
-  let selectedObj = null; // { kind: 'shape'|'pin', idx: number }
+  let selectedObj = null; // { kind: 'shape'|'pin', idx: number, floorId?: string }
+  let multiSelected = []; // [{ kind: 'shape'|'pin', idx: number }]
+  let sidePanelTab = "properties"; // "properties" | "layers"
+  function setSidePanelTab(tab) {
+    sidePanelTab = tab === "layers" ? "layers" : "properties";
+    rerender();
+  }
+
+  const CANVAS_MIN_X = -600;
+  const CANVAS_MAX_X = 1280;
+  const CANVAS_MIN_Y = -400;
+  const CANVAS_MAX_Y = 680;
 
   function clampMapView() {
     mapView.scale = Math.max(0.5, Math.min(4.0, mapView.scale));
     const vw = BASE_W / mapView.scale;
     const vh = BASE_H / mapView.scale;
-    const padX = Math.max(80, vw * 0.35);
-    const padY = Math.max(50, vh * 0.35);
-    mapView.vx = Math.max(-padX, Math.min(BASE_W - vw + padX, mapView.vx));
-    mapView.vy = Math.max(-padY, Math.min(BASE_H - vh + padY, mapView.vy));
+    mapView.vx = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X - vw, mapView.vx));
+    mapView.vy = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y - vh, mapView.vy));
   }
 
   function currentViewBoxStr() {
@@ -111,8 +139,37 @@ window.SR5GMMissionBriefing = (function() {
     mapView._raf = 0;
     const svg = document.getElementById("swn-mb-svg");
     if (svg) svg.setAttribute("viewBox", currentViewBoxStr());
+    const zPct = `${Math.round(mapView.scale * 100)}%`;
     const lbl = document.getElementById("swn-mb-zoom-lbl");
-    if (lbl) lbl.textContent = `${Math.round(mapView.scale * 100)}%`;
+    if (lbl) lbl.textContent = zPct;
+    const scaleZoom = document.getElementById("swn-mb-scale-zoom");
+    if (scaleZoom) scaleZoom.textContent = `Zoom ${zPct}`;
+    // Kalibrera skalstockens pixelbredd exakt mot verkliga SVG-rutor vid aktuell zoom och skärmbredd
+    const track = document.getElementById("swn-mb-scale-track");
+    if (svg && track && typeof svg.getBoundingClientRect === "function") {
+      const rect = svg.getBoundingClientRect();
+      if (rect && rect.width > 0) {
+        const pxPerSq = (rect.width / (BASE_W / mapView.scale)) * 20;
+        const sqCount = [10, 5, 2, 1].find(n => n * pxPerSq <= 320) || 1;
+        const m = getActive();
+        const sqM = Math.max(0.5, Number(m?.gridScaleMeters || 1));
+        const totalM = Math.round(sqM * sqCount * 10) / 10;
+        const halfM = Math.round((totalM / 2) * 10) / 10;
+        track.style.width = `${Math.round(sqCount * pxPerSq)}px`;
+        const tEl = document.getElementById("swn-mb-scale-title");
+        if (tEl) tEl.textContent = `Scale (${sqCount} sq):`;
+        const mEl = document.getElementById("swn-mb-scale-mid");
+        if (mEl) mEl.textContent = `${halfM}m`;
+        const xEl = document.getElementById("swn-mb-scale-max");
+        if (xEl) xEl.textContent = `${totalM}m`;
+        const ticksEl = document.getElementById("swn-mb-scale-ticks");
+        if (ticksEl && ticksEl.childElementCount !== sqCount) {
+          ticksEl.innerHTML = Array.from({ length: sqCount }, (_, i) =>
+            `<span style="flex:1; height:6px; background:${i % 2 === 0 ? "var(--md-primary, #7AD4E6)" : "rgba(122,212,230,0.22)"};"></span>`
+          ).join("");
+        }
+      }
+    }
   }
 
   function scheduleMapView() {
@@ -182,6 +239,56 @@ window.SR5GMMissionBriefing = (function() {
     zoomMap(factor, pt.x, pt.y);
   }
 
+  function syncAllFloorsObjects(m, sourceFl) {
+    if (!m || !Array.isArray(m.mapFloors) || !sourceFl || sourceFl.viewType === "elevation") return;
+    const planFloors = m.mapFloors.filter(f => f.id !== sourceFl.id && f.viewType !== "elevation");
+    if (!planFloors.length) return;
+
+    const syncList = (prop) => {
+      const srcItems = (sourceFl[prop] || []).filter(it => it && it.allFloors && it.sharedId);
+      for (const pf of planFloors) {
+        pf[prop] = Array.isArray(pf[prop]) ? pf[prop] : [];
+        for (const src of srcItems) {
+          const idx = pf[prop].findIndex(x => x && x.sharedId === src.sharedId);
+          const clone = JSON.parse(JSON.stringify(src));
+          if (idx >= 0) pf[prop][idx] = clone;
+          else pf[prop].push(clone);
+        }
+      }
+    };
+    syncList("drawShapes");
+    syncList("mapPins");
+  }
+
+  function removeSharedObjectFromOtherFloors(m, prop, sharedId) {
+    if (!m || !sharedId || !Array.isArray(m.mapFloors)) return;
+    for (const fl of m.mapFloors) {
+      if (fl.id === m.activeFloorId || fl.viewType === "elevation") continue;
+      if (Array.isArray(fl[prop])) {
+        fl[prop] = fl[prop].filter(x => !x || x.sharedId !== sharedId);
+      }
+    }
+  }
+
+  function syncMissionToActiveFloor(m) {
+    if (!m || !Array.isArray(m.mapFloors) || !m.mapFloors.length) return;
+    const fl = m.mapFloors.find(f => f.id === m.activeFloorId) || m.mapFloors[0];
+    if (!fl) return;
+    m.activeFloorId = fl.id;
+    fl.blueprint = m.blueprint || "blank";
+    fl.drawShapes = Array.isArray(m.drawShapes) ? m.drawShapes : [];
+    fl.mapPins = Array.isArray(m.mapPins) ? m.mapPins : [];
+    syncAllFloorsObjects(m, fl);
+  }
+
+  function loadFloorIntoMission(m, fl) {
+    if (!m || !fl) return;
+    m.activeFloorId = fl.id;
+    m.blueprint = fl.blueprint || "blank";
+    m.drawShapes = Array.isArray(fl.drawShapes) ? fl.drawShapes : [];
+    m.mapPins = Array.isArray(fl.mapPins) ? fl.mapPins : [];
+  }
+
   function normalizeMission(m) {
     if (!m || typeof m !== "object") return m;
     if (!Array.isArray(m.objectives)) m.objectives = [];
@@ -190,6 +297,10 @@ window.SR5GMMissionBriefing = (function() {
     if (!Array.isArray(m.drawShapes)) m.drawShapes = [];
     if (!Array.isArray(m.customEntries)) m.customEntries = [];
     if (!m.blueprint) m.blueprint = "lab";
+    if (!m.gridScaleV2 && Number(m.gridScaleMeters) === 2) m.gridScaleMeters = 1;
+    m.gridScaleV2 = true;
+    if (!Number.isFinite(Number(m.gridScaleMeters)) || Number(m.gridScaleMeters) <= 0) m.gridScaleMeters = 1;
+    if (!Number.isFinite(Number(m.floorHeightMeters)) || Number(m.floorHeightMeters) <= 0) m.floorHeightMeters = 3;
     if (m.linkedLocationId === undefined) m.linkedLocationId = "";
     if (m.linkedHostId === undefined) m.linkedHostId = "";
     if (!m.blueprintHydrated) {
@@ -197,6 +308,31 @@ window.SR5GMMissionBriefing = (function() {
         m.drawShapes = cloneBlueprintShapes(m.blueprint);
       }
       m.blueprintHydrated = true;
+    }
+    if (!Array.isArray(m.mapFloors) || m.mapFloors.length === 0) {
+      m.mapFloors = [{
+        id: "fl_1",
+        name: "Floor 1 (Ground)",
+        viewType: "plan",
+        blueprint: m.blueprint || "lab",
+        drawShapes: m.drawShapes,
+        mapPins: m.mapPins
+      }];
+      m.activeFloorId = "fl_1";
+    } else {
+      m.mapFloors = m.mapFloors.map((f, idx) => ({
+        id: String(f?.id || `fl_${idx + 1}`),
+        name: String(f?.name || `Floor ${idx + 1}`),
+        viewType: f?.viewType === "elevation" ? "elevation" : "plan",
+        ...(f?.direction ? { direction: String(f.direction) } : {}),
+        ...(f?.underlayFloorId ? { underlayFloorId: String(f.underlayFloorId) } : {}),
+        blueprint: String(f?.blueprint || "blank"),
+        drawShapes: Array.isArray(f?.drawShapes) ? f.drawShapes : [],
+        mapPins: Array.isArray(f?.mapPins) ? f.mapPins : [],
+        ...(f?.bgImage && f.bgImage.dataUrl ? { bgImage: f.bgImage } : {})
+      }));
+      const activeFl = m.mapFloors.find(f => f.id === m.activeFloorId) || m.mapFloors[0];
+      loadFloorIntoMission(m, activeFl);
     }
     return m;
   }
@@ -223,6 +359,7 @@ window.SR5GMMissionBriefing = (function() {
 
   function save() {
     try {
+      missions.forEach(syncMissionToActiveFloor);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(missions));
       localStorage.setItem(MAP_LIB_KEY, JSON.stringify(mapLibrary));
       return true;
@@ -451,27 +588,587 @@ window.SR5GMMissionBriefing = (function() {
   }
 
   function togglePlayerSafe() { playerSafeMode = !playerSafeMode; rerender(); }
-  function togglePlacePinMode() {
-    drawTool = (drawTool === "pin") ? "wall" : "pin";
-    placePinMode = (drawTool === "pin");
-    rerender();
-  }
 
   function setDrawTool(t) {
-    if (DRAW_TOOLS.some(x => x.id === t)) {
-      drawTool = t;
-      placePinMode = (t === "pin");
-      if (t !== "move") selectedObj = null;
+    if (t === "circle") {
+      drawTool = "room";
+      draftShapeKind = "circle";
+      rerender();
+      return;
+    }
+    if (t === "poly") {
+      drawTool = "room";
+      draftShapeKind = draftPolyPreset || "hexagon";
+      rerender();
+      return;
+    }
+    const normalized = (t === "move") ? "pan" : t;
+    if (DRAW_TOOLS.some(x => x.id === normalized)) {
+      drawTool = normalized;
       rerender();
     }
   }
 
   function setDrawColor(c) { drawColor = String(c || "#7AD4E6"); rerender(); }
+  function setActiveLayer(layer) {
+    if (!MAP_LAYERS || !MAP_LAYERS[layer]) return;
+    activeLayer = layer;
+    visibleLayers[layer] = true;
+    rerender();
+  }
+  function setOverlayMode(mode) {
+    if (!OVERLAY_MODES || !OVERLAY_MODES[mode]) return;
+    overlayMode = mode;
+    if (mode === "all") {
+      visibleLayers = { physical: true, matrix: true, astral: true };
+    } else if (mode === "physical") {
+      visibleLayers = { physical: true, matrix: false, astral: false };
+      activeLayer = "physical";
+    } else if (mode === "matrix") {
+      visibleLayers = { physical: true, matrix: true, astral: false };
+      activeLayer = "matrix";
+    } else if (mode === "astral") {
+      visibleLayers = { physical: true, matrix: false, astral: true };
+      activeLayer = "astral";
+    }
+    rerender();
+  }
+  function toggleLayerVisibility(layer) {
+    if (!MAP_LAYERS || !MAP_LAYERS[layer]) return;
+    overlayMode = "all";
+    visibleLayers[layer] = !visibleLayers[layer];
+    rerender();
+  }
+  function getLayerState() {
+    return {
+      activeLayer,
+      overlayMode,
+      visibleLayers: { ...visibleLayers },
+      lockedLayers: { ...lockedLayers }
+    };
+  }
+  function isItemLocked(kind, item) {
+    if (!item) return false;
+    if (item.locked) return true;
+    const ly = resolveItemLayer(kind, item);
+    return Boolean(lockedLayers[ly]);
+  }
+  function toggleLayerLock(layer) {
+    if (!MAP_LAYERS || !MAP_LAYERS[layer]) return;
+    lockedLayers[layer] = !lockedLayers[layer];
+    rerender();
+  }
+  function toggleLayerPanelCollapse(layer) {
+    if (!MAP_LAYERS || !MAP_LAYERS[layer]) return;
+    collapsedLayers[layer] = !collapsedLayers[layer];
+    rerender();
+  }
+  function toggleItemHidden(kind, idx) {
+    const m = getActive();
+    const list = kind === "pin" ? m?.mapPins : m?.drawShapes;
+    const item = list?.[Number(idx)];
+    if (!item) return;
+    item.hidden = !item.hidden;
+    rerender();
+  }
+  function toggleItemLocked(kind, idx) {
+    const m = getActive();
+    const list = kind === "pin" ? m?.mapPins : m?.drawShapes;
+    const item = list?.[Number(idx)];
+    if (!item) return;
+    item.locked = !item.locked;
+    rerender();
+  }
+  function reorderShape(idx, delta) {
+    const m = getActive();
+    const shapes = m?.drawShapes;
+    const i = Number(idx);
+    const next = i + Number(delta || 0);
+    if (!Array.isArray(shapes) || i < 0 || i >= shapes.length || next < 0 || next >= shapes.length) return;
+    pushUndoSnapshot(m);
+    const [moved] = shapes.splice(i, 1);
+    shapes.splice(next, 0, moved);
+    if (selectedObj?.kind === "shape") {
+      if (selectedObj.idx === i) selectedObj.idx = next;
+      else if (selectedObj.idx === next) selectedObj.idx = i;
+    }
+    rerender();
+  }
+
+  // --- MULTI-FLOOR / LEVEL MANAGEMENT ---
+  function selectFloor(floorId) {
+    const m = getActive();
+    if (!m || !Array.isArray(m.mapFloors)) return;
+    syncMissionToActiveFloor(m);
+    const target = m.mapFloors.find(f => f.id === floorId);
+    if (!target) return;
+    loadFloorIntoMission(m, target);
+    selectedObj = null;
+    rerender();
+  }
+  function addFloor(name, copyCurrent = false) {
+    const m = getActive();
+    if (!m) return null;
+    syncMissionToActiveFloor(m);
+    const planFloors = (m.mapFloors || []).filter(f => f.viewType !== "elevation");
+    const n = planFloors.length + 1;
+    const cleanName = String(name || "").trim() || `Floor ${n}`;
+    const sharedShapes = [];
+    const sharedPins = [];
+    if (!copyCurrent && planFloors.length) {
+      const seenS = new Set(), seenP = new Set();
+      for (const pf of planFloors) {
+        for (const sh of (pf.drawShapes || [])) {
+          if (sh.allFloors && sh.sharedId && !seenS.has(sh.sharedId)) { seenS.add(sh.sharedId); sharedShapes.push(JSON.parse(JSON.stringify(sh))); }
+        }
+        for (const p of (pf.mapPins || [])) {
+          if (p.allFloors && p.sharedId && !seenP.has(p.sharedId)) { seenP.add(p.sharedId); sharedPins.push(JSON.parse(JSON.stringify(p))); }
+        }
+      }
+    }
+    const newFl = {
+      id: "fl_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      name: cleanName,
+      viewType: "plan",
+      blueprint: copyCurrent ? (m.blueprint || "blank") : "blank",
+      drawShapes: copyCurrent ? JSON.parse(JSON.stringify(m.drawShapes || [])) : sharedShapes,
+      mapPins: copyCurrent ? JSON.parse(JSON.stringify(m.mapPins || [])) : sharedPins
+    };
+    // Infoga planvåningen före eventuella fasadvyer (elevations)
+    const firstElevIdx = m.mapFloors.findIndex(f => f.viewType === "elevation");
+    if (firstElevIdx >= 0) m.mapFloors.splice(firstElevIdx, 0, newFl);
+    else m.mapFloors.push(newFl);
+    loadFloorIntoMission(m, newFl);
+    selectedObj = null;
+    rerender();
+    return newFl;
+  }
+
+  function addCardinalElevations() {
+    const m = getActive();
+    if (!m) return;
+    syncMissionToActiveFloor(m);
+    const defs = [
+      { dir: "N", name: "North Facade" },
+      { dir: "E", name: "East Facade" },
+      { dir: "W", name: "West Facade" },
+      { dir: "S", name: "South Facade" }
+    ];
+    let firstElev = null;
+    for (const d of defs) {
+      let existing = m.mapFloors.find(f => f.viewType === "elevation" && f.direction === d.dir);
+      if (!existing) {
+        existing = {
+          id: `elev_${d.dir.toLowerCase()}_${Date.now().toString(36)}`,
+          name: d.name,
+          viewType: "elevation",
+          direction: d.dir,
+          blueprint: "blank",
+          drawShapes: [],
+          mapPins: []
+        };
+        m.mapFloors.push(existing);
+      }
+      if (!firstElev) firstElev = existing;
+    }
+    if (firstElev) {
+      loadFloorIntoMission(m, firstElev);
+      selectedObj = null;
+    }
+    rerender();
+  }
+
+  function setFloorUnderlay(floorId) {
+    const m = getActive();
+    const fl = getActiveFloorObj(m);
+    if (!fl || fl.viewType === "elevation") return;
+    fl.underlayFloorId = String(floorId || "");
+    rerender();
+  }
+
+  function setFloorHeight(metersVal) {
+    const m = getActive();
+    if (!m) return;
+    const h = Number(metersVal);
+    if (!Number.isFinite(h) || h < 1.5) return;
+    m.floorHeightMeters = Math.max(2, Math.min(12, Math.round(h * 10) / 10));
+    rerender();
+  }
+
+  function toggleSelectedAllFloors() {
+    const m = getActive();
+    const fl = getActiveFloorObj(m);
+    const item = getSelectedItem(m);
+    if (!item || !fl || fl.viewType === "elevation") return;
+    pushUndoSnapshot(m);
+    const prop = selectedObj.kind === "pin" ? "mapPins" : "drawShapes";
+    if (item.allFloors) {
+      const oldId = item.sharedId;
+      item.allFloors = false;
+      delete item.sharedId;
+      removeSharedObjectFromOtherFloors(m, prop, oldId);
+    } else {
+      item.allFloors = true;
+      item.sharedId = item.sharedId || ("sh_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5));
+      syncAllFloorsObjects(m, fl);
+    }
+    rerender();
+  }
+  function renameFloor(floorId, name) {
+    const m = getActive();
+    const fl = m?.mapFloors?.find(f => f.id === floorId);
+    if (!fl) return;
+    const clean = String(name || "").trim();
+    if (!clean) return;
+    fl.name = clean;
+    rerender();
+  }
+  function moveFloor(floorId, delta) {
+    const m = getActive();
+    if (!m || !Array.isArray(m.mapFloors)) return;
+    const idx = m.mapFloors.findIndex(f => f.id === floorId);
+    const next = idx + Number(delta || 0);
+    if (idx < 0 || next < 0 || next >= m.mapFloors.length) return;
+    const [fl] = m.mapFloors.splice(idx, 1);
+    m.mapFloors.splice(next, 0, fl);
+    rerender();
+  }
+  function deleteFloor(floorId) {
+    const m = getActive();
+    if (!m || !Array.isArray(m.mapFloors)) return;
+    if (m.mapFloors.length <= 1) {
+      if (window.SR5Toast) window.SR5Toast.info("A Site Map must have at least one floor.");
+      return;
+    }
+    syncMissionToActiveFloor(m);
+    const idx = m.mapFloors.findIndex(f => f.id === floorId);
+    if (idx < 0) return;
+    m.mapFloors.splice(idx, 1);
+    if (m.activeFloorId === floorId) {
+      loadFloorIntoMission(m, m.mapFloors[Math.max(0, idx - 1)]);
+      selectedObj = null;
+    }
+    rerender();
+  }
+
+  // --- GRID SCALE, TRACE FLOORPLAN IMAGE, FOG & SR5 SPECS ---
+  function setGridScale(val) {
+    const m = getActive();
+    if (!m) return;
+    const num = Number(val);
+    if (!Number.isFinite(num) || num <= 0) return;
+    m.gridScaleMeters = Math.max(0.5, Math.min(50, num));
+    rerender();
+  }
+
+  function getActiveFloorObj(m) {
+    if (!m || !Array.isArray(m.mapFloors)) return null;
+    return m.mapFloors.find(f => f.id === m.activeFloorId) || m.mapFloors[0] || null;
+  }
+
+  function setFloorBgImage(dataUrl, name) {
+    const m = getActive();
+    const fl = getActiveFloorObj(m);
+    if (!fl || !dataUrl) return;
+    fl.bgImage = {
+      dataUrl: String(dataUrl),
+      name: String(name || "floorplan.png"),
+      opacity: fl.bgImage?.opacity ?? 0.45,
+      visible: true
+    };
+    rerender();
+  }
+
+  function uploadFloorBgImage(inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const url = String(ev.target?.result || "");
+      if (url.startsWith("data:image/")) {
+        setFloorBgImage(url, file.name);
+        if (window.SR5Toast) window.SR5Toast.success(`Loaded trace floorplan '${file.name}'.`);
+      }
+      inputEl.value = "";
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function setFloorBgOpacity(val) {
+    const m = getActive();
+    const fl = getActiveFloorObj(m);
+    if (!fl || !fl.bgImage) return;
+    const op = Math.max(0.05, Math.min(1, Number(val)));
+    if (Number.isFinite(op)) fl.bgImage.opacity = Math.round(op * 100) / 100;
+    rerender();
+  }
+
+  function toggleFloorBgVisible() {
+    const m = getActive();
+    const fl = getActiveFloorObj(m);
+    if (!fl || !fl.bgImage) return;
+    fl.bgImage.visible = fl.bgImage.visible === false;
+    rerender();
+  }
+
+  function clearFloorBgImage() {
+    const m = getActive();
+    const fl = getActiveFloorObj(m);
+    if (!fl) return;
+    delete fl.bgImage;
+    rerender();
+  }
+
+  function toggleItemFog(kind, idx) {
+    const m = getActive();
+    if (kind !== "shape") return;
+    const sh = m?.drawShapes?.[Number(idx)];
+    if (!sh) return;
+    sh.fogged = !sh.fogged;
+    rerender();
+  }
+
+  function setSelectedSpec(key, val) {
+    const m = getActive();
+    const item = getSelectedItem(m);
+    if (!item || !key) return;
+    pushUndoSnapshot(m);
+    item.spec = item.spec && typeof item.spec === "object" ? item.spec : {};
+    if (key === "wifiPaint" || key === "astralBarrier" || key === "ballistic" || key === "slaved" || key === "fovEnabled") {
+      item.spec[key] = Boolean(val);
+    } else if (key === "lockRating" || key === "antiTamper" || key === "deviceRating" || key === "fovAngle" || key === "fovSpread" || key === "fovRange") {
+      item.spec[key] = Math.max(0, Number(val || 0));
+    } else {
+      item.spec[key] = String(val ?? "").trim();
+    }
+    rerender();
+  }
+
+  function setSelectedSize(dim, metersVal) {
+    const m = getActive();
+    const item = getSelectedItem(m);
+    if (!item || selectedObj?.kind !== "shape") return;
+    const meters = Number(metersVal);
+    if (!Number.isFinite(meters) || meters <= 0) return;
+    const pxPerM = 20 / Math.max(0.5, Number(m.gridScaleMeters || 1));
+    const targetPx = Math.max(8, Math.min(1800, meters * pxPerM));
+    pushUndoSnapshot(m);
+
+    if (item.t === "room" || item.t === "zone") {
+      const minX = Math.min(item.x1, item.x2), maxX = Math.max(item.x1, item.x2);
+      const minY = Math.min(item.y1, item.y2), maxY = Math.max(item.y1, item.y2);
+      if (dim === "width") {
+        item.x1 = minX;
+        item.x2 = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, Math.round(minX + targetPx)));
+      } else if (dim === "height") {
+        item.y1 = minY;
+        item.y2 = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, Math.round(minY + targetPx)));
+      }
+    } else if ((item.t === "wall" || item.t === "route" || item.t === "duct") && dim === "length") {
+      const dx = item.x2 - item.x1;
+      const dy = item.y2 - item.y1;
+      const curLen = Math.hypot(dx, dy);
+      const ux = curLen > 0.001 ? dx / curLen : 1;
+      const uy = curLen > 0.001 ? dy / curLen : 0;
+      item.x2 = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, Math.round(item.x1 + ux * targetPx)));
+      item.y2 = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, Math.round(item.y1 + uy * targetPx)));
+    } else if ((item.t === "circle" || item.t === "poly") && dim === "radius") {
+      item.r = Math.max(10, Math.min(400, Math.round(targetPx)));
+    }
+    rerender();
+  }
+
+  function jumpToLinkedFloor(floorId) {
+    if (!floorId) return;
+    selectFloor(floorId);
+  }
+
+  let spacePanHeld = false;
+  const MAP_TOOL_SHORTCUTS = {
+    v: "pan",
+    w: "wall",
+    r: "room",
+    z: "zone",
+    d: "door",
+    a: "route",
+    f: "freehand",
+    t: "text",
+    p: "pin",
+    m: "measure",
+    e: "erase"
+  };
+
+  function handleMapKeyDown(evt) {
+    if (!evt) return;
+    const svg = typeof document !== "undefined" ? document.getElementById("swn-mb-svg") : null;
+    if (!svg) return;
+    if (typeof svg.getBoundingClientRect === "function") {
+      const r = svg.getBoundingClientRect();
+      if (r && r.width === 0 && r.height === 0) return;
+    }
+    const cmdPal = typeof document !== "undefined" ? document.getElementById("swn-cmd-palette") : null;
+    if (cmdPal && cmdPal.classList && !cmdPal.classList.contains("hidden")) return;
+
+    const tag = String(evt.target?.tagName || "").toUpperCase();
+    const key = String(evt.key || "");
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || evt.target?.isContentEditable) {
+      if (key === "Escape") {
+        evt.target?.blur?.();
+        if (selectedObj) { selectedObj = null; rerender(); }
+      }
+      return;
+    }
+
+    if (key === "Escape") {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      if (selectedObj || multiSelected.length) {
+        selectedObj = null;
+        multiSelected = [];
+        rerender();
+      } else if (drawTool !== "pan") {
+        drawTool = "pan";
+        rerender();
+      }
+      return;
+    }
+    if ((key === "Delete" || key === "Backspace") && (selectedObj || multiSelected.length)) {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      deleteSelected();
+      return;
+    }
+    if ((evt.ctrlKey || evt.metaKey) && !evt.altKey) {
+      const low = key.toLowerCase();
+      if (low === "z" && !evt.shiftKey) {
+        evt.preventDefault?.();
+        evt.stopPropagation?.();
+        undoDraw();
+      } else if (low === "y" || (low === "z" && evt.shiftKey)) {
+        evt.preventDefault?.();
+        evt.stopPropagation?.();
+        redoDraw();
+      }
+      return;
+    }
+    if (evt.ctrlKey || evt.metaKey || evt.altKey) return;
+
+    // Space = temporär Pan-drag från valfritt verktyg (utan att trigga fokuserad knapp)
+    if (key === " " || evt.code === "Space") {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      spacePanHeld = true;
+      return;
+    }
+
+    const low = key.toLowerCase();
+    if (MAP_TOOL_SHORTCUTS[low]) {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      setDrawTool(MAP_TOOL_SHORTCUTS[low]);
+      return;
+    }
+    if (low === "g") {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      toggleSnapGrid();
+    } else if (key === "+" || key === "=") {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      zoomMap(1.25);
+    } else if (key === "-") {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      zoomMap(0.8);
+    } else if (key === "0") {
+      evt.preventDefault?.();
+      evt.stopPropagation?.();
+      fitMapToContent();
+    }
+  }
+
+  function handleMapKeyUp(evt) {
+    if (!evt) return;
+    if (evt.key === " " || evt.code === "Space") spacePanHeld = false;
+  }
+
+  if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
+    document.addEventListener("keydown", handleMapKeyDown, true);
+    document.addEventListener("keyup", handleMapKeyUp, true);
+  }
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function") {
+    window.addEventListener("blur", () => { spacePanHeld = false; });
+    window.addEventListener("resize", () => { scheduleMapView(); });
+  }
+  function stampOverlayPreset(presetId) {
+    const m = getActive();
+    const preset = OVERLAY_PRESETS && OVERLAY_PRESETS[presetId];
+    if (!m || !preset) return null;
+    pushUndoSnapshot(m);
+    m.drawShapes = m.drawShapes || [];
+    const shape = JSON.parse(JSON.stringify(preset.shape));
+    const offset = (m.drawShapes.length % 5) * 14;
+    if (shape.t === "circle") {
+      shape.x = Math.min(600, shape.x + offset);
+      shape.y = Math.min(220, shape.y + (offset % 28));
+    } else if (shape.t === "zone" || shape.t === "room") {
+      shape.x1 = Math.min(540, shape.x1 + offset);
+      shape.x2 = Math.min(650, shape.x2 + offset);
+    }
+    m.drawShapes.push(shape);
+    visibleLayers[preset.layer] = true;
+    activeLayer = preset.layer;
+    drawTool = "pan";
+    selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
+    rerender();
+    return shape;
+  }
   function toggleSnapGrid() { snapGrid = !snapGrid; rerender(); }
   function toggleDoorOrient() { doorVertical = !doorVertical; rerender(); }
 
   function setDraft(key, val) {
-    if (key === "pinType") draftPinType = String(val || "entry");
+    if (key === "pinType") {
+      draftPinType = String(val || "entry");
+      const inferred = inferDefaultLayer("pin", draftPinType);
+      if (inferred !== "physical") {
+        activeLayer = inferred;
+        visibleLayers[inferred] = true;
+      }
+      rerender();
+    }
+    else if (key === "shapeKind") {
+      if (SHAPE_KINDS.some(s => s.id === val)) {
+        draftShapeKind = String(val);
+        if (POLY_PRESETS.some(p => p.id === val)) draftPolyPreset = String(val);
+        rerender();
+      }
+    }
+    else if (key === "polyPreset") {
+      if (POLY_PRESETS.some(p => p.id === val)) {
+        draftPolyPreset = String(val);
+        draftShapeKind = String(val);
+        rerender();
+      }
+    }
+    else if (key === "wallThickness") {
+      const w = Number(val);
+      if (WALL_THICKNESSES.some(t => t.id === w)) {
+        draftWallThickness = w;
+        rerender();
+      }
+    }
+    else if (key === "doorStyle") {
+      if (DOOR_STYLES.some(d => d.id === val)) {
+        draftDoorStyle = String(val);
+        rerender();
+      }
+    }
+    else if (key === "routeStyle") {
+      if (ROUTE_STYLES.some(r => r.id === val)) {
+        draftRouteStyle = String(val);
+        rerender();
+      }
+    }
     else if (key === "pinLabel") draftPinLabel = String(val ?? "");
     else if (key === "textLabel") draftTextLabel = String(val ?? "");
     else if (key === "mapName") draftMapName = String(val ?? "");
@@ -521,7 +1218,29 @@ window.SR5GMMissionBriefing = (function() {
     const m = getActive();
     if (m?.clues?.[idx]) {
       m.clues[idx].revealed = !m.clues[idx].revealed;
+      if (window.SR5TableSync && window.SR5TableSync.getStatus?.().role === "gm") {
+        if (m.clues[idx].revealed) {
+          window.SR5TableSync.send("CLUE_REVEAL", { clue: { text: m.clues[idx].text, revealed: true } });
+        }
+        window.SR5TableSync.broadcastGmSnapshot();
+      }
       rerender();
+    }
+  }
+
+  function pushClueToEvidenceBoard(idx) {
+    const m = getActive();
+    const c = m?.clues?.[idx];
+    if (!c) return;
+    if (window.SR5EvidenceBoard && typeof window.SR5EvidenceBoard.addNode === "function") {
+      const txt = String(c.text || "").trim();
+      window.SR5EvidenceBoard.addNode({
+        type: "clue",
+        title: txt.length > 44 ? txt.slice(0, 41) + "..." : txt,
+        notes: txt,
+        revealed: Boolean(c.revealed)
+      });
+      if (window.SR5Toast) window.SR5Toast.success("Clue pinned to Evidence Board.");
     }
   }
 
@@ -558,20 +1277,44 @@ window.SR5GMMissionBriefing = (function() {
   }
 
   // --- SELECTED OBJECT MANIPULATION ACTIONS ---
-  function getSelectedItem(m) {
+  function getSelectedContainer(m) {
     if (!m || !selectedObj) return null;
-    if (selectedObj.kind === "shape") return m.drawShapes?.[selectedObj.idx] || null;
-    if (selectedObj.kind === "pin") return m.mapPins?.[selectedObj.idx] || null;
+    if (selectedObj.floorId && selectedObj.floorId !== m.activeFloorId) {
+      const fl = (m.mapFloors || []).find(f => f.id === selectedObj.floorId);
+      if (!fl) return null;
+      return { shapes: fl.drawShapes || [], pins: fl.mapPins || [], floor: fl, isProjected: true };
+    }
+    return { shapes: m.drawShapes || [], pins: m.mapPins || [], floor: getActiveFloorObj(m), isProjected: false };
+  }
+
+  function getSelectedItem(m) {
+    const c = getSelectedContainer(m);
+    if (!c || !selectedObj) return null;
+    if (selectedObj.kind === "shape") return c.shapes[selectedObj.idx] || null;
+    if (selectedObj.kind === "pin") return c.pins[selectedObj.idx] || null;
     return null;
   }
 
   function clearSelection() {
     selectedObj = null;
+    multiSelected = [];
     rerender();
   }
 
   function recolorSelected(col) {
     const m = getActive();
+    if (!m) return;
+    if (multiSelected.length) {
+      pushUndoSnapshot(m);
+      const nextCol = String(col || "#7AD4E6");
+      multiSelected.forEach(sel => {
+        if (sel.kind === "shape" && m.drawShapes?.[sel.idx] && !isItemLocked("shape", m.drawShapes[sel.idx])) {
+          m.drawShapes[sel.idx].c = nextCol;
+        }
+      });
+      rerender();
+      return;
+    }
     const item = getSelectedItem(m);
     if (!item || selectedObj?.kind !== "shape") return;
     pushUndoSnapshot(m);
@@ -582,56 +1325,130 @@ window.SR5GMMissionBriefing = (function() {
   function rotateSelectedDoor() {
     const m = getActive();
     const item = getSelectedItem(m);
-    if (!item || selectedObj?.kind !== "shape" || item.t !== "door") return;
-    pushUndoSnapshot(m);
-    item.v = !item.v;
-    rerender();
-  }
-
-  function renameSelected(val) {
-    const m = getActive();
-    const item = getSelectedItem(m);
-    if (!item) return;
-    pushUndoSnapshot(m);
-    const clean = String(val ?? "").trim();
-    if (selectedObj.kind === "pin") item.label = clean || "PIN";
-    else if (item.t === "text" || item.t === "circle") item.txt = clean;
-    rerender();
+    if (!item || selectedObj?.kind !== "shape") return;
+    if (item.t === "door") {
+      pushUndoSnapshot(m);
+      item.v = !item.v;
+      rerender();
+    } else if (item.t === "poly") {
+      pushUndoSnapshot(m);
+      const cur = Number(item.rot ?? 0);
+      item.rot = (cur + 15) % 360;
+      rerender();
+    }
   }
 
   function duplicateSelected() {
     const m = getActive();
-    const item = getSelectedItem(m);
-    if (!item) return;
-    pushUndoSnapshot(m);
-    const copy = JSON.parse(JSON.stringify(item));
+    if (!m) return;
     const off = 16;
-    if (selectedObj.kind === "pin") {
-      copy.x = Math.min(660, copy.x + off);
-      copy.y = Math.min(260, copy.y + off);
-      m.mapPins.push(copy);
-      selectedObj = { kind: "pin", idx: m.mapPins.length - 1 };
-    } else {
-      if (copy.t === "wall" || copy.t === "room" || copy.t === "zone") {
-        copy.x1 = Math.min(664, copy.x1 + off); copy.x2 = Math.min(664, copy.x2 + off);
-        copy.y1 = Math.min(264, copy.y1 + off); copy.y2 = Math.min(264, copy.y2 + off);
-      } else if (copy.t === "door" || copy.t === "text" || copy.t === "circle") {
-        copy.x = Math.min(660, copy.x + off); copy.y = Math.min(260, copy.y + off);
+    const cloneWithOffset = (kind, item) => {
+      const copy = JSON.parse(JSON.stringify(item));
+      if (kind === "pin") {
+        copy.x = Math.min(CANVAS_MAX_X, copy.x + off);
+        copy.y = Math.min(CANVAS_MAX_Y, copy.y + off);
+      } else if (copy.t === "wall" || copy.t === "route" || copy.t === "duct" || copy.t === "room" || copy.t === "zone") {
+        copy.x1 = Math.min(CANVAS_MAX_X, copy.x1 + off); copy.x2 = Math.min(CANVAS_MAX_X, copy.x2 + off);
+        copy.y1 = Math.min(CANVAS_MAX_Y, copy.y1 + off); copy.y2 = Math.min(CANVAS_MAX_Y, copy.y2 + off);
+      } else if (copy.t === "door" || copy.t === "text" || copy.t === "circle" || copy.t === "poly") {
+        copy.x = Math.min(CANVAS_MAX_X, copy.x + off); copy.y = Math.min(CANVAS_MAX_Y, copy.y + off);
       } else if (copy.t === "freehand" && Array.isArray(copy.pts)) {
-        copy.pts = copy.pts.map(p => [Math.min(668, p[0] + off), Math.min(268, p[1] + off)]);
+        copy.pts = copy.pts.map(p => [Math.min(CANVAS_MAX_X, p[0] + off), Math.min(CANVAS_MAX_Y, p[1] + off)]);
       }
-      m.drawShapes.push(copy);
-      selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
+      return copy;
+    };
+    if (multiSelected.length) {
+      pushUndoSnapshot(m);
+      const nextSel = [];
+      multiSelected.forEach(sel => {
+        if (sel.kind === "pin" && m.mapPins?.[sel.idx]) {
+          m.mapPins.push(cloneWithOffset("pin", m.mapPins[sel.idx]));
+          nextSel.push({ kind: "pin", idx: m.mapPins.length - 1 });
+        } else if (sel.kind === "shape" && m.drawShapes?.[sel.idx]) {
+          m.drawShapes.push(cloneWithOffset("shape", m.drawShapes[sel.idx]));
+          nextSel.push({ kind: "shape", idx: m.drawShapes.length - 1 });
+        }
+      });
+      multiSelected = nextSel;
+      rerender();
+      return;
+    }
+    const cont = getSelectedContainer(m);
+    const item = getSelectedItem(m);
+    if (!item || !cont) return;
+    pushUndoSnapshot(m);
+    const copy = cloneWithOffset(selectedObj.kind, item);
+    const flId = cont.isProjected ? cont.floor.id : undefined;
+    if (selectedObj.kind === "pin") {
+      cont.pins.push(copy);
+      selectedObj = flId ? { kind: "pin", idx: cont.pins.length - 1, floorId: flId } : { kind: "pin", idx: cont.pins.length - 1 };
+    } else {
+      cont.shapes.push(copy);
+      selectedObj = flId ? { kind: "shape", idx: cont.shapes.length - 1, floorId: flId } : { kind: "shape", idx: cont.shapes.length - 1 };
     }
     rerender();
   }
 
   function deleteSelected() {
+    const m = getActive();
+    if (!m) return;
+    if (multiSelected.length) {
+      pushUndoSnapshot(m);
+      const pinIdxs = multiSelected.filter(s => s.kind === "pin").map(s => s.idx).sort((a, b) => b - a);
+      const shapeIdxs = multiSelected.filter(s => s.kind === "shape").map(s => s.idx).sort((a, b) => b - a);
+      pinIdxs.forEach(idx => {
+        if (m.mapPins?.[idx] && !isItemLocked("pin", m.mapPins[idx])) m.mapPins.splice(idx, 1);
+      });
+      shapeIdxs.forEach(idx => {
+        if (m.drawShapes?.[idx] && !isItemLocked("shape", m.drawShapes[idx])) m.drawShapes.splice(idx, 1);
+      });
+      multiSelected = [];
+      selectedObj = null;
+      rerender();
+      return;
+    }
     if (!selectedObj) return;
+    const cont = getSelectedContainer(m);
     const { kind, idx } = selectedObj;
+    const targetItem = getSelectedItem(m);
+    if (!cont || !targetItem) { selectedObj = null; rerender(); return; }
+    if (isItemLocked(kind, targetItem)) {
+      if (window.SR5Toast) window.SR5Toast.info("Object or layer is locked — unlock it before deleting.");
+      return;
+    }
+    if (cont.isProjected) {
+      pushUndoSnapshot(m);
+      if (kind === "pin") cont.pins.splice(idx, 1);
+      else cont.shapes.splice(idx, 1);
+      selectedObj = null;
+      rerender();
+      return;
+    }
     selectedObj = null;
     if (kind === "pin") removeMapPin(idx);
     else removeShape(idx);
+  }
+
+  function setMultiLayer(layer) {
+    const m = getActive();
+    if (!m || !multiSelected.length || !MAP_LAYERS?.[layer]) return;
+    pushUndoSnapshot(m);
+    multiSelected.forEach(sel => {
+      const it = sel.kind === "pin" ? m.mapPins?.[sel.idx] : m.drawShapes?.[sel.idx];
+      if (it && !isItemLocked(sel.kind, it)) it.layer = layer;
+    });
+    visibleLayers[layer] = true;
+    rerender();
+  }
+
+  function toggleMultiGmOnly() {
+    const m = getActive();
+    if (!m || !multiSelected.length) return;
+    pushUndoSnapshot(m);
+    const items = multiSelected.map(sel => sel.kind === "pin" ? m.mapPins?.[sel.idx] : m.drawShapes?.[sel.idx]).filter(Boolean);
+    const allGm = items.length > 0 && items.every(it => it.gmOnly);
+    items.forEach(it => { it.gmOnly = !allGm; });
+    rerender();
   }
 
   function getSavedHostsList() {
@@ -640,6 +1457,20 @@ window.SR5GMMissionBriefing = (function() {
       if (!raw) return [];
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) ? parsed.filter(h => h && h.id && h.name) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function getSavedLocationsList() {
+    if (window.SR5GMLocationBuilder && typeof window.SR5GMLocationBuilder.getLocations === "function") {
+      return window.SR5GMLocationBuilder.getLocations().filter(l => l && l.id && l.name);
+    }
+    try {
+      const raw = localStorage.getItem("chummernext_gm_locations_v1");
+      if (!raw) return [];
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) ? parsed.filter(l => l && l.id && l.name) : [];
     } catch (_) {
       return [];
     }
@@ -673,6 +1504,25 @@ window.SR5GMMissionBriefing = (function() {
       if (!h) return null;
       return { kind: "host", badge: `HOST R${h.rating || "?"}`, label: h.name, hostId: h.id };
     }
+    if (kind === "loc") {
+      const loc = getSavedLocationsList().find(x => x.id === refVal);
+      if (!loc) return null;
+      return { kind: "loc", badge: `LOC (${loc.zone || "C"})`, label: loc.name, locId: loc.id };
+    }
+    if (kind === "locroom") {
+      const locId = parts[1];
+      const roomId = parts.slice(2).join(":");
+      const loc = getSavedLocationsList().find(x => x.id === locId);
+      if (!loc) return null;
+      const rm = (loc.rooms || []).find(r => r.id === roomId);
+      return {
+        kind: "locroom",
+        badge: "LOC ROOM",
+        label: rm ? `${loc.name} / ${rm.name}` : loc.name,
+        locId: loc.id,
+        roomId: rm?.id || roomId
+      };
+    }
     return null;
   }
 
@@ -684,9 +1534,19 @@ window.SR5GMMissionBriefing = (function() {
     const v = String(val ?? "");
     if (field === "details") item.details = v.trim();
     else if (field === "linkRef") item.linkRef = v;
+    else if (field === "layer") {
+      if (MAP_LAYERS && MAP_LAYERS[v]) item.layer = v;
+    }
+    else if (field === "wallThickness") {
+      const w = Number(val);
+      if (WALL_THICKNESSES.some(t => t.id === w)) item.w = w;
+    }
+    else if (field === "doorStyle") {
+      if (DOOR_STYLES.some(d => d.id === v)) item.doorStyle = v;
+    }
     else if (field === "name") {
       if (selectedObj.kind === "pin") item.label = v.trim() || "PIN";
-      else if (item.t === "text" || item.t === "circle") item.txt = v.trim();
+      else if (item.t === "text" || item.t === "circle" || item.t === "poly") item.txt = v.trim();
       else item.name = v.trim();
     }
     rerender();
@@ -701,23 +1561,42 @@ window.SR5GMMissionBriefing = (function() {
     rerender();
   }
 
-  function selectMapItem(kind, idx) {
-    drawTool = "move";
-    placePinMode = false;
-    selectedObj = { kind, idx: Number(idx) };
+  function selectMapItem(kind, idx, floorId) {
+    const m = getActive();
+    drawTool = "pan";
+    multiSelected = [];
+    sidePanelTab = "properties";
+    if (floorId && m && m.activeFloorId !== floorId) {
+      selectedObj = { kind, idx: Number(idx), floorId };
+    } else {
+      selectedObj = { kind, idx: Number(idx) };
+    }
     rerender();
   }
 
   function openLinkedHost(hostId) {
     if (!hostId) return;
+    if (window.SR5GMOverwatch && typeof window.SR5GMOverwatch.setViewTab === "function") {
+      window.SR5GMOverwatch.setViewTab("run_planner", "hosts");
+    }
     if (window.SR5GMHostBuilder && typeof window.SR5GMHostBuilder.jumpToLinkedHost === "function") {
       window.SR5GMHostBuilder.jumpToLinkedHost(hostId);
-      if (window.SR5Toast) window.SR5Toast.info("Linked Matrix Host loaded - open the Matrix Hosts tab to inspect it.");
+    }
+  }
+
+  function openLinkedLocation(locId) {
+    if (!locId) return;
+    if (window.SR5GMOverwatch && typeof window.SR5GMOverwatch.setViewTab === "function") {
+      window.SR5GMOverwatch.setViewTab("run_planner", "locations");
+    }
+    if (window.SR5GMLocationBuilder && typeof window.SR5GMLocationBuilder.editLocation === "function") {
+      window.SR5GMLocationBuilder.editLocation(locId);
     }
   }
 
   function buildLinkOptionsHtml(m, curRef) {
     const hosts = getSavedHostsList();
+    const locs = getSavedLocationsList();
     let html = `<option value="">-- No Link --</option>`;
     if ((m.objectives || []).length) {
       html += `<optgroup label="Objectives">`;
@@ -751,78 +1630,244 @@ window.SR5GMMissionBriefing = (function() {
       });
       html += `</optgroup>`;
     }
+    if (locs.length) {
+      html += `<optgroup label="Locations &amp; Rooms">`;
+      locs.forEach(loc => {
+        const lVal = `loc:${loc.id}`;
+        html += `<option value="${lVal}" ${curRef === lVal ? 'selected' : ''}>[LOC] ${esc(String(loc.name || "").slice(0, 40))} (${esc(loc.zone || "C")})</option>`;
+        (loc.rooms || []).forEach(rm => {
+          const rVal = `locroom:${loc.id}:${rm.id}`;
+          html += `<option value="${rVal}" ${curRef === rVal ? 'selected' : ''}>&nbsp;&nbsp;&bull; ${esc(String(loc.name || "").slice(0, 20))} / ${esc(String(rm.name || "").slice(0, 26))}</option>`;
+        });
+      });
+      html += `</optgroup>`;
+    }
     return html;
   }
 
-  function collectMapKeyEntries(m, forPlayerSafe = false) {
+  const MAP_KEY_GROUPS = [
+    { id: "security",     label: "Security & Access", color: "#FFB4AB" },
+    { id: "matrix",       label: "Matrix",            color: "#7AD4E6" },
+    { id: "astral",       label: "Astral",            color: "#C5B3FF" },
+    { id: "architecture", label: "Architecture",      color: "#C4C7D0" },
+    { id: "nav",          label: "Nav & Intel",       color: "#F0C06E" }
+  ];
+
+  function classifyMapKeyEntry(e) {
+    if (e.layer === "matrix") return "matrix";
+    if (e.layer === "astral") return "astral";
+    if (e.kind === "pin") {
+      if (["secdoor", "sensor", "camera", "guard", "chk"].includes(e.subType)) return "security";
+      return "nav";
+    }
+    if (e.subType === "door") {
+      if (e.doorStyle === "window" || e.doorStyle === "window_armored") return "architecture";
+      return "security";
+    }
+    if (e.subType === "route" || e.subType === "text") return "nav";
+    return "architecture";
+  }
+
+  function setMapKeyFilter(cat) {
+    mapKeyFilter = String(cat || "all");
+    rerender();
+  }
+
+  function setMapKeyQuery(val) {
+    mapKeyQuery = String(val ?? "");
+    rerender();
+  }
+
+  function toggleMapKeyGroup(cat) {
+    mapKeyCollapsed[cat] = !mapKeyCollapsed[cat];
+    rerender();
+  }
+
+  function collectMapKeyEntries(m, forPlayerSafe = false, filterByVisible = false) {
     const rows = [];
-    (m.mapPins || []).forEach((p, idx) => {
+    const activeFl = getActiveFloorObj(m);
+    const isElevation = Boolean(activeFl && activeFl.viewType === "elevation");
+
+    const pushPinEntry = (p, idx, sourceFloor) => {
       if (forPlayerSafe && p.gmOnly) return;
+      if (filterByVisible && p.hidden) return;
+      const layer = resolveItemLayer("pin", p);
+      if (filterByVisible && visibleLayers[layer] === false) return;
+      const layerMeta = MAP_LAYERS[layer] || MAP_LAYERS.physical;
       const info = PIN_TYPES[p.type] || PIN_TYPES.entry;
       const link = resolveLinkMeta(m, p.linkRef, forPlayerSafe);
-      rows.push({
+      const specSum = formatItemSpecSummary("pin", p, m.mapFloors);
+      const fullDetails = [specSum, p.details || ""].filter(Boolean).join(" — ");
+      const row = {
         kind: "pin",
+        subType: p.type || "entry",
         idx,
+        sourceFloorId: sourceFloor ? sourceFloor.id : null,
+        sourceFloorName: sourceFloor ? sourceFloor.name : null,
+        layer,
+        layerShort: layerMeta.short,
+        layerColor: layerMeta.color,
         badge: info.short,
         color: info.color,
         title: p.label || info.label,
-        details: p.details || "",
+        details: fullDetails,
         gmOnly: Boolean(p.gmOnly),
         link
-      });
-    });
-    (m.drawShapes || []).forEach((sh, idx) => {
+      };
+      row.group = classifyMapKeyEntry(row);
+      rows.push(row);
+    };
+
+    const pushShapeEntry = (sh, idx, sourceFloor, requireMeta) => {
       if (forPlayerSafe && sh.gmOnly) return;
-      const hasMeta = Boolean((sh.details && sh.details.trim()) || sh.linkRef || (sh.name && sh.name.trim()) || sh.gmOnly);
-      if (!hasMeta) return;
+      if (filterByVisible && sh.hidden) return;
+      const layer = resolveItemLayer("shape", sh);
+      if (filterByVisible && visibleLayers[layer] === false) return;
+      const specSum = formatItemSpecSummary("shape", sh, m.mapFloors);
+      const hasMeta = Boolean((sh.details && sh.details.trim()) || specSum || sh.linkRef || (sh.name && sh.name.trim()) || sh.gmOnly);
+      if (requireMeta && !hasMeta) return;
+      const layerMeta = MAP_LAYERS[layer] || MAP_LAYERS.physical;
       const link = resolveLinkMeta(m, sh.linkRef, forPlayerSafe);
-      rows.push({
+      const fullDetails = [specSum, sh.details || ""].filter(Boolean).join(" — ");
+      let badge = String(sh.t || "OBJ").toUpperCase().slice(0, 4);
+      let defaultTitle = `${String(sh.t || "Shape").toUpperCase()} #${idx + 1}`;
+      if (sh.t === "door" && sh.doorStyle === "window") {
+        badge = "WIN";
+        defaultTitle = `Window #${idx + 1}`;
+      } else if (sh.t === "door" && sh.doorStyle === "window_armored") {
+        badge = "AWIN";
+        defaultTitle = `Armored Window #${idx + 1}`;
+      } else if (sh.t === "duct") {
+        badge = "HVAC";
+        defaultTitle = `HVAC Duct #${idx + 1}`;
+      }
+      const row = {
         kind: "shape",
+        subType: sh.t || "shape",
+        doorStyle: sh.doorStyle || null,
         idx,
-        badge: String(sh.t || "OBJ").toUpperCase().slice(0, 4),
+        sourceFloorId: sourceFloor ? sourceFloor.id : null,
+        sourceFloorName: sourceFloor ? sourceFloor.name : null,
+        layer,
+        layerShort: layerMeta.short,
+        layerColor: layerMeta.color,
+        badge,
         color: sh.c || "#7AD4E6",
-        title: sh.name || sh.txt || `${String(sh.t || "Shape").toUpperCase()} #${idx + 1}`,
-        details: sh.details || "",
+        title: sh.name || sh.txt || defaultTitle,
+        details: fullDetails,
         gmOnly: Boolean(sh.gmOnly),
         link
+      };
+      row.group = classifyMapKeyEntry(row);
+      rows.push(row);
+    };
+
+    // Aktiv vånings egna objekt
+    (m.mapPins || []).forEach((p, idx) => pushPinEntry(p, idx, null));
+    (m.drawShapes || []).forEach((sh, idx) => pushShapeEntry(sh, idx, null, true));
+
+    // På fasadvyer (N/E/W/S): inkludera alla synliga projicerade objekt från planvåningarna
+    if (isElevation) {
+      const projectedTypes = new Set(["wall", "room", "zone", "circle", "poly", "door", "duct"]);
+      const planFloors = (m.mapFloors || []).filter(f => f.viewType !== "elevation");
+      planFloors.forEach(fl => {
+        (fl.drawShapes || []).forEach((sh, idx) => {
+          if (!projectedTypes.has(sh.t)) return;
+          pushShapeEntry(sh, idx, fl, false);
+        });
+        (fl.mapPins || []).forEach((p, idx) => {
+          const layer = resolveItemLayer("pin", p);
+          if (layer === "physical") return; // Matchar renderElevationDatums: projicerar Matrix/Astral-noder
+          pushPinEntry(p, idx, fl);
+        });
       });
-    });
+    }
     return rows;
   }
 
   function renderMapKeyPanel(m) {
-    const entries = collectMapKeyEntries(m, playerSafeMode);
-    if (!entries.length) return "";
-    return `
-      <div class="md-card-inner p-3 space-y-2 text-xs">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <span class="md-overline">Map Key &amp; Linked Details (${entries.length})</span>
-          <span class="md-body-sm">Click any entry to select &amp; edit details on the map</span>
+    const allEntries = collectMapKeyEntries(m, playerSafeMode, true);
+    if (!allEntries.length) return "";
+    const q = mapKeyQuery.trim().toLowerCase();
+    const filtered = allEntries.filter(e => {
+      if (mapKeyFilter !== "all" && e.group !== mapKeyFilter) return false;
+      if (q) {
+        const hay = `${e.title} ${e.details} ${e.badge} ${e.layerShort} ${e.sourceFloorName || ""} ${e.link?.label || ""}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const groupCounts = {};
+    allEntries.forEach(e => { groupCounts[e.group] = (groupCounts[e.group] || 0) + 1; });
+
+    const groupsHtml = MAP_KEY_GROUPS.map(g => {
+      const items = filtered.filter(e => e.group === g.id);
+      if (!items.length) return "";
+      const isCol = Boolean(mapKeyCollapsed[g.id]);
+      return `
+        <div class="space-y-1.5" data-swn-mapkey-group="${g.id}">
+          <button type="button" onclick="SR5GMMissionBriefing.toggleMapKeyGroup('${g.id}')" class="w-full flex items-center justify-between gap-2 px-2 py-1 rounded text-left border-0 cursor-pointer text-inherit" style="background:var(--md-surface-container-low);">
+            <span class="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider">
+              <span class="mono text-[10px] opacity-70">${isCol ? '&#9656;' : '&#9662;'}</span>
+              <span class="inline-block w-2 h-2 rounded-full" style="background:${g.color};"></span>
+              <span>${esc(g.label)}</span>
+              <span class="mono text-[10px] opacity-65">(${items.length})</span>
+            </span>
+          </button>
+          ${!isCol ? `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+              ${items.map(e => {
+                const isSel = selectedObj && selectedObj.kind === e.kind && selectedObj.idx === e.idx && (e.sourceFloorId ? selectedObj.floorId === e.sourceFloorId : !selectedObj.floorId);
+                const floorArg = e.sourceFloorId ? `, '${esc(e.sourceFloorId)}'` : "";
+                return `
+                  <div onclick="SR5GMMissionBriefing.selectMapItem('${e.kind}', ${e.idx}${floorArg})"
+                    class="${isSel ? 'md-card-high' : 'md-card'} p-2.5 rounded-lg cursor-pointer space-y-1"
+                    style="border-left: 3px solid ${e.gmOnly ? 'var(--md-error)' : e.color}; ${isSel ? 'outline: 1px solid var(--md-primary);' : ''}">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="flex items-center gap-1.5 min-w-0">
+                        <span class="md-badge-secondary px-1.5 py-0.5 mono text-[10px] font-bold shrink-0" style="color:${e.layerColor};">${esc(e.layerShort)}</span>
+                        <span class="md-badge-secondary px-1.5 py-0.5 mono text-[10px] font-bold shrink-0" style="color:${e.color};">${esc(e.badge)}</span>
+                        <b class="truncate">${esc(e.title)}</b>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${e.sourceFloorName ? `<span class="md-badge-secondary px-1.5 py-0.5 mono text-[10px] opacity-80" title="Click to jump to this floor &amp; select">${esc(e.sourceFloorName)}</span>` : ''}
+                        ${e.gmOnly ? '<span class="md-badge-error px-1.5 py-0.5 mono text-[10px] font-bold">GM ONLY</span>' : ''}
+                      </div>
+                    </div>
+                    ${e.details ? `<div class="md-body-sm leading-snug">${esc(e.details)}</div>` : ''}
+                    ${e.link ? `
+                      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t md-divider mono text-[11px]">
+                        <span class="truncate"><span class="md-badge-primary px-1.5 py-0.5 text-[10px] font-bold mr-1">${esc(e.link.badge)}</span>${esc(e.link.label)}</span>
+                        ${e.link.hostId ? `<button type="button" onclick="event.stopPropagation(); SR5GMMissionBriefing.openLinkedHost('${esc(e.link.hostId)}')" class="md-btn-tonal py-0 px-2 text-[10px] shrink-0">Open Host</button>` : ''}
+                        ${e.link.locId ? `<button type="button" onclick="event.stopPropagation(); SR5GMMissionBriefing.openLinkedLocation('${esc(e.link.locId)}')" class="md-btn-tonal py-0 px-2 text-[10px] shrink-0">Open Location</button>` : ''}
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          ` : ''}
         </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-          ${entries.map(e => {
-            const isSel = drawTool === "move" && selectedObj && selectedObj.kind === e.kind && selectedObj.idx === e.idx;
-            return `
-              <div onclick="SR5GMMissionBriefing.selectMapItem('${e.kind}', ${e.idx})"
-                class="${isSel ? 'md-card-high' : 'md-card'} p-2.5 rounded-lg cursor-pointer space-y-1"
-                style="border-left: 3px solid ${e.gmOnly ? 'var(--md-error)' : e.color}; ${isSel ? 'outline: 1px solid var(--md-primary);' : ''}">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5 min-w-0">
-                    <span class="md-badge-secondary px-1.5 py-0.5 mono text-[10px] font-bold shrink-0" style="color:${e.color};">${esc(e.badge)}</span>
-                    <b class="truncate">${esc(e.title)}</b>
-                  </div>
-                  ${e.gmOnly ? '<span class="md-badge-error px-1.5 py-0.5 mono text-[10px] font-bold shrink-0">GM ONLY</span>' : ''}
-                </div>
-                ${e.details ? `<div class="md-body-sm leading-snug">${esc(e.details)}</div>` : ''}
-                ${e.link ? `
-                  <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1 border-t md-divider mono text-[11px]">
-                    <span class="truncate"><span class="md-badge-primary px-1.5 py-0.5 text-[10px] font-bold mr-1">${esc(e.link.badge)}</span>${esc(e.link.label)}</span>
-                    ${e.link.hostId ? `<button type="button" onclick="event.stopPropagation(); SR5GMMissionBriefing.openLinkedHost('${esc(e.link.hostId)}')" class="md-btn-tonal py-0 px-2 text-[10px] shrink-0">Open Host</button>` : ''}
-                  </div>
-                ` : ''}
-              </div>
-            `;
-          }).join("")}
+      `;
+    }).join("");
+
+    return `
+      <div data-swn-mapkey="true" class="md-card-inner p-3 space-y-2.5 text-xs">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="md-overline">Map Key &amp; Linked Details (${filtered.length} / ${allEntries.length})</span>
+          <input type="text" value="${esc(mapKeyQuery)}" oninput="SR5GMMissionBriefing.setMapKeyQuery(this.value)" placeholder="Filter objects, specs, links..." class="md-input py-0.5 px-2 text-xs w-full sm:w-48" />
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="SR5GMMissionBriefing.setMapKeyFilter('all')" class="md-chip py-0 px-2 text-[10px] max-w-full ${mapKeyFilter === 'all' ? 'selected' : ''}" style="height:28px; min-height:28px; font-size:10px; padding:0 6px; letter-spacing:0.02em; overflow:hidden; text-overflow:ellipsis;">All (${allEntries.length})</button>
+          ${MAP_KEY_GROUPS.filter(g => groupCounts[g.id] > 0).map(g => `
+            <button type="button" onclick="SR5GMMissionBriefing.setMapKeyFilter('${g.id}')" class="md-chip py-0 px-2 text-[10px] max-w-full ${mapKeyFilter === g.id ? 'selected' : ''}" style="height:28px; min-height:28px; font-size:10px; padding:0 6px; letter-spacing:0.02em; overflow:hidden; text-overflow:ellipsis;">
+              <span class="inline-block w-1.5 h-1.5 rounded-full mr-1 shrink-0" style="background:${g.color};"></span><span class="truncate">${esc(g.label)} (${groupCounts[g.id]})</span>
+            </button>
+          `).join("")}
+        </div>
+        <div class="space-y-2.5">
+          ${groupsHtml || '<div class="md-body-sm py-2">No map features match the current filter.</div>'}
         </div>
       </div>
     `;
@@ -858,8 +1903,8 @@ window.SR5GMMissionBriefing = (function() {
       y = Math.round(y);
     }
     return {
-      x: Math.max(8, Math.min(672, x)),
-      y: Math.max(8, Math.min(272, y))
+      x: Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, x)),
+      y: Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, y))
     };
   }
 
@@ -874,6 +1919,72 @@ window.SR5GMMissionBriefing = (function() {
     return window.SR5MissionVectorStudio.renderShapeElement(sh, idx, interactive, { drawTool, selectedObj });
   }
 
+  function getItemBounds(kind, item) {
+    if (!item) return null;
+    if (kind === "pin" || item.t === "door" || item.t === "text") {
+      const x = Number(item.x ?? 0), y = Number(item.y ?? 0);
+      return { x1: x - 12, y1: y - 12, x2: x + 12, y2: y + 12 };
+    }
+    if (item.t === "circle" || item.t === "poly") {
+      const r = Number(item.r || 42), x = Number(item.x ?? 0), y = Number(item.y ?? 0);
+      return { x1: x - r, y1: y - r, x2: x + r, y2: y + r };
+    }
+    if (item.t === "freehand" && Array.isArray(item.pts) && item.pts.length) {
+      let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+      for (const p of item.pts) {
+        if (p[0] < x1) x1 = p[0]; if (p[0] > x2) x2 = p[0];
+        if (p[1] < y1) y1 = p[1]; if (p[1] > y2) y2 = p[1];
+      }
+      return { x1, y1, x2, y2 };
+    }
+    if (item.x1 !== undefined && item.x2 !== undefined) {
+      return {
+        x1: Math.min(item.x1, item.x2), y1: Math.min(item.y1, item.y2),
+        x2: Math.max(item.x1, item.x2), y2: Math.max(item.y1, item.y2)
+      };
+    }
+    return null;
+  }
+
+  function translateMapItem(m, kind, idx, rDx, rDy) {
+    if (kind === "pin" && m.mapPins?.[idx]) {
+      const p = m.mapPins[idx];
+      p.x = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, Math.round(p.x + rDx)));
+      p.y = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, Math.round(p.y + rDy)));
+    } else if (kind === "shape" && m.drawShapes?.[idx]) {
+      const sh = m.drawShapes[idx];
+      if (sh.t === "wall" || sh.t === "route" || sh.t === "duct" || sh.t === "room" || sh.t === "zone") {
+        const dX = Math.round(clampDelta(Math.min(sh.x1, sh.x2), Math.max(sh.x1, sh.x2), rDx, CANVAS_MIN_X, CANVAS_MAX_X));
+        const dY = Math.round(clampDelta(Math.min(sh.y1, sh.y2), Math.max(sh.y1, sh.y2), rDy, CANVAS_MIN_Y, CANVAS_MAX_Y));
+        sh.x1 += dX; sh.x2 += dX;
+        sh.y1 += dY; sh.y2 += dY;
+      } else if (sh.t === "door" || sh.t === "text" || sh.t === "circle" || sh.t === "poly") {
+        sh.x = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, Math.round(sh.x + rDx)));
+        sh.y = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, Math.round(sh.y + rDy)));
+      } else if (sh.t === "freehand" && Array.isArray(sh.pts) && sh.pts.length) {
+        let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+        for (const pt of sh.pts) {
+          if (pt[0] < minX) minX = pt[0]; if (pt[0] > maxX) maxX = pt[0];
+          if (pt[1] < minY) minY = pt[1]; if (pt[1] > maxY) maxY = pt[1];
+        }
+        const dX = Math.round(clampDelta(minX, maxX, rDx, CANVAS_MIN_X, CANVAS_MAX_X));
+        const dY = Math.round(clampDelta(minY, maxY, rDy, CANVAS_MIN_Y, CANVAS_MAX_Y));
+        sh.pts = sh.pts.map(pt => [pt[0] + dX, pt[1] + dY]);
+      }
+    }
+  }
+
+  function updateStatusBar(pt, extra) {
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("swn-mb-status");
+    if (!el) return;
+    const m = getActive();
+    const sqM = Math.max(0.5, Number(m?.gridScaleMeters || 1));
+    const xm = ((pt.x / 20) * sqM).toFixed(1);
+    const ym = ((pt.y / 20) * sqM).toFixed(1);
+    el.textContent = extra ? `X: ${xm}m · Y: ${ym}m · ${extra}` : `X: ${xm}m · Y: ${ym}m`;
+  }
+
   function applyActiveDragFrame() {
     dragRaf = 0;
     const drag = activeDrag;
@@ -881,8 +1992,12 @@ window.SR5GMMissionBriefing = (function() {
 
     if (drag.tool === "move") {
       const tStr = `translate(${drag.dx.toFixed(2)}, ${drag.dy.toFixed(2)})`;
-      if (drag.el) drag.el.setAttribute("transform", tStr);
-      if (drag.handlesEl) drag.handlesEl.setAttribute("transform", tStr);
+      if (Array.isArray(drag.groupEls) && drag.groupEls.length) {
+        drag.groupEls.forEach(el => el.setAttribute("transform", tStr));
+      } else {
+        if (drag.el) drag.el.setAttribute("transform", tStr);
+        if (drag.handlesEl) drag.handlesEl.setAttribute("transform", tStr);
+      }
       return;
     }
 
@@ -890,7 +2005,7 @@ window.SR5GMMissionBriefing = (function() {
       const sh = drag.live;
       const el = drag.el;
       if (!sh || !el) return;
-      if (sh.t === "wall") {
+      if (sh.t === "wall" || sh.t === "route" || sh.t === "duct") {
         el.querySelectorAll("line").forEach(ln => {
           ln.setAttribute("x1", sh.x1.toFixed(1));
           ln.setAttribute("y1", sh.y1.toFixed(1));
@@ -931,17 +2046,41 @@ window.SR5GMMissionBriefing = (function() {
         const c = el.querySelector("circle");
         if (c) c.setAttribute("r", sh.r.toFixed(1));
         if (drag.handleEl) drag.handleEl.setAttribute("cx", (sh.x + sh.r).toFixed(1));
+      } else if (sh.t === "poly") {
+        const pg = el.querySelector("polygon");
+        if (pg) pg.setAttribute("points", buildPolygonPoints(sh.x, sh.y, sh.r, sh.sides, sh.rot));
+        if (drag.handleEl) drag.handleEl.setAttribute("cx", (sh.x + sh.r).toFixed(1));
       }
       return;
     }
 
     const preview = document.getElementById("swn-mb-preview");
     if (!preview) return;
-    if (drag.tool === "freehand") {
+    if (drag.tool === "marquee") {
+      const rx = Math.min(drag.x1, drag.x2), ry = Math.min(drag.y1, drag.y2);
+      const rw = Math.abs(drag.x2 - drag.x1), rh = Math.abs(drag.y2 - drag.y1);
+      preview.innerHTML = `<rect class="swn-mb-marquee" x="${rx.toFixed(1)}" y="${ry.toFixed(1)}" width="${rw.toFixed(1)}" height="${rh.toFixed(1)}" fill="rgba(122,212,230,0.14)" stroke="#7AD4E6" stroke-width="1.3" stroke-dasharray="5 3" />`;
+    } else if (drag.tool === "measure") {
+      const m = getActive();
+      const distM = computeDistanceMeters(drag.x1, drag.y1, drag.x2, drag.y2, m?.gridScaleMeters || 1);
+      const midX = ((drag.x1 + drag.x2) / 2).toFixed(1);
+      const midY = (((drag.y1 + drag.y2) / 2) - 8).toFixed(1);
+      preview.innerHTML = `<line x1="${drag.x1}" y1="${drag.y1}" x2="${drag.x2}" y2="${drag.y2}" stroke="#7AD4E6" stroke-width="2" stroke-dasharray="4 3" /><circle cx="${drag.x1}" cy="${drag.y1}" r="3" fill="#7AD4E6" /><circle cx="${drag.x2}" cy="${drag.y2}" r="3" fill="#7AD4E6" /><rect x="${Number(midX) - 24}" y="${Number(midY) - 10}" width="48" height="14" rx="3" fill="#0C0E13" stroke="#7AD4E6" stroke-width="0.9" /><text x="${midX}" y="${Number(midY)}" text-anchor="middle" fill="#7AD4E6" font-size="9" font-family="monospace" font-weight="bold">${distM.toFixed(1)}m</text>`;
+      const readEl = document.getElementById("swn-mb-measure-lbl");
+      if (readEl) readEl.textContent = formatMeasureReadout(distM, m?.gridScaleMeters || 1);
+    } else if (drag.tool === "freehand") {
       preview.innerHTML = renderShapeElement({ t: "freehand", pts: drag.pts, c: drag.color }, -1, false);
+    } else if (drag.tool === "circle") {
+      const r = Math.max(10, Math.round(Math.hypot(drag.x2 - drag.x1, drag.y2 - drag.y1)));
+      preview.innerHTML = renderShapeElement({ t: "circle", role: drag.role || "room", x: drag.x1, y: drag.y1, r, c: drag.color }, -1, false);
+    } else if (drag.tool === "poly") {
+      const pr = POLY_PRESETS.find(p => p.id === (drag.polyId || draftShapeKind)) || POLY_PRESETS[3];
+      const r = Math.max(10, Math.round(Math.hypot(drag.x2 - drag.x1, drag.y2 - drag.y1)));
+      preview.innerHTML = renderShapeElement({ t: "poly", role: drag.role || "room", sides: pr.sides, rot: pr.rot, x: drag.x1, y: drag.y1, r, c: drag.color }, -1, false);
     } else {
       preview.innerHTML = renderShapeElement({
         t: drag.tool,
+        w: drag.tool === "wall" ? draftWallThickness : undefined,
         x1: drag.x1, y1: drag.y1, x2: drag.x2, y2: drag.y2, c: drag.color
       }, -1, false);
     }
@@ -956,11 +2095,13 @@ window.SR5GMMissionBriefing = (function() {
     const svg = evt.currentTarget;
     const m = getActive();
     if (!m || !svg) return;
+    // Släpp fokus från eventuella input/select-fält i inspektorn så Delete/Ctrl+Z/Esc fungerar direkt
+    if (typeof document !== "undefined" && document.activeElement && document.activeElement !== document.body) {
+      try { document.activeElement.blur?.(); } catch (_) {}
+    }
 
-    const wantsPan = (drawTool === "pan" && (evt.button === 0 || evt.pointerType !== "mouse"))
-                  || evt.button === 1
-                  || (evt.button === 0 && evt.altKey);
-    if (wantsPan) {
+    const forcePan = evt.button === 1 || (evt.button === 0 && (evt.altKey || spacePanHeld));
+    const startPanDrag = () => {
       evt.preventDefault();
       const rect = svg.getBoundingClientRect();
       const vw = BASE_W / mapView.scale, vh = BASE_H / mapView.scale;
@@ -972,17 +2113,22 @@ window.SR5GMMissionBriefing = (function() {
         startVx: mapView.vx,
         startVy: mapView.vy,
         unitsPerPx,
+        moved: false,
         pointerId: evt.pointerId
       };
       svg.classList.add("is-dragging");
       try { svg.setPointerCapture(evt.pointerId); } catch (_) {}
+    };
+
+    if (forcePan) {
+      startPanDrag();
       return;
     }
 
     if (evt.button !== 0 && evt.pointerType === "mouse") return;
     if (drawTool === "erase") return;
 
-    if (drawTool === "move") {
+    if (drawTool === "pan") {
       const rect = svg.getBoundingClientRect();
       const vw = BASE_W / mapView.scale, vh = BASE_H / mapView.scale;
       const unitsPerPx = (rect.width && rect.height) ? Math.max(vw / rect.width, vh / rect.height) : 1;
@@ -992,7 +2138,8 @@ window.SR5GMMissionBriefing = (function() {
       if (handleEl && selectedObj?.kind === "shape") {
         const sh = m.drawShapes?.[selectedObj.idx];
         const shapeEl = svg.querySelector(`[data-swn-kind="shape"][data-swn-idx="${selectedObj.idx}"]`);
-        if (sh && shapeEl) {
+        if (sh && shapeEl && !isItemLocked("shape", sh)) {
+          evt.preventDefault?.();
           const hId = handleEl.getAttribute("data-swn-handle");
           const orig = JSON.parse(JSON.stringify(sh));
           if (orig.t === "room" || orig.t === "zone") {
@@ -1023,18 +2170,61 @@ window.SR5GMMissionBriefing = (function() {
       // 2. Check if user clicked/dragged a Shape or Pin
       const hitEl = evt.target && evt.target.closest ? evt.target.closest("[data-swn-kind]") : null;
       if (!hitEl) {
-        if (selectedObj) { selectedObj = null; rerender(); }
+        // 3. Tom yta: Touch panorerar; mus/penna drar marquee-box för multival (enkelt klick avmarkerar)
+        if (evt.pointerType === "touch") {
+          startPanDrag();
+          return;
+        }
+        evt.preventDefault?.();
+        const ptM = getSvgPointRaw(evt, svg);
+        activeDrag = {
+          tool: "marquee",
+          x1: ptM.x,
+          y1: ptM.y,
+          x2: ptM.x,
+          y2: ptM.y,
+          pointerId: evt.pointerId
+        };
+        svg.classList.add("is-dragging");
+        try { svg.setPointerCapture(evt.pointerId); } catch (_) {}
         return;
       }
       const kind = hitEl.getAttribute("data-swn-kind");
       const idx = parseInt(hitEl.getAttribute("data-swn-idx"), 10);
       if (isNaN(idx) || idx < 0) return;
+      const hitFloorId = hitEl.getAttribute("data-swn-floor-id");
+      if (hitFloorId && hitFloorId !== m.activeFloorId) {
+        evt.preventDefault?.();
+        multiSelected = [];
+        selectedObj = { kind, idx, floorId: hitFloorId };
+        sidePanelTab = "properties";
+        rerender();
+        return;
+      }
+      const targetItem = kind === "pin" ? m.mapPins?.[idx] : m.drawShapes?.[idx];
+      if (isItemLocked(kind, targetItem)) {
+        multiSelected = [];
+        selectedObj = { kind, idx };
+        sidePanelTab = "properties";
+        rerender();
+        if (window.SR5Toast) window.SR5Toast.info("Object or layer is locked — unlock it in Layers & Objects to move.");
+        return;
+      }
 
-      const isSameSel = selectedObj && selectedObj.kind === kind && selectedObj.idx === idx;
+      evt.preventDefault?.();
+      const inMulti = multiSelected.some(s => s.kind === kind && s.idx === idx);
+      const groupItems = inMulti ? multiSelected.slice() : null;
+      const groupEls = groupItems && typeof svg.querySelector === "function"
+        ? groupItems.map(s => svg.querySelector(`[data-swn-kind="${s.kind}"][data-swn-idx="${s.idx}"]`)).filter(Boolean)
+        : null;
+      if (!inMulti) multiSelected = [];
+      const isSameSel = !inMulti && selectedObj && selectedObj.kind === kind && selectedObj.idx === idx;
       activeDrag = {
         tool: "move",
         kind,
         idx,
+        groupItems,
+        groupEls,
         el: hitEl,
         handlesEl: isSameSel ? document.getElementById("swn-mb-handles") : null,
         startClientX: evt.clientX,
@@ -1055,13 +2245,16 @@ window.SR5GMMissionBriefing = (function() {
     if (drawTool === "pin") {
       pushUndoSnapshot(m);
       const info = PIN_TYPES[draftPinType] || PIN_TYPES.entry;
+      const pinLayer = activeLayer !== "physical" ? activeLayer : inferDefaultLayer("pin", draftPinType);
       m.mapPins = m.mapPins || [];
       m.mapPins.push({
         type: draftPinType,
         label: (draftPinLabel || "").trim() || info.short,
-        x: Math.max(20, Math.min(660, pt.x)),
-        y: Math.max(20, Math.min(260, pt.y))
+        x: Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, pt.x)),
+        y: Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, pt.y)),
+        layer: pinLayer
       });
+      selectedObj = { kind: "pin", idx: m.mapPins.length - 1 };
       draftPinLabel = "";
       rerender();
       return;
@@ -1070,7 +2263,8 @@ window.SR5GMMissionBriefing = (function() {
     if (drawTool === "door") {
       pushUndoSnapshot(m);
       m.drawShapes = m.drawShapes || [];
-      m.drawShapes.push({ t: "door", x: pt.x, y: pt.y, v: Boolean(doorVertical), c: drawColor });
+      m.drawShapes.push({ t: "door", doorStyle: draftDoorStyle, x: pt.x, y: pt.y, v: Boolean(doorVertical), c: drawColor, layer: activeLayer });
+      selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
       rerender();
       return;
     }
@@ -1083,14 +2277,31 @@ window.SR5GMMissionBriefing = (function() {
       }
       pushUndoSnapshot(m);
       m.drawShapes = m.drawShapes || [];
-      m.drawShapes.push({ t: "text", x: pt.x, y: pt.y, txt, c: drawColor });
+      m.drawShapes.push({ t: "text", x: pt.x, y: pt.y, txt, c: drawColor, layer: activeLayer });
+      selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
       draftTextLabel = "";
       rerender();
       return;
     }
 
+    let resolvedDragTool = drawTool;
+    let dragRole = undefined;
+    let dragPolyId = undefined;
+    if (drawTool === "room" || drawTool === "zone") {
+      dragRole = drawTool;
+      if (draftShapeKind === "circle") resolvedDragTool = "circle";
+      else if (POLY_PRESETS.some(p => p.id === draftShapeKind)) {
+        resolvedDragTool = "poly";
+        dragPolyId = draftShapeKind;
+      }
+    } else if (drawTool === "route" && draftRouteStyle === "duct") {
+      resolvedDragTool = "duct";
+    }
+
     activeDrag = {
-      tool: drawTool,
+      tool: resolvedDragTool,
+      role: dragRole,
+      polyId: dragPolyId,
       color: drawColor,
       x1: pt.x,
       y1: pt.y,
@@ -1104,11 +2315,17 @@ window.SR5GMMissionBriefing = (function() {
   }
 
   function onMapPointerMove(evt) {
-    if (!activeDrag) return;
     const svg = evt.currentTarget;
     if (!svg) return;
+    if (!activeDrag) {
+      updateStatusBar(getSvgPointRaw(evt, svg));
+      return;
+    }
 
     if (activeDrag.tool === "pan") {
+      if (Math.hypot(evt.clientX - activeDrag.startClientX, evt.clientY - activeDrag.startClientY) >= 3) {
+        activeDrag.moved = true;
+      }
       mapView.vx = activeDrag.startVx - (evt.clientX - activeDrag.startClientX) * activeDrag.unitsPerPx;
       mapView.vy = activeDrag.startVy - (evt.clientY - activeDrag.startClientY) * activeDrag.unitsPerPx;
       clampMapView();
@@ -1134,12 +2351,12 @@ window.SR5GMMissionBriefing = (function() {
       let dx = (evt.clientX - activeDrag.startClientX) * activeDrag.unitsPerPx;
       let dy = (evt.clientY - activeDrag.startClientY) * activeDrag.unitsPerPx;
       const snapV = (v) => snapGrid ? Math.round(v / 10) * 10 : v;
-      const clampX = (v) => Math.max(8, Math.min(672, v));
-      const clampY = (v) => Math.max(8, Math.min(272, v));
+      const clampX = (v) => Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, v));
+      const clampY = (v) => Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, v));
       const o = activeDrag.orig;
       const l = activeDrag.live;
 
-      if (o.t === "wall") {
+      if (o.t === "wall" || o.t === "route" || o.t === "duct") {
         if (activeDrag.handle === "p1") { l.x1 = clampX(snapV(o.x1 + dx)); l.y1 = clampY(snapV(o.y1 + dy)); }
         else { l.x2 = clampX(snapV(o.x2 + dx)); l.y2 = clampY(snapV(o.y2 + dy)); }
       } else if (o.t === "room" || o.t === "zone") {
@@ -1147,17 +2364,29 @@ window.SR5GMMissionBriefing = (function() {
         if (activeDrag.handle.includes("e")) l.x2 = clampX(snapV(o.x2 + dx));
         if (activeDrag.handle.includes("n")) l.y1 = clampY(snapV(o.y1 + dy));
         if (activeDrag.handle.includes("s")) l.y2 = clampY(snapV(o.y2 + dy));
-      } else if (o.t === "circle") {
-        l.r = Math.max(12, Math.min(180, snapV(Number(o.r || 48) + dx)));
+      } else if (o.t === "circle" || o.t === "poly") {
+        l.r = Math.max(12, Math.min(400, snapV(Number(o.r || 48) + dx)));
       }
       activeDrag.moved = true;
       scheduleDragFrame();
       return;
     }
 
-    const pt = getSvgPoint(evt, svg);
+    const pt = activeDrag.tool === "marquee" ? getSvgPointRaw(evt, svg) : getSvgPoint(evt, svg);
     activeDrag.x2 = pt.x;
     activeDrag.y2 = pt.y;
+    const m = getActive();
+    const sqM = Math.max(0.5, Number(m?.gridScaleMeters || 1));
+    if (activeDrag.tool === "wall" || activeDrag.tool === "route" || activeDrag.tool === "duct" || activeDrag.tool === "measure") {
+      const lenM = computeDistanceMeters(activeDrag.x1, activeDrag.y1, activeDrag.x2, activeDrag.y2, sqM);
+      updateStatusBar(pt, `${activeDrag.tool.toUpperCase()}: ${lenM.toFixed(1)}m`);
+    } else if (activeDrag.tool === "room" || activeDrag.tool === "zone" || activeDrag.tool === "marquee") {
+      const wm = ((Math.abs(activeDrag.x2 - activeDrag.x1) / 20) * sqM).toFixed(1);
+      const hm = ((Math.abs(activeDrag.y2 - activeDrag.y1) / 20) * sqM).toFixed(1);
+      updateStatusBar(pt, `${activeDrag.tool === "marquee" ? "BOX" : activeDrag.tool.toUpperCase()}: ${wm}m × ${hm}m`);
+    } else {
+      updateStatusBar(pt);
+    }
 
     if (activeDrag.tool === "freehand") {
       const last = activeDrag.pts[activeDrag.pts.length - 1];
@@ -1180,17 +2409,70 @@ window.SR5GMMissionBriefing = (function() {
     const m = getActive();
     if (!m) return;
 
-    if (drag.tool === "pan") return;
+    if (drag.tool === "pan") {
+      if (!drag.moved && (selectedObj || multiSelected.length)) {
+        selectedObj = null;
+        multiSelected = [];
+        rerender();
+      }
+      return;
+    }
+
+    if (drag.tool === "marquee") {
+      const preview = document.getElementById("swn-mb-preview");
+      if (preview) preview.innerHTML = "";
+      const bx1 = Math.min(drag.x1, drag.x2), by1 = Math.min(drag.y1, drag.y2);
+      const bx2 = Math.max(drag.x1, drag.x2), by2 = Math.max(drag.y1, drag.y2);
+      if (bx2 - bx1 < 4 && by2 - by1 < 4) {
+        selectedObj = null;
+        multiSelected = [];
+        rerender();
+        return;
+      }
+      const hits = [];
+      (m.drawShapes || []).forEach((sh, idx) => {
+        if (sh.hidden || (playerSafeMode && sh.gmOnly)) return;
+        const ly = resolveItemLayer("shape", sh);
+        if (visibleLayers[ly] === false || isItemLocked("shape", sh)) return;
+        const b = getItemBounds("shape", sh);
+        if (b && b.x2 >= bx1 && b.x1 <= bx2 && b.y2 >= by1 && b.y1 <= by2) {
+          hits.push({ kind: "shape", idx });
+        }
+      });
+      (m.mapPins || []).forEach((p, idx) => {
+        if (p.hidden || (playerSafeMode && p.gmOnly)) return;
+        const ly = resolveItemLayer("pin", p);
+        if (visibleLayers[ly] === false || isItemLocked("pin", p)) return;
+        if (p.x >= bx1 && p.x <= bx2 && p.y >= by1 && p.y <= by2) {
+          hits.push({ kind: "pin", idx });
+        }
+      });
+      if (hits.length === 1) {
+        selectedObj = hits[0];
+        multiSelected = [];
+        sidePanelTab = "properties";
+      } else if (hits.length > 1) {
+        selectedObj = null;
+        multiSelected = hits;
+        sidePanelTab = "properties";
+      } else {
+        selectedObj = null;
+        multiSelected = [];
+      }
+      if (drawTool === "box") drawTool = "pan";
+      rerender();
+      return;
+    }
 
     if (drag.tool === "resize") {
       if (drag.moved && m.drawShapes?.[drag.idx]) {
         pushUndoSnapshot(m);
         const target = m.drawShapes[drag.idx];
         const l = drag.live;
-        if (target.t === "wall" || target.t === "room" || target.t === "zone") {
+        if (target.t === "wall" || target.t === "route" || target.t === "duct" || target.t === "room" || target.t === "zone") {
           target.x1 = Math.round(l.x1); target.y1 = Math.round(l.y1);
           target.x2 = Math.round(l.x2); target.y2 = Math.round(l.y2);
-        } else if (target.t === "circle") {
+        } else if (target.t === "circle" || target.t === "poly") {
           target.r = Math.round(l.r);
         }
         rerender();
@@ -1199,8 +2481,13 @@ window.SR5GMMissionBriefing = (function() {
     }
 
     if (drag.tool === "move") {
-      selectedObj = { kind: drag.kind, idx: drag.idx };
+      const isGroup = Array.isArray(drag.groupItems) && drag.groupItems.length > 1;
+      if (!isGroup) {
+        selectedObj = { kind: drag.kind, idx: drag.idx };
+        sidePanelTab = "properties";
+      }
       if (!drag.moved || (Math.abs(drag.dx) < 0.5 && Math.abs(drag.dy) < 0.5)) {
+        if (Array.isArray(drag.groupEls)) drag.groupEls.forEach(el => el.removeAttribute("transform"));
         if (drag.el) drag.el.removeAttribute("transform");
         if (drag.handlesEl) drag.handlesEl.removeAttribute("transform");
         rerender();
@@ -1209,33 +2496,20 @@ window.SR5GMMissionBriefing = (function() {
       pushUndoSnapshot(m);
       const rDx = Math.round(drag.dx);
       const rDy = Math.round(drag.dy);
-      if (drag.kind === "pin" && m.mapPins?.[drag.idx]) {
-        const p = m.mapPins[drag.idx];
-        p.x = Math.max(16, Math.min(664, Math.round(p.x + rDx)));
-        p.y = Math.max(16, Math.min(264, Math.round(p.y + rDy)));
-      } else if (drag.kind === "shape" && m.drawShapes?.[drag.idx]) {
-        const sh = m.drawShapes[drag.idx];
-        if (sh.t === "wall" || sh.t === "room" || sh.t === "zone") {
-          const dX = Math.round(clampDelta(Math.min(sh.x1, sh.x2), Math.max(sh.x1, sh.x2), rDx, 8, 672));
-          const dY = Math.round(clampDelta(Math.min(sh.y1, sh.y2), Math.max(sh.y1, sh.y2), rDy, 8, 272));
-          sh.x1 += dX; sh.x2 += dX;
-          sh.y1 += dY; sh.y2 += dY;
-        } else if (sh.t === "door" || sh.t === "text" || sh.t === "circle") {
-          sh.x = Math.max(8, Math.min(672, Math.round(sh.x + rDx)));
-          sh.y = Math.max(8, Math.min(272, Math.round(sh.y + rDy)));
-        } else if (sh.t === "freehand" && Array.isArray(sh.pts) && sh.pts.length) {
-          let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
-          for (const pt of sh.pts) {
-            if (pt[0] < minX) minX = pt[0];
-            if (pt[0] > maxX) maxX = pt[0];
-            if (pt[1] < minY) minY = pt[1];
-            if (pt[1] > maxY) maxY = pt[1];
-          }
-          const dX = Math.round(clampDelta(minX, maxX, rDx, 8, 672));
-          const dY = Math.round(clampDelta(minY, maxY, rDy, 8, 272));
-          sh.pts = sh.pts.map(pt => [pt[0] + dX, pt[1] + dY]);
-        }
+      if (isGroup) {
+        drag.groupItems.forEach(s => translateMapItem(m, s.kind, s.idx, rDx, rDy));
+      } else {
+        translateMapItem(m, drag.kind, drag.idx, rDx, rDy);
       }
+      rerender();
+      return;
+    }
+
+    if (drag.tool === "measure") {
+      const distM = computeDistanceMeters(drag.x1, drag.y1, drag.x2, drag.y2, m?.gridScaleMeters || 1);
+      lastMeasureText = formatMeasureReadout(distM, m?.gridScaleMeters || 1);
+      const preview = document.getElementById("swn-mb-preview");
+      if (preview) preview.innerHTML = "";
       rerender();
       return;
     }
@@ -1245,13 +2519,50 @@ window.SR5GMMissionBriefing = (function() {
       if (drag.pts.length >= 2) {
         pushUndoSnapshot(m);
         m.drawShapes = m.drawShapes || [];
-        m.drawShapes.push({ t: "freehand", pts: drag.pts, c: drag.color });
+        m.drawShapes.push({ t: "freehand", pts: drag.pts, c: drag.color, layer: activeLayer });
+        selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
         rerender();
       }
+    } else if (drag.tool === "circle" && dist >= 6) {
+      pushUndoSnapshot(m);
+      m.drawShapes = m.drawShapes || [];
+      m.drawShapes.push({
+        t: "circle",
+        role: drag.role || "room",
+        x: drag.x1,
+        y: drag.y1,
+        r: Math.max(10, Math.min(400, Math.round(dist))),
+        txt: "",
+        c: drag.color,
+        layer: activeLayer
+      });
+      selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
+      rerender();
+    } else if (drag.tool === "poly" && dist >= 6) {
+      const pr = POLY_PRESETS.find(p => p.id === (drag.polyId || draftShapeKind)) || POLY_PRESETS[3];
+      pushUndoSnapshot(m);
+      m.drawShapes = m.drawShapes || [];
+      m.drawShapes.push({
+        t: "poly",
+        role: drag.role || "room",
+        sides: pr.sides,
+        rot: pr.rot,
+        x: drag.x1,
+        y: drag.y1,
+        r: Math.max(10, Math.min(400, Math.round(dist))),
+        txt: "",
+        c: drag.color,
+        layer: activeLayer
+      });
+      selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
+      rerender();
     } else if (dist >= 6) {
       pushUndoSnapshot(m);
       m.drawShapes = m.drawShapes || [];
-      m.drawShapes.push({ t: drag.tool, x1: drag.x1, y1: drag.y1, x2: drag.x2, y2: drag.y2, c: drag.color });
+      const shObj = { t: drag.tool, x1: drag.x1, y1: drag.y1, x2: drag.x2, y2: drag.y2, c: drag.color, layer: activeLayer };
+      if (drag.tool === "wall") shObj.w = draftWallThickness;
+      m.drawShapes.push(shObj);
+      selectedObj = { kind: "shape", idx: m.drawShapes.length - 1 };
       rerender();
     } else {
       const preview = document.getElementById("swn-mb-preview");
@@ -1262,8 +2573,13 @@ window.SR5GMMissionBriefing = (function() {
   function removeShape(idx) {
     const m = getActive();
     if (m?.drawShapes && idx >= 0 && idx < m.drawShapes.length) {
+      if (isItemLocked("shape", m.drawShapes[idx])) {
+        if (window.SR5Toast) window.SR5Toast.info("Shape or layer is locked — unlock it before erasing.");
+        return;
+      }
       pushUndoSnapshot(m);
-      m.drawShapes.splice(idx, 1);
+      const removed = m.drawShapes.splice(idx, 1)[0];
+      if (removed?.allFloors && removed?.sharedId) removeSharedObjectFromOtherFloors(m, "drawShapes", removed.sharedId);
       rerender();
     }
   }
@@ -1271,8 +2587,13 @@ window.SR5GMMissionBriefing = (function() {
   function removeMapPin(idx) {
     const m = getActive();
     if (m?.mapPins && idx >= 0 && idx < m.mapPins.length) {
+      if (isItemLocked("pin", m.mapPins[idx])) {
+        if (window.SR5Toast) window.SR5Toast.info("Pin or layer is locked — unlock it before erasing.");
+        return;
+      }
       pushUndoSnapshot(m);
-      m.mapPins.splice(idx, 1);
+      const removed = m.mapPins.splice(idx, 1)[0];
+      if (removed?.allFloors && removed?.sharedId) removeSharedObjectFromOtherFloors(m, "mapPins", removed.sharedId);
       rerender();
     }
   }
@@ -1346,13 +2667,16 @@ window.SR5GMMissionBriefing = (function() {
   function exportMapJson() {
     const m = getActive();
     if (!m) return;
+    syncMissionToActiveFloor(m);
     const payload = {
-      format: "SixthWorldNexus.TacticalMap.v1",
+      format: "SixthWorldNexus.TacticalMap.v2",
       exportedAt: new Date().toISOString(),
       name: m.title,
       blueprint: m.blueprint || "blank",
       drawShapes: m.drawShapes || [],
-      mapPins: m.mapPins || []
+      mapPins: m.mapPins || [],
+      activeFloorId: m.activeFloorId || "fl_1",
+      mapFloors: m.mapFloors || []
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -1375,11 +2699,24 @@ window.SR5GMMissionBriefing = (function() {
         if (Array.isArray(data.mapLibrary)) {
           data.mapLibrary.forEach(item => { if (item && item.name) mapLibrary.unshift(item); });
           if (window.SR5Toast) window.SR5Toast.success(`Imported ${data.mapLibrary.length} map(s) into Map Library.`);
+        } else if (Array.isArray(data.mapFloors) && data.mapFloors.length > 0) {
+          pushUndoSnapshot(m);
+          m.mapFloors = data.mapFloors.map((f, idx) => ({
+            id: String(f?.id || `fl_${idx + 1}`),
+            name: String(f?.name || `Floor ${idx + 1}`),
+            blueprint: String(f?.blueprint || "blank"),
+            drawShapes: Array.isArray(f?.drawShapes) ? f.drawShapes : [],
+            mapPins: Array.isArray(f?.mapPins) ? f.mapPins : []
+          }));
+          const activeFl = m.mapFloors.find(f => f.id === data.activeFloorId) || m.mapFloors[0];
+          loadFloorIntoMission(m, activeFl);
+          if (window.SR5Toast) window.SR5Toast.success(`Loaded ${m.mapFloors.length}-floor vector map '${data.name || file.name}'.`);
         } else {
           pushUndoSnapshot(m);
           if (data.blueprint) m.blueprint = data.blueprint;
           if (Array.isArray(data.drawShapes)) m.drawShapes = data.drawShapes;
           if (Array.isArray(data.mapPins)) m.mapPins = data.mapPins;
+          syncMissionToActiveFloor(m);
           if (window.SR5Toast) window.SR5Toast.success(`Loaded vector map '${data.name || file.name}'.`);
         }
         rerender();
@@ -1431,9 +2768,47 @@ window.SR5GMMissionBriefing = (function() {
 
   function renderMapSvg(m, interactive = true, standalone = false, hideGmOnly = false) {
     return window.SR5MissionVectorStudio.renderMapSvg(m, {
-      interactive, standalone, hideGmOnly, drawTool, selectedObj,
+      interactive, standalone, hideGmOnly, drawTool, selectedObj, multiSelected, visibleLayers, overlayMode,
+      gridScaleMeters: m?.gridScaleMeters || 1,
       scale: mapView.scale, viewBoxStr: currentViewBoxStr(), resolveLinkFn: resolveLinkMeta
     });
+  }
+
+  function getPlayerSafeMapSnapshot() {
+    const m = getActive();
+    if (!m) return null;
+    const layerCounts = countLayerItems(m, true);
+    const activeFl = (m.mapFloors || []).find(f => f.id === m.activeFloorId) || m.mapFloors?.[0];
+    return {
+      missionTitle: m.title || "Active Run",
+      floorName: activeFl?.name || "Floor 1 (Ground)",
+      floorCount: (m.mapFloors || []).length || 1,
+      svg: renderMapSvg(m, false, true, true),
+      overlayMode,
+      visibleLayers: { ...visibleLayers },
+      layerCounts,
+      key: collectMapKeyEntries(m, true, true).filter(e => e.details || e.link).map(e => ({
+        layer: e.layer,
+        layerShort: e.layerShort,
+        layerColor: e.layerColor,
+        badge: e.badge,
+        title: e.title,
+        details: e.details,
+        color: e.color
+      }))
+    };
+  }
+
+  function pushMapToTableMode() {
+    const safe = getPlayerSafeMapSnapshot();
+    if (!safe) return null;
+    if (window.SR5TableSync && typeof window.SR5TableSync.broadcastGmSnapshot === "function") {
+      window.SR5TableSync.broadcastGmSnapshot({ siteMap: safe });
+    }
+    if (window.SR5Toast) {
+      window.SR5Toast.success("Pushed player-safe Site Map to Table Mode.");
+    }
+    return safe;
   }
 
   function exportPlayerHandoutHtml() {
@@ -1481,6 +2856,18 @@ window.SR5GMMissionBriefing = (function() {
     reader.readAsText(file);
   }
 
+  function openSiteMapTab() {
+    if (window.SR5GMOverwatch && typeof window.SR5GMOverwatch.setViewTab === "function") {
+      window.SR5GMOverwatch.setViewTab("run_planner", "site_map");
+    }
+  }
+
+  function openMissionFilesTab() {
+    if (window.SR5GMOverwatch && typeof window.SR5GMOverwatch.setViewTab === "function") {
+      window.SR5GMOverwatch.setViewTab("run_planner", "missions");
+    }
+  }
+
   function renderPanel(gmState) {
     const m = getActive();
     if (!m) return "";
@@ -1489,28 +2876,27 @@ window.SR5GMMissionBriefing = (function() {
     const totalObjs = (m.objectives || []).length;
     const visibleClues = (m.clues || []).map((c, idx) => ({ c, idx })).filter(({ c }) => !playerSafeMode || c.revealed);
     const visibleCustoms = (m.customEntries || []).map((ce, idx) => ({ ce, idx })).filter(({ ce }) => !playerSafeMode || !ce.gmOnly);
-    const canUndo = (undoMap.get(m.id)?.length || 0) > 0;
-    const canRedo = (redoMap.get(m.id)?.length || 0) > 0;
-    const storage = getStorageStats();
+    const layerCounts = countLayerItems(m, playerSafeMode);
+    const bpLabel = BLUEPRINTS[m.blueprint]?.label || "Custom Blueprint";
 
     return `
       <div class="gm-split-main">
-        <!-- LEFT: ACTIVE MISSION FILE & VECTOR STUDIO -->
+        <!-- LEFT: ACTIVE MISSION FILE -->
         <div class="min-w-0 space-y-5">
           <!-- BRIEFING HEADER & CLIENT INFO -->
           <section class="md-card p-5 space-y-4 text-xs">
             <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b md-divider">
               <div>
-                <span class="md-overline">Mr. Johnson Run Handout &amp; Map</span>
+                <span class="md-overline">Mission Dossier &amp; Briefing</span>
                 <h2 class="md-headline">${esc(m.title)}</h2>
               </div>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" onclick="SR5GMMissionBriefing.togglePlayerSafe()" class="md-chip ${playerSafeMode ? 'selected' : ''}">
-                  ${playerSafeMode ? '&#10003; Player-Safe View ON' : 'GM Full View'}
+                <button type="button" onclick="SR5GMMissionBriefing.togglePlayerSafe()" class="${playerSafeMode ? 'md-chip selected' : 'swn-chip-tonal'}" style="height:30px;">
+                  ${playerSafeMode ? '&#10003; Player-Safe ON' : 'Preview Player-Safe'}
                 </button>
-                <button type="button" onclick="SR5GMMissionBriefing.exportPlayerHandoutHtml()" class="md-btn-filled py-1.5 px-3">Download Player Handout (.html)</button>
-                <button type="button" onclick="SR5GMMissionBriefing.launchRun()" class="md-btn-filled py-1.5 px-3" title="Sync linked Location, Matrix Host &amp; Roster PCs and open GM Mode">Launch Run &rarr; GM Mode</button>
+                <button type="button" onclick="SR5GMMissionBriefing.exportPlayerHandoutHtml()" class="md-btn-outlined py-1.5 px-3">Player Handout (.html)</button>
                 <button type="button" onclick="SR5GMMissionBriefing.createMission()" class="md-btn-tonal py-1.5 px-3">+ New Run</button>
+                <button type="button" onclick="SR5GMMissionBriefing.launchRun()" class="md-btn-filled py-1.5 px-3" title="Sync linked Location, Matrix Host &amp; Roster PCs and open GM Mode">Launch Run &rarr; GM Mode</button>
               </div>
             </div>
 
@@ -1545,17 +2931,23 @@ window.SR5GMMissionBriefing = (function() {
             <div class="md-card-inner p-3 grid grid-cols-1 md:grid-cols-2 gap-2.5">
               <div>
                 <label class="md-overline block text-[10px] mb-1">Linked Encounter Location (for Launch Run)</label>
-                <select onchange="SR5GMMissionBriefing.setField('linkedLocationId', this.value)" class="md-select w-full py-1 text-xs">
-                  <option value="">-- No Linked Location --</option>
-                  ${getSavedLocationsList().map(l => `<option value="${esc(l.id)}" ${m.linkedLocationId === l.id ? 'selected' : ''}>${esc(l.name)} (Zone ${esc(l.zone)} | Host R${l.hostRating})</option>`).join("")}
-                </select>
+                <div class="flex items-center gap-1.5">
+                  <select onchange="SR5GMMissionBriefing.setField('linkedLocationId', this.value)" class="md-select flex-1 min-w-0 py-1 text-xs">
+                    <option value="">-- No Linked Location --</option>
+                    ${getSavedLocationsList().map(l => `<option value="${esc(l.id)}" ${m.linkedLocationId === l.id ? 'selected' : ''}>${esc(l.name)} (Zone ${esc(l.zone)} | Host R${l.hostRating})</option>`).join("")}
+                  </select>
+                  ${m.linkedLocationId ? `<button type="button" onclick="SR5GMMissionBriefing.openLinkedLocation('${esc(m.linkedLocationId)}')" class="md-btn-tonal py-1 px-2 text-xs shrink-0" title="Open linked Location">Open &rarr;</button>` : ''}
+                </div>
               </div>
               <div>
                 <label class="md-overline block text-[10px] mb-1">Linked Matrix Host (for Launch Run)</label>
-                <select onchange="SR5GMMissionBriefing.setField('linkedHostId', this.value)" class="md-select w-full py-1 text-xs">
-                  <option value="">-- No Linked Matrix Host --</option>
-                  ${getSavedHostsList().map(h => `<option value="${esc(h.id)}" ${m.linkedHostId === h.id ? 'selected' : ''}>${esc(h.name)} (R${h.rating || "?"})</option>`).join("")}
-                </select>
+                <div class="flex items-center gap-1.5">
+                  <select onchange="SR5GMMissionBriefing.setField('linkedHostId', this.value)" class="md-select flex-1 min-w-0 py-1 text-xs">
+                    <option value="">-- No Linked Matrix Host --</option>
+                    ${getSavedHostsList().map(h => `<option value="${esc(h.id)}" ${m.linkedHostId === h.id ? 'selected' : ''}>${esc(h.name)} (R${h.rating || "?"})</option>`).join("")}
+                  </select>
+                  ${m.linkedHostId ? `<button type="button" onclick="SR5GMMissionBriefing.openLinkedHost('${esc(m.linkedHostId)}')" class="md-btn-tonal py-1 px-2 text-xs shrink-0" title="Open linked Matrix Host">Open &rarr;</button>` : ''}
+                </div>
               </div>
             </div>
 
@@ -1568,34 +2960,34 @@ window.SR5GMMissionBriefing = (function() {
             <div class="md-card-inner p-4 space-y-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <span class="md-overline">Payout &amp; Mr. Johnson Negotiation (Per Runner)</span>
-                <button type="button" onclick="SR5GMMissionBriefing.payActiveRunner()" class="md-btn-tonal py-1 px-3 text-xs">+ Log Payout to Active Runner Ledger</button>
+                <button type="button" onclick="SR5GMMissionBriefing.payActiveRunner()" class="md-btn-tonal py-1 px-3 text-xs" title="Log negotiated payout to active runner's ledger">+ Log to Ledger</button>
               </div>
 
               <div class="gm-grid-4 mono">
                 <div>
                   <label class="md-overline block text-[10px] mb-1">Base Offer (&yen;)</label>
-                  <input type="number" step="500" min="0" value="${m.basePay}" onchange="SR5GMMissionBriefing.setField('basePay', this.value)" class="md-input w-full py-1 text-center font-bold text-xs" />
+                  <input type="number" step="500" min="0" value="${m.basePay}" onchange="SR5GMMissionBriefing.setField('basePay', this.value)" class="md-input w-full py-1 px-2.5 font-bold text-xs" />
                 </div>
                 <div>
                   <label class="md-overline block text-[10px] mb-1">+&yen; / Net Hit</label>
-                  <input type="number" step="100" min="0" value="${m.bonusPerHit}" onchange="SR5GMMissionBriefing.setField('bonusPerHit', this.value)" class="md-input w-full py-1 text-center font-bold text-xs" />
+                  <input type="number" step="100" min="0" value="${m.bonusPerHit}" onchange="SR5GMMissionBriefing.setField('bonusPerHit', this.value)" class="md-input w-full py-1 px-2.5 font-bold text-xs" />
                 </div>
                 <div>
                   <label class="md-overline block text-[10px] mb-1">Upfront (%)</label>
-                  <input type="number" step="5" min="0" max="100" value="${m.upfrontPct}" onchange="SR5GMMissionBriefing.setField('upfrontPct', this.value)" class="md-input w-full py-1 text-center font-bold text-xs" />
+                  <input type="number" step="5" min="0" max="100" value="${m.upfrontPct}" onchange="SR5GMMissionBriefing.setField('upfrontPct', this.value)" class="md-input w-full py-1 px-2.5 font-bold text-xs" />
                 </div>
                 <div>
                   <label class="md-overline block text-[10px] mb-1">Karma Reward</label>
-                  <input type="number" min="0" max="30" value="${m.karmaReward}" onchange="SR5GMMissionBriefing.setField('karmaReward', this.value)" class="md-input w-full py-1 text-center font-bold text-xs" />
+                  <input type="number" min="0" max="30" value="${m.karmaReward}" onchange="SR5GMMissionBriefing.setField('karmaReward', this.value)" class="md-input w-full py-1 px-2.5 font-bold text-xs" />
                 </div>
               </div>
 
               <div class="md-card-high p-3 rounded-xl flex flex-wrap items-center justify-between gap-3 mono">
                 <div class="flex items-center gap-2">
                   <span class="md-body-sm">Negotiation Net Hits:</span>
-                  <button type="button" onclick="SR5GMMissionBriefing.modNegHits(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                  <button aria-label="Decrease" type="button" onclick="SR5GMMissionBriefing.modNegHits(-1)" class="md-icon-btn w-6 h-6 text-xs">-</button>
                   <span class="w-7 text-center font-bold text-sm" style="color: var(--md-primary);">${m.negHits >= 0 ? '+' + m.negHits : m.negHits}</span>
-                  <button type="button" onclick="SR5GMMissionBriefing.modNegHits(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                  <button aria-label="Increase" type="button" onclick="SR5GMMissionBriefing.modNegHits(1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="md-badge-secondary px-2.5 py-1">Upfront: <b>${pay.upfront.toLocaleString()}&yen;</b></span>
@@ -1637,7 +3029,7 @@ window.SR5GMMissionBriefing = (function() {
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
                         <button type="button" onclick="SR5GMMissionBriefing.cycleObjective(${idx})" class="${stCls} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${esc(o.status)}</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.removeObjective(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5GMMissionBriefing.removeObjective(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     </div>
                   `;
@@ -1664,7 +3056,12 @@ window.SR5GMMissionBriefing = (function() {
                     <button type="button" onclick="SR5GMMissionBriefing.addClue()" class="md-btn-filled py-1 px-3">+ Add Clue</button>
                   </div>
                 </div>
-              ` : ''}
+              ` : `
+                <div class="md-card-inner px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                  <span class="md-body-sm">Player-Safe View hides GM clue controls &amp; unrevealed intel.</span>
+                  <button type="button" onclick="SR5GMMissionBriefing.togglePlayerSafe()" class="md-btn-tonal py-0.5 px-2 text-[11px] shrink-0">GM Full View</button>
+                </div>
+              `}
 
               <div class="space-y-1.5">
                 ${visibleClues.map(({ c, idx }) => `
@@ -1672,8 +3069,9 @@ window.SR5GMMissionBriefing = (function() {
                     <div class="min-w-0 flex-1 leading-relaxed">${esc(c.text)}</div>
                     ${!playerSafeMode ? `
                       <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="SR5GMMissionBriefing.pushClueToEvidenceBoard(${idx})" class="md-btn-outlined py-0.5 px-1.5 mono text-[10px]" title="Pin this clue to Evidence Board">+ Board</button>
                         <button type="button" onclick="SR5GMMissionBriefing.toggleClueReveal(${idx})" class="${c.revealed ? 'md-badge-primary' : 'md-badge-secondary'} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${c.revealed ? 'REVEALED' : 'HIDDEN'}</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.removeClue(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button aria-label="Remove" type="button" onclick="SR5GMMissionBriefing.removeClue(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     ` : ''}
                   </div>
@@ -1703,7 +3101,12 @@ window.SR5GMMissionBriefing = (function() {
                 </div>
                 <textarea rows="2" oninput="SR5GMMissionBriefing.setDraft('customBody', this.value)" placeholder="Details, frequencies, passwords, patrol timing..." class="md-input w-full text-xs">${esc(draftCustomBody)}</textarea>
               </div>
-            ` : ''}
+            ` : `
+              <div class="md-card-inner px-3 py-2 flex items-center justify-between gap-2 text-[11px]">
+                <span class="md-body-sm">Player-Safe View hides the Add Entry form &amp; GM-only entries.</span>
+                <button type="button" onclick="SR5GMMissionBriefing.togglePlayerSafe()" class="md-btn-tonal py-0.5 px-2 text-[11px] shrink-0">GM Full View</button>
+              </div>
+            `}
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
               ${visibleCustoms.map(({ ce, idx }) => `
@@ -1712,8 +3115,8 @@ window.SR5GMMissionBriefing = (function() {
                     <b class="text-sm truncate">${esc(ce.title)}</b>
                     ${!playerSafeMode ? `
                       <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="SR5GMMissionBriefing.toggleCustomEntryScope(${idx})" class="${ce.gmOnly ? 'md-badge-error' : 'md-badge-primary'} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${ce.gmOnly ? 'GM ONLY' : 'PUBLIC'}</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.removeCustomEntry(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.toggleCustomEntryScope(${idx})" class="${ce.gmOnly ? 'md-badge-error' : 'md-badge-primary'} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${ce.gmOnly ? 'GM ONLY' : 'PLAYER VISIBLE'}</button>
+                        <button aria-label="Remove" type="button" onclick="SR5GMMissionBriefing.removeCustomEntry(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                       </div>
                     ` : ''}
                   </div>
@@ -1722,198 +3125,24 @@ window.SR5GMMissionBriefing = (function() {
               `).join("") || '<div class="md-body-sm">No custom entries added yet.</div>'}
             </div>
           </section>
-
-          <!-- INTERACTIVE VECTOR DRAWING STUDIO -->
-          <section class="md-card p-5 space-y-3 text-xs">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <h3 class="md-title">Site Map (${(m.drawShapes || []).length} Shapes &bull; ${(m.mapPins || []).length} Pins)</h3>
-              </div>
-              <div class="flex flex-wrap items-center gap-1.5">
-                <select onchange="SR5GMMissionBriefing.setField('blueprint', this.value)" class="md-select py-1 text-xs">
-                  ${Object.entries(BLUEPRINTS).map(([k, bp]) => `<option value="${k}" ${m.blueprint === k ? 'selected' : ''}>${esc(bp.label)}</option>`).join("")}
-                </select>
-                <button type="button" onclick="SR5GMMissionBriefing.exportMapSvg()" class="md-btn-tonal py-1 px-2.5 text-xs">Export .SVG</button>
-                <button type="button" onclick="SR5GMMissionBriefing.exportMapJson()" class="md-btn-outlined py-1 px-2.5 text-xs">Export .JSON</button>
-                <label class="md-btn-outlined py-1 px-2.5 text-xs cursor-pointer">
-                  <span>Load .JSON</span>
-                  <input type="file" accept=".json" onchange="SR5GMMissionBriefing.importMapJson(this)" class="hidden" />
-                </label>
-              </div>
-            </div>
-
-            <!-- VECTOR TOOL PALETTE -->
-            <div class="swn-draw-bar">
-              <div class="swn-draw-group">
-                ${DRAW_TOOLS.map(t => `
-                  <button type="button" onclick="SR5GMMissionBriefing.setDrawTool('${t.id}')" title="${esc(t.tip)}"
-                    class="md-chip py-0.5 px-2.5 text-xs ${drawTool === t.id ? 'selected' : ''}" style="height:28px;">
-                    ${esc(t.label)}
-                  </button>
-                `).join("")}
-              </div>
-
-              <div class="swn-draw-group">
-                ${DRAW_COLORS.map(c => `
-                  <button type="button" onclick="SR5GMMissionBriefing.setDrawColor('${c.id}')" title="${esc(c.label)}"
-                    class="swn-color-dot ${drawColor === c.id ? 'is-active' : ''}" style="background-color:${c.id};"></button>
-                `).join("")}
-              </div>
-
-              <div class="swn-draw-group">
-                <button type="button" onclick="SR5GMMissionBriefing.toggleSnapGrid()" class="md-chip py-0.5 px-2 text-xs ${snapGrid ? 'selected' : ''}" style="height:28px;">Snap 10px</button>
-                ${drawTool === "door" ? `<button type="button" onclick="SR5GMMissionBriefing.toggleDoorOrient()" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:28px;">Door: ${doorVertical ? 'Vertical' : 'Horizontal'}</button>` : ''}
-                <button type="button" onclick="SR5GMMissionBriefing.undoDraw()" ${canUndo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:28px;">Undo</button>
-                <button type="button" onclick="SR5GMMissionBriefing.redoDraw()" ${canRedo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:28px;">Redo</button>
-                <button type="button" onclick="SR5GMMissionBriefing.clearDrawings()" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:28px;">Clear Shapes</button>
-                <button type="button" onclick="SR5GMMissionBriefing.clearMapPins()" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:28px;">Clear Pins</button>
-              </div>
-
-              <div class="swn-draw-group mono">
-                <button type="button" onclick="SR5GMMissionBriefing.zoomMap(0.83)" title="Zoom Out" class="md-icon-btn w-7 h-7 text-xs">&minus;</button>
-                <button type="button" onclick="SR5GMMissionBriefing.resetMapZoom()" id="swn-mb-zoom-lbl" title="Reset Zoom to 100%" class="md-btn-outlined py-0.5 px-2 text-[11px] font-bold" style="height:28px;">${Math.round(mapView.scale * 100)}%</button>
-                <button type="button" onclick="SR5GMMissionBriefing.zoomMap(1.2)" title="Zoom In" class="md-icon-btn w-7 h-7 text-xs">+</button>
-                <button type="button" onclick="SR5GMMissionBriefing.fitMapToContent()" title="Fit all map objects in view" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:28px;">Fit</button>
-              </div>
-            </div>
-
-            <!-- CONTEXTUAL INPUT FOR PIN OR TEXT TOOL -->
-            ${drawTool === "pin" ? `
-              <div class="md-card-inner p-2.5 flex flex-wrap items-center gap-2">
-                <span class="md-overline">Pin Options:</span>
-                <select onchange="SR5GMMissionBriefing.setDraft('pinType', this.value)" class="md-select py-1 text-xs">
-                  ${Object.entries(PIN_TYPES).map(([k, info]) => `<option value="${k}" ${draftPinType === k ? 'selected' : ''}>${esc(info.label)} (${info.short})</option>`).join("")}
-                </select>
-                <input type="text" value="${esc(draftPinLabel)}" oninput="SR5GMMissionBriefing.setDraft('pinLabel', this.value)" placeholder="Pin label (e.g. Maglock R5)..." class="md-input flex-1 min-w-[140px] py-1 text-xs" />
-                <span class="md-body-sm">Click empty map to place; click existing pin to remove.</span>
-              </div>
-            ` : (drawTool === "text" ? `
-              <div class="md-card-inner p-2.5 flex flex-wrap items-center gap-2">
-                <span class="md-overline">Text Label:</span>
-                <input type="text" value="${esc(draftTextLabel)}" oninput="SR5GMMissionBriefing.setDraft('textLabel', this.value)" placeholder="Type room/zone label, then click map..." class="md-input flex-1 min-w-[180px] py-1 text-xs" />
-              </div>
-            ` : (drawTool === "pan" ? `
-              <div class="md-card-inner p-2.5 flex flex-wrap items-center gap-2">
-                <span class="md-overline">Pan &amp; Zoom:</span>
-                <span class="md-body-sm">Drag to pan the blueprint, scroll mouse wheel to zoom toward cursor (50%&ndash;400%), or hold <b>Alt + Drag</b> / <b>Middle-Click</b> from any tool.</span>
-              </div>
-            ` : (drawTool === "move" ? (() => {
-              const selItem = getSelectedItem(m);
-              if (!selItem) {
-                return `
-                  <div class="md-card-inner p-2.5 flex flex-wrap items-center gap-2">
-                    <span class="md-overline">Select / Move:</span>
-                    <span class="md-body-sm">Click any wall, room, zone, circle, door, text or pin to edit details, link objectives/clues/hosts, resize handles, or drag to move.</span>
-                  </div>
-                `;
-              }
-              const isPin = selectedObj.kind === "pin";
-              const typeLbl = isPin ? `PIN (${selItem.type})` : String(selItem.t || "shape").toUpperCase();
-              const curName = isPin ? (selItem.label || "") : (selItem.t === "text" || selItem.t === "circle" ? (selItem.txt || "") : (selItem.name || ""));
-              const curLink = selItem.linkRef || "";
-              const resolvedLink = resolveLinkMeta(m, curLink, false);
-              return `
-                <div class="md-card-high p-3 rounded-lg space-y-2.5 text-xs" style="outline: 1px solid ${selItem.gmOnly ? 'var(--md-error)' : 'var(--md-primary)'};">
-                  <div class="flex flex-wrap items-center justify-between gap-2">
-                    <div class="flex flex-wrap items-center gap-2">
-                      <span class="md-badge-primary px-2 py-0.5 mono font-bold">${esc(typeLbl)}</span>
-                      <input type="text" value="${esc(curName)}" onchange="SR5GMMissionBriefing.setSelectedField('name', this.value)" placeholder="${isPin ? 'Pin label...' : 'Object title (for Map Key)...'}" class="md-input py-0.5 px-2 text-xs w-44" />
-                      ${!isPin ? DRAW_COLORS.map(c => `
-                        <button type="button" onclick="SR5GMMissionBriefing.recolorSelected('${c.id}')" title="Recolor: ${esc(c.label)}"
-                          class="swn-color-dot ${selItem.c === c.id ? 'is-active' : ''}" style="background-color:${c.id};"></button>
-                      `).join("") : ""}
-                      ${!isPin && selItem.t === "door" ? `<button type="button" onclick="SR5GMMissionBriefing.rotateSelectedDoor()" class="md-btn-tonal py-0.5 px-2 text-xs">Rotate (${selItem.v ? 'V' : 'H'})</button>` : ""}
-                    </div>
-                    <div class="flex flex-wrap items-center gap-1.5">
-                      <button type="button" onclick="SR5GMMissionBriefing.toggleSelectedGmOnly()" class="${selItem.gmOnly ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-1 mono text-[10px] font-bold border-0 cursor-pointer" title="GM Only items are hidden in Player-Safe View &amp; Handout Export">
-                        ${selItem.gmOnly ? '&#128274; GM ONLY' : 'Player Visible'}
-                      </button>
-                      <button type="button" onclick="SR5GMMissionBriefing.duplicateSelected()" class="md-btn-tonal py-0.5 px-2 text-xs">Duplicate</button>
-                      <button type="button" onclick="SR5GMMissionBriefing.deleteSelected()" class="md-btn-error py-0.5 px-2 text-xs">Delete</button>
-                      <button type="button" onclick="SR5GMMissionBriefing.clearSelection()" class="md-icon-btn w-6 h-6 text-xs">X</button>
-                    </div>
-                  </div>
-                  <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
-                    <input type="text" value="${esc(selItem.details || '')}" onchange="SR5GMMissionBriefing.setSelectedField('details', this.value)" placeholder="Details / rules / rating (e.g. Maglock R5, Ward F5, Patrol timing)..." class="md-input w-full py-1 px-2 text-xs" />
-                    <div class="flex items-center gap-1.5">
-                      <select onchange="SR5GMMissionBriefing.setSelectedField('linkRef', this.value)" class="md-select flex-1 min-w-0 py-1 text-xs">
-                        ${buildLinkOptionsHtml(m, curLink)}
-                      </select>
-                      ${resolvedLink?.hostId ? `<button type="button" onclick="SR5GMMissionBriefing.openLinkedHost('${esc(resolvedLink.hostId)}')" class="md-btn-tonal py-1 px-2 text-xs shrink-0">Open Host</button>` : ''}
-                    </div>
-                  </div>
-                </div>
-              `;
-            })() : '')))}
-
-            ${renderMapSvg(m, true, false, playerSafeMode)}
-
-            ${renderMapKeyPanel(m)}
-          </section>
-
-          ${!playerSafeMode ? `
-            <section class="md-card p-5 space-y-2 text-xs" style="border-left: 3px solid var(--md-error);">
-              <span class="md-overline block" style="color: var(--md-error);">GM Eyes Only // Twist, Double-Cross &amp; Hidden Agenda (Excluded from Handout)</span>
-              <textarea rows="3" onchange="SR5GMMissionBriefing.setField('gmSecrets', this.value)" placeholder="Secret employer, double-cross trigger, rival team..." class="md-input w-full text-xs">${esc(m.gmSecrets || "")}</textarea>
-            </section>
-          ` : ''}
         </div>
 
-        <!-- RIGHT: SAVED MISSION FILES, MAP LIBRARY & STORAGE GUARD -->
+        <!-- RIGHT: GM SIDEBAR (MISSION FILES, TACTICAL SITE MAP LAUNCHER & GM SECRETS) -->
         <aside class="min-w-0 space-y-4">
-          <!-- MAP LIBRARY & 5 MB STORAGE STRATEGY -->
-          <section class="md-card p-5 space-y-3 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="md-overline">Reusable Blueprints</span>
-                <h3 class="md-title">Map Library (${mapLibrary.length})</h3>
-              </div>
-              <button type="button" onclick="SR5GMMissionBriefing.exportMapLibraryArchive()" class="md-btn-outlined py-1 px-2 text-xs">Archive .JSON</button>
-            </div>
-
-            <div class="flex gap-1.5">
-              <input type="text" value="${esc(draftMapName)}" oninput="SR5GMMissionBriefing.setDraft('mapName', this.value)" placeholder="Save current map as..." class="md-input flex-1 min-w-0 py-1 text-xs" />
-              <button type="button" onclick="SR5GMMissionBriefing.saveCurrentMapToLibrary()" class="md-btn-filled py-1 px-2.5 shrink-0">Save</button>
-            </div>
-
-            <div class="space-y-1.5 max-h-44 overflow-y-auto pr-1">
-              ${mapLibrary.map((ml, idx) => `
-                <div class="md-card-inner p-2.5 flex items-center justify-between gap-2">
-                  <div class="min-w-0 flex-1">
-                    <div class="font-bold truncate">${esc(ml.name)}</div>
-                    <div class="md-body-sm mono">${(ml.drawShapes || []).length} shapes | ${(ml.mapPins || []).length} pins</div>
-                  </div>
-                  <div class="flex items-center gap-1 shrink-0">
-                    <button type="button" onclick="SR5GMMissionBriefing.loadMapFromLibrary(${idx})" class="md-btn-tonal py-0.5 px-2 text-[11px]">Load</button>
-                    <button type="button" onclick="SR5GMMissionBriefing.deleteMapFromLibrary(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
-                  </div>
-                </div>
-              `).join("") || '<div class="md-body-sm">No saved maps yet. Sketch a site and click Save.</div>'}
-            </div>
-
-            <!-- STORAGE QUOTA METER (5 MB PROTECTION) -->
-            <div class="md-card-high p-2.5 rounded-lg mono text-[11px] space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="md-overline text-[10px]">Vector Storage Used</span>
-                <span style="color: ${Number(storage.pct) > 65 ? 'var(--md-error)' : 'var(--md-primary)'};"><b>${storage.totalKB} KB</b> (${storage.pct}% of 5 MB)</span>
-              </div>
-              <div class="md-body-sm">Missions: ${storage.misKB} KB | Maps: ${storage.libKB} KB (auto-compressed)</div>
-            </div>
-          </section>
-
           <!-- SAVED MISSION FILES -->
           <section class="md-card p-5 space-y-3 text-xs">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <span class="md-overline">Campaign Contracts</span>
-                <h3 class="md-title">Mission Files (${missions.length})</h3>
-              </div>
-              <div class="flex gap-1"><button type="button" onclick="if(window.SR5SyncBackup?.exportGmPrepPack) SR5SyncBackup.exportGmPrepPack()" title="Export full GM Prep Pack (.json)" class="md-btn-tonal py-1 px-2 text-xs">Prep Pack</button><button type="button" onclick="SR5GMMissionBriefing.exportJson()" class="md-btn-outlined py-1 px-2 text-xs">Export</button></div>
+            <div>
+              <span class="md-overline">Campaign Contracts</span>
+              <h3 class="md-title">Mission Files (${missions.length})</h3>
             </div>
-            <label class="md-btn-tonal w-full py-1.5 cursor-pointer">
-              <span>Import Missions (.json)</span>
-              <input type="file" accept=".json" onchange="SR5GMMissionBriefing.importJson(this)" class="hidden" />
-            </label>
+            <div class="grid grid-cols-3 gap-1.5">
+              <label class="md-btn-tonal py-1 px-2 text-[11px] text-center cursor-pointer">
+                <span>Import</span>
+                <input type="file" accept=".json" onchange="SR5GMMissionBriefing.importJson(this)" class="hidden" />
+              </label>
+              <button type="button" onclick="SR5GMMissionBriefing.exportJson()" class="md-btn-outlined py-1 px-2 text-[11px]">Export</button>
+              <button type="button" onclick="if(window.SR5SyncBackup?.exportGmPrepPack) SR5SyncBackup.exportGmPrepPack()" title="Export full GM Prep Pack (.json)" class="md-btn-outlined py-1 px-2 text-[11px]">Prep Pack</button>
+            </div>
 
             <div class="space-y-2">
               ${missions.map((item, idx) => {
@@ -1927,19 +3156,670 @@ window.SR5GMMissionBriefing = (function() {
                     </button>
                     <div class="flex items-center gap-1 shrink-0">
                       <button type="button" onclick="SR5GMMissionBriefing.cloneMission(${idx})" title="Clone Mission" class="md-btn-outlined py-0.5 px-2 text-[10px]">Clone</button>
-                      ${missions.length > 1 ? `<button type="button" onclick="SR5GMMissionBriefing.deleteMission(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>` : ''}
+                      ${missions.length > 1 ? `<button aria-label="Remove" type="button" onclick="SR5GMMissionBriefing.deleteMission(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>` : ''}
                     </div>
                   </div>
                 `;
               }).join("")}
             </div>
           </section>
+
+          <!-- TACTICAL SITE MAP LAUNCHER -->
+          <section class="md-card p-5 space-y-3 text-xs">
+            <div class="space-y-0.5">
+              <span class="md-overline">Tactical Blueprint &amp; Overlays</span>
+              <h3 class="md-title">${esc(bpLabel)}</h3>
+              <div class="md-body-sm mono">${(m.drawShapes || []).length} shapes &bull; ${(m.mapPins || []).length} pins &bull; PHY ${layerCounts.physical} / MTX ${layerCounts.matrix} / AST ${layerCounts.astral}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" onclick="SR5GMMissionBriefing.openSiteMapTab()" class="md-btn-filled flex-1 py-1.5 px-3 text-xs">Open Site Map &rarr;</button>
+              <button type="button" onclick="SR5GMMissionBriefing.pushMapToTableMode()" class="md-btn-tonal py-1.5 px-2.5 text-xs" title="Push player-safe blueprint (excluding GM-only items) to Table Mode">Push to Table</button>
+            </div>
+          </section>
+
+          <!-- GM EYES ONLY SECRETS (ALWAYS VISIBLE IN GM SIDEBAR) -->
+          ${!playerSafeMode ? `
+            <section class="md-card p-5 space-y-2 text-xs" style="border-left: 3px solid var(--md-error);">
+              <span class="md-overline block" style="color: var(--md-error);">GM Eyes Only // Twist &amp; Hidden Agenda</span>
+              <textarea rows="4" onchange="SR5GMMissionBriefing.setField('gmSecrets', this.value)" placeholder="Secret employer, double-cross trigger, rival team..." class="md-input w-full text-xs">${esc(m.gmSecrets || "")}</textarea>
+              <div class="md-body-sm text-[11px]">Excluded from Player Handout &amp; Table Mode.</div>
+            </section>
+          ` : ''}
         </aside>
       </div>
     `;
   }
 
+  function renderLayersPanel(m) {
+    const shapes = m.drawShapes || [];
+    const pins = m.mapPins || [];
+    const totalCount = shapes.length + pins.length;
+    const planeOrder = ["physical", "matrix", "astral"];
+
+    const groupsHtml = planeOrder.map(planeId => {
+      const ly = MAP_LAYERS[planeId];
+      if (!ly) return "";
+      const items = [];
+      shapes.forEach((sh, idx) => {
+        if (playerSafeMode && sh.gmOnly) return;
+        if (resolveItemLayer("shape", sh) !== planeId) return;
+        const badge = String(sh.t || "shape").toUpperCase().slice(0, 4);
+        const label = sh.name || sh.txt || `${badge} #${idx + 1}`;
+        items.push({ kind: "shape", idx, badge, label, hidden: Boolean(sh.hidden), locked: Boolean(sh.locked), gmOnly: Boolean(sh.gmOnly) });
+      });
+      pins.forEach((p, idx) => {
+        if (playerSafeMode && p.gmOnly) return;
+        if (resolveItemLayer("pin", p) !== planeId) return;
+        const info = PIN_TYPES[p.type] || PIN_TYPES.entry;
+        items.push({ kind: "pin", idx, badge: info.short, label: p.label || info.label, hidden: Boolean(p.hidden), locked: Boolean(p.locked), gmOnly: Boolean(p.gmOnly) });
+      });
+      const isVis = visibleLayers[planeId] !== false;
+      const isLocked = Boolean(lockedLayers[planeId]);
+      const isCollapsed = Boolean(collapsedLayers[planeId]) || !isVis;
+
+      return `
+        <div class="md-card-inner p-2 space-y-1.5">
+          <div class="flex items-center justify-between gap-1">
+            <button type="button" onclick="SR5GMMissionBriefing.toggleLayerPanelCollapse('${planeId}')" class="flex items-center gap-1.5 min-w-0 bg-transparent border-0 p-0 cursor-pointer text-inherit text-left">
+              <span class="mono text-[10px] opacity-70">${isCollapsed ? '&#9656;' : '&#9662;'}</span>
+              <span class="inline-block w-2 h-2 rounded-full shrink-0" style="background:${ly.color};"></span>
+              <span class="font-bold text-[11px] truncate">${esc(ly.label)}</span>
+              <span class="mono text-[10px] opacity-65">(${items.length})</span>
+            </button>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="SR5GMMissionBriefing.toggleLayerVisibility('${planeId}')" title="${isVis ? 'Hide plane' : 'Show plane'}"
+                class="md-btn-outlined py-0 px-1.5 text-[10px] ${isVis ? '' : 'opacity-45'}">${isVis ? 'Show' : 'Off'}</button>
+              <button type="button" onclick="SR5GMMissionBriefing.toggleLayerLock('${planeId}')" title="${isLocked ? 'Unlock plane' : 'Lock plane'}"
+                class="${isLocked ? 'md-badge-error' : 'md-btn-outlined'} py-0 px-1.5 text-[10px] border-0 cursor-pointer">${isLocked ? 'Locked' : 'Lock'}</button>
+            </div>
+          </div>
+          ${!isCollapsed ? `
+            <div class="space-y-1 max-h-36 overflow-y-auto pr-0.5">
+              ${items.map(it => {
+                const isSel = selectedObj && selectedObj.kind === it.kind && selectedObj.idx === it.idx;
+                return `
+                  <div class="flex items-center justify-between gap-1 px-1.5 py-1 rounded text-[11px] ${it.hidden ? 'opacity-45' : ''}"
+                    style="background:${isSel ? 'var(--md-surface-container-highest)' : 'var(--md-surface-container-low)'}; ${isSel ? 'outline:1px solid var(--md-primary);' : ''}">
+                    <button type="button" onclick="SR5GMMissionBriefing.selectMapItem('${it.kind}', ${it.idx})" class="flex items-center gap-1.5 min-w-0 flex-1 bg-transparent border-0 p-0 cursor-pointer text-inherit text-left">
+                      <span class="mono text-[9px] px-1 rounded font-bold shrink-0" style="background:rgba(122,212,230,0.12); color:${ly.color};">${esc(it.badge)}</span>
+                      <span class="truncate">${esc(it.label)}</span>
+                      ${it.gmOnly ? `<span class="mono text-[9px] shrink-0" style="color:var(--md-error);">GM</span>` : ''}
+                    </button>
+                    <div class="flex items-center gap-0.5 shrink-0 mono">
+                      ${it.kind === "shape" ? `
+                        <button type="button" onclick="SR5GMMissionBriefing.reorderShape(${it.idx}, 1)" title="Bring forward" class="md-icon-btn w-5 h-5 text-[10px]">&uarr;</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.reorderShape(${it.idx}, -1)" title="Send backward" class="md-icon-btn w-5 h-5 text-[10px]">&darr;</button>
+                      ` : ''}
+                      <button type="button" onclick="SR5GMMissionBriefing.toggleItemHidden('${it.kind}', ${it.idx})" title="${it.hidden ? 'Show object' : 'Hide object'}" class="md-icon-btn w-5 h-5 text-[10px]">${it.hidden ? '&#9675;' : '&#9679;'}</button>
+                      <button type="button" onclick="SR5GMMissionBriefing.toggleItemLocked('${it.kind}', ${it.idx})" title="${it.locked ? 'Unlock object' : 'Lock object'}" class="md-icon-btn w-5 h-5 text-[10px] ${it.locked ? 'text-red-400' : ''}">${it.locked ? 'L' : 'U'}</button>
+                    </div>
+                  </div>
+                `;
+              }).join("") || `<div class="md-body-sm text-[10px] px-1 opacity-60">No objects on ${esc(ly.label)} layer.</div>`}
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }).join("");
+
+    return `
+      <section class="md-card p-4 space-y-2.5 text-xs">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <span class="md-overline">CAD Object Tree</span>
+            <h3 class="md-title">Layers &amp; Objects (${totalCount})</h3>
+          </div>
+          <span class="md-body-sm mono text-[10px]">&#9679;=Vis &bull; L=Lock</span>
+        </div>
+        <div class="space-y-2">${groupsHtml}</div>
+      </section>
+    `;
+  }
+
+  function renderSiteMapPanel(gmState) {
+    const m = getActive();
+    if (!m) return "";
+    syncMissionToActiveFloor(m);
+    const activeIdx = Math.max(0, missions.findIndex(x => x.id === m.id));
+    const floors = m.mapFloors || [];
+    const activeFloor = floors.find(f => f.id === m.activeFloorId) || floors[0];
+    const activeFloorIdx = Math.max(0, floors.findIndex(f => f.id === activeFloor?.id));
+    const canUndo = (undoMap.get(m.id)?.length || 0) > 0;
+    const canRedo = (redoMap.get(m.id)?.length || 0) > 0;
+    const storage = getStorageStats();
+
+    return `
+      <div class="space-y-4">
+        <!-- ACTIVE MISSION CONTEXT BAR -->
+        <div class="md-card p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            <span class="md-overline">Active Mission Map:</span>
+            <select onchange="SR5GMMissionBriefing.selectMission(Number(this.value))" class="md-select py-1 px-2.5 text-xs font-bold min-w-[200px]">
+              ${missions.map((item, idx) => `<option value="${idx}" ${idx === activeIdx ? 'selected' : ''}>${esc(item.title)} (${esc(item.status)})</option>`).join("")}
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="SR5GMMissionBriefing.togglePlayerSafe()" class="md-chip ${playerSafeMode ? 'selected' : ''}">
+              ${playerSafeMode ? '&#10003; Player-Safe View ON' : 'GM Full View'}
+            </button>
+            <button type="button" onclick="SR5GMMissionBriefing.openMissionFilesTab()" class="md-btn-outlined py-1 px-2.5 text-xs">&larr; Open Mission File</button>
+          </div>
+        </div>
+
+        <!-- MULTI-FLOOR / LEVEL & ELEVATION VIEWS BAR -->
+        <div class="md-card p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+            <span class="md-overline mr-1">Levels &amp; Views (${floors.length}):</span>
+            ${floors.filter(f => f.viewType !== "elevation").map(fl => {
+              const isAct = fl.id === activeFloor?.id;
+              const cnt = (fl.drawShapes?.length || 0) + (fl.mapPins?.length || 0);
+              return `
+                <button type="button" onclick="SR5GMMissionBriefing.selectFloor('${esc(fl.id)}')"
+                  class="md-chip py-0.5 px-2.5 text-xs ${isAct ? 'selected' : ''}" style="height:28px;">
+                  ${esc(fl.name)} <span class="mono text-[10px] opacity-75 ml-1">(${cnt})</span>
+                </button>
+              `;
+            }).join("")}
+            <button type="button" onclick="SR5GMMissionBriefing.addFloor('', false)" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:28px;" title="Add blank plan floor">+ Floor</button>
+            <button type="button" onclick="SR5GMMissionBriefing.addFloor('', true)" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:28px;" title="Duplicate current floor layout">+ Dup</button>
+            ${floors.some(f => f.viewType === "elevation") ? `
+              <span class="opacity-35 px-0.5">|</span>
+              ${floors.filter(f => f.viewType === "elevation").map(el => {
+                const isAct = el.id === activeFloor?.id;
+                return `
+                  <button type="button" onclick="SR5GMMissionBriefing.selectFloor('${esc(el.id)}')"
+                    class="md-chip py-0.5 px-2 text-xs mono ${isAct ? 'selected' : ''}" style="height:28px;" title="${esc(el.name)}">
+                    ${esc(el.direction || "E")}: ${esc(el.name.replace(" Facade", ""))}
+                  </button>
+                `;
+              }).join("")}
+            ` : `
+              <button type="button" onclick="SR5GMMissionBriefing.addCardinalElevations()" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:28px;" title="Add North / East / West / South 2D facade elevation views with floor datum lines">+ N/E/W/S</button>
+            `}
+          </div>
+          ${activeFloor ? `
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              ${activeFloor.viewType === "elevation" ? `
+                <select onchange="SR5GMMissionBriefing.setFloorHeight(this.value)" title="Floor-to-floor height (meters)" class="md-select py-0.5 px-2 text-xs mono">
+                  ${[2.5, 3, 3.5, 4, 5, 6].map(fh => `<option value="${fh}" ${Number(m.floorHeightMeters || 3) === fh ? 'selected' : ''}>Floor H: ${fh}m</option>`).join("")}
+                </select>
+              ` : (floors.filter(f => f.viewType !== "elevation").length > 1 ? `
+                <select onchange="SR5GMMissionBriefing.setFloorUnderlay(this.value)" title="Ghost another plan floor underneath as a drafting underlay" class="md-select py-0.5 px-2 text-xs">
+                  <option value="">Underlay: None</option>
+                  ${floors.filter(f => f.viewType !== "elevation" && f.id !== activeFloor.id).map(uf => `<option value="${esc(uf.id)}" ${activeFloor.underlayFloorId === uf.id ? 'selected' : ''}>Underlay: ${esc(uf.name)}</option>`).join("")}
+                </select>
+              ` : '')}
+              <input type="text" value="${esc(activeFloor.name)}" onchange="SR5GMMissionBriefing.renameFloor('${esc(activeFloor.id)}', this.value)" aria-label="Floor name" placeholder="Floor name..." class="md-input py-0.5 px-2 text-xs w-32" />
+              <button type="button" onclick="SR5GMMissionBriefing.moveFloor('${esc(activeFloor.id)}', -1)" ${activeFloorIdx <= 0 ? 'disabled' : ''} title="Move left" class="md-icon-btn w-7 h-7 text-xs disabled:opacity-30">&larr;</button>
+              <button type="button" onclick="SR5GMMissionBriefing.moveFloor('${esc(activeFloor.id)}', 1)" ${activeFloorIdx >= floors.length - 1 ? 'disabled' : ''} title="Move right" class="md-icon-btn w-7 h-7 text-xs disabled:opacity-30">&rarr;</button>
+              ${floors.length > 1 ? `<button type="button" onclick="SR5GMMissionBriefing.deleteFloor('${esc(activeFloor.id)}')" title="Delete view" class="md-btn-error py-0.5 px-2 text-xs" style="height:28px;">Delete</button>` : ''}
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="gm-split-main">
+          <!-- LEFT: FULL INTERACTIVE VECTOR DRAWING STUDIO -->
+          <div class="min-w-0 space-y-4">
+            <section class="md-card p-4 space-y-2.5 text-xs">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  ${(() => {
+                    if (activeFloor?.viewType === "elevation") {
+                      const dirNames = { N: "North", E: "East", W: "West", S: "South" };
+                      const projCount = collectMapKeyEntries(m, playerSafeMode, true).length;
+                      return `<h3 class="md-title">${dirNames[activeFloor.direction] || "Side"} Elevation (${projCount} Projected)</h3>`;
+                    }
+                    return `<h3 class="md-title">Site Map (${(m.drawShapes || []).length} Shapes &bull; ${(m.mapPins || []).length} Pins)</h3>`;
+                  })()}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select onchange="SR5GMMissionBriefing.setGridScale(this.value)" title="Grid scale (meters per minor square)" class="md-select py-1 px-2 text-xs mono">
+                    ${[1, 2, 3, 5, 10].map(sc => `<option value="${sc}" ${Number(m.gridScaleMeters || 1) === sc ? 'selected' : ''}>1 sq = ${sc}m</option>`).join("")}
+                  </select>
+                  <details data-swn-file-menu="true" class="relative">
+                    <summary class="md-btn-outlined py-1 px-2.5 text-xs cursor-pointer list-none select-none">File &amp; Clear &#9662;</summary>
+                    <div class="md-card-high p-2.5 rounded-lg space-y-2 text-xs shadow-lg" style="position:absolute; right:0; top:calc(100% + 4px); z-index:40; min-width:220px; border:1px solid var(--md-outline-variant);">
+                      <div class="space-y-1">
+                        <span class="md-overline text-[10px]">Blueprint Preset</span>
+                        <select onchange="SR5GMMissionBriefing.setField('blueprint', this.value)" class="md-select w-full py-1 text-xs">
+                          ${Object.entries(BLUEPRINTS).map(([k, bp]) => `<option value="${k}" ${m.blueprint === k ? 'selected' : ''}>${esc(bp.label)}</option>`).join("")}
+                        </select>
+                      </div>
+                      <div class="grid grid-cols-2 gap-1.5 pt-1 border-t md-divider">
+                        <label class="md-btn-outlined py-1 px-2 text-[11px] text-center cursor-pointer" title="Upload PNG/JPG floorplan image under this floor">
+                          <span>Trace Img</span>
+                          <input type="file" accept="image/*" onchange="SR5GMMissionBriefing.uploadFloorBgImage(this)" class="hidden" />
+                        </label>
+                        <button type="button" onclick="SR5GMMissionBriefing.exportMapSvg()" class="md-btn-tonal py-1 px-2 text-[11px]">Export .SVG</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.exportMapJson()" class="md-btn-outlined py-1 px-2 text-[11px]">Export .JSON</button>
+                        <label class="md-btn-outlined py-1 px-2 text-[11px] text-center cursor-pointer">
+                          <span>Load .JSON</span>
+                          <input type="file" accept=".json" onchange="SR5GMMissionBriefing.importMapJson(this)" class="hidden" />
+                        </label>
+                      </div>
+                      <div class="grid grid-cols-2 gap-1.5 pt-1 border-t md-divider">
+                        <button type="button" onclick="SR5GMMissionBriefing.clearDrawings()" class="md-btn-error py-1 px-2 text-[11px]">Clear Shapes</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.clearMapPins()" class="md-btn-error py-1 px-2 text-[11px]">Clear Pins</button>
+                      </div>
+                    </div>
+                  </details>
+                  <button type="button" onclick="SR5GMMissionBriefing.pushMapToTableMode()" class="md-btn-filled py-1 px-2.5 text-xs" title="Push player-safe blueprint (excluding GM-only items) to Table Mode">Push to Table Mode</button>
+                </div>
+              </div>
+
+              ${activeFloor?.bgImage?.dataUrl ? `
+                <div class="md-card-inner p-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="md-overline">Trace Image:</span>
+                    <span class="mono truncate max-w-[160px]">${esc(activeFloor.bgImage.name || "floorplan")}</span>
+                    <label class="flex items-center gap-1.5 text-[11px] mono">
+                      <span>Opacity</span>
+                      <input type="range" min="0.1" max="1" step="0.05" value="${activeFloor.bgImage.opacity ?? 0.45}" oninput="SR5GMMissionBriefing.setFloorBgOpacity(this.value)" class="w-20" />
+                      <span>${Math.round((activeFloor.bgImage.opacity ?? 0.45) * 100)}%</span>
+                    </label>
+                  </div>
+                  <div class="flex items-center gap-1.5">
+                    <button type="button" onclick="SR5GMMissionBriefing.toggleFloorBgVisible()" class="swn-chip-tonal ${activeFloor.bgImage.visible !== false ? 'is-active' : ''}" style="height:24px;">${activeFloor.bgImage.visible !== false ? 'Visible' : 'Hidden'}</button>
+                    <button type="button" onclick="SR5GMMissionBriefing.clearFloorBgImage()" class="md-btn-error py-0 px-2 text-[10px]" style="height:24px;">Remove</button>
+                  </div>
+                </div>
+              ` : ''}
+
+              <!-- COMPACT SINGLE-ROW OVERLAY & LAYER BAR (THEME-COMPLIANT TONAL TOGGLES) -->
+              <div class="md-card-inner px-2.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="md-overline mr-0.5">Focus:</span>
+                  ${Object.values(OVERLAY_MODES).map(om => `
+                    <button type="button" onclick="SR5GMMissionBriefing.setOverlayMode('${om.id}')" title="${esc(om.tip)}"
+                      class="swn-chip-tonal ${overlayMode === om.id ? 'is-active' : ''}" style="height:24px;">
+                      ${esc(om.label)}
+                    </button>
+                  `).join("")}
+                  <span class="opacity-30 px-0.5">|</span>
+                  ${Object.values(MAP_LAYERS).map(ly => `
+                    <button type="button" onclick="SR5GMMissionBriefing.toggleLayerVisibility('${ly.id}')" title="Toggle ${esc(ly.label)} layer visibility"
+                      class="swn-chip-tonal ${visibleLayers[ly.id] ? 'is-active' : ''}" style="height:24px;">
+                      <span class="inline-block w-2 h-2 rounded-full" style="background:${ly.color};"></span>${esc(ly.short)}
+                    </button>
+                  `).join("")}
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <select onchange="SR5GMMissionBriefing.setActiveLayer(this.value)" title="Active drawing layer" class="md-select py-0.5 px-2 text-[11px]">
+                    ${Object.values(MAP_LAYERS).map(ly => `<option value="${ly.id}" ${activeLayer === ly.id ? 'selected' : ''}>Draw: ${esc(ly.short)}</option>`).join("")}
+                  </select>
+                  <select onchange="if(this.value){SR5GMMissionBriefing.stampOverlayPreset(this.value); this.value='';}" title="Stamp a quick Matrix or Astral overlay zone" class="md-select py-0.5 px-2 text-[11px]">
+                    <option value="">+ Quick Overlay...</option>
+                    ${Object.values(OVERLAY_PRESETS).map(pr => `<option value="${pr.id}">${esc(pr.label)}</option>`).join("")}
+                  </select>
+                </div>
+              </div>
+
+              <!-- ORGANIZED 2-ROW CAD TOOL RIBBON -->
+              <div class="swn-draw-bar flex-col items-stretch gap-2" data-swn-toolbar-ribbon="true">
+                ${(() => {
+                  const byId = Object.fromEntries(DRAW_TOOLS.map(t => [t.id, t]));
+                  const btn = (id, extraCls = "") => {
+                    const t = byId[id];
+                    if (!t) return "";
+                    return `<button type="button" onclick="SR5GMMissionBriefing.setDrawTool('${t.id}')" title="${esc(t.tip)}" class="md-chip py-0.5 px-2.5 text-xs ${drawTool === t.id ? 'selected' : ''} ${extraCls}" style="height:28px;">${esc(t.label)}${t.key ? `<span class="mono text-[9px] opacity-60 ml-1">${esc(t.key)}</span>` : ''}</button>`;
+                  };
+                  return `
+                    <!-- ROW 1: GROUPED DRAWING & NAVIGATION TOOLS -->
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                      <div class="flex flex-wrap items-center gap-2">
+                        <div class="swn-draw-group" title="Navigate, Select &amp; Measure">
+                          ${btn("pan")}${btn("measure")}
+                        </div>
+                        <div class="swn-draw-group" title="Architecture">
+                          ${btn("wall")}${btn("room")}${btn("zone")}${btn("door")}
+                        </div>
+                        <div class="swn-draw-group" title="Routes, Sketch &amp; Pins">
+                          ${btn("route")}${btn("freehand")}${btn("text")}${btn("pin")}
+                        </div>
+                      </div>
+                      <div class="swn-draw-group">
+                        ${btn("erase")}
+                      </div>
+                    </div>
+                  `;
+                })()}
+
+                <!-- ROW 2: STYLE, HISTORY & VIEWPORT -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t md-divider">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="swn-draw-group">
+                      ${DRAW_COLORS.map(c => `
+                        <button type="button" onclick="SR5GMMissionBriefing.setDrawColor('${c.id}')" title="${esc(c.label)}"
+                          class="swn-color-dot ${drawColor === c.id ? 'is-active' : ''}" style="background-color:${c.id};"></button>
+                      `).join("")}
+                    </div>
+                    <div class="swn-draw-group">
+                      <button type="button" onclick="SR5GMMissionBriefing.toggleSnapGrid()" title="[G] Toggle 10px grid snapping" class="swn-chip-tonal ${snapGrid ? 'is-active' : ''}" style="height:26px;">Snap 10px<span class="mono text-[9px] opacity-60">G</span></button>
+                    </div>
+                  </div>
+
+                  <div class="flex flex-wrap items-center gap-2">
+                    <div class="swn-draw-group">
+                      <button type="button" onclick="SR5GMMissionBriefing.undoDraw()" ${canUndo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:26px;">Undo</button>
+                      <button type="button" onclick="SR5GMMissionBriefing.redoDraw()" ${canRedo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:26px;">Redo</button>
+                    </div>
+                    <div class="swn-draw-group mono">
+                      <button type="button" onclick="SR5GMMissionBriefing.zoomMap(0.83)" title="Zoom Out" class="md-icon-btn w-7 h-7 text-xs">&minus;</button>
+                      <button type="button" onclick="SR5GMMissionBriefing.resetMapZoom()" id="swn-mb-zoom-lbl" title="Reset Zoom to 100%" class="md-btn-outlined py-0.5 px-2 text-[11px] font-bold" style="height:26px;">${Math.round(mapView.scale * 100)}%</button>
+                      <button type="button" onclick="SR5GMMissionBriefing.zoomMap(1.2)" title="Zoom In" class="md-icon-btn w-7 h-7 text-xs">+</button>
+                      <button type="button" onclick="SR5GMMissionBriefing.fitMapToContent()" title="[0] Fit all map objects in view" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:26px;">Fit</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- FIXED-HEIGHT SINGLE-ROW TOOL OPTIONS BAR (PREVENTS CANVAS JUMP) -->
+              <div class="md-card-inner px-2.5 py-2 flex flex-wrap items-center gap-2" style="min-height:40px;">
+                ${(drawTool === "room" || drawTool === "zone") ? `
+                  <span class="md-overline">${drawTool === "room" ? "Room Shape:" : "Zone Shape:"}</span>
+                  ${SHAPE_KINDS.map(sk => `
+                    <button type="button" onclick="SR5GMMissionBriefing.setDraft('shapeKind', '${sk.id}')"
+                      class="swn-chip-tonal ${draftShapeKind === sk.id ? 'is-active' : ''}" style="height:24px;">${esc(sk.label)}</button>
+                  `).join("")}
+                ` : (drawTool === "wall" ? `
+                  <span class="md-overline">Wall Thickness:</span>
+                  ${WALL_THICKNESSES.map(wt => `
+                    <button type="button" onclick="SR5GMMissionBriefing.setDraft('wallThickness', ${wt.id})" title="${esc(wt.tip)}"
+                      class="swn-chip-tonal ${draftWallThickness === wt.id ? 'is-active' : ''}" style="height:24px;">${esc(wt.label)}</button>
+                  `).join("")}
+                ` : (drawTool === "door" ? `
+                  <span class="md-overline">Doors:</span>
+                  ${DOOR_STYLES.filter(ds => ds.id !== "window" && ds.id !== "window_armored").map(ds => `
+                    <button type="button" onclick="SR5GMMissionBriefing.setDraft('doorStyle', '${ds.id}')" title="${esc(ds.tip)}"
+                      class="swn-chip-tonal ${draftDoorStyle === ds.id ? 'is-active' : ''}" style="height:24px;">${esc(ds.label)}</button>
+                  `).join("")}
+                  <span class="opacity-35 px-0.5">|</span>
+                  <span class="md-overline" style="color:var(--md-primary);">Windows:</span>
+                  ${DOOR_STYLES.filter(ds => ds.id === "window" || ds.id === "window_armored").map(ds => `
+                    <button type="button" onclick="SR5GMMissionBriefing.setDraft('doorStyle', '${ds.id}')" title="${esc(ds.tip)}"
+                      class="swn-chip-tonal ${draftDoorStyle === ds.id ? 'is-active' : ''}" style="height:24px;">${esc(ds.label)}</button>
+                  `).join("")}
+                  <button type="button" onclick="SR5GMMissionBriefing.toggleDoorOrient()" class="md-btn-tonal py-0 px-2 text-[11px]" style="height:24px;">Orient: ${doorVertical ? 'Vertical' : 'Horizontal'}</button>
+                ` : (drawTool === "route" ? `
+                  <span class="md-overline">Path Type:</span>
+                  ${ROUTE_STYLES.map(rs => `
+                    <button type="button" onclick="SR5GMMissionBriefing.setDraft('routeStyle', '${rs.id}')" title="${esc(rs.tip)}"
+                      class="swn-chip-tonal ${draftRouteStyle === rs.id ? 'is-active' : ''}" style="height:24px;">${esc(rs.label)}</button>
+                  `).join("")}
+                ` : (drawTool === "pin" ? `
+                  <span class="md-overline">Pin:</span>
+                  <select onchange="SR5GMMissionBriefing.setDraft('pinType', this.value)" class="md-select py-0.5 text-xs">
+                    ${Object.entries(PIN_TYPES).map(([k, info]) => `<option value="${k}" ${draftPinType === k ? 'selected' : ''}>${esc(info.label)} (${info.short})</option>`).join("")}
+                  </select>
+                  <input type="text" value="${esc(draftPinLabel)}" oninput="SR5GMMissionBriefing.setDraft('pinLabel', this.value)" placeholder="Pin label (e.g. Maglock R5)..." class="md-input flex-1 min-w-[140px] py-0.5 text-xs" />
+                ` : (drawTool === "text" ? `
+                  <span class="md-overline">Text Label:</span>
+                  <input type="text" value="${esc(draftTextLabel)}" oninput="SR5GMMissionBriefing.setDraft('textLabel', this.value)" placeholder="Type room/zone label, then click map..." class="md-input flex-1 min-w-[180px] py-0.5 text-xs" />
+                ` : (drawTool === "measure" ? `
+                  <span class="md-overline">Measure Ruler (1 sq = ${Number(m.gridScaleMeters || 1)}m):</span>
+                  <span id="swn-mb-measure-lbl" class="mono text-xs font-bold" style="color:var(--md-primary);">${esc(lastMeasureText || "Drag anywhere on the map to measure distance in meters & squares.")}</span>
+                ` : `
+                  <span class="md-overline">${esc(DRAW_TOOLS.find(t => t.id === drawTool)?.label || "Select / Pan")}:</span>
+                  <span class="md-body-sm">${esc(DRAW_TOOLS.find(t => t.id === drawTool)?.tip || "Click/drag objects to select & move; drag empty space to box-select; Middle-click / Space+drag to pan.")}<span class="hidden sm:inline"> &bull; Keys: <b>V/M/W/R/Z/D/A/P/F/T/E</b>, <b>Space</b> pan, <b>G</b> snap, <b>+/- /0</b> zoom, <b>Del</b>, <b>Ctrl+Z/Y</b>.</span></span>
+                `))))))}
+              </div>
+
+              ${renderMapSvg(m, true, false, playerSafeMode)}
+              ${renderScaleBar(m.gridScaleMeters || 1, mapView.scale)}
+              ${renderOverlayLegend(countLayerItems(m, playerSafeMode), overlayMode)}
+
+              ${renderMapKeyPanel(m)}
+            </section>
+          </div>
+
+          <!-- RIGHT: REVIT-STYLE CAD SIDE PANEL (PROPERTIES + LAYERS) + MAP LIBRARY -->
+          <aside class="min-w-0 space-y-4">
+            <section data-swn-side-panel="true" class="md-card p-4 space-y-3 text-xs">
+              <div class="flex items-center gap-1.5 border-b md-divider pb-2">
+                <button type="button" onclick="SR5GMMissionBriefing.setSidePanelTab('properties')"
+                  class="swn-chip-tonal flex-1 justify-center ${sidePanelTab === 'properties' ? 'is-active' : ''}" style="height:28px;">
+                  Properties${multiSelected.length ? ` (${multiSelected.length})` : (selectedObj ? ' (1)' : '')}
+                </button>
+                <button type="button" onclick="SR5GMMissionBriefing.setSidePanelTab('layers')"
+                  class="swn-chip-tonal flex-1 justify-center ${sidePanelTab === 'layers' ? 'is-active' : ''}" style="height:28px;">
+                  Layers (${(m.drawShapes || []).length + (m.mapPins || []).length})
+                </button>
+              </div>
+              ${sidePanelTab === "layers" ? renderLayersPanel(m) : (() => {
+                if (multiSelected.length > 0) {
+                  const sCnt = multiSelected.filter(s => s.kind === "shape").length;
+                  const pCnt = multiSelected.filter(s => s.kind === "pin").length;
+                  return `
+                    <div data-swn-map-inspector="true" class="md-card-high p-3 rounded-lg space-y-2.5 text-xs" style="outline: 1px solid var(--md-primary);">
+                      <div class="flex items-center justify-between gap-2">
+                        <span class="md-badge-primary px-2 py-0.5 mono font-bold">${multiSelected.length} Selected</span>
+                        <button aria-label="Clear selection" type="button" onclick="SR5GMMissionBriefing.clearSelection()" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                      </div>
+                      <div class="md-body-sm">${sCnt} shape(s) &bull; ${pCnt} pin(s). Drag any highlighted object to move the whole group together.</div>
+                      ${sCnt > 0 ? `
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <span class="md-overline text-[10px]">Recolor:</span>
+                          ${DRAW_COLORS.map(c => `
+                            <button type="button" onclick="SR5GMMissionBriefing.recolorSelected('${c.id}')" title="Recolor all: ${esc(c.label)}"
+                              class="swn-color-dot" style="background-color:${c.id};"></button>
+                          `).join("")}
+                        </div>
+                      ` : ''}
+                      <div class="space-y-1.5">
+                        <select onchange="if(this.value){SR5GMMissionBriefing.setMultiLayer(this.value); this.value='';}" class="md-select w-full py-1 text-xs">
+                          <option value="">Move group to Layer...</option>
+                          ${Object.values(MAP_LAYERS).map(ly => `<option value="${ly.id}">Layer: ${esc(ly.label)} (${ly.short})</option>`).join("")}
+                        </select>
+                        <div class="flex flex-wrap items-center gap-1.5">
+                          <button type="button" onclick="SR5GMMissionBriefing.toggleMultiGmOnly()" class="md-btn-outlined py-1 px-2 text-[11px] flex-1">Toggle GM Only</button>
+                          <button type="button" onclick="SR5GMMissionBriefing.duplicateSelected()" class="md-btn-tonal py-1 px-2 text-[11px]">Duplicate</button>
+                          <button type="button" onclick="SR5GMMissionBriefing.deleteSelected()" class="md-btn-error py-1 px-2 text-[11px]">Delete All</button>
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }
+                const selItem = getSelectedItem(m);
+                if (!selItem) {
+                  return `
+                    <div data-swn-map-inspector="true" class="md-card-inner p-3 rounded-lg space-y-1 text-xs" style="border:1px dashed var(--md-outline-variant);">
+                      <span class="md-overline">Object Details &amp; SR5 Specs</span>
+                      <div class="md-body-sm">Click any wall, room, door, window, duct, or pin to inspect its Size, Barrier, Maglock, Vision Cone &amp; Notes here. Drag empty canvas to box-select multiple objects; hold <b>Space</b> or Middle-click to pan.</div>
+                    </div>
+                  `;
+                }
+                const selCont = getSelectedContainer(m);
+                const isPin = selectedObj.kind === "pin";
+                const typeLbl = isPin ? `PIN (${selItem.type})` : (selItem.t === "poly" ? `${selItem.sides || 6}-SIDED POLY` : String(selItem.t || "shape").toUpperCase());
+                const curName = isPin ? (selItem.label || "") : (selItem.t === "text" || selItem.t === "circle" || selItem.t === "poly" ? (selItem.txt || "") : (selItem.name || ""));
+                const curLink = selItem.linkRef || "";
+                const resolvedLink = resolveLinkMeta(m, curLink, false);
+                const sp = selItem.spec || {};
+                const pxPerM = 20 / Math.max(0.5, Number(m.gridScaleMeters || 1));
+                const isWallLike = !isPin && (selItem.t === "wall" || selItem.t === "route" || selItem.t === "duct" || selItem.t === "room" || selItem.t === "zone" || selItem.t === "circle" || selItem.t === "poly");
+                const isDoorLike = (!isPin && selItem.t === "door") || (isPin && selItem.type === "secdoor");
+                const isSensorLike = isPin && (selItem.type === "camera" || selItem.type === "sensor");
+                const canFog = !isPin && (selItem.t === "room" || selItem.t === "zone" || selItem.t === "poly");
+                const canLinkFloor = isPin && (selItem.type === "stairs" || selItem.type === "vent" || selItem.type === "entry" || selItem.type === "secdoor");
+                return `
+                  <div data-swn-map-inspector="true" class="md-card-high p-3 rounded-lg space-y-2.5 text-xs" style="outline: 1px solid ${selItem.gmOnly ? 'var(--md-error)' : 'var(--md-primary)'};">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="md-badge-primary px-2 py-0.5 mono font-bold">${esc(typeLbl)}</span>
+                      <div class="flex items-center gap-1">
+                        ${selCont?.isProjected && selCont.floor ? `
+                          <button type="button" onclick="SR5GMMissionBriefing.jumpToLinkedFloor('${esc(selCont.floor.id)}')" class="md-btn-tonal py-0.5 px-2 text-[10px]" title="Switch to this object's plan floor to move or resize in 2D">
+                            Open ${esc(selCont.floor.name)} &rarr;
+                          </button>
+                        ` : ''}
+                        <button aria-label="Close" type="button" onclick="SR5GMMissionBriefing.clearSelection()" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                      </div>
+                    </div>
+                    <input type="text" value="${esc(curName)}" onchange="SR5GMMissionBriefing.setSelectedField('name', this.value)" placeholder="${isPin ? 'Pin label...' : 'Object title (for Map Key)...'}" class="md-input w-full py-1 px-2 text-xs" />
+                    ${!isPin ? `
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        ${DRAW_COLORS.map(c => `
+                          <button type="button" onclick="SR5GMMissionBriefing.recolorSelected('${c.id}')" title="Recolor: ${esc(c.label)}"
+                            class="swn-color-dot ${selItem.c === c.id ? 'is-active' : ''}" style="background-color:${c.id};"></button>
+                        `).join("")}
+                        ${selItem.t === "door" ? `<button type="button" onclick="SR5GMMissionBriefing.rotateSelectedDoor()" class="md-btn-tonal py-0.5 px-2 text-[11px] ml-auto">Rotate (${selItem.v ? 'V' : 'H'})</button>` : ""}
+                        ${selItem.t === "poly" ? `<button type="button" onclick="SR5GMMissionBriefing.rotateSelectedDoor()" class="md-btn-tonal py-0.5 px-2 text-[11px] ml-auto">Rotate +15&deg;</button>` : ""}
+                      </div>
+                    ` : ""}
+                    <input type="text" value="${esc(selItem.details || '')}" onchange="SR5GMMissionBriefing.setSelectedField('details', this.value)" placeholder="Details / rules / rating (e.g. Maglock R5, Ward F5)..." class="md-input w-full py-1 px-2 text-xs" />
+                    <select onchange="SR5GMMissionBriefing.setSelectedField('layer', this.value)" class="md-select w-full py-1 text-xs" title="Overlay layer">
+                      ${Object.values(MAP_LAYERS).map(ly => {
+                        const curLy = resolveItemLayer(isPin ? "pin" : "shape", selItem);
+                        return `<option value="${ly.id}" ${curLy === ly.id ? 'selected' : ''}>Layer: ${esc(ly.label)} (${ly.short})</option>`;
+                      }).join("")}
+                    </select>
+                    <div class="flex items-center gap-1.5">
+                      <select onchange="SR5GMMissionBriefing.setSelectedField('linkRef', this.value)" class="md-select flex-1 min-w-0 py-1 text-xs">
+                        ${buildLinkOptionsHtml(m, curLink)}
+                      </select>
+                      ${resolvedLink?.hostId ? `<button type="button" onclick="SR5GMMissionBriefing.openLinkedHost('${esc(resolvedLink.hostId)}')" class="md-btn-tonal py-1 px-2 text-xs shrink-0">Open Host</button>` : ''}
+                      ${resolvedLink?.locId ? `<button type="button" onclick="SR5GMMissionBriefing.openLinkedLocation('${esc(resolvedLink.locId)}')" class="md-btn-tonal py-1 px-2 text-xs shrink-0">Open Location</button>` : ''}
+                    </div>
+                    ${(isWallLike || isDoorLike || isSensorLike || (canLinkFloor && floors.length > 1)) ? `
+                      <div class="pt-2 border-t md-divider space-y-2">
+                        ${isWallLike ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            ${(selItem.t === "room" || selItem.t === "zone") ? `
+                              <label class="flex items-center gap-1 text-[11px] mono" title="Width in meters">W<input type="number" min="0.5" max="100" step="0.5" value="${(Math.abs(selItem.x2 - selItem.x1) / pxPerM).toFixed(1)}" onchange="SR5GMMissionBriefing.setSelectedSize('width', this.value)" class="md-input py-0 px-1 text-xs w-14" />m</label>
+                              <label class="flex items-center gap-1 text-[11px] mono" title="Height in meters">H<input type="number" min="0.5" max="100" step="0.5" value="${(Math.abs(selItem.y2 - selItem.y1) / pxPerM).toFixed(1)}" onchange="SR5GMMissionBriefing.setSelectedSize('height', this.value)" class="md-input py-0 px-1 text-xs w-14" />m</label>
+                            ` : ((selItem.t === "wall" || selItem.t === "route" || selItem.t === "duct") ? `
+                              <label class="flex items-center gap-1 text-[11px] mono" title="Length in meters">Len<input type="number" min="0.5" max="100" step="0.5" value="${(Math.hypot(selItem.x2 - selItem.x1, selItem.y2 - selItem.y1) / pxPerM).toFixed(1)}" onchange="SR5GMMissionBriefing.setSelectedSize('length', this.value)" class="md-input py-0 px-1 text-xs w-14" />m</label>
+                              ${selItem.t === "wall" ? `
+                                <select onchange="SR5GMMissionBriefing.setSelectedField('wallThickness', this.value)" class="md-select py-0.5 px-2 text-[11px]" title="Wall Thickness">
+                                  ${WALL_THICKNESSES.map(wt => `<option value="${wt.id}" ${Number(selItem.w || 3) === wt.id ? 'selected' : ''}>${esc(wt.label)}</option>`).join("")}
+                                </select>
+                              ` : ''}
+                            ` : ((selItem.t === "circle" || selItem.t === "poly") ? `
+                              <label class="flex items-center gap-1 text-[11px] mono" title="Radius in meters">Rad<input type="number" min="0.5" max="100" step="0.5" value="${(Number(selItem.r || 48) / pxPerM).toFixed(1)}" onchange="SR5GMMissionBriefing.setSelectedSize('radius', this.value)" class="md-input py-0 px-1 text-xs w-14" />m</label>
+                            ` : ''))}
+                            <select onchange="SR5GMMissionBriefing.setSelectedSpec('barrier', this.value)" class="md-select w-full py-0.5 px-2 text-[11px]" title="SR5 Barrier Material (p. 197)">
+                              <option value="">Barrier Material...</option>
+                              ${Object.values(BARRIER_PRESETS).map(bp => `<option value="${bp.id}" ${sp.barrier === bp.id ? 'selected' : ''}>${esc(bp.label)} (S${bp.structure}/A${bp.armor})</option>`).join("")}
+                            </select>
+                            <select onchange="SR5GMMissionBriefing.setSelectedSpec('cover', this.value)" class="md-select w-full py-0.5 px-2 text-[11px]" title="SR5 Cover Modifier">
+                              ${Object.values(COVER_PRESETS).map(cv => `<option value="${cv.id}" ${(sp.cover || "none") === cv.id ? 'selected' : ''}>${esc(cv.label)}</option>`).join("")}
+                            </select>
+                            <button type="button" onclick="SR5GMMissionBriefing.setSelectedSpec('wifiPaint', ${!sp.wifiPaint})" class="swn-chip-tonal ${sp.wifiPaint ? 'is-active' : ''}" style="height:24px;">Wi-Fi Paint (+4)</button>
+                            <button type="button" onclick="SR5GMMissionBriefing.setSelectedSpec('astralBarrier', ${!sp.astralBarrier})" class="swn-chip-tonal ${sp.astralBarrier ? 'is-active' : ''}" style="height:24px;">Astral/FAB</button>
+                            <button type="button" onclick="SR5GMMissionBriefing.setSelectedSpec('ballistic', ${!sp.ballistic})" class="swn-chip-tonal ${sp.ballistic ? 'is-active' : ''}" style="height:24px;">Ballistic</button>
+                            ${canFog ? `<button type="button" onclick="SR5GMMissionBriefing.toggleItemFog('shape', ${selectedObj.idx})" class="${selItem.fogged ? 'md-badge-error' : 'md-btn-outlined'} py-0 px-2 text-[10px] border-0 cursor-pointer" style="height:24px;">${selItem.fogged ? 'Reveal Room (Fogged)' : 'Fog Room'}</button>` : ''}
+                          </div>
+                        ` : ''}
+                        ${isDoorLike ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            ${!isPin && selItem.t === "door" ? `
+                              <select onchange="SR5GMMissionBriefing.setSelectedField('doorStyle', this.value)" class="md-select w-full py-0.5 px-2 text-[11px]" title="Architectural Door / Window Style">
+                                ${DOOR_STYLES.map(ds => `<option value="${ds.id}" ${(selItem.doorStyle || "standard") === ds.id ? 'selected' : ''}>Style: ${esc(ds.label)}</option>`).join("")}
+                              </select>
+                            ` : ''}
+                            <select onchange="SR5GMMissionBriefing.setSelectedSpec('lockType', this.value)" class="md-select flex-1 py-0.5 px-2 text-[11px]" title="Lock Type">
+                              <option value="">Lock Type...</option>
+                              ${LOCK_TYPES.map(lt => `<option value="${esc(lt)}" ${sp.lockType === lt ? 'selected' : ''}>${esc(lt)}</option>`).join("")}
+                            </select>
+                            <label class="flex items-center gap-1 text-[11px] mono">R<input type="number" min="0" max="12" value="${Number(sp.lockRating || 0)}" onchange="SR5GMMissionBriefing.setSelectedSpec('lockRating', this.value)" class="md-input py-0 px-1 text-xs w-12" /></label>
+                            <label class="flex items-center gap-1 text-[11px] mono">AT<input type="number" min="0" max="6" value="${Number(sp.antiTamper || 0)}" onchange="SR5GMMissionBriefing.setSelectedSpec('antiTamper', this.value)" class="md-input py-0 px-1 text-xs w-12" /></label>
+                            <select onchange="SR5GMMissionBriefing.setSelectedSpec('barrier', this.value)" class="md-select w-full py-0.5 px-2 text-[11px]" title="Door Barrier Material">
+                              <option value="">Door Armor...</option>
+                              ${Object.values(BARRIER_PRESETS).map(bp => `<option value="${bp.id}" ${sp.barrier === bp.id ? 'selected' : ''}>${esc(bp.label)} (S${bp.structure}/A${bp.armor})</option>`).join("")}
+                            </select>
+                            <button type="button" onclick="SR5GMMissionBriefing.setSelectedSpec('slaved', ${!sp.slaved})" class="swn-chip-tonal ${sp.slaved ? 'is-active' : ''}" style="height:24px;">Slaved to Host</button>
+                          </div>
+                        ` : ''}
+                        ${isSensorLike ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <select onchange="SR5GMMissionBriefing.setSelectedSpec('sensorType', this.value)" class="md-select flex-1 py-0.5 px-2 text-[11px]">
+                              <option value="">Sensor Type...</option>
+                              ${SENSOR_TYPES.map(st => `<option value="${esc(st)}" ${sp.sensorType === st ? 'selected' : ''}>${esc(st)}</option>`).join("")}
+                            </select>
+                            <label class="flex items-center gap-1 text-[11px] mono">DR<input type="number" min="1" max="6" value="${Number(sp.deviceRating || 2)}" onchange="SR5GMMissionBriefing.setSelectedSpec('deviceRating', this.value)" class="md-input py-0 px-1 text-xs w-12" /></label>
+                            <button type="button" onclick="SR5GMMissionBriefing.setSelectedSpec('slaved', ${!sp.slaved})" class="swn-chip-tonal ${sp.slaved ? 'is-active' : ''}" style="height:24px;">Slaved</button>
+                            <button type="button" onclick="SR5GMMissionBriefing.setSelectedSpec('fovEnabled', ${!sp.fovEnabled})" class="swn-chip-tonal ${sp.fovEnabled ? 'is-active' : ''}" style="height:24px;">Vision Cone</button>
+                            ${sp.fovEnabled ? `
+                              <label class="flex items-center gap-1 text-[10px] mono">Dir<input type="range" min="0" max="360" step="15" value="${Number(sp.fovAngle || 0)}" oninput="SR5GMMissionBriefing.setSelectedSpec('fovAngle', this.value)" class="w-16" /></label>
+                              <label class="flex items-center gap-1 text-[10px] mono">Arc<input type="range" min="15" max="180" step="15" value="${Number(sp.fovSpread || 60)}" oninput="SR5GMMissionBriefing.setSelectedSpec('fovSpread', this.value)" class="w-14" /></label>
+                              <label class="flex items-center gap-1 text-[10px] mono">Rng<input type="range" min="25" max="180" step="10" value="${Number(sp.fovRange || 70)}" oninput="SR5GMMissionBriefing.setSelectedSpec('fovRange', this.value)" class="w-14" /></label>
+                            ` : ''}
+                          </div>
+                        ` : ''}
+                        ${canLinkFloor && floors.length > 1 ? `
+                          <div class="flex flex-wrap items-center gap-1.5">
+                            <span class="md-overline text-[10px]">Links to Floor:</span>
+                            <select onchange="SR5GMMissionBriefing.setSelectedSpec('targetFloorId', this.value)" class="md-select flex-1 py-0.5 px-2 text-[11px]">
+                              <option value="">-- None --</option>
+                              ${floors.map(fl => `<option value="${esc(fl.id)}" ${sp.targetFloorId === fl.id ? 'selected' : ''}>${esc(fl.name)}</option>`).join("")}
+                            </select>
+                            ${sp.targetFloorId ? `<button type="button" onclick="SR5GMMissionBriefing.jumpToLinkedFloor('${esc(sp.targetFloorId)}')" class="md-btn-tonal py-0.5 px-2 text-[10px]">Jump &rarr;</button>` : ''}
+                          </div>
+                        ` : ''}
+                      </div>
+                    ` : ''}
+                    <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t md-divider">
+                      ${activeFloor?.viewType !== "elevation" ? `
+                        <button type="button" onclick="SR5GMMissionBriefing.toggleSelectedAllFloors()" class="swn-chip-tonal ${selItem.allFloors ? 'is-active' : ''}" style="height:24px;" title="Pin this column, stairwell, or shaft across every plan floor">
+                          ${selItem.allFloors ? '&#10003; All Floors' : 'All Floors'}
+                        </button>
+                      ` : ''}
+                      <button type="button" onclick="SR5GMMissionBriefing.toggleSelectedGmOnly()" class="${selItem.gmOnly ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-1 mono text-[10px] font-bold border-0 cursor-pointer" title="GM Only items are hidden in Player-Safe View &amp; Handout Export">
+                        ${selItem.gmOnly ? '&#128274; GM ONLY' : 'Player Visible'}
+                      </button>
+                      <button type="button" onclick="SR5GMMissionBriefing.duplicateSelected()" class="md-btn-tonal py-0.5 px-2 text-[11px] ml-auto">Duplicate</button>
+                      <button type="button" onclick="SR5GMMissionBriefing.deleteSelected()" class="md-btn-error py-0.5 px-2 text-[11px]">Delete</button>
+                    </div>
+                  </div>
+                `;
+              })()}
+            </section>
+            <section class="md-card p-5 space-y-3 text-xs">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="md-overline">Reusable Blueprints</span>
+                  <h3 class="md-title">Map Library (${mapLibrary.length})</h3>
+                </div>
+                <button type="button" onclick="SR5GMMissionBriefing.exportMapLibraryArchive()" class="md-btn-outlined py-1 px-2 text-xs">Archive .JSON</button>
+              </div>
+
+              <div class="flex gap-1.5">
+                <input type="text" value="${esc(draftMapName)}" oninput="SR5GMMissionBriefing.setDraft('mapName', this.value)" placeholder="Save current map as..." class="md-input flex-1 min-w-0 py-1 text-xs" />
+                <button type="button" onclick="SR5GMMissionBriefing.saveCurrentMapToLibrary()" class="md-btn-filled py-1 px-2.5 shrink-0">Save</button>
+              </div>
+
+              <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
+                ${mapLibrary.map((ml, idx) => `
+                  <div class="md-card-inner p-2.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                      <div class="font-bold truncate">${esc(ml.name)}</div>
+                      <div class="md-body-sm mono">${(ml.drawShapes || []).length} shapes | ${(ml.mapPins || []).length} pins</div>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="SR5GMMissionBriefing.loadMapFromLibrary(${idx})" class="md-btn-tonal py-0.5 px-2 text-[11px]">Load</button>
+                      <button aria-label="Remove" type="button" onclick="SR5GMMissionBriefing.deleteMapFromLibrary(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                    </div>
+                  </div>
+                `).join("") || '<div class="md-body-sm">No saved maps yet. Sketch a site and click Save.</div>'}
+              </div>
+
+              <!-- STORAGE QUOTA METER (5 MB PROTECTION) -->
+              <div class="md-card-high p-2.5 rounded-lg mono text-[11px] space-y-1">
+                <div class="flex items-center justify-between">
+                  <span class="md-overline text-[10px]">Vector Storage Used</span>
+                  <span style="color: ${Number(storage.pct) > 65 ? 'var(--md-error)' : 'var(--md-primary)'};"><b>${storage.totalKB} KB</b> (${storage.pct}% of 5 MB)</span>
+                </div>
+                <div class="md-body-sm">Missions: ${storage.misKB} KB | Maps: ${storage.libKB} KB (auto-compressed)</div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      </div>
+    `;
+  }
+
   return {
+    getMissions: () => missions.slice(),
+    save,
     selectMission,
     createMission,
     deleteMission,
@@ -1948,9 +3828,41 @@ window.SR5GMMissionBriefing = (function() {
     setField,
     modNegHits,
     togglePlayerSafe,
-    togglePlacePinMode,
     setDrawTool,
     setDrawColor,
+    setActiveLayer,
+    setOverlayMode,
+    toggleLayerVisibility,
+    toggleLayerLock,
+    toggleLayerPanelCollapse,
+    toggleItemHidden,
+    toggleItemLocked,
+    reorderShape,
+    selectFloor,
+    addFloor,
+    addCardinalElevations,
+    setFloorUnderlay,
+    setFloorHeight,
+    toggleSelectedAllFloors,
+    renameFloor,
+    moveFloor,
+    deleteFloor,
+    setGridScale,
+    setFloorBgImage,
+    uploadFloorBgImage,
+    setFloorBgOpacity,
+    toggleFloorBgVisible,
+    clearFloorBgImage,
+    toggleItemFog,
+    setSelectedSpec,
+    setSelectedSize,
+    setMapKeyFilter,
+    setMapKeyQuery,
+    toggleMapKeyGroup,
+    jumpToLinkedFloor,
+    handleMapKeyDown,
+    getLayerState,
+    stampOverlayPreset,
     toggleSnapGrid,
     toggleDoorOrient,
     undoDraw,
@@ -1960,6 +3872,7 @@ window.SR5GMMissionBriefing = (function() {
     cycleObjective,
     removeObjective,
     addClue,
+    pushClueToEvidenceBoard,
     toggleClueReveal,
     removeClue,
     addCustomEntry,
@@ -1978,14 +3891,17 @@ window.SR5GMMissionBriefing = (function() {
     clearDrawings,
     recolorSelected,
     rotateSelectedDoor,
-    renameSelected,
     duplicateSelected,
     deleteSelected,
     clearSelection,
     setSelectedField,
     toggleSelectedGmOnly,
+    setSidePanelTab,
+    setMultiLayer,
+    toggleMultiGmOnly,
     selectMapItem,
     openLinkedHost,
+    openLinkedLocation,
     saveCurrentMapToLibrary,
     loadMapFromLibrary,
     deleteMapFromLibrary,
@@ -1994,9 +3910,15 @@ window.SR5GMMissionBriefing = (function() {
     importMapJson,
     exportMapLibraryArchive,
     payActiveRunner,
+    getPlayerSafeMapSnapshot,
+    pushMapToTableMode,
     exportPlayerHandoutHtml,
     exportJson,
     importJson,
+    getActiveMission: getActive,
+    openSiteMapTab,
+    openMissionFilesTab,
+    renderSiteMapPanel,
     renderPanel
   };
 })();

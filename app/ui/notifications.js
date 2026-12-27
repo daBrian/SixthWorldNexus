@@ -14,6 +14,7 @@ window.SR5Toast = (function() {
   }
 
   function ensureStack() {
+    if (typeof document === "undefined") return null;
     let stack = document.getElementById("swn-toast-stack");
     if (!stack && document.body) {
       stack = document.createElement("div");
@@ -65,7 +66,7 @@ window.SR5Toast = (function() {
     }
 
     stack.appendChild(item);
-    while (stack.children.length > 4) {
+    while (stack.children && stack.children.length > 4 && stack.firstElementChild) {
       stack.firstElementChild.remove();
     }
 

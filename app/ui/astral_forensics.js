@@ -392,10 +392,10 @@ window.SR5AstralForensics = (function() {
                     <div class="md-card-high px-2.5 py-1.5 rounded-lg flex items-center justify-between gap-2">
                       <span class="font-semibold truncate">${esc(a.target)}</span>
                       <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" onclick="SR5AstralForensics.modCounterspellDice(${idx}, -1, ${csSkill})" class="md-icon-btn w-6 h-6 text-xs">-</button>
+                        <button aria-label="Decrease" type="button" onclick="SR5AstralForensics.modCounterspellDice(${idx}, -1, ${csSkill})" class="md-icon-btn w-6 h-6 text-xs">-</button>
                         <span class="w-10 text-center font-bold" style="color: var(--md-primary);">+${a.dice}d6</span>
-                        <button type="button" onclick="SR5AstralForensics.modCounterspellDice(${idx}, 1, ${csSkill})" class="md-icon-btn w-6 h-6 text-xs">+</button>
-                        <button type="button" onclick="SR5AstralForensics.removeCounterspellTarget(${idx})" class="md-icon-btn w-6 h-6 text-xs ml-1">&times;</button>
+                        <button aria-label="Increase" type="button" onclick="SR5AstralForensics.modCounterspellDice(${idx}, 1, ${csSkill})" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                        <button aria-label="Remove" type="button" onclick="SR5AstralForensics.removeCounterspellTarget(${idx})" class="md-icon-btn w-6 h-6 text-xs ml-1">&times;</button>
                       </div>
                     </div>
                   `).join("")}
@@ -482,7 +482,7 @@ window.SR5AstralForensics = (function() {
           ${activeTab === "assensing" ? `
             <div class="md-card-inner p-3 space-y-2 text-xs">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b md-divider mono">
-                <span class="md-overline">Assensing Thresholds (SR5 Core)</span>
+                <span class="md-overline">Assensing Thresholds</span>
                 <span tabindex="0" class="md-badge-primary px-3 py-1 text-sm font-bold" data-tip="Assensing (${assensingSkill}) + INT (${intVal}) + Wound (${wound}) [Astral Limit ${astralLimit}].">Pool ${assensingPool}d6 [Lim ${astralLimit}]</span>
               </div>
               <div class="space-y-1.5">

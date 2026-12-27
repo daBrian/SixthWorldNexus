@@ -1,0 +1,4622 @@
+{
+  "categories": [
+    {
+      "_val": "Drake",
+      "whitelist": true
+    },
+    {
+      "_val": "Emergent",
+      "whitelist": true
+    },
+    {
+      "_val": "Free Spirit",
+      "whitelist": true
+    },
+    {
+      "_val": "Infected",
+      "whitelist": true
+    },
+    "Mundane",
+    "Paranormal",
+    {
+      "_val": "Toxic Critter Powers",
+      "whitelist": true
+    },
+    "Weakness",
+    "Chimeric Modification"
+  ],
+  "powers": [
+    {
+      "id": "swn.critterpower.combat_skill",
+      "name": "Combat Skill",
+      "category": "Paranormal",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Combat Active"
+          },
+          "val": "MAG",
+          "applytorating": true
+        }
+      },
+      "source": "SR5",
+      "page": 130,
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.physical_skill",
+      "name": "Physical Skill",
+      "category": "Paranormal",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Physical Active"
+          },
+          "val": "MAG",
+          "applytorating": true
+        }
+      },
+      "source": "SR5",
+      "page": 133,
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.social_skill",
+      "name": "Social Skill",
+      "category": "Paranormal",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Social Active"
+          },
+          "val": "MAG",
+          "applytorating": true
+        }
+      },
+      "source": "SR5",
+      "page": 137,
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.technical_skill",
+      "name": "Technical Skill",
+      "category": "Paranormal",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Technical Active"
+          },
+          "val": "MAG",
+          "applytorating": true
+        }
+      },
+      "source": "SR5",
+      "page": 143,
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.vehicle_skill",
+      "name": "Vehicle Skill",
+      "category": "Paranormal",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "skillcategory": "Vehicle Active"
+          },
+          "val": "MAG",
+          "applytorating": true
+        }
+      },
+      "source": "SR5",
+      "page": 146,
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.sense_link",
+      "name": "Sense Link",
+      "category": "Mundane",
+      "type": "M",
+      "action": "Simple",
+      "range": "MAG x 50",
+      "duration": "Always",
+      "source": "SG",
+      "page": 198
+    },
+    {
+      "id": "swn.critterpower.accident",
+      "name": "Accident",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 394
+    },
+    {
+      "id": "swn.critterpower.animal_control",
+      "name": "Animal Control",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 394
+    },
+    {
+      "id": "swn.critterpower.astral_form",
+      "name": "Astral Form",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "SR5",
+      "page": 394
+    },
+    {
+      "id": "swn.critterpower.binding",
+      "name": "Binding",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.compulsion",
+      "name": "Compulsion",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.concealment",
+      "name": "Concealment",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Simple",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.confusion",
+      "name": "Confusion",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.corrosive_spit",
+      "name": "Corrosive Spit",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.dual_natured",
+      "name": "Dual Natured",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "unlockskills": [
+          {
+            "_val": "Name",
+            "name": "Assensing"
+          },
+          {
+            "_val": "Name",
+            "name": "Astral Combat"
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.elemental_attack",
+      "name": "Elemental Attack",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Instant",
+      "bonus": {
+        "selecttext": {
+          "allowedit": true
+        }
+      },
+      "source": "SR5",
+      "page": 396
+    },
+    {
+      "id": "swn.critterpower.energy_aura",
+      "name": "Energy Aura",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "SR5",
+      "page": 396
+    },
+    {
+      "id": "swn.critterpower.enhanced_senses",
+      "name": "Enhanced Senses",
+      "category": "Mundane",
+      "toxic": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 396
+    },
+    {
+      "id": "swn.critterpower.essence_drain",
+      "name": "Essence Drain",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Permanent",
+      "source": "SR5",
+      "page": 396
+    },
+    {
+      "id": "swn.critterpower.fear",
+      "name": "Fear",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "source": "SR5",
+      "page": 397
+    },
+    {
+      "id": "swn.critterpower.guard",
+      "name": "Guard",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 397
+    },
+    {
+      "id": "swn.critterpower.hardened_armor",
+      "name": "Hardened Armor",
+      "category": "Paranormal",
+      "rating": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "armor": [
+          "Rating"
+        ]
+      },
+      "source": "SR5",
+      "page": 397
+    },
+    {
+      "id": "swn.critterpower.immunity",
+      "name": "Immunity",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "selecttext": {
+          "allowedit": true
+        }
+      },
+      "source": "SR5",
+      "page": 397
+    },
+    {
+      "id": "swn.critterpower.infection",
+      "name": "Infection",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Touch",
+      "duration": "Permanent",
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.influence",
+      "name": "Influence",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.innate_spell",
+      "name": "Innate Spell",
+      "category": "Paranormal",
+      "type": "As Spell",
+      "action": "Complex",
+      "range": "Per Spell",
+      "duration": "Per Spell",
+      "bonus": {
+        "enabletab": {
+          "name": "magician"
+        },
+        "selectspell": null
+      },
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.magic_resistance",
+      "name": "Magic Resistance",
+      "category": "Mundane",
+      "rating": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "spellresistance": "Rating"
+      },
+      "source": "SR5",
+      "page": 76
+    },
+    {
+      "id": "swn.critterpower.materialization",
+      "name": "Materialization",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.manifest",
+      "name": "Manifest",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Special",
+      "source": "SR5",
+      "page": 314
+    },
+    {
+      "id": "swn.critterpower.mimicry",
+      "name": "Mimicry",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Simple",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.mist_form",
+      "name": "Mist Form",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.movement",
+      "name": "Movement",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 399
+    },
+    {
+      "id": "swn.critterpower.mystic_armor",
+      "name": "Mystic Armor",
+      "category": "Paranormal",
+      "rating": true,
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "SR5",
+      "page": 399
+    },
+    {
+      "id": "swn.critterpower.natural_weapon",
+      "name": "Natural Weapon",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 399
+    },
+    {
+      "id": "swn.critterpower.noxious_breath",
+      "name": "Noxious Breath",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 399
+    },
+    {
+      "id": "swn.critterpower.paralyzing_howl",
+      "name": "Paralyzing Howl",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Special",
+      "source": "SR5",
+      "page": 399
+    },
+    {
+      "id": "swn.critterpower.psychokinesis",
+      "name": "Psychokinesis",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.regeneration",
+      "name": "Regeneration",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "disablebiowaregrade": [
+          "Standard",
+          "Standard (Burnout's Way)",
+          "Used",
+          "Alphaware",
+          "Betaware",
+          "Omegaware",
+          "Standard (Adapsin)",
+          "Standard (Burnout's Way) (Adapsin)",
+          "Used (Adapsin)",
+          "Alphaware (Adapsin)",
+          "Betaware (Adapsin)",
+          "Omegaware (Adapsin)"
+        ],
+        "disablecyberwaregrade": [
+          "Standard",
+          "Standard (Burnout's Way)",
+          "Used",
+          "Alphaware",
+          "Betaware",
+          "Omegaware",
+          "Standard (Adapsin)",
+          "Standard (Burnout's Way) (Adapsin)",
+          "Used (Adapsin)",
+          "Alphaware (Adapsin)",
+          "Betaware (Adapsin)",
+          "Omegaware (Adapsin)"
+        ]
+      },
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.search",
+      "name": "Search",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Special",
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.sapience",
+      "name": "Sapience",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "allowskilldefaulting": null
+      },
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.venom",
+      "name": "Venom",
+      "category": "Mundane",
+      "toxic": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.weather_control",
+      "name": "Weather Control",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.astral_gateway",
+      "name": "Astral Gateway",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS (A)",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.aura_masking",
+      "name": "Aura Masking",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Free",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.banishing_resistance",
+      "name": "Banishing Resistance",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Special",
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.desire_reflection",
+      "name": "Desire Reflection",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "karma": 9,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Dzoo-Noo-Qua"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.divining",
+      "name": "Divining",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Special",
+      "range": "Special",
+      "duration": "Special",
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.endowment",
+      "name": "Endowment",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.energy_drain",
+      "name": "Energy Drain",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "Touch or LOS",
+      "duration": "Permanent",
+      "source": "SG",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.engulf",
+      "name": "Engulf",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 396
+    },
+    {
+      "id": "swn.critterpower.hemorrhage",
+      "name": "Hemorrhage",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "MAG",
+      "duration": "Instant",
+      "source": "SG",
+      "page": 91
+    },
+    {
+      "id": "swn.critterpower.inhabitation",
+      "name": "Inhabitation",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Special",
+      "source": "SG",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.magical_guard",
+      "name": "Magical Guard",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Free",
+      "range": "LOS",
+      "duration": "Instant",
+      "bonus": {
+        "unlockskills": {
+          "_val": "Name",
+          "name": "Counterspelling"
+        }
+      },
+      "source": "SG",
+      "page": 196
+    },
+    {
+      "id": "swn.critterpower.mind_link",
+      "name": "Mind Link",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Simple",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 196
+    },
+    {
+      "id": "swn.critterpower.possession",
+      "name": "Possession",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 197
+    },
+    {
+      "id": "swn.critterpower.quake",
+      "name": "Quake",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "source": "SG",
+      "page": 197
+    },
+    {
+      "id": "swn.critterpower.realistic_form",
+      "name": "Realistic Form",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Special",
+      "source": "SG",
+      "page": 198
+    },
+    {
+      "id": "swn.critterpower.shadow_cloak",
+      "name": "Shadow Cloak",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Free",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 198
+    },
+    {
+      "id": "swn.critterpower.silence",
+      "name": "Silence",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 199
+    },
+    {
+      "id": "swn.critterpower.storm",
+      "name": "Storm",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Special",
+      "source": "SG",
+      "page": 199
+    },
+    {
+      "id": "swn.critterpower.astral_projection",
+      "name": "Astral Projection",
+      "category": "Free Spirit",
+      "type": "M",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Special",
+      "source": "SG",
+      "page": 204
+    },
+    {
+      "id": "swn.critterpower.mutable_form",
+      "name": "Mutable Form",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Special",
+      "source": "SG",
+      "page": 204
+    },
+    {
+      "id": "swn.critterpower.personal_domain",
+      "name": "Personal Domain",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 205
+    },
+    {
+      "id": "swn.critterpower.spirit_pact",
+      "name": "Spirit Pact",
+      "category": "Free Spirit",
+      "type": "M",
+      "action": "Special",
+      "range": "Special",
+      "duration": "Special",
+      "source": "SG",
+      "page": 205
+    },
+    {
+      "id": "swn.critterpower.hidden_life",
+      "name": "Hidden Life",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Permanent",
+      "source": "SG",
+      "page": 205
+    },
+    {
+      "id": "swn.critterpower.vessel_trading",
+      "name": "Vessel Trading",
+      "category": "Free Spirit",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "SG",
+      "page": 205
+    },
+    {
+      "id": "swn.critterpower.wealth",
+      "name": "Wealth",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "source": "SG",
+      "page": 205
+    },
+    {
+      "id": "swn.critterpower.anaphylaxis",
+      "name": "Anaphylaxis",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "SG",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.mutagen",
+      "name": "Mutagen",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 196
+    },
+    {
+      "id": "swn.critterpower.devouring",
+      "name": "Devouring",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.hive_mind",
+      "name": "Hive Mind",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Special",
+      "duration": "Always",
+      "source": "SG",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.pestilence",
+      "name": "Pestilence",
+      "category": "Mundane",
+      "toxic": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "SG",
+      "page": 197
+    },
+    {
+      "id": "swn.critterpower.reinforcement",
+      "name": "Reinforcement",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Special",
+      "source": "SG",
+      "page": 198
+    },
+    {
+      "id": "swn.critterpower.sonic_projection",
+      "name": "Sonic Projection",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 199
+    },
+    {
+      "id": "swn.critterpower.gestalt_consciousness",
+      "name": "Gestalt Consciousness",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 192
+    },
+    {
+      "id": "swn.critterpower.gills",
+      "name": "Gills",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 192
+    },
+    {
+      "id": "swn.critterpower.secretion_substance_extrusion",
+      "name": "Secretion/Substance Extrusion",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.wall_walking",
+      "name": "Wall Walking",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.adaptive_coloration",
+      "name": "Adaptive Coloration",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 188
+    },
+    {
+      "id": "swn.critterpower.binding_sr5",
+      "name": "Binding",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.control_focus",
+      "name": "Control Focus",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Special",
+      "duration": "Special",
+      "source": "HS",
+      "page": 188
+    },
+    {
+      "id": "swn.critterpower.deathly_aura",
+      "name": "Deathly Aura",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Simple",
+      "range": "Special",
+      "duration": "Sustained",
+      "source": "SG",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.dragonspeech",
+      "name": "Dragonspeech",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "LOS",
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.empathy",
+      "name": "Empathy",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "HS",
+      "page": 190
+    },
+    {
+      "id": "swn.critterpower.fey_glamour",
+      "name": "Fey Glamour",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Sustained",
+      "source": "HS",
+      "page": 191
+    },
+    {
+      "id": "swn.critterpower.magic_sense",
+      "name": "Magic Sense",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "M",
+      "action": "Auto",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.metahuman_form",
+      "name": "Metahuman Form",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "RF",
+      "page": 213
+    },
+    {
+      "id": "swn.critterpower.paralyzing_touch",
+      "name": "Paralyzing Touch",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Special",
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.petrification",
+      "name": "Petrification",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.spirit_pact_sg",
+      "name": "Spirit Pact",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Special",
+      "range": "Special",
+      "duration": "Special",
+      "source": "SG",
+      "page": 205
+    },
+    {
+      "id": "swn.critterpower.vanishing",
+      "name": "Vanishing",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Free",
+      "range": "Self",
+      "duration": "Special",
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.ar_parallelism",
+      "name": "AR-Parallelism",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.blend",
+      "name": "Blend",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.cozenge",
+      "name": "Cozenge",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.diagnostics",
+      "name": "Diagnostics",
+      "category": "Emergent",
+      "type": null,
+      "action": "Simple",
+      "range": null,
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.e_hive",
+      "name": "E-Hive",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.gremlins_sprite",
+      "name": "Gremlins (Sprite)",
+      "category": "Emergent",
+      "type": "Device",
+      "action": "Complex",
+      "range": null,
+      "duration": "Instant",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.gremlins",
+      "name": "Gremlins",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.holographic_concealment",
+      "name": "Holographic Concealment",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.resonance_feed",
+      "name": "Resonance Feed",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.spraying",
+      "name": "Spraying",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.suppression",
+      "name": "Suppression",
+      "category": "Emergent",
+      "type": "Host",
+      "action": "Complex",
+      "range": null,
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.traceroute",
+      "name": "Traceroute",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.tunnel",
+      "name": "Tunnel",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.venomous_code",
+      "name": "Venomous Code",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 195
+    },
+    {
+      "id": "swn.critterpower.allergy",
+      "name": "Allergy",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.dietary_requirement",
+      "name": "Dietary Requirement",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.essence_loss",
+      "name": "Essence Loss",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.evanescence",
+      "name": "Evanescence",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "SG",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.fragile",
+      "name": "Fragile",
+      "category": "Weakness",
+      "rating": 20,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "conditionmonitor": {
+          "physical": "-Rating"
+        }
+      },
+      "source": "HS",
+      "page": 192
+    },
+    {
+      "id": "swn.critterpower.reduced_senses",
+      "name": "Reduced Senses",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.uneducated",
+      "name": "Uneducated",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "uneducated": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.vulnerability",
+      "name": "Vulnerability",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.camouflage",
+      "name": "Camouflage",
+      "category": "Emergent",
+      "type": "File",
+      "action": "Complex",
+      "range": null,
+      "duration": "Permanent",
+      "source": "SR5",
+      "page": 256
+    },
+    {
+      "id": "swn.critterpower.cookie",
+      "name": "Cookie",
+      "category": "Emergent",
+      "type": "Persona",
+      "action": "Complex",
+      "range": null,
+      "duration": "Predetermined by Sprite",
+      "source": "SR5",
+      "page": 256
+    },
+    {
+      "id": "swn.critterpower.electron_storm",
+      "name": "Electron Storm",
+      "category": "Emergent",
+      "type": "Persona",
+      "action": "Complex",
+      "range": null,
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.hash",
+      "name": "Hash",
+      "category": "Emergent",
+      "type": "File",
+      "action": "Special",
+      "range": null,
+      "duration": "F x 10 Combat Turns",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.stability",
+      "name": "Stability",
+      "category": "Emergent",
+      "type": "Persona or Device",
+      "action": "Complex",
+      "range": null,
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.watermark",
+      "name": "Watermark",
+      "category": "Emergent",
+      "type": "Icon",
+      "action": "Complex",
+      "range": null,
+      "duration": "Permanent",
+      "source": "SR5",
+      "page": 257
+    },
+    {
+      "id": "swn.critterpower.shift_metahuman_form",
+      "name": "Shift (Metahuman Form)",
+      "category": "Shapeshifter",
+      "type": "M",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Special",
+      "required": {
+        "oneof": [
+          {
+            "metatypecategory": "Shapeshifter"
+          }
+        ]
+      },
+      "source": "RF",
+      "page": 123
+    },
+    {
+      "id": "swn.critterpower.shift_dracoform",
+      "name": "Shift (Dracoform)",
+      "category": "Drake",
+      "type": "M",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Special",
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.induced_dormancy",
+      "name": "Induced Dormancy",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "SR5",
+      "page": 401
+    },
+    {
+      "id": "swn.critterpower.concealment_self_only",
+      "name": "Concealment (Self Only)",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Simple",
+      "range": "Self",
+      "duration": "Sustained",
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.armor",
+      "name": "Armor",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "armor": [
+          "Rating"
+        ]
+      },
+      "source": "SR5",
+      "page": 394
+    },
+    {
+      "id": "swn.critterpower.hardened_mystic_armor",
+      "name": "Hardened Mystic Armor",
+      "category": "Paranormal",
+      "rating": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "SR5",
+      "page": 397
+    },
+    {
+      "id": "swn.critterpower.vestigial_wings",
+      "name": "Vestigial Wings",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.underwater_adaptation",
+      "name": "Underwater Adaptation",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Swimming",
+            "bonus": 4
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.alienate",
+      "name": "Alienate",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "None",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "HS",
+      "page": 188
+    },
+    {
+      "id": "swn.critterpower.astral_venom",
+      "name": "Astral Venom",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 188
+    },
+    {
+      "id": "swn.critterpower.brachiation",
+      "name": "Brachiation",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 188
+    },
+    {
+      "id": "swn.critterpower.create_alchera",
+      "name": "Create Alchera",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "source": "HS",
+      "page": 189
+    },
+    {
+      "id": "swn.critterpower.darkness",
+      "name": "Darkness",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "karma": 9,
+      "source": "HS",
+      "page": 189
+    },
+    {
+      "id": "swn.critterpower.deathlock",
+      "name": "Deathlock",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 190
+    },
+    {
+      "id": "swn.critterpower.dive_attack",
+      "name": "Dive Attack",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "HS",
+      "page": 190
+    },
+    {
+      "id": "swn.critterpower.entropic_aura",
+      "name": "Entropic Aura",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "HS",
+      "page": 190
+    },
+    {
+      "id": "swn.critterpower.extra_fragile",
+      "name": "Extra Fragile",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "conditionmonitor": {
+          "physical": -20,
+          "stun": -20
+        }
+      },
+      "source": "HS",
+      "page": 191
+    },
+    {
+      "id": "swn.critterpower.flay_touch",
+      "name": "Flay Touch",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "HS",
+      "page": 191
+    },
+    {
+      "id": "swn.critterpower.ghost_chain",
+      "name": "Ghost Chain",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Special",
+      "duration": "Always",
+      "source": "HS",
+      "page": 192
+    },
+    {
+      "id": "swn.critterpower.haunt",
+      "name": "Haunt",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Special",
+      "duration": "Always",
+      "source": "HS",
+      "page": 192
+    },
+    {
+      "id": "swn.critterpower.innate_ritual",
+      "name": "Innate Ritual",
+      "category": "Paranormal",
+      "type": "As ritual",
+      "action": "As ritual",
+      "range": "As ritual",
+      "duration": "As ritual",
+      "bonus": {
+        "selecttext": {}
+      },
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.manipulate_magic",
+      "name": "Manipulate Magic",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Touch",
+      "duration": "Permanent",
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.pounce",
+      "name": "Pounce",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.toughness",
+      "name": "Toughness",
+      "category": "Mundane",
+      "rating": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "conditionmonitor": {
+          "physical": "Rating"
+        }
+      },
+      "source": "HS",
+      "page": 194
+    },
+    {
+      "id": "swn.critterpower.domesticated",
+      "name": "Domesticated",
+      "category": "Mundane",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 186
+    },
+    {
+      "id": "swn.critterpower.gliding",
+      "name": "Gliding",
+      "category": "Mundane",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Free-Fall",
+            "bonus": 1,
+            "applytorating": true
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 186
+    },
+    {
+      "id": "swn.critterpower.critter_cyberpsychosis",
+      "name": "Critter Cyberpsychosis",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 186
+    },
+    {
+      "id": "swn.critterpower.ci3d_critter_implant_induced_immune_deficiency",
+      "name": "CI3D (Critter Implant Induced Immune Deficiency)",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 186
+    },
+    {
+      "id": "swn.critterpower.ctle_x_critter_temporal_lobe_epilepsy",
+      "name": "CTLE-X (Critter Temporal Lobe Epilepsy)",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 186
+    },
+    {
+      "id": "swn.critterpower.precarious_physiology",
+      "name": "Precarious Physiology",
+      "category": "Weakness",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "cyberwaretotalessmultiplier": 200,
+        "disablebioware": null
+      },
+      "source": "HS",
+      "page": 186
+    },
+    {
+      "id": "swn.critterpower.dracoform_mastery",
+      "name": "Dracoform Mastery",
+      "category": "Drake",
+      "type": "P",
+      "action": "Special",
+      "range": "Self",
+      "duration": "Instant",
+      "karma": 50,
+      "source": "HS",
+      "page": 190
+    },
+    {
+      "id": "swn.critterpower.adaptive_coloration_hs",
+      "name": "Adaptive Coloration",
+      "category": "Drake",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Dracoform (Sea Drake)"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.natural_weapon_hs",
+      "name": "Natural Weapon",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "bonus": {
+        "selecttext": null
+      },
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.animal_control_hs",
+      "name": "Animal Control",
+      "category": "Drake",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "bonus": {
+        "selecttext": null
+      },
+      "karma": 9,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.compulsion_hs",
+      "name": "Compulsion",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "karma": 9,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.corrosive_spit_hs",
+      "name": "Corrosive Spit",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "karma": 9,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.dragonspeech_hs",
+      "name": "Dragonspeech",
+      "category": "Drake",
+      "type": "M",
+      "action": "Auto",
+      "range": "LOS",
+      "duration": "Instant",
+      "karma": 9,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_wide_band_hearing",
+      "name": "Enhanced Sense (Wide-Band Hearing)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "karma": 3,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_low_light_vision",
+      "name": "Enhanced Sense (Low-Light Vision)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "karma": 3,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_smell",
+      "name": "Enhanced Sense (Smell)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "karma": 3,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_thermographic_vision",
+      "name": "Enhanced Sense (Thermographic Vision)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "karma": 3,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.fear_hs",
+      "name": "Fear",
+      "category": "Drake",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "karma": 9,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.flight",
+      "name": "Flight",
+      "category": "Drake",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "bonus": {
+        "movementreplace": [
+          {
+            "category": "Fly",
+            "speed": "walk",
+            "val": 2
+          },
+          {
+            "category": "Fly",
+            "speed": "run",
+            "val": 4
+          },
+          {
+            "category": "Fly",
+            "speed": "sprint",
+            "val": 300
+          }
+        ]
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "quality": [
+              "Dracoform (Sea Drake)"
+            ]
+          }
+        ]
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Dracoform (Feathered Drake)",
+              "Dracoform (Western Drake)"
+            ]
+          }
+        ]
+      },
+      "karma": 14,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.additional_natural_weapon_claws",
+      "name": "Additional Natural Weapon (Claws)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "bonus": null,
+      "karma": 5,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.additional_natural_weapon_fangs",
+      "name": "Additional Natural Weapon (Fangs)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "bonus": null,
+      "karma": 5,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.additional_natural_weapon_tail",
+      "name": "Additional Natural Weapon (Tail)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "bonus": null,
+      "karma": 5,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.additional_natural_weapon_horns",
+      "name": "Additional Natural Weapon (Horns)",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "bonus": null,
+      "karma": 5,
+      "source": "HS",
+      "page": 164
+    },
+    {
+      "id": "swn.critterpower.heavy_scales",
+      "name": "Heavy Scales",
+      "category": "Drake",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Special",
+      "bonus": {
+        "critterpowerlevels": {
+          "power": [
+            {
+              "name": "Hardened Armor",
+              "val": 2
+            }
+          ]
+        }
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Dracoform (Western Drake)"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.improved_natural_armor",
+      "name": "Improved Natural Armor",
+      "category": "Drake",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Special",
+      "bonus": {
+        "critterpowerlevels": {
+          "power": [
+            {
+              "name": "Hardened Armor",
+              "val": 1
+            },
+            {
+              "name": "Hardened Mystic Armor",
+              "val": 1
+            }
+          ]
+        }
+      },
+      "karma": 16,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.magical_flight",
+      "name": "Magical Flight",
+      "category": "Drake",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "bonus": {
+        "movementreplace": [
+          {
+            "category": "Fly",
+            "speed": "walk",
+            "val": 3
+          },
+          {
+            "category": "Fly",
+            "speed": "run",
+            "val": 6
+          },
+          {
+            "category": "Fly",
+            "speed": "sprint",
+            "val": 500
+          }
+        ]
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Dracoform (Eastern Drake)"
+            ]
+          }
+        ]
+      },
+      "karma": 14,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.influence_hs",
+      "name": "Influence",
+      "category": "Drake",
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Instant",
+      "karma": 9,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.noxious_breath_hs",
+      "name": "Noxious Breath",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "karma": 9,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.resistance_to_pathogens_and_toxins",
+      "name": "Resistance to Pathogens and Toxins",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "bonus": {
+        "toxincontactresist": 1,
+        "toxiningestionresist": 1,
+        "toxininhalationresist": 1,
+        "toxininjectionresist": 1,
+        "pathogencontactresist": 1,
+        "pathogeningestionresist": 1,
+        "pathogeninhalationresist": 1,
+        "pathogeninjectionresist": 1
+      },
+      "karma": 8,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.tail_stinger",
+      "name": "Tail Stinger",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Dracoform (Feathered Drake)"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.transcend_form",
+      "name": "Transcend Form",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "karma": 25,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.venom_hs",
+      "name": "Venom",
+      "category": "Drake",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "karma": 9,
+      "source": "HS",
+      "page": 165
+    },
+    {
+      "id": "swn.critterpower.resonance_hosting",
+      "name": "Resonance Hosting",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 168
+    },
+    {
+      "id": "swn.critterpower.astral_perception",
+      "name": "Astral Perception",
+      "category": "Paranormal",
+      "type": null,
+      "action": "Simple",
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "source": "SR5",
+      "page": 309,
+      "bonus": {
+        "unlockskills": {
+          "_val": "Name",
+          "name": "Assensing"
+        }
+      },
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.shift",
+      "name": "Shift",
+      "category": "Free Spirit",
+      "type": "M",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Special",
+      "karma": null,
+      "source": "AET",
+      "page": 38
+    },
+    {
+      "id": "swn.critterpower.skill",
+      "name": "Skill",
+      "category": "Free Spirit",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "source": "AET",
+      "page": 38
+    },
+    {
+      "id": "swn.critterpower.transfer_energy_essence",
+      "name": "Transfer Energy (Essence)",
+      "category": "Free Spirit",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Permanent",
+      "karma": null,
+      "source": "AET",
+      "page": 38
+    },
+    {
+      "id": "swn.critterpower.vanishing_aet",
+      "name": "Vanishing",
+      "category": "Free Spirit",
+      "type": "M",
+      "action": "Free",
+      "range": "Self",
+      "duration": "Special",
+      "karma": null,
+      "source": "AET",
+      "page": 39
+    },
+    {
+      "id": "swn.critterpower.korrigan_pact",
+      "name": "Korrigan Pact",
+      "category": "Free Spirit",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "karma": null,
+      "source": "AET",
+      "page": 39
+    },
+    {
+      "id": "swn.critterpower.animal_control_insect_type",
+      "name": "Animal Control (Insect Type)",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "bonus": {
+        "selecttext": null
+      },
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "MAG",
+                "total": 3
+              }
+            ]
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Free Insect Spirit: Cutter Ant",
+              "Free Insect Spirit: Fire Ant",
+              "Free Insect Spirit: Desert Locust",
+              "Free Insect Spirit: Mole Cricket",
+              "Free Insect Spirit: Subterranean Termite",
+              "Free Insect Spirit: Hunter Wasp",
+              "Free Insect Spirit: Bee",
+              "Free Insect Spirit: Goliath Beetle",
+              "Free Insect Spirit: Water Beetle",
+              "Free Insect Spirit: House Centipede",
+              "Free Insect Spirit: Tropical Centipede",
+              "Free Insect Spirit: Century Cicada",
+              "Free Insect Spirit: Trapdoor Spider",
+              "Free Insect Spirit: Black Widow",
+              "Free Insect Spirit: Burster Firefly",
+              "Free Insect Spirit: Botfly",
+              "Free Insect Spirit: Dragonfly",
+              "Free Insect Spirit: Mimic Mantis",
+              "Free Insect Spirit: Orchid Mantis",
+              "Free Insect Spirit: Vampire Mosquito",
+              "Free Insect Spirit: Tick",
+              "Free Insect Spirit: Death's Head Moth",
+              "Free Insect Spirit: Cryptid Moth",
+              "Free Insect Spirit: Cave Roach",
+              "Free Insect Spirit: Silverfish"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "SR5",
+      "page": 394
+    },
+    {
+      "id": "swn.critterpower.compulsion_sr5",
+      "name": "Compulsion",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "MAG",
+                "total": 3
+              }
+            ]
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Free Insect Spirit: Cutter Ant",
+              "Free Insect Spirit: Fire Ant",
+              "Free Insect Spirit: Desert Locust",
+              "Free Insect Spirit: Mole Cricket",
+              "Free Insect Spirit: Subterranean Termite",
+              "Free Insect Spirit: Hunter Wasp",
+              "Free Insect Spirit: Bee",
+              "Free Insect Spirit: Goliath Beetle",
+              "Free Insect Spirit: Water Beetle",
+              "Free Insect Spirit: House Centipede",
+              "Free Insect Spirit: Tropical Centipede",
+              "Free Insect Spirit: Century Cicada",
+              "Free Insect Spirit: Trapdoor Spider",
+              "Free Insect Spirit: Black Widow",
+              "Free Insect Spirit: Burster Firefly",
+              "Free Insect Spirit: Botfly",
+              "Free Insect Spirit: Dragonfly",
+              "Free Insect Spirit: Mimic Mantis",
+              "Free Insect Spirit: Orchid Mantis",
+              "Free Insect Spirit: Vampire Mosquito",
+              "Free Insect Spirit: Tick",
+              "Free Insect Spirit: Death's Head Moth",
+              "Free Insect Spirit: Cryptid Moth",
+              "Free Insect Spirit: Cave Roach",
+              "Free Insect Spirit: Silverfish"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.confusion_sr5",
+      "name": "Confusion",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "MAG",
+                "total": 3
+              }
+            ]
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Free Insect Spirit: Cutter Ant",
+              "Free Insect Spirit: Fire Ant",
+              "Free Insect Spirit: Desert Locust",
+              "Free Insect Spirit: Mole Cricket",
+              "Free Insect Spirit: Subterranean Termite",
+              "Free Insect Spirit: Hunter Wasp",
+              "Free Insect Spirit: Bee",
+              "Free Insect Spirit: Goliath Beetle",
+              "Free Insect Spirit: Water Beetle",
+              "Free Insect Spirit: House Centipede",
+              "Free Insect Spirit: Tropical Centipede",
+              "Free Insect Spirit: Century Cicada",
+              "Free Insect Spirit: Trapdoor Spider",
+              "Free Insect Spirit: Black Widow",
+              "Free Insect Spirit: Burster Firefly",
+              "Free Insect Spirit: Botfly",
+              "Free Insect Spirit: Dragonfly",
+              "Free Insect Spirit: Mimic Mantis",
+              "Free Insect Spirit: Orchid Mantis",
+              "Free Insect Spirit: Vampire Mosquito",
+              "Free Insect Spirit: Tick",
+              "Free Insect Spirit: Death's Head Moth",
+              "Free Insect Spirit: Cryptid Moth",
+              "Free Insect Spirit: Cave Roach",
+              "Free Insect Spirit: Silverfish"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "SR5",
+      "page": 395
+    },
+    {
+      "id": "swn.critterpower.enhanced_senses_ultrasound",
+      "name": "Enhanced Senses (Ultrasound)",
+      "category": "Mundane",
+      "toxic": true,
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "MAG",
+                "total": 3
+              }
+            ]
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Free Insect Spirit: Cutter Ant",
+              "Free Insect Spirit: Fire Ant",
+              "Free Insect Spirit: Desert Locust",
+              "Free Insect Spirit: Mole Cricket",
+              "Free Insect Spirit: Subterranean Termite",
+              "Free Insect Spirit: Hunter Wasp",
+              "Free Insect Spirit: Bee",
+              "Free Insect Spirit: Goliath Beetle",
+              "Free Insect Spirit: Water Beetle",
+              "Free Insect Spirit: House Centipede",
+              "Free Insect Spirit: Tropical Centipede",
+              "Free Insect Spirit: Century Cicada",
+              "Free Insect Spirit: Trapdoor Spider",
+              "Free Insect Spirit: Black Widow",
+              "Free Insect Spirit: Burster Firefly",
+              "Free Insect Spirit: Botfly",
+              "Free Insect Spirit: Dragonfly",
+              "Free Insect Spirit: Mimic Mantis",
+              "Free Insect Spirit: Orchid Mantis",
+              "Free Insect Spirit: Vampire Mosquito",
+              "Free Insect Spirit: Tick",
+              "Free Insect Spirit: Death's Head Moth",
+              "Free Insect Spirit: Cryptid Moth",
+              "Free Insect Spirit: Cave Roach",
+              "Free Insect Spirit: Silverfish"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "SR5",
+      "page": 396
+    },
+    {
+      "id": "swn.critterpower.fear_sr5",
+      "name": "Fear",
+      "category": "Paranormal",
+      "toxic": true,
+      "type": "M",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Special",
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "MAG",
+                "total": 3
+              }
+            ]
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Free Insect Spirit: Cutter Ant",
+              "Free Insect Spirit: Fire Ant",
+              "Free Insect Spirit: Desert Locust",
+              "Free Insect Spirit: Mole Cricket",
+              "Free Insect Spirit: Subterranean Termite",
+              "Free Insect Spirit: Hunter Wasp",
+              "Free Insect Spirit: Bee",
+              "Free Insect Spirit: Goliath Beetle",
+              "Free Insect Spirit: Water Beetle",
+              "Free Insect Spirit: House Centipede",
+              "Free Insect Spirit: Tropical Centipede",
+              "Free Insect Spirit: Century Cicada",
+              "Free Insect Spirit: Trapdoor Spider",
+              "Free Insect Spirit: Black Widow",
+              "Free Insect Spirit: Burster Firefly",
+              "Free Insect Spirit: Botfly",
+              "Free Insect Spirit: Dragonfly",
+              "Free Insect Spirit: Mimic Mantis",
+              "Free Insect Spirit: Orchid Mantis",
+              "Free Insect Spirit: Vampire Mosquito",
+              "Free Insect Spirit: Tick",
+              "Free Insect Spirit: Death's Head Moth",
+              "Free Insect Spirit: Cryptid Moth",
+              "Free Insect Spirit: Cave Roach",
+              "Free Insect Spirit: Silverfish"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "SR5",
+      "page": 397
+    },
+    {
+      "id": "swn.critterpower.search_sr5",
+      "name": "Search",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Special",
+      "required": {
+        "allof": [
+          {
+            "attribute": [
+              {
+                "name": "MAG",
+                "total": 3
+              }
+            ]
+          }
+        ],
+        "oneof": [
+          {
+            "quality": [
+              "Free Insect Spirit: Cutter Ant",
+              "Free Insect Spirit: Fire Ant",
+              "Free Insect Spirit: Desert Locust",
+              "Free Insect Spirit: Mole Cricket",
+              "Free Insect Spirit: Subterranean Termite",
+              "Free Insect Spirit: Hunter Wasp",
+              "Free Insect Spirit: Bee",
+              "Free Insect Spirit: Goliath Beetle",
+              "Free Insect Spirit: Water Beetle",
+              "Free Insect Spirit: House Centipede",
+              "Free Insect Spirit: Tropical Centipede",
+              "Free Insect Spirit: Century Cicada",
+              "Free Insect Spirit: Trapdoor Spider",
+              "Free Insect Spirit: Black Widow",
+              "Free Insect Spirit: Burster Firefly",
+              "Free Insect Spirit: Botfly",
+              "Free Insect Spirit: Dragonfly",
+              "Free Insect Spirit: Mimic Mantis",
+              "Free Insect Spirit: Orchid Mantis",
+              "Free Insect Spirit: Vampire Mosquito",
+              "Free Insect Spirit: Tick",
+              "Free Insect Spirit: Death's Head Moth",
+              "Free Insect Spirit: Cryptid Moth",
+              "Free Insect Spirit: Cave Roach",
+              "Free Insect Spirit: Silverfish"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.anchored_resident",
+      "name": "Anchored Resident",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "DTR",
+      "page": 49
+    },
+    {
+      "id": "swn.critterpower.shell_game",
+      "name": "Shell Game",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "DTR",
+      "page": 49
+    },
+    {
+      "id": "swn.critterpower.superior_banishing_resistance",
+      "name": "Superior Banishing Resistance",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Simple",
+      "range": "Self",
+      "duration": "Instant",
+      "source": "DTR",
+      "page": 50
+    },
+    {
+      "id": "swn.critterpower.superior_regeneration",
+      "name": "Superior Regeneration",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Simple",
+      "range": "Self",
+      "duration": "Permanent",
+      "source": "DTR",
+      "page": 49
+    },
+    {
+      "id": "swn.critterpower.wounded_fury",
+      "name": "Wounded Fury",
+      "category": "Paranormal",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "DTR",
+      "page": 49
+    },
+    {
+      "id": "swn.critterpower.amphibious",
+      "name": "Amphibious",
+      "category": "Infected",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Fomoraig"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 156
+    },
+    {
+      "id": "swn.critterpower.astral_brute",
+      "name": "Astral Brute",
+      "category": "Infected",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Mutaqua"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 157
+    },
+    {
+      "id": "swn.critterpower.bacchanal",
+      "name": "Bacchanal",
+      "category": "Infected",
+      "type": "P",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Chiron"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 157
+    },
+    {
+      "id": "swn.critterpower.bone_spikes",
+      "name": "Bone Spikes",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "unarmeddv": 2,
+        "unarmeddvphysical": null
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Dzoo-Noo-Qua"
+            ]
+          }
+        ]
+      },
+      "karma": 5,
+      "source": "DTR",
+      "page": 157
+    },
+    {
+      "id": "swn.critterpower.calcified_hide",
+      "name": "Calcified Hide",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "allof": [
+          {
+            "group": [
+              {
+                "quality": [
+                  "Infected: Fomoraig"
+                ]
+              },
+              {
+                "critterpower": "Armor"
+              }
+            ]
+          }
+        ]
+      },
+      "karma": 5,
+      "source": "DTR",
+      "page": 157
+    },
+    {
+      "id": "swn.critterpower.corrosive_spit_infected",
+      "name": "Corrosive Spit (Infected)",
+      "category": "Infected",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Instant",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Ghoul (Dwarf)",
+              "Infected: Ghoul (Elf)",
+              "Infected: Ghoul (Human)",
+              "Infected: Ghoul (Ork)",
+              "Infected: Ghoul (Sasquatch)",
+              "Infected: Ghoul (Troll)"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 159
+    },
+    {
+      "id": "swn.critterpower.deathlock_venom",
+      "name": "Deathlock Venom",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Lamia"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 159
+    },
+    {
+      "id": "swn.critterpower.digitigrade_legs",
+      "name": "Digitigrade Legs",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "movementreplace": {
+          "category": "Ground",
+          "speed": "run",
+          "val": 6
+        },
+        "sprintbonus": {
+          "category": "Ground",
+          "val": 100
+        }
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Loup-Garou"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 159
+    },
+    {
+      "id": "swn.critterpower.drag_down",
+      "name": "Drag Down",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Nibiinaabe"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 159
+    },
+    {
+      "id": "swn.critterpower.dread_feast",
+      "name": "Dread Feast",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Chiron"
+            ]
+          }
+        ]
+      },
+      "karma": 12,
+      "source": "DTR",
+      "page": 159
+    },
+    {
+      "id": "swn.critterpower.dual_concealment",
+      "name": "Dual Concealment",
+      "category": "Infected",
+      "type": "M",
+      "action": "Simple",
+      "range": "LOS",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Jabberwock"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 160
+    },
+    {
+      "id": "swn.critterpower.evolved_reflexes",
+      "name": "Evolved Reflexes",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": {
+        "initiativedice": 1
+      },
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Bandersnatch"
+            ]
+          }
+        ]
+      },
+      "karma": 12,
+      "source": "DTR",
+      "page": 160
+    },
+    {
+      "id": "swn.critterpower.feral_dash",
+      "name": "Feral Dash",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Grendel"
+            ]
+          }
+        ]
+      },
+      "karma": 5,
+      "source": "DTR",
+      "page": 160
+    },
+    {
+      "id": "swn.critterpower.gnashing_teeth",
+      "name": "Gnashing Teeth",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Gnawer"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 160
+    },
+    {
+      "id": "swn.critterpower.immunity_cold",
+      "name": "Immunity (Cold)",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Harvester",
+              "Infected: Wendigo"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 160
+    },
+    {
+      "id": "swn.critterpower.metahuman_masque",
+      "name": "Metahuman Masque",
+      "category": "Infected",
+      "type": "M",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Lamia"
+            ]
+          }
+        ]
+      },
+      "karma": 12,
+      "source": "DTR",
+      "page": 160
+    },
+    {
+      "id": "swn.critterpower.mimicry_sr5",
+      "name": "Mimicry",
+      "category": "Infected",
+      "type": "P",
+      "action": "Simple",
+      "range": "LOS",
+      "duration": "Sustained",
+      "karma": 9,
+      "source": "SR5",
+      "page": 398
+    },
+    {
+      "id": "swn.critterpower.morningstar_fall",
+      "name": "Morningstar Fall",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Jabberwock"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 161
+    },
+    {
+      "id": "swn.critterpower.mystic_armor_infected",
+      "name": "Mystic Armor (Infected)",
+      "rating": true,
+      "category": "Infected",
+      "type": "M",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Nosferatu"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 161
+    },
+    {
+      "id": "swn.critterpower.plague_bearer",
+      "name": "Plague Bearer",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Goblin"
+            ]
+          }
+        ]
+      },
+      "karma": 12,
+      "source": "DTR",
+      "page": 161
+    },
+    {
+      "id": "swn.critterpower.pounce_infected",
+      "name": "Pounce (Infected)",
+      "category": "Infected",
+      "type": "P",
+      "action": "Complex",
+      "range": "Touch",
+      "duration": "Instant",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Bandersnatch"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.predator_s_glamour",
+      "name": "Predator's Glamour",
+      "category": "Infected",
+      "type": "M",
+      "action": "Complex",
+      "range": "Self",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Mutaqua"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 161
+    },
+    {
+      "id": "swn.critterpower.psychokinesis_infected",
+      "name": "Psychokinesis (Infected)",
+      "category": "Paranormal",
+      "type": "P",
+      "action": "Complex",
+      "range": "LOS",
+      "duration": "Sustained",
+      "karma": 9,
+      "source": "SR5",
+      "page": 400
+    },
+    {
+      "id": "swn.critterpower.rat_king",
+      "name": "Rat King",
+      "category": "Infected",
+      "type": "M",
+      "action": "Auto",
+      "range": "MAG x 25 m",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Gnawer"
+            ]
+          }
+        ]
+      },
+      "karma": 12,
+      "source": "DTR",
+      "page": 162
+    },
+    {
+      "id": "swn.critterpower.scythe_claws",
+      "name": "Scythe Claws",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Harvester"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 162
+    },
+    {
+      "id": "swn.critterpower.secretion_substance_extrusion_anti_coagulant",
+      "name": "Secretion/Substance Extrusion (Anti-Coagulant)",
+      "category": "Mundane",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "bonus": null,
+      "karma": 9,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Vampire (Human)",
+              "Infected: Vampire (Non-Human)"
+            ]
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 193
+    },
+    {
+      "id": "swn.critterpower.silence_sg",
+      "name": "Silence",
+      "category": "Infected",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Sustained",
+      "karma": 9,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Banshee"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 199
+    },
+    {
+      "id": "swn.critterpower.tunneling_claws",
+      "name": "Tunneling Claws",
+      "category": "Infected",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Tunneling Claws",
+          "reach": 0,
+          "damage": "({STR}+1)P",
+          "ap": -1,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "DTR",
+          "page": 163,
+          "_damage": {
+            "raw": "({STR}+1)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 1,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "karma": 6,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Ghoul (Dwarf)",
+              "Infected: Ghoul (Elf)",
+              "Infected: Ghoul (Human)",
+              "Infected: Ghoul (Ork)",
+              "Infected: Ghoul (Sasquatch)",
+              "Infected: Ghoul (Troll)"
+            ]
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.sonic_shriek",
+      "name": "Sonic Shriek",
+      "category": "Infected",
+      "type": "P",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Banshee"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 162
+    },
+    {
+      "id": "swn.critterpower.spines",
+      "name": "Spines",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Nibiinaabe"
+            ]
+          }
+        ]
+      },
+      "karma": 6,
+      "source": "DTR",
+      "page": 162
+    },
+    {
+      "id": "swn.critterpower.stupefying_miasma",
+      "name": "Stupefying Miasma",
+      "category": "Infected",
+      "type": "P",
+      "action": "Simple",
+      "range": "Self",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Goblin"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 162
+    },
+    {
+      "id": "swn.critterpower.terrorscape",
+      "name": "Terrorscape",
+      "category": "Infected",
+      "type": "M",
+      "action": "Complex",
+      "range": "Special",
+      "duration": "Sustained",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Vampire (Human)",
+              "Infected: Vampire (Non-Human)"
+            ]
+          }
+        ]
+      },
+      "karma": 12,
+      "source": "DTR",
+      "page": 162
+    },
+    {
+      "id": "swn.critterpower.traceless_walk",
+      "name": "Traceless Walk",
+      "category": "Infected",
+      "type": "P",
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Wendigo"
+            ]
+          }
+        ]
+      },
+      "karma": 9,
+      "source": "DTR",
+      "page": 163
+    },
+    {
+      "id": "swn.critterpower.bodyguard",
+      "name": "Bodyguard",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 100
+    },
+    {
+      "id": "swn.critterpower.shield",
+      "name": "Shield",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 100
+    },
+    {
+      "id": "swn.critterpower.active_analytics",
+      "name": "Active Analytics",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.borrowed_ip",
+      "name": "Borrowed IP",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.decompiling_resistance",
+      "name": "Decompiling Resistance",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.enhance",
+      "name": "Enhance",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.navi",
+      "name": "Navi",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.resilient_code",
+      "name": "Resilient Code",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.resonance_spooling",
+      "name": "Resonance Spooling",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.critterpower.resonance_hosting_kc",
+      "name": "Resonance Hosting",
+      "category": "Emergent",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "KC",
+      "page": 168
+    },
+    {
+      "id": "swn.critterpower.all_around_sight",
+      "name": "All-Around Sight",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.aquatic_adaptation",
+      "name": "Aquatic Adaptation",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Swimming",
+            "bonus": 2
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_body",
+      "name": "Attribute Enhancement (Body)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "BOD",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_agility",
+      "name": "Attribute Enhancement (Agility)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "AGI",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_reaction",
+      "name": "Attribute Enhancement (Reaction)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "REA",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_strength",
+      "name": "Attribute Enhancement (Strength)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "STR",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_charisma",
+      "name": "Attribute Enhancement (Charisma)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "CHA",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_intuition",
+      "name": "Attribute Enhancement (Intuition)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "INT",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_logic",
+      "name": "Attribute Enhancement (Logic)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "LOG",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.attribute_enhancement_willpower",
+      "name": "Attribute Enhancement (Willpower)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "WIL",
+            "val": "Rating"
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.balance_tail",
+      "name": "Balance Tail",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Gymnastics",
+            "bonus": 1
+          },
+          {
+            "name": "Free-Fall",
+            "bonus": 1
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.bioluminescence",
+      "name": "Bioluminescence",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.biotoxin_alteration_anesthetic",
+      "name": "Biotoxin Alteration (Anesthetic)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.biotoxin_alteration_formic_acid",
+      "name": "Biotoxin Alteration (Formic Acid)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.biotoxin_alteration_hallucinogen",
+      "name": "Biotoxin Alteration (Hallucinogen)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.biotoxin_alteration_nauseating",
+      "name": "Biotoxin Alteration (Nauseating)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 170
+    },
+    {
+      "id": "swn.critterpower.camouflage_hs",
+      "name": "Camouflage",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.celerity",
+      "name": "Celerity",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "walkmultiplier": {
+          "category": "Ground",
+          "percent": 100
+        },
+        "runmultiplier": {
+          "category": "Ground",
+          "percent": 100
+        },
+        "sprintbonus": {
+          "category": "Ground",
+          "val": 100
+        }
+      },
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.climate_adaptation",
+      "name": "Climate Adaptation",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.defensive_secretion",
+      "name": "Defensive Secretion",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.dynamic_coloration",
+      "name": "Dynamic Coloration",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.echolocation",
+      "name": "Echolocation",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.electrocytes",
+      "name": "Electrocytes",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": "Touch",
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Electrocytes",
+          "reach": 0,
+          "damage": "{BOD}S(e)",
+          "ap": -6,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 171,
+          "_damage": {
+            "raw": "{BOD}S(e)",
+            "stat": null,
+            "divisor": 1,
+            "offset": 0,
+            "track": "S",
+            "element": "e"
+          }
+        }
+      },
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_low_light_vision_hs",
+      "name": "Enhanced Sense (Low-Light Vision)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_thermographic_vision_hs",
+      "name": "Enhanced Sense (Thermographic Vision)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_scent",
+      "name": "Enhanced Sense (Scent)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.enhanced_sense_broadened_auditory_spectrum",
+      "name": "Enhanced Sense (Broadened Auditory Spectrum)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 171
+    },
+    {
+      "id": "swn.critterpower.extra_head",
+      "name": "Extra Head",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": 2,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": "Rating"
+          }
+        ],
+        "conditionmonitor": {
+          "physical": "Rating"
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.frog_tongue",
+      "name": "Frog Tongue",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.gills_hs",
+      "name": "Gills",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.gliding_hs",
+      "name": "Gliding",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Free-Fall",
+            "bonus": 1,
+            "applytorating": true
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.ink_extrusion",
+      "name": "Ink Extrusion",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.magnetoception",
+      "name": "Magnetoception",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.natural_weapon_bite",
+      "name": "Natural Weapon (Bite)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Bite",
+          "reach": -1,
+          "damage": "({STR}+2)P",
+          "ap": -2,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}+2)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 2,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.natural_weapon_claws",
+      "name": "Natural Weapon (Claws)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Claws",
+          "reach": 0,
+          "damage": "({STR}+1)P",
+          "ap": -1,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}+1)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 1,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.natural_weapon_horns",
+      "name": "Natural Weapon (Horns)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Horns",
+          "reach": 0,
+          "damage": "({STR}+2)P",
+          "ap": -1,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}+2)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 2,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.natural_weapon_tail",
+      "name": "Natural Weapon (Tail)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Tail",
+          "reach": 1,
+          "damage": "({STR}+3)P",
+          "ap": 0,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}+3)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 3,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.natural_weapon_tusk",
+      "name": "Natural Weapon (Tusk)",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Tusk",
+          "reach": 0,
+          "damage": "({STR}+2)P",
+          "ap": 0,
+          "useskill": "Unarmed Combat",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}+2)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 2,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.proboscis",
+      "name": "Proboscis",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Proboscis",
+          "reach": 0,
+          "damage": "({STR}-1)P",
+          "ap": "+1",
+          "useskill": "Exotic Melee Weapon",
+          "useskillspec": "Trunk",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}-1)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": -1,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.potent_venom",
+      "name": "Potent Venom",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.quills",
+      "name": "Quills",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "naturalweapon": {
+          "name": "Quills",
+          "reach": 0,
+          "damage": "({STR}+1)P",
+          "ap": "+1",
+          "useskill": "Exotic Melee Weapon",
+          "useskillspec": "Quills",
+          "accuracy": "Physical",
+          "source": "HS",
+          "page": 172,
+          "_damage": {
+            "raw": "({STR}+1)P",
+            "stat": "STR",
+            "divisor": 1,
+            "offset": 1,
+            "track": "S",
+            "element": null
+          }
+        }
+      },
+      "source": "HS",
+      "page": 172
+    },
+    {
+      "id": "swn.critterpower.scent_spray",
+      "name": "Scent Spray",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.skill_enhancement",
+      "name": "Skill Enhancement",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "selectskill": {
+          "val": 2,
+          "applytorating": true
+        }
+      },
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.sturdiness",
+      "name": "Sturdiness",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "physicallimit": 1
+      },
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.thermosense",
+      "name": "Thermosense",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.thicker_hide",
+      "name": "Thicker Hide",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "rating": true,
+      "bonus": {
+        "armor": [
+          "Rating"
+        ]
+      },
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.venom_2",
+      "name": "Venom",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.vestigial_wings_hs",
+      "name": "Vestigial Wings",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Gymnastics",
+            "bonus": 2
+          }
+        ]
+      },
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.wall_climbing",
+      "name": "Wall Climbing",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.web_extrusion",
+      "name": "Web Extrusion",
+      "category": "Chimeric Modification",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 173
+    },
+    {
+      "id": "swn.critterpower.evasion",
+      "name": "Evasion",
+      "category": "Paranormal",
+      "type": null,
+      "rating": true,
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "FA",
+      "page": 180,
+      "notes": "Mechanical summary: Functions as the Evasion autosoft at a Rating equal to the spirit's Force (FA p. 180).",
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.maneuvering",
+      "name": "Maneuvering",
+      "category": "Paranormal",
+      "type": null,
+      "rating": true,
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "FA",
+      "page": 180,
+      "notes": "Mechanical summary: Functions as the Maneuvering autosoft at a Rating equal to the spirit's Force (FA p. 180).",
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.stealth",
+      "name": "Stealth",
+      "category": "Paranormal",
+      "type": null,
+      "rating": true,
+      "action": "Auto",
+      "range": "Self",
+      "duration": "Always",
+      "source": "FA",
+      "page": 180,
+      "notes": "Mechanical summary: Functions as the Stealth autosoft at a Rating equal to the spirit's Force (FA p. 180).",
+      "hide": null
+    },
+    {
+      "id": "swn.critterpower.fold_perception",
+      "name": "Fold Perception",
+      "category": "Free Spirit",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 120,
+      "hide": null,
+      "notes": "Mechanical summary: Distorts physical and astral spatial perception across the affected area without altering physical geometry (HS p. 120)."
+    },
+    {
+      "id": "swn.critterpower.agonizing_pain",
+      "name": "Agonizing Pain",
+      "category": "Free Spirit",
+      "type": null,
+      "action": null,
+      "range": null,
+      "duration": null,
+      "source": "HS",
+      "page": 132,
+      "hide": null,
+      "notes": "Mechanical summary: Inflicts severe pain penalties via physical contact, escalating when the target moves (HS p. 132)."
+    }
+  ]
+}

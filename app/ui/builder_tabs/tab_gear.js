@@ -29,7 +29,7 @@ window.SR5BuilderTabs.gear = function renderArmoryGearTab(state, sheet) {
 
   return `
     <div class="space-y-5">
-      ${window.SR5Calculators?.renderCraftingHub ? window.SR5Calculators.renderCraftingHub(state, false) : ""}
+      <!-- WORKSHOP SHORTCUT (CRAFTING & MODDING MOVED TO DEDICATED WORKSHOP VIEW) -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
       <div class="lg:col-span-7 space-y-5">
         <!-- WEAPONS -->

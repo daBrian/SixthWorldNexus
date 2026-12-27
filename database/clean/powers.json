@@ -1,0 +1,2284 @@
+{
+  "powers": [
+    {
+      "id": "swn.power.adrenaline_boost",
+      "name": "Adrenaline Boost",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "action": "Free"
+    },
+    {
+      "id": "swn.power.astral_perception",
+      "name": "Astral Perception",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "action": "Simple",
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artist's Way",
+                "The Beast's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "unlockskills": {
+          "_val": "Name",
+          "name": "Assensing"
+        }
+      }
+    },
+    {
+      "id": "swn.power.attribute_boost",
+      "name": "Attribute Boost",
+      "points": 0.25,
+      "levels": true,
+      "limit": 4,
+      "source": "SR5",
+      "page": 309,
+      "action": "Simple",
+      "bonus": {
+        "selectattribute": {
+          "attribute": [
+            "AGI",
+            "BOD",
+            "REA",
+            "STR"
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.combat_sense",
+      "name": "Combat Sense",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Invisible Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "dodge": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.critical_strike",
+      "name": "Critical Strike",
+      "points": 0.5,
+      "levels": false,
+      "limit": 100,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Invisible Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "weaponcategorydv": [
+          {
+            "selectcategory": {
+              "category": [
+                "Astral Combat",
+                "Blades",
+                "Clubs",
+                "Exotic Melee Weapon",
+                "Unarmed Combat"
+              ]
+            },
+            "bonus": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.danger_sense",
+      "name": "Danger Sense",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "bonus": {
+        "surprise": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.enhanced_perception",
+      "name": "Enhanced Perception",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Artist's Way",
+                "The Beast's Way",
+                "The Invisible Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Assensing",
+            "bonus": "Rating"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.enhanced_accuracy_skill",
+      "name": "Enhanced Accuracy (skill)",
+      "points": 0.25,
+      "levels": false,
+      "limit": 100,
+      "source": "SR5",
+      "page": 309,
+      "bonus": {
+        "weaponskillaccuracy": {
+          "selectskill": {
+            "skillcategory": "Combat Active",
+            "excludeskill": "Unarmed Combat"
+          },
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "swn.power.improved_ability_skill",
+      "name": "Improved Ability (skill)",
+      "points": 0.5,
+      "levels": true,
+      "limit": 100,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Artist's Way",
+                "The Athlete's Way",
+                "The Speaker's Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "selectskill": {
+          "_attrs": {
+            "minimumrating": 1
+          },
+          "val": "Rating",
+          "skillcategories": {
+            "category": [
+              "Combat Active",
+              "Physical Active",
+              "Social Active",
+              "Technical Active",
+              "Vehicle Active"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "swn.power.improved_physical_attribute",
+      "name": "Improved Physical Attribute",
+      "points": 1,
+      "levels": true,
+      "limit": 12,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "selectattribute": {
+          "attribute": [
+            "BOD",
+            "AGI",
+            "REA",
+            "STR"
+          ],
+          "val": "Rating"
+        }
+      }
+    },
+    {
+      "id": "swn.power.improved_potential_social",
+      "name": "Improved Potential (Social)",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "sociallimit": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.improved_potential_mental",
+      "name": "Improved Potential (Mental)",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "mentallimit": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.improved_potential_physical",
+      "name": "Improved Potential (Physical)",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "physicallimit": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.improved_potential_chaos_mentor",
+      "name": "Improved Potential (Chaos Mentor)",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 309,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "selectlimit": {
+          "val": 1
+        }
+      },
+      "hide": null
+    },
+    {
+      "id": "swn.power.improved_reflexes",
+      "name": "Improved Reflexes",
+      "points": 1,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 310,
+      "adeptwayrequires": {
+        "magicianswayforbids": null
+      },
+      "bonus": {
+        "disablequality": "swn.quality.lightning_reflexes",
+        "initiativepass": {
+          "_val": "Rating",
+          "precedence": 0
+        },
+        "specificattribute": [
+          {
+            "name": "REA",
+            "val": "Rating"
+          }
+        ]
+      },
+      "doublecost": false,
+      "extrapointcost": 0.5,
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.improved_sense",
+      "name": "Improved Sense",
+      "points": 0.25,
+      "levels": false,
+      "limit": 100,
+      "source": "SR5",
+      "page": 310,
+      "bonus": {
+        "selecttext": null
+      }
+    },
+    {
+      "id": "swn.power.killing_hands",
+      "name": "Killing Hands",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 310,
+      "action": "Free",
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Artist's Way",
+                "The Beast's Way",
+                "The Invisible Way",
+                "The Speaker's Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "unarmeddvphysical": null
+      }
+    },
+    {
+      "id": "swn.power.kinesics",
+      "name": "Kinesics",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 310,
+      "bonus": {
+        "judgeintentionsdefense": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.light_body",
+      "name": "Light Body",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 310
+    },
+    {
+      "id": "swn.power.missile_parry",
+      "name": "Missile Parry",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 310,
+      "action": "Interrupt"
+    },
+    {
+      "id": "swn.power.mystic_armor",
+      "name": "Mystic Armor",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 310,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "armor": [
+          "Rating"
+        ]
+      }
+    },
+    {
+      "id": "swn.power.natural_immunity",
+      "name": "Natural Immunity",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 311,
+      "bonus": {
+        "pathogencontactresist": "Rating",
+        "pathogeningestionresist": "Rating",
+        "pathogeninhalationresist": "Rating",
+        "pathogeninjectionresist": "Rating",
+        "toxincontactresist": "Rating",
+        "toxiningestionresist": "Rating",
+        "toxininhalationresist": "Rating",
+        "toxininjectionresist": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.pain_resistance",
+      "name": "Pain Resistance",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 311,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "conditionmonitor": {
+          "thresholdoffset": "Rating"
+        }
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "quality": [
+              "High Pain Tolerance"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.rapid_healing",
+      "name": "Rapid Healing",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 311,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "physicalcmrecovery": "Rating",
+        "stuncmrecovery": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.spell_resistance",
+      "name": "Spell Resistance",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SR5",
+      "page": 311,
+      "adeptway": 0.25,
+      "bonus": {
+        "spellresistance": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.traceless_walk",
+      "name": "Traceless Walk",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 311,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Invisible Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.voice_control",
+      "name": "Voice Control",
+      "points": 0.5,
+      "levels": true,
+      "limit": 20,
+      "source": "SR5",
+      "page": 311,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artist's Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "sociallimit": "Rating",
+        "specificskill": [
+          {
+            "name": "Impersonation",
+            "bonus": "Rating"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.wall_running",
+      "name": "Wall Running",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SR5",
+      "page": 311,
+      "action": "Simple",
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way",
+                "The Invisible Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.analytics",
+      "name": "Analytics",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.animal_empathy",
+      "name": "Animal Empathy",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Animal Handling",
+            "bonus": "Rating"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.berserk",
+      "name": "Berserk",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "action": "Simple",
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.berserker_s_rage",
+      "name": "Berserker's Rage",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "action": "Complex",
+      "adeptway": 0.5,
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Berserk"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.blind_fighting",
+      "name": "Blind Fighting",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Invisible Way",
+                "The Warrior's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.cloak",
+      "name": "Cloak",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "bonus": {
+        "detectionspellresist": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.cool_resolve",
+      "name": "Cool Resolve",
+      "points": 1,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 169,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Artist's Way",
+                "The Invisible Way",
+                "The Speaker's Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Con",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Etiquette",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Impersonation",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Instruction",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Intimidation",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Leadership",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Negotiation",
+            "bonus": "Rating"
+          },
+          {
+            "name": "Performance",
+            "bonus": "Rating"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.authoritative_tone",
+      "name": "Authoritative Tone",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SGE",
+      "page": 4,
+      "adeptway": 0.25,
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.counterstrike",
+      "name": "Counterstrike",
+      "points": 1,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 170,
+      "action": "Interrupt",
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.elemental_body",
+      "name": "Elemental Body",
+      "points": 1,
+      "levels": false,
+      "limit": 100,
+      "source": "SG",
+      "page": 170,
+      "action": "Complex",
+      "adeptway": 0.5,
+      "bonus": {
+        "addweapon": [
+          {
+            "name": "Elemental Body"
+          }
+        ],
+        "selecttext": {
+          "allowEdit": true
+        }
+      },
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Elemental Strike"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.elemental_strike",
+      "name": "Elemental Strike",
+      "points": 0.5,
+      "levels": false,
+      "limit": 100,
+      "source": "SG",
+      "page": 170,
+      "action": "Simple",
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "selecttext": {
+          "allowEdit": true
+        }
+      },
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Killing Hands"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.elemental_weapon",
+      "name": "Elemental Weapon",
+      "points": 0.5,
+      "levels": false,
+      "limit": 100,
+      "source": "SG",
+      "page": 170,
+      "action": "Simple",
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "selecttext": {
+          "allowEdit": true
+        }
+      }
+    },
+    {
+      "id": "swn.power.empathic_healing",
+      "name": "Empathic Healing",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 171,
+      "action": "Special",
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.facial_sculpt",
+      "name": "Facial Sculpt",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 171,
+      "action": "Complex",
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Disguise",
+            "bonus": "Rating"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.flexibility",
+      "name": "Flexibility",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 171,
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.freefall",
+      "name": "Freefall",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 171
+    },
+    {
+      "id": "swn.power.hang_time",
+      "name": "Hang Time",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 171,
+      "action": "Simple",
+      "bonus": ""
+    },
+    {
+      "id": "swn.power.inertia_strike",
+      "name": "Inertia Strike",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "action": "Free",
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.keratin_control",
+      "name": "Keratin Control",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SGE",
+      "page": 4,
+      "action": "Free",
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.kinesics_mastery",
+      "name": "Kinesics Mastery",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artist's Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Kinesics"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.linguistics",
+      "name": "Linguistics",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "bonus": null
+    },
+    {
+      "id": "swn.power.living_focus",
+      "name": "Living Focus",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SGE",
+      "page": 4,
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.magic_sense",
+      "name": "Magic Sense",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.melanin_control",
+      "name": "Melanin Control",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.metabolic_control",
+      "name": "Metabolic Control",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Artist's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.missile_mastery",
+      "name": "Missile Mastery",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Throwing Weapons",
+            "bonus": 1
+          }
+        ],
+        "throwstr": 1
+      }
+    },
+    {
+      "id": "swn.power.motion_sense",
+      "name": "Motion Sense",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 172,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Beast's Way",
+                "The Invisible Way",
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.nerve_strike",
+      "name": "Nerve Strike",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 173,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Invisible Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.nimble_fingers",
+      "name": "Nimble Fingers",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 173,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artist's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Palming",
+            "bonus": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.pain_relief",
+      "name": "Pain Relief",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 173,
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.penetrating_strike",
+      "name": "Penetrating Strike",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 173,
+      "bonus": {
+        "unarmedap": "-Rating"
+      },
+      "maxlevels": 4
+    },
+    {
+      "id": "swn.power.plague_cloud",
+      "name": "Plague Cloud",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 173,
+      "action": "Free",
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.rapid_draw",
+      "name": "Rapid Draw",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 173,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Spiritual Way",
+                "The Warrior's Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.riposte",
+      "name": "Riposte",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 174,
+      "action": "Interrupt",
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.skate",
+      "name": "Skate",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 174,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Invisible Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.smashing_blow",
+      "name": "Smashing Blow",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 174,
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.spirit_claw",
+      "name": "Spirit Claw",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 174,
+      "action": "Free"
+    },
+    {
+      "id": "swn.power.spirit_ram",
+      "name": "Spirit Ram",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 174,
+      "action": "Simple",
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Athlete's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.stillness",
+      "name": "Stillness",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 174,
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.sustenance",
+      "name": "Sustenance",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 174
+    },
+    {
+      "id": "swn.power.temperature_tolerance",
+      "name": "Temperature Tolerance",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SG",
+      "page": 175,
+      "bonus": {
+        "coldarmor": "Rating",
+        "firearmor": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.three_dimensional_memory",
+      "name": "Three-Dimensional Memory",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SG",
+      "page": 175,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artist's Way",
+                "The Artisan's Way",
+                "The Invisible Way",
+                "The Speaker's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.toxic_strike",
+      "name": "Toxic Strike",
+      "points": 0.5,
+      "levels": false,
+      "limit": 100,
+      "source": "SG",
+      "page": 176,
+      "action": "Simple",
+      "adeptway": 0.25,
+      "bonus": {
+        "selecttext": null
+      },
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Killing Hands"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.feign_illness",
+      "name": "Feign Illness",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "BB",
+      "page": 22,
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.feign_death",
+      "name": "Feign Death",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "BB",
+      "page": 22,
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.transmit_damage",
+      "name": "Transmit Damage",
+      "points": 1,
+      "levels": true,
+      "limit": 1,
+      "source": "BB",
+      "page": 22,
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.commanding_voice",
+      "name": "Commanding Voice",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SS",
+      "page": 191,
+      "action": "Complex",
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.light_touch",
+      "name": "Light Touch",
+      "points": 0.25,
+      "levels": true,
+      "limit": 100,
+      "source": "SS",
+      "page": 191
+    },
+    {
+      "id": "swn.power.mimic",
+      "name": "Mimic",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SS",
+      "page": 191,
+      "maxlevels": 6
+    },
+    {
+      "id": "swn.power.nerve_strike_ss",
+      "name": "Nerve Strike",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SS",
+      "page": 191,
+      "adeptway": 0.5,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Invisible Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.nimble_fingers_ss",
+      "name": "Nimble Fingers",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SS",
+      "page": 191,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artist's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      },
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Palming",
+            "bonus": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.demara",
+      "name": "Demara",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23,
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.eidetic_sense_memory",
+      "name": "Eidetic Sense Memory",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23,
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.enthralling_performance",
+      "name": "Enthralling Performance",
+      "points": 0.5,
+      "levels": false,
+      "limit": 100,
+      "source": "SSP",
+      "page": 23,
+      "adeptway": 0.25,
+      "bonus": {
+        "selectskill": null
+      }
+    },
+    {
+      "id": "swn.power.heightened_concentration",
+      "name": "Heightened Concentration",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23,
+      "adeptway": 0.25,
+      "adeptwayrequires": {
+        "required": {
+          "oneof": [
+            {
+              "quality": [
+                "The Artisan's Way",
+                "The Spiritual Way"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "swn.power.indomitable_will",
+      "name": "Indomitable Will",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23
+    },
+    {
+      "id": "swn.power.iron_gut",
+      "name": "Iron Gut",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23,
+      "bonus": {
+        "toxiningestionresist": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.iron_lungs",
+      "name": "Iron Lungs",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23,
+      "bonus": {
+        "fatigueresist": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.iron_will",
+      "name": "Iron Will",
+      "points": 0.5,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 23,
+      "adeptway": 0.25,
+      "bonus": {
+        "mentalmanipulationresist": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.keratin_control_ssp",
+      "name": "Keratin Control",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24,
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.living_focus_ssp",
+      "name": "Living Focus",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24,
+      "action": "Free",
+      "adeptway": 0.5
+    },
+    {
+      "id": "swn.power.maintain_warmth",
+      "name": "Maintain Warmth",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24
+    },
+    {
+      "id": "swn.power.memory_displacement",
+      "name": "Memory Displacement",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24,
+      "action": "Complex"
+    },
+    {
+      "id": "swn.power.piercing_senses",
+      "name": "Piercing Senses",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24,
+      "bonus": {
+        "manaillusionresist": "Rating",
+        "physicalillusionresist": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.power_swimming",
+      "name": "Power Swimming",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "includeinlimit": {
+        "name": "Power Swimming (Elf or Troll)"
+      },
+      "source": "SSP",
+      "page": 24,
+      "adeptway": 0.5,
+      "bonus": {
+        "sprintbonus": {
+          "category": "Swim",
+          "val": 200
+        },
+        "walkmultiplier": {
+          "category": "Swim",
+          "percent": 100
+        }
+      },
+      "forbidden": {
+        "oneof": [
+          {
+            "metatype": [
+              "Elf",
+              "Troll"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.power_swimming_elf_or_troll",
+      "name": "Power Swimming (Elf or Troll)",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "includeinlimit": {
+        "name": "Power Swimming"
+      },
+      "source": "SSP",
+      "page": 24,
+      "adeptway": 0.5,
+      "bonus": {
+        "sprintbonus": {
+          "category": "Swim",
+          "val": 400
+        },
+        "walkmultiplier": {
+          "category": "Swim",
+          "percent": 100
+        }
+      },
+      "required": {
+        "oneof": [
+          {
+            "metatype": [
+              "Elf",
+              "Troll"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.rooting",
+      "name": "Rooting",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24,
+      "action": "Simple"
+    },
+    {
+      "id": "swn.power.supernatural_toughness",
+      "name": "Supernatural Toughness",
+      "points": 1,
+      "levels": true,
+      "limit": 1,
+      "source": "SSP",
+      "page": 24,
+      "adeptway": 0.5,
+      "bonus": {
+        "conditionmonitor": {
+          "physical": "Rating",
+          "stun": "Rating"
+        }
+      }
+    },
+    {
+      "id": "swn.power.adept_spell",
+      "name": "Adept Spell",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "HT",
+      "page": 190,
+      "action": "Simple",
+      "adeptway": 0.5,
+      "bonus": {
+        "selectspell": {
+          "ignorerequirements": true
+        },
+        "unlockskills": {
+          "_val": "Name",
+          "name": "Spellcasting"
+        }
+      }
+    },
+    {
+      "id": "swn.power.adept_accident",
+      "name": "Adept Accident",
+      "points": 0.5,
+      "levels": false,
+      "limit": 1,
+      "source": "HT",
+      "page": 190,
+      "adeptway": 0.25
+    },
+    {
+      "id": "swn.power.focused_archery",
+      "name": "Focused Archery",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "HT",
+      "page": 190,
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.kiai",
+      "name": "Kiai",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "HT",
+      "page": 190,
+      "maxlevels": 6
+    },
+    {
+      "id": "swn.power.master_archer",
+      "name": "Master Archer",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "HT",
+      "page": 191,
+      "adeptway": 0.5,
+      "bonus": {
+        "weaponcategorydice": [
+          {
+            "category": {
+              "name": "Bows",
+              "value": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.precision_throwing",
+      "name": "Precision Throwing",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "HT",
+      "page": 191,
+      "bonus": {
+        "throwrangestr": "Rating*2"
+      },
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.body_sculpt",
+      "name": "Body Sculpt",
+      "points": 1,
+      "levels": false,
+      "limit": 1,
+      "source": "BLB",
+      "page": 160,
+      "adeptway": 0.5,
+      "bonus": {
+        "specificskill": [
+          {
+            "name": "Disguise",
+            "bonus": 2
+          }
+        ]
+      },
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Facial Sculpt"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.lie_detector",
+      "name": "Lie Detector",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "CA",
+      "page": 153,
+      "bonus": {
+        "judgeintentions": "Rating"
+      }
+    },
+    {
+      "id": "swn.power.osmosis",
+      "name": "Osmosis",
+      "points": 0.25,
+      "levels": true,
+      "limit": 1,
+      "source": "CA",
+      "page": 153,
+      "maxlevels": 6,
+      "required": {
+        "oneof": [
+          {
+            "power": [
+              "Mimic"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.ventriloquism",
+      "name": "Ventriloquism",
+      "points": 0.25,
+      "levels": false,
+      "limit": 1,
+      "source": "CA",
+      "page": 153
+    },
+    {
+      "id": "swn.power.mystic_aptitude",
+      "name": "Mystic Aptitude",
+      "points": 0.75,
+      "levels": true,
+      "limit": 1,
+      "source": "BTB",
+      "page": 159,
+      "adeptway": 0.25,
+      "action": "Simple",
+      "maxlevels": 3
+    },
+    {
+      "id": "swn.power.state_of_purity",
+      "name": "State of Purity",
+      "points": 1.5,
+      "levels": false,
+      "limit": 1,
+      "source": "BTB",
+      "page": 160,
+      "action": "Complex",
+      "adeptway": 0.75,
+      "required": {
+        "oneof": [
+          {
+            "ess": 6,
+            "_ess": {
+              "raw": "6",
+              "type": "flat",
+              "value": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power.berserker_temper",
+      "name": "Berserker Temper",
+      "points": 0,
+      "levels": false,
+      "limit": 1,
+      "source": "FA",
+      "page": 68,
+      "action": "Free",
+      "hide": null
+    }
+  ],
+  "enhancements": [
+    {
+      "id": "swn.power_enhancement.air_walking",
+      "name": "Air Walking",
+      "power": [
+        "Light Body"
+      ],
+      "source": "SG",
+      "page": 156,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Light Body"
+            ],
+            "quality": [
+              "The Athlete's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.pied_piper",
+      "name": "Pied Piper",
+      "power": [
+        null
+      ],
+      "source": "SG",
+      "page": 156,
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Artist's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.skin_artist",
+      "name": "Skin Artist",
+      "power": [
+        "Melanin Control"
+      ],
+      "source": "SG",
+      "page": 157,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Melanin Control"
+            ],
+            "quality": [
+              "The Artist's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.claws",
+      "name": "Claws",
+      "power": [
+        "Keratin Control"
+      ],
+      "source": "SG",
+      "page": 157,
+      "bonus": {
+        "unarmeddv": 1
+      },
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Keratin Control"
+            ],
+            "quality": [
+              "The Beast's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.hot_qi",
+      "name": "Hot Qi",
+      "power": [
+        "Living Focus"
+      ],
+      "source": "SG",
+      "page": 157,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Living Focus"
+            ],
+            "quality": [
+              "The Burnout's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.shadow_touch",
+      "name": "Shadow Touch",
+      "power": [
+        "Traceless Walk"
+      ],
+      "source": "SG",
+      "page": 158,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Traceless Walk"
+            ],
+            "quality": [
+              "The Invisible Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.digital_celerity",
+      "name": "Digital Celerity",
+      "power": [
+        "Nimble Fingers"
+      ],
+      "source": "SG",
+      "page": 158,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Nimble Fingers"
+            ],
+            "quality": [
+              "The Magician's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.master_of_the_nine_chakras",
+      "name": "Master of the Nine Chakras",
+      "power": [
+        "Nerve Strike"
+      ],
+      "source": "SG",
+      "page": 158,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Nerve Strike"
+            ],
+            "quality": [
+              "The Magician's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.silver_tongued_devil",
+      "name": "Silver-Tongued Devil",
+      "power": [
+        "Commanding Voice"
+      ],
+      "source": "SG",
+      "page": 159,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Commanding Voice"
+            ],
+            "quality": [
+              "The Speaker's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.barrage",
+      "name": "Barrage",
+      "power": [
+        "Missile Mastery"
+      ],
+      "source": "SG",
+      "page": 159,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Missile Mastery"
+            ],
+            "quality": [
+              "The Warrior's Way"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.power_enhancement.master_of_taijiquan",
+      "name": "Master of Taijiquan",
+      "power": [
+        "Counterstrike"
+      ],
+      "source": "SG",
+      "page": 159,
+      "required": {
+        "allof": [
+          {
+            "power": [
+              "Counterstrike"
+            ],
+            "quality": [
+              "The Warrior's Way"
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

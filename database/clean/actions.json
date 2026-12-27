@@ -1,0 +1,1391 @@
+{
+  "actions": [
+    {
+      "id": "swn.action.call_a_shot",
+      "name": "Call a Shot",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 163
+    },
+    {
+      "id": "swn.action.change_linked_device_mode",
+      "name": "Change Linked Device Mode",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 163
+    },
+    {
+      "id": "swn.action.drop_object",
+      "name": "Drop Object",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.drop_prone",
+      "name": "Drop Prone",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.eject_smartgun_clip",
+      "name": "Eject Smartgun Clip",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.gesture",
+      "name": "Gesture",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.multiple_attacks",
+      "name": "Multiple Attacks",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.run",
+      "name": "Run",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.speak_text_transmit_phrase",
+      "name": "Speak/Text/Transmit Phrase",
+      "type": "Free",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.change_device_mode",
+      "name": "Change Device Mode",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.fire_bow",
+      "name": "Fire Bow",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Archery} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.fire_single_shot",
+      "name": "Fire Single-Shot",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.fire_semi_auto",
+      "name": "Fire Semi-Auto",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.fire_burst_fire",
+      "name": "Fire Burst Fire",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.fire_full_auto_simple",
+      "name": "Fire Full-Auto Simple",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.fire_weapon",
+      "name": "Fire Weapon",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.insert_clip",
+      "name": "Insert Clip",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.observe_in_detail",
+      "name": "Observe in Detail",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Perception} + {INT}"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.pick_up_put_down_object",
+      "name": "Pick Up/Put Down Object",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.quick_draw",
+      "name": "Quick Draw",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {REA} [Physical] (3)"
+      },
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.ready_weapon",
+      "name": "Ready Weapon",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.remove_clip",
+      "name": "Remove Clip",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.stand_up",
+      "name": "Stand Up",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.take_aim",
+      "name": "Take Aim",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.take_cover",
+      "name": "Take Cover",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.throw_weapon",
+      "name": "Throw Weapon",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Throwing Weapons} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.throw_weapon_grenade",
+      "name": "Throw Weapon (Grenade)",
+      "type": "Simple",
+      "category": "Combat",
+      "test": {
+        "dice": "{Throwing Weapons} + {AGI} [Physical] (3)"
+      },
+      "source": "SR5",
+      "page": 181
+    },
+    {
+      "id": "swn.action.use_simple_device",
+      "name": "Use Simple Device",
+      "type": "Simple",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.fire_semi_auto_burst",
+      "name": "Fire Semi-Auto Burst",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.fire_long_burst",
+      "name": "Fire Long Burst",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.fire_full_auto_complex",
+      "name": "Fire Full-Auto Complex",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.fire_mounted_weapon",
+      "name": "Fire Mounted Weapon",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Gunnery} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.load_firearm",
+      "name": "Load Firearm",
+      "type": "Complex",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.melee_attack",
+      "name": "Melee Attack",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Melee Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 167
+    },
+    {
+      "id": "swn.action.reload_weapon",
+      "name": "Reload Weapon",
+      "type": "Complex",
+      "category": "Combat",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.sprint",
+      "name": "Sprint",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Running} + {STR} [Physical]"
+      },
+      "source": "SR5",
+      "page": 167
+    },
+    {
+      "id": "swn.action.suppressive_fire",
+      "name": "Suppressive Fire",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Weapon Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 167
+    },
+    {
+      "id": "swn.action.use_skill",
+      "name": "Use Skill",
+      "type": "Complex",
+      "category": "Combat",
+      "test": {
+        "dice": "{Skill} + {Attribute}"
+      },
+      "source": "SR5",
+      "page": 167
+    },
+    {
+      "id": "swn.action.melee_defense",
+      "name": "Melee Defense",
+      "type": "No",
+      "category": "Combat",
+      "test": {
+        "dice": "{REA} + {INT}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.ranged_defense",
+      "name": "Ranged Defense",
+      "type": "No",
+      "category": "Combat",
+      "test": {
+        "dice": "{REA} + {INT}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.damage_resistance",
+      "name": "Damage Resistance",
+      "type": "No",
+      "category": "Combat",
+      "test": {
+        "dice": "{BOD} + {Armor}"
+      },
+      "source": "SR5",
+      "page": 173
+    },
+    {
+      "id": "swn.action.suppressive_fire_defense",
+      "name": "Suppressive Fire Defense",
+      "type": "No",
+      "category": "Combat",
+      "test": {
+        "dice": "{REA} + {EDG}"
+      },
+      "source": "SR5",
+      "page": 179
+    },
+    {
+      "id": "swn.action.block",
+      "name": "Block",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "test": {
+        "dice": "{REA} + {INT} + {Unarmed Combat}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.dodge",
+      "name": "Dodge",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "test": {
+        "dice": "{REA} + {INT} + {Gymnastics}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.full_defense",
+      "name": "Full Defense",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-10",
+      "test": {
+        "dice": "{REA} + {INT} + {WIL}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.hit_the_dirt",
+      "name": "Hit the Dirt",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.intercept",
+      "name": "Intercept",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "test": {
+        "dice": "{Melee Skill} + {AGI}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.parry",
+      "name": "Parry",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "test": {
+        "dice": "{REA} + {INT} + {Blades/Clubs}"
+      },
+      "source": "SR5",
+      "page": 168
+    },
+    {
+      "id": "swn.action.counterstrike",
+      "name": "Counterstrike",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-7",
+      "test": {
+        "dice": "{Unarmed/Melee} + {AGI}"
+      },
+      "source": "RG",
+      "page": 124
+    },
+    {
+      "id": "swn.action.dive_for_cover",
+      "name": "Dive for Cover",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "source": "RG",
+      "page": 124
+    },
+    {
+      "id": "swn.action.protect_the_principle",
+      "name": "Protect the Principle",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.action.right_back_at_ya",
+      "name": "Right Back At Ya",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-10",
+      "test": {
+        "dice": "{AGI} + {REA}"
+      },
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.action.run_for_your_life",
+      "name": "Run for Your Life",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.action.shadow_block",
+      "name": "Shadow Block",
+      "type": "Interrupt",
+      "category": "Combat",
+      "initiativecost": "-5",
+      "source": "RG",
+      "page": 125
+    },
+    {
+      "id": "swn.action.activate_deactivate_focus",
+      "name": "Activate/Deactivate Focus",
+      "type": "Free",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.dismiss_spirit",
+      "name": "Dismiss Spirit",
+      "type": "Free",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.shift_perception",
+      "name": "Shift Perception",
+      "type": "Simple",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 165
+    },
+    {
+      "id": "swn.action.activate_focus",
+      "name": "Activate Focus",
+      "type": "Simple",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 318
+    },
+    {
+      "id": "swn.action.call_spirit",
+      "name": "Call Spirit",
+      "type": "Simple",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.command_spirit",
+      "name": "Command Spirit",
+      "type": "Simple",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 164
+    },
+    {
+      "id": "swn.action.reckless_spellcasting",
+      "name": "Reckless Spellcasting",
+      "type": "Simple",
+      "category": "Magic",
+      "test": {
+        "dice": "{Spellcasting} + {MAG} [Force]"
+      },
+      "source": "SR5",
+      "page": 281
+    },
+    {
+      "id": "swn.action.shift",
+      "name": "Shift",
+      "type": "Simple",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 166
+    },
+    {
+      "id": "swn.action.assensing",
+      "name": "Assensing",
+      "type": "Simple",
+      "category": "Magic",
+      "test": {
+        "dice": "{Assensing} + {INT} [Astral]"
+      },
+      "source": "SR5",
+      "page": 312
+    },
+    {
+      "id": "swn.action.astral_projection",
+      "name": "Astral Projection",
+      "type": "Complex",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 313
+    },
+    {
+      "id": "swn.action.banish_spirit",
+      "name": "Banish Spirit",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Banishing} + {MAG} [Astral]"
+      },
+      "source": "SR5",
+      "page": 301
+    },
+    {
+      "id": "swn.action.cast_spell",
+      "name": "Cast Spell",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Spellcasting} + {MAG} [Force]"
+      },
+      "source": "SR5",
+      "page": 281
+    },
+    {
+      "id": "swn.action.summon_spirit",
+      "name": "Summon Spirit",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Summoning} + {MAG} [Force]"
+      },
+      "source": "SR5",
+      "page": 300
+    },
+    {
+      "id": "swn.action.bind_spirit",
+      "name": "Bind Spirit",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Binding} + {MAG} [Force]"
+      },
+      "source": "SR5",
+      "page": 300
+    },
+    {
+      "id": "swn.action.ritual_spellcasting",
+      "name": "Ritual Spellcasting",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Ritual Spellcasting} + {MAG} [Force]"
+      },
+      "source": "SR5",
+      "page": 295
+    },
+    {
+      "id": "swn.action.alchemy_preparation",
+      "name": "Alchemy Preparation",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Alchemy} + {MAG} [Force]"
+      },
+      "source": "SR5",
+      "page": 305
+    },
+    {
+      "id": "swn.action.astral_combat",
+      "name": "Astral Combat",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Astral Combat} + {WIL} [Astral]"
+      },
+      "source": "SR5",
+      "page": 315
+    },
+    {
+      "id": "swn.action.counterspelling",
+      "name": "Counterspelling",
+      "type": "Interrupt",
+      "category": "Magic",
+      "test": {
+        "dice": "{Counterspelling}"
+      },
+      "source": "SR5",
+      "page": 294
+    },
+    {
+      "id": "swn.action.dispel_sustained_spell",
+      "name": "Dispel Sustained Spell",
+      "type": "Complex",
+      "category": "Magic",
+      "test": {
+        "dice": "{Counterspelling} + {MAG} [Astral]"
+      },
+      "source": "SR5",
+      "page": 294
+    },
+    {
+      "id": "swn.action.erase_astral_signature",
+      "name": "Erase Astral Signature",
+      "type": "Complex",
+      "category": "Magic",
+      "source": "SR5",
+      "page": 312
+    },
+    {
+      "id": "swn.action.drain_resistance",
+      "name": "Drain Resistance",
+      "type": "No",
+      "category": "Magic",
+      "test": {
+        "dice": "{WIL} + {Tradition Drain Attr}"
+      },
+      "source": "SR5",
+      "page": 282
+    },
+    {
+      "id": "swn.action.brute_force",
+      "name": "Brute Force",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Cybercombat} + {LOG} [Attack]"
+      },
+      "source": "SR5",
+      "page": 238
+    },
+    {
+      "id": "swn.action.change_icon",
+      "name": "Change Icon",
+      "type": "Simple",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 238
+    },
+    {
+      "id": "swn.action.check_overwatch_score",
+      "name": "Check Overwatch Score",
+      "type": "Simple",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {LOG} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 238
+    },
+    {
+      "id": "swn.action.control_device",
+      "name": "Control Device",
+      "type": "Variable",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {INT} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 238
+    },
+    {
+      "id": "swn.action.crack_file",
+      "name": "Crack File",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Hacking} + {LOG} [Attack]"
+      },
+      "source": "SR5",
+      "page": 238
+    },
+    {
+      "id": "swn.action.crash_program",
+      "name": "Crash Program",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Cybercombat} + {LOG} [Attack]"
+      },
+      "source": "SR5",
+      "page": 238
+    },
+    {
+      "id": "swn.action.data_spike",
+      "name": "Data Spike",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Cybercombat} + {LOG} [Attack]"
+      },
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.disarm_data_bomb",
+      "name": "Disarm Data Bomb",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Software} + {INT} [Firewall]"
+      },
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.edit_file",
+      "name": "Edit File",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {LOG} [Data Processing]"
+      },
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.enter_exit_host",
+      "name": "Enter/Exit Host",
+      "type": "Complex",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.erase_mark",
+      "name": "Erase Mark",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {LOG} [Attack]"
+      },
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.erase_matrix_signature",
+      "name": "Erase Matrix Signature",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {RES} [Attack]"
+      },
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.format_device",
+      "name": "Format Device",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {LOG} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 239
+    },
+    {
+      "id": "swn.action.full_matrix_defense",
+      "name": "Full Matrix Defense",
+      "type": "Interrupt",
+      "category": "Matrix",
+      "initiativecost": "-10",
+      "test": {
+        "dice": "+{WIL} to Matrix Defense"
+      },
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.grid_hop",
+      "name": "Grid Hop",
+      "type": "Complex",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.hack_on_the_fly",
+      "name": "Hack on the Fly",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Hacking} + {LOG} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.hide",
+      "name": "Hide",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {INT} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.invite_mark",
+      "name": "Invite Mark",
+      "type": "Simple",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.jack_out",
+      "name": "Jack Out",
+      "type": "Simple",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Hardware} + {WIL} [Firewall]"
+      },
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.jam_signals",
+      "name": "Jam Signals",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {LOG} [Attack]"
+      },
+      "source": "SR5",
+      "page": 240
+    },
+    {
+      "id": "swn.action.jump_into_rigged_device",
+      "name": "Jump into Rigged Device",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {LOG} [Data Processing]"
+      },
+      "source": "SR5",
+      "page": 241
+    },
+    {
+      "id": "swn.action.matrix_perception",
+      "name": "Matrix Perception",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {INT} [Data Processing]"
+      },
+      "source": "SR5",
+      "page": 241
+    },
+    {
+      "id": "swn.action.matrix_search",
+      "name": "Matrix Search",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {INT} [Data Processing]"
+      },
+      "source": "SR5",
+      "page": 241
+    },
+    {
+      "id": "swn.action.reboot_device",
+      "name": "Reboot Device",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {LOG} [Data Processing]"
+      },
+      "source": "SR5",
+      "page": 242
+    },
+    {
+      "id": "swn.action.send_message",
+      "name": "Send Message",
+      "type": "Simple",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 242
+    },
+    {
+      "id": "swn.action.set_data_bomb",
+      "name": "Set Data Bomb",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Software} + {LOG} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 242
+    },
+    {
+      "id": "swn.action.snoop",
+      "name": "Snoop",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {INT} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 242
+    },
+    {
+      "id": "swn.action.spoof_command",
+      "name": "Spoof Command",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Hacking} + {INT} [Sleaze]"
+      },
+      "source": "SR5",
+      "page": 242
+    },
+    {
+      "id": "swn.action.switch_interface_mode",
+      "name": "Switch Interface Mode",
+      "type": "Simple",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 243
+    },
+    {
+      "id": "swn.action.trace_icon",
+      "name": "Trace Icon",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {INT} [Data Processing]"
+      },
+      "source": "SR5",
+      "page": 243
+    },
+    {
+      "id": "swn.action.load_swap_cyberprogram",
+      "name": "Load/Swap Cyberprogram",
+      "type": "Free",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 243
+    },
+    {
+      "id": "swn.action.reconfigure_cyberdeck",
+      "name": "Reconfigure Cyberdeck",
+      "type": "Free",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 227
+    },
+    {
+      "id": "swn.action.thread_complex_form",
+      "name": "Thread Complex Form",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Software} + {RES} [Level]"
+      },
+      "source": "SR5",
+      "page": 251
+    },
+    {
+      "id": "swn.action.compile_sprite",
+      "name": "Compile Sprite",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Compiling} + {RES} [Level]"
+      },
+      "source": "SR5",
+      "page": 254
+    },
+    {
+      "id": "swn.action.decompile_sprite",
+      "name": "Decompile Sprite",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Decompiling} + {RES} [Level]"
+      },
+      "source": "SR5",
+      "page": 254
+    },
+    {
+      "id": "swn.action.register_sprite",
+      "name": "Register Sprite",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Registering} + {RES} [Level]"
+      },
+      "source": "SR5",
+      "page": 254
+    },
+    {
+      "id": "swn.action.kill_sprite",
+      "name": "Kill Sprite",
+      "type": "Free",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 254
+    },
+    {
+      "id": "swn.action.command_sprite",
+      "name": "Command Sprite",
+      "type": "Simple",
+      "category": "Matrix",
+      "source": "SR5",
+      "page": 254
+    },
+    {
+      "id": "swn.action.calibration",
+      "name": "Calibration",
+      "type": "Simple",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {LOG} [Data Processing]"
+      },
+      "source": "KC",
+      "page": 40
+    },
+    {
+      "id": "swn.action.i_am_the_firewall",
+      "name": "I Am the Firewall",
+      "type": "Interrupt",
+      "category": "Matrix",
+      "initiativecost": "-5",
+      "test": {
+        "dice": "{Computer} + {INT} [Firewall]"
+      },
+      "source": "KC",
+      "page": 41
+    },
+    {
+      "id": "swn.action.masquerade",
+      "name": "Masquerade",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Hacking} + {LOG} [Sleaze]"
+      },
+      "source": "KC",
+      "page": 41
+    },
+    {
+      "id": "swn.action.popup",
+      "name": "Popup",
+      "type": "Simple",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Hacking} + {CHA} [Sleaze]"
+      },
+      "source": "KC",
+      "page": 42
+    },
+    {
+      "id": "swn.action.tag",
+      "name": "Tag",
+      "type": "Simple",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Computer} + {INT} [Data Processing]"
+      },
+      "source": "KC",
+      "page": 43
+    },
+    {
+      "id": "swn.action.watchdog",
+      "name": "Watchdog",
+      "type": "Complex",
+      "category": "Matrix",
+      "test": {
+        "dice": "{Electronic Warfare} + {INT} [Firewall]"
+      },
+      "source": "KC",
+      "page": 44
+    },
+    {
+      "id": "swn.action.control_vehicle",
+      "name": "Control Vehicle",
+      "type": "Complex",
+      "category": "Vehicle",
+      "test": {
+        "dice": "{Pilot Skill} + {REA} [Handling]"
+      },
+      "source": "SR5",
+      "page": 199
+    },
+    {
+      "id": "swn.action.catch_up_break_away",
+      "name": "Catch-Up / Break Away",
+      "type": "Complex",
+      "category": "Vehicle",
+      "test": {
+        "dice": "{Pilot Skill} + {REA} [Speed]"
+      },
+      "source": "SR5",
+      "page": 202
+    },
+    {
+      "id": "swn.action.cut_off",
+      "name": "Cut-Off",
+      "type": "Complex",
+      "category": "Vehicle",
+      "test": {
+        "dice": "{Pilot Skill} + {REA} [Handling]"
+      },
+      "source": "SR5",
+      "page": 202
+    },
+    {
+      "id": "swn.action.ram",
+      "name": "Ram",
+      "type": "Complex",
+      "category": "Vehicle",
+      "test": {
+        "dice": "{Pilot Skill} + {REA} [Handling]"
+      },
+      "source": "SR5",
+      "page": 203
+    },
+    {
+      "id": "swn.action.stunt",
+      "name": "Stunt",
+      "type": "Complex",
+      "category": "Vehicle",
+      "test": {
+        "dice": "{Pilot Skill} + {REA} [Handling]"
+      },
+      "source": "SR5",
+      "page": 203
+    },
+    {
+      "id": "swn.action.evasive_driving",
+      "name": "Evasive Driving",
+      "type": "Interrupt",
+      "category": "Vehicle",
+      "initiativecost": "-10",
+      "test": {
+        "dice": "+{INT} to Vehicle Defense"
+      },
+      "source": "R5",
+      "page": 178
+    },
+    {
+      "id": "swn.action.sensor_lock_target",
+      "name": "Sensor Lock (Target)",
+      "type": "Simple",
+      "category": "Vehicle",
+      "test": {
+        "dice": "{Electronic Warfare} + {INT} [Sensor]"
+      },
+      "source": "SR5",
+      "page": 184
+    },
+    {
+      "id": "swn.action.rigger_jump_in",
+      "name": "Rigger Jump In",
+      "type": "Complex",
+      "category": "Vehicle",
+      "source": "SR5",
+      "page": 266
+    },
+    {
+      "id": "swn.action.direct_leadership",
+      "name": "Direct (Leadership)",
+      "type": "Simple",
+      "category": "Social",
+      "test": {
+        "dice": "{Leadership} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 141
+    },
+    {
+      "id": "swn.action.command_leadership",
+      "name": "Command (Leadership)",
+      "type": "Simple",
+      "category": "Social",
+      "test": {
+        "dice": "{Leadership} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 141
+    },
+    {
+      "id": "swn.action.inspire_leadership",
+      "name": "Inspire (Leadership)",
+      "type": "Simple",
+      "category": "Social",
+      "test": {
+        "dice": "{Leadership} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 141
+    },
+    {
+      "id": "swn.action.rally_leadership",
+      "name": "Rally (Leadership)",
+      "type": "Complex",
+      "category": "Social",
+      "test": {
+        "dice": "{Leadership} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 142
+    },
+    {
+      "id": "swn.action.con_fast_talk",
+      "name": "Con / Fast Talk",
+      "type": "Complex",
+      "category": "Social",
+      "test": {
+        "dice": "{Con} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 138
+    },
+    {
+      "id": "swn.action.intimidate",
+      "name": "Intimidate",
+      "type": "Complex",
+      "category": "Social",
+      "test": {
+        "dice": "{Intimidation} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 139
+    },
+    {
+      "id": "swn.action.negotiate",
+      "name": "Negotiate",
+      "type": "Complex",
+      "category": "Social",
+      "test": {
+        "dice": "{Negotiation} + {CHA} [Social]"
+      },
+      "source": "SR5",
+      "page": 140
+    },
+    {
+      "id": "swn.action.judge_intentions",
+      "name": "Judge Intentions",
+      "type": "No",
+      "category": "Social",
+      "test": {
+        "dice": "{CHA} + {INT}"
+      },
+      "source": "SR5",
+      "page": 152
+    },
+    {
+      "id": "swn.action.composure_test",
+      "name": "Composure Test",
+      "type": "No",
+      "category": "Social",
+      "test": {
+        "dice": "{CHA} + {WIL}"
+      },
+      "source": "SR5",
+      "page": 152
+    },
+    {
+      "id": "swn.action.memory_test",
+      "name": "Memory Test",
+      "type": "No",
+      "category": "Social",
+      "test": {
+        "dice": "{LOG} + {WIL}"
+      },
+      "source": "SR5",
+      "page": 152
+    }
+  ]
+}

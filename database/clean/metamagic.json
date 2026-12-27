@@ -1,0 +1,1133 @@
+{
+  "metamagics": [
+    {
+      "id": "swn.metamagic.adept_centering",
+      "name": "Adept Centering",
+      "adept": true,
+      "magician": false,
+      "source": "SR5",
+      "page": 325
+    },
+    {
+      "id": "swn.metamagic.centering",
+      "name": "Centering",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Centering"
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 325
+    },
+    {
+      "id": "swn.metamagic.fixation",
+      "name": "Fixation",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Advanced Alchemy"
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 325
+    },
+    {
+      "id": "swn.metamagic.flexible_signature",
+      "name": "Flexible Signature",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Flexible Signature",
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 325
+    },
+    {
+      "id": "swn.metamagic.masking",
+      "name": "Masking",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Masking",
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 326
+    },
+    {
+      "id": "swn.metamagic.power_point",
+      "name": "Power Point",
+      "adept": true,
+      "magician": false,
+      "limit": false,
+      "bonus": {
+        "adeptpowerpoints": 1
+      },
+      "source": "SR5",
+      "page": 326
+    },
+    {
+      "id": "swn.metamagic.quickening",
+      "name": "Quickening",
+      "adept": false,
+      "magician": true,
+      "bonus": {
+        "quickeningmetamagic": null
+      },
+      "required": {
+        "allof": [
+          {
+            "art": "Quickening"
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 326
+    },
+    {
+      "id": "swn.metamagic.shielding",
+      "name": "Shielding",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Apotropaic Magic"
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 326
+    },
+    {
+      "id": "swn.metamagic.spell_shaping",
+      "name": "Spell Shaping",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Advanced Spellcasting"
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 326
+    },
+    {
+      "id": "swn.metamagic.taint",
+      "name": "Taint",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "metamagic": "Paradigm Shift: Toxic",
+            "group": {
+              "tradition": "Elder God",
+              "initiategrade": 3
+            }
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 87
+    },
+    {
+      "id": "swn.metamagic.corruption",
+      "name": "Corruption",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "metamagic": "Paradigm Shift: Toxic",
+            "tradition": "Elder God"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 87
+    },
+    {
+      "id": "swn.metamagic.sympathetic_linking",
+      "name": "Sympathetic Linking",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Psychometry"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 145
+    },
+    {
+      "id": "swn.metamagic.psychometry",
+      "name": "Psychometry",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Psychometry"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 145
+    },
+    {
+      "id": "swn.metamagic.danger_sense",
+      "name": "Danger Sense",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Divination"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 145
+    },
+    {
+      "id": "swn.metamagic.channeling",
+      "name": "Channeling",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Channeling"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 148
+    },
+    {
+      "id": "swn.metamagic.exorcism",
+      "name": "Exorcism",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Exorcism",
+            "quality": [
+              "The Spiritual Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 148
+    },
+    {
+      "id": "swn.metamagic.extended_masking",
+      "name": "Extended Masking",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Masking"
+          }
+        ],
+        "oneof": [
+          {
+            "art": "Masking",
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 149
+    },
+    {
+      "id": "swn.metamagic.astral_bluff",
+      "name": "Astral Bluff",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Flexible Signature"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 150
+    },
+    {
+      "id": "swn.metamagic.flux",
+      "name": "Flux",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Flexible Signature",
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 150
+    },
+    {
+      "id": "swn.metamagic.absorption",
+      "name": "Absorption",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Apotropaic Magic",
+            "metamagic": "Shielding"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 151
+    },
+    {
+      "id": "swn.metamagic.reflection",
+      "name": "Reflection",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Apotropaic Magic",
+            "metamagic": "Shielding"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 151
+    },
+    {
+      "id": "swn.metamagic.anchoring",
+      "name": "Anchoring",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Quickening",
+            "metamagic": "Quickening"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 152
+    },
+    {
+      "id": "swn.metamagic.advanced_alchemy",
+      "name": "Advanced Alchemy",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Advanced Alchemy",
+            "metamagic": "Fixation"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.metamagic.efficient_ritual",
+      "name": "Efficient Ritual",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "art": "Advanced Ritual Casting",
+            "quality": [
+              "Adept",
+              "Mystic Adept"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.metamagic.greater_ritual",
+      "name": "Greater Ritual",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Advanced Ritual Casting"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.metamagic.penetrating_spell",
+      "name": "Penetrating Spell",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Advanced Spellcasting"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.metamagic.cleansing",
+      "name": "Cleansing",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Cleansing"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 155
+    },
+    {
+      "id": "swn.metamagic.sensing",
+      "name": "Sensing",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Sensing"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 155
+    },
+    {
+      "id": "swn.metamagic.infusion",
+      "name": "Infusion",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "metamagic": "Adept Centering"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 156
+    },
+    {
+      "id": "swn.metamagic.qi_sculpt",
+      "name": "Qi Sculpt",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Adept Centering"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 156
+    },
+    {
+      "id": "swn.metamagic.supernatural_prowess",
+      "name": "Supernatural Prowess",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "The Athlete's Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 156
+    },
+    {
+      "id": "swn.metamagic.apex_predator",
+      "name": "Apex Predator",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "The Beast's Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 157
+    },
+    {
+      "id": "swn.metamagic.totem_form_animal",
+      "name": "Totem Form (Animal)",
+      "adept": true,
+      "magician": false,
+      "bonus": {
+        "selecttext": null
+      },
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Beast's Way"
+            ],
+            "spell": "Attune Animal"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 157
+    },
+    {
+      "id": "swn.metamagic.stillness_of_the_void",
+      "name": "Stillness of the Void",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              "The Invisible Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 158
+    },
+    {
+      "id": "swn.metamagic.domain_of_the_spiritual",
+      "name": "Domain of the Spiritual",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "The Spiritual Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 158
+    },
+    {
+      "id": "swn.metamagic.fae_touched",
+      "name": "Fae-Touched",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "The Speaker's Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 158
+    },
+    {
+      "id": "swn.metamagic.presence",
+      "name": "Presence",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "The Speaker's Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 159
+    },
+    {
+      "id": "swn.metamagic.domain_of_the_warrior",
+      "name": "Domain of the Warrior",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "The Warrior's Way"
+            ]
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 159
+    },
+    {
+      "id": "swn.metamagic.sacrifice",
+      "name": "Sacrifice",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Blood Magic"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 90
+    },
+    {
+      "id": "swn.metamagic.power_bleed",
+      "name": "Power Bleed",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "allof": [
+          {
+            "art": "Blood Magic",
+            "metamagic": "Cannibalize"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 90
+    },
+    {
+      "id": "swn.metamagic.cannibalize",
+      "name": "Cannibalize",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "allof": [
+          {
+            "art": "Blood Magic"
+          }
+        ]
+      },
+      "source": "SG",
+      "page": 90
+    },
+    {
+      "id": "swn.metamagic.movement",
+      "name": "Movement",
+      "adept": true,
+      "magician": false,
+      "bonus": {
+        "critterpowers": {
+          "power": [
+            {
+              "_val": "Movement",
+              "select": "Self-Only × 3"
+            }
+          ]
+        }
+      },
+      "required": {
+        "allof": [
+          {
+            "quality": [
+              {
+                "_val": "Mentor Spirit",
+                "extra": "Horse"
+              }
+            ]
+          }
+        ]
+      },
+      "source": "SR5",
+      "page": 399
+    },
+    {
+      "id": "swn.metamagic.paradigm_shift_insect_shaman",
+      "name": "Paradigm Shift: Insect Shaman",
+      "adept": false,
+      "magician": true,
+      "source": "FA",
+      "page": 43
+    },
+    {
+      "id": "swn.metamagic.paradigm_shift_toxic",
+      "name": "Paradigm Shift: Toxic",
+      "adept": false,
+      "magician": true,
+      "source": "FA",
+      "page": 44
+    },
+    {
+      "id": "swn.metamagic.spirit_expansion_umt",
+      "name": "Spirit Expansion: UMT",
+      "adept": false,
+      "magician": true,
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Guardian Spirit",
+            "Guidance Spirit",
+            "Spirit of Air",
+            "Spirit of Beasts",
+            "Spirit of Earth",
+            "Spirit of Man",
+            "Spirit of Fire",
+            "Plant Spirit",
+            "Spirit of Water",
+            "Task Spirit"
+          ]
+        }
+      },
+      "source": "FA",
+      "page": 44
+    },
+    {
+      "id": "swn.metamagic.spirit_expansion_shedim",
+      "name": "Spirit Expansion: Shedim",
+      "adept": false,
+      "magician": true,
+      "bonus": {
+        "addspirit": {
+          "spirit": [
+            "Shedim"
+          ]
+        }
+      },
+      "source": "FA",
+      "page": 44
+    },
+    {
+      "id": "swn.metamagic.improved_astral_form",
+      "name": "Improved Astral Form",
+      "adept": false,
+      "magician": true,
+      "source": "FA",
+      "page": 44
+    },
+    {
+      "id": "swn.metamagic.astralnaut",
+      "name": "Astralnaut",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "metamagic": "Improved Astral Form"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 44
+    },
+    {
+      "id": "swn.metamagic.structured_spellcasting",
+      "name": "Structured Spellcasting",
+      "adept": false,
+      "magician": true,
+      "bonus": {
+        "drainvalue": -1
+      },
+      "source": "FA",
+      "page": 44
+    },
+    {
+      "id": "swn.metamagic.tarot_summoning",
+      "name": "Tarot Summoning",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "tradition": "Tarot"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 45
+    },
+    {
+      "id": "swn.metamagic.reckless_necro_conjuring",
+      "name": "Reckless Necro Conjuring",
+      "adept": false,
+      "magician": true,
+      "source": "FA",
+      "page": 45
+    },
+    {
+      "id": "swn.metamagic.noble_sacrifice",
+      "name": "Noble Sacrifice",
+      "adept": false,
+      "magician": true,
+      "source": "FA",
+      "page": 46
+    },
+    {
+      "id": "swn.metamagic.harmonious_defense",
+      "name": "Harmonious Defense",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "martialart": "Way of Unified Mana (Hapsum-Do)"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 46
+    },
+    {
+      "id": "swn.metamagic.harmonious_reflection",
+      "name": "Harmonious Reflection",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "martialart": "Way of Unified Mana (Hapsum-Do)",
+            "metamagic": "Harmonious Defense"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 46
+    },
+    {
+      "id": "swn.metamagic.predator_feast",
+      "name": "Predator Feast",
+      "adept": true,
+      "magician": false,
+      "required": {
+        "allof": [
+          {
+            "art": "Blood Magic",
+            "metamagic": "Cannibalize"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 131
+    },
+    {
+      "id": "swn.metamagic.soul_tether",
+      "name": "Soul Tether",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Blood Magic",
+            "metamagic": "Sacrifice"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 131
+    },
+    {
+      "id": "swn.metamagic.spiritual_sacrifice",
+      "name": "Spiritual Sacrifice",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Blood Magic",
+            "metamagic": "Sacrifice"
+          }
+        ]
+      },
+      "source": "FA",
+      "page": 131
+    },
+    {
+      "id": "swn.metamagic.echo_binding",
+      "name": "Echo Binding",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": [
+              "Blood Magic",
+              "Invocation",
+              "Necromancy"
+            ],
+            "metamagic": "Sacrifice"
+          }
+        ]
+      },
+      "source": "DTR",
+      "page": 165
+    },
+    {
+      "id": "swn.metamagic.essence_expansion",
+      "name": "Essence Expansion",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "oneof": [
+          {
+            "quality": [
+              "Infected: Bandersnatch",
+              "Infected: Banshee",
+              "Infected: Dzoo-Noo-Qua",
+              "Infected: Fomoraig",
+              "Infected: Ghoul (Dwarf)",
+              "Infected: Ghoul (Elf)",
+              "Infected: Ghoul (Human)",
+              "Infected: Ghoul (Ork)",
+              "Infected: Ghoul (Sasquatch)",
+              "Infected: Ghoul (Troll)",
+              "Infected: Gnawer",
+              "Infected: Goblin",
+              "Infected: Grendel",
+              "Infected: Harvester",
+              "Infected: Loup-Garou",
+              "Infected: Mutaqua",
+              "Infected: Nosferatu",
+              "Infected: Vampire (Human)",
+              "Infected: Vampire (Non-Human)",
+              "Infected: Sukuyan (Human)",
+              "Infected: Sukuyan (Non-Human)",
+              "Infected: Wendigo"
+            ]
+          }
+        ]
+      },
+      "source": "DTR",
+      "page": 165
+    },
+    {
+      "id": "swn.metamagic.enhanced_mist_form",
+      "name": "Enhanced Mist Form",
+      "adept": true,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "critterpower": "Mist Form"
+          }
+        ]
+      },
+      "source": "DTR",
+      "page": 165
+    },
+    {
+      "id": "swn.metamagic.great_form_possession",
+      "name": "Great Form Possession",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "spell": "Summon Great Form Spirit"
+          }
+        ],
+        "oneof": [
+          {
+            "metamagic": "Channeling",
+            "traditionspiritform": "Possession"
+          }
+        ]
+      },
+      "source": "HT",
+      "page": 134
+    },
+    {
+      "id": "swn.metamagic.home_advantage",
+      "name": "Home Advantage",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Geomancy"
+          }
+        ]
+      },
+      "source": "PGG",
+      "page": 35
+    },
+    {
+      "id": "swn.metamagic.patronage",
+      "name": "Patronage",
+      "adept": false,
+      "magician": true,
+      "required": {
+        "allof": [
+          {
+            "art": "Geomancy"
+          }
+        ]
+      },
+      "source": "PGG",
+      "page": 35
+    }
+  ],
+  "arts": [
+    {
+      "id": "swn.art.geomancy",
+      "name": "Geomancy",
+      "source": "SG",
+      "page": 143
+    },
+    {
+      "id": "swn.art.necromancy",
+      "name": "Necromancy",
+      "source": "SG",
+      "page": 143
+    },
+    {
+      "id": "swn.art.psychometry",
+      "name": "Psychometry",
+      "source": "SG",
+      "page": 144
+    },
+    {
+      "id": "swn.art.divination",
+      "name": "Divination",
+      "source": "SG",
+      "page": 147
+    },
+    {
+      "id": "swn.art.invocation",
+      "name": "Invocation",
+      "source": "SG",
+      "page": 147
+    },
+    {
+      "id": "swn.art.channeling",
+      "name": "Channeling",
+      "source": "SG",
+      "page": 148
+    },
+    {
+      "id": "swn.art.exorcism",
+      "name": "Exorcism",
+      "source": "SG",
+      "page": 148
+    },
+    {
+      "id": "swn.art.masking",
+      "name": "Masking",
+      "source": "SG",
+      "page": 149
+    },
+    {
+      "id": "swn.art.flexible_signature",
+      "name": "Flexible Signature",
+      "source": "SG",
+      "page": 149
+    },
+    {
+      "id": "swn.art.apotropaic_magic",
+      "name": "Apotropaic Magic",
+      "source": "SG",
+      "page": 150
+    },
+    {
+      "id": "swn.art.quickening",
+      "name": "Quickening",
+      "source": "SG",
+      "page": 152
+    },
+    {
+      "id": "swn.art.advanced_alchemy",
+      "name": "Advanced Alchemy",
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.art.advanced_ritual_casting",
+      "name": "Advanced Ritual Casting",
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.art.advanced_spellcasting",
+      "name": "Advanced Spellcasting",
+      "source": "SG",
+      "page": 153
+    },
+    {
+      "id": "swn.art.centering",
+      "name": "Centering",
+      "source": "SG",
+      "page": 154
+    },
+    {
+      "id": "swn.art.cleansing",
+      "name": "Cleansing",
+      "source": "SG",
+      "page": 154
+    },
+    {
+      "id": "swn.art.sensing",
+      "name": "Sensing",
+      "source": "SG",
+      "page": 155
+    },
+    {
+      "id": "swn.art.blood_magic",
+      "name": "Blood Magic",
+      "source": "SG",
+      "page": 89
+    }
+  ]
+}

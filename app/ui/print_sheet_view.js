@@ -49,7 +49,7 @@ window.SR5PrintSheet = (function() {
             <div class="a4-sub">${esc(sh.metatypeName || "Human")} &bull; ${esc(sh.talentName || "Mundane")}${sh.magic?.tradition && (attrs.MAG?.total || 0) > 0 ? ` &bull; ${esc(sh.magic.tradition)}` : ""}</div>
           </div>
           <div class="a4-meta-grid">
-            <div><span>Essence</span><b>${Number(sh.essence ?? 6).toFixed(2)}</b></div>
+            <div><span>Essence</span><b>${window.fmtEssence ? window.fmtEssence(sh) : (typeof sh.essence === 'number' ? sh.essence.toFixed(2) : '?')}</b></div>
             <div><span>Nuyen</span><b>${Number(sh.budgets?.nuyen?.remaining || 0).toLocaleString()}&yen;</b></div>
             <div><span>Karma</span><b>${Number(sh.budgets?.karma?.remainingKarma || 0)} K</b></div>
             <div><span>Cred / Not / PA</span><b>${rep.streetCred} / ${rep.notoriety} / ${rep.publicAwareness}</b></div>
@@ -77,13 +77,13 @@ window.SR5PrintSheet = (function() {
         <!-- PRINTABLE CONDITION MONITORS & EDGE (PENCIL CHECKBOXES) -->
         <section class="a4-monitors">
           <div class="a4-mon-box">
-            <div class="a4-mon-title">Physical Monitor (${d.monitors?.maxPhysical || 10}) &bull; Overflow (${d.monitors?.overflow || 0})</div>
-            <div class="a4-boxes">${renderCheckBoxes(d.monitors?.maxPhysical || 10, true)}</div>
+            <div class="a4-mon-title">Physical Monitor (${d.monitors?.maxPhysical ?? 10}) &bull; Overflow (${d.monitors?.overflow ?? 0})</div>
+            <div class="a4-boxes">${renderCheckBoxes(d.monitors?.maxPhysical ?? 10, true)}</div>
             <div class="a4-mon-sub">Overflow: ${renderCheckBoxes(d.monitors?.overflow || 0, false)}</div>
           </div>
           <div class="a4-mon-box">
-            <div class="a4-mon-title">Stun Monitor (${d.monitors?.maxStun || 10}) &bull; Edge (${attrs.EDG?.total || 1})</div>
-            <div class="a4-boxes">${renderCheckBoxes(d.monitors?.maxStun || 10, true)}</div>
+            <div class="a4-mon-title">Stun Monitor (${d.monitors?.maxStun ?? 10}) &bull; Edge (${attrs.EDG?.total ?? 1})</div>
+            <div class="a4-boxes">${renderCheckBoxes(d.monitors?.maxStun ?? 10, true)}</div>
             <div class="a4-mon-sub">Edge Pool: ${renderCheckBoxes(attrs.EDG?.total || 1, false)}</div>
           </div>
         </section>
@@ -395,5 +395,42 @@ window.SR5PrintSheet = (function() {
     setTimeout(() => document.body.classList.remove("printing-a4-sheet"), 400);
   }
 
-  return { printDocument,  buildA4Html, openPreview, closePreview, printA4, printCurrentScreen };
+  function printMissionFile(mission) {
+    const m = mission || {};
+    printDocument({
+      kicker: "SIXTH WORLD NEXUS // A4 MISSION FILE",
+      title: m.title || "Untitled Mission",
+      subtitle: `Johnson: ${m.johnson || "Unknown"} | Status: ${m.status || "Briefing"} | Base Pay: ${Number(m.basePay || 0).toLocaleString()}¥`,
+      sections: [
+        { heading: "Briefing Summary", text: m.summary || "No summary recorded." },
+        { heading: "Objectives", text: (m.objectives || []).map((o) => `[${o.status || "Pending"}] ${o.text}`).join(" | ") || "None" }
+      ]
+    });
+  }
+
+  function printTeamPowerAudit(rosterList) {
+    const list = Array.isArray(rosterList) ? rosterList : Object.values(window.AppStore?.roster || {}).filter((c) => c && c.uid);
+    printDocument({
+      kicker: "SIXTH WORLD NEXUS // A4 TEAM POWER AUDIT",
+      title: "Runner Team Power Audit",
+      subtitle: `${list.length} active runner(s) in roster`,
+      sections: [
+        { heading: "Team Roster Summary", text: list.map((r) => `${r.name || "Runner"} (${r.metatype || "Human"})`).join(" | ") || "Empty roster" }
+      ]
+    });
+  }
+
+  function printGroupLedger(ledger) {
+    const l = ledger || window.SR5CampaignLedger?.getState?.() || {};
+    printDocument({
+      kicker: "SIXTH WORLD NEXUS // A4 GROUP LEDGER",
+      title: "Group Fund & Session Ledger",
+      subtitle: `Group Fund: ${Number(l.groupNuyen || 0).toLocaleString()}¥ | Distributed Karma: ${Number(l.totalDistributedKarma || 0)}`,
+      sections: [
+        { heading: "Transactions", text: (l.transactions || []).map((t) => `${t.date || ""} ${t.note || ""} (${Number(t.nuyen || 0).toLocaleString()}¥)`).join(" | ") || "No transactions" }
+      ]
+    });
+  }
+
+  return { printDocument, printMissionFile, printTeamPowerAudit, printGroupLedger, buildA4Html, openPreview, closePreview, printA4, printCurrentScreen };
 })();

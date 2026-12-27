@@ -1,0 +1,184 @@
+{
+  "schema": "swn-clean-manifest-1.0",
+  "description": "Clean-room migrationsmanifest för app/database/sr5_database.js (Fas 1.2).",
+  "droppedDomains": [
+    "contacts",
+    "improvements",
+    "options",
+    "qualitylevels",
+    "settings",
+    "sheets",
+    "spiritpowers",
+    "streams",
+    "strings",
+    "tips",
+    "vessels"
+  ],
+  "droppedCollections": {
+    "qualities": [
+      "xpathqueries"
+    ]
+  },
+  "domains": {
+    "actions": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "actions.json"
+    },
+    "armor": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "armor.json"
+    },
+    "bioware": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "bioware.json"
+    },
+    "books": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "books.json"
+    },
+    "complexforms": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "complexforms.json"
+    },
+    "critterpowers": {
+      "status": "clean",
+      "stage": "1.2d",
+      "sourceFile": "critterpowers.json"
+    },
+    "critters": {
+      "status": "clean",
+      "stage": "1.2d",
+      "sourceFile": "critters.json"
+    },
+    "cyberware": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "cyberware.json"
+    },
+    "drugcomponents": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "drugcomponents.json"
+    },
+    "echoes": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "echoes.json"
+    },
+    "gear": {
+      "status": "clean",
+      "stage": "1.2d",
+      "sourceFile": "gear.json"
+    },
+    "licenses": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "licenses.json"
+    },
+    "lifemodules": {
+      "status": "clean",
+      "stage": "1.2d",
+      "sourceFile": "lifemodules.json"
+    },
+    "lifestyles": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "lifestyles.json"
+    },
+    "martialarts": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "martialarts.json"
+    },
+    "mentors": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "mentors.json"
+    },
+    "metamagic": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "metamagic.json"
+    },
+    "metatypes": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "metatypes.json"
+    },
+    "packs": {
+      "status": "clean",
+      "stage": "1.2d",
+      "sourceFile": "packs.json"
+    },
+    "paragons": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "paragons.json"
+    },
+    "powers": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "powers.json"
+    },
+    "priorities": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "priorities.json"
+    },
+    "programs": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "programs.json"
+    },
+    "qualities": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "qualities.json"
+    },
+    "ranges": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "ranges.json"
+    },
+    "references": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "references.json"
+    },
+    "reference_tables": {
+      "status": "clean",
+      "stage": "1.2e",
+      "sourceFile": "reference_tables.json"
+    },
+    "skills": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "skills.json"
+    },
+    "spells": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "spells.json"
+    },
+    "traditions": {
+      "status": "clean",
+      "stage": "1.2b",
+      "sourceFile": "traditions.json"
+    },
+    "vehicles": {
+      "status": "clean",
+      "stage": "1.2d",
+      "sourceFile": "vehicles.json"
+    },
+    "weapons": {
+      "status": "clean",
+      "stage": "1.2c",
+      "sourceFile": "weapons.json"
+    }
+  }
+}

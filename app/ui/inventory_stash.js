@@ -252,7 +252,7 @@ window.SR5InventoryStash = (function() {
                         <option value="">All Loadouts</option>
                         ${loadouts.map(ld => `<option value="${esc(ld)}" ${loc.loadout === ld ? "selected" : ""}>${esc(ld)}</option>`).join("")}
                       </select>
-                      <button type="button" onclick="SR5InventoryStash.removeLocation('${esc(loc.id)}')" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                      <button aria-label="Remove" type="button" onclick="SR5InventoryStash.removeLocation('${esc(loc.id)}')" class="md-icon-btn w-6 h-6 text-xs">X</button>
                     </div>
                   </div>
                 `;

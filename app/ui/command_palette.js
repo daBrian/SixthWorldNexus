@@ -120,6 +120,7 @@ window.SR5CommandPalette = (function() {
     // Main Views & Builder Tabs
     addNav("Dashboard (Home)", "Recent Runners, Campaign Status, Quick Start & Pro Tools", "HOME", () => AppStore.setView("dashboard"));
     addNav("Play Sheet", "Live Dice Pools, Condition Monitors, Edge & Combat", "VIEW", () => AppStore.setView("play"));
+    addNav("Workshop (Crafting & Mods)", "Mod Workbench, Drug Lab, Alchemy, Constructs, Safehouses & Homebrew", "VIEW", () => AppStore.setView("workshop"));
     addNav("Builder: 1. Heritage & Life Modules", "Priorities, Metatype, Talent & Tradition", "BUILDER", () => { AppStore.setView("builder"); AppStore.setBuilderTab("heritage"); });
     addNav("Builder: 2. Attributes & Qualities", "Core/Special Attributes, Qualities & Martial Arts", "BUILDER", () => { AppStore.setView("builder"); AppStore.setBuilderTab("attributes"); });
     addNav("Builder: 3. Skills & Knowledge", "76 Active Skills, 15 Skill Groups & Knowledge", "BUILDER", () => { AppStore.setView("builder"); AppStore.setBuilderTab("skills"); });

@@ -17,13 +17,24 @@ window.fmtXmlText = function fmtXmlText(str) {
   return String(str)
     .replace(/LimitCondition_Visible/g, "When Visible")
     .replace(/LimitCondition_Skillwires/g, "With Skillwires")
-    .replace(/LimitCondition_/g, "")
+    .replace(/LimitCondition_([A-Za-z0-9]+)/g, (_, rest) => rest.replace(/([a-z])([A-Z])/g, "$1 $2"))
     .replace(/\{([A-Z]{3})\}/g, "$1");
 };
 
 
 window.escAttr = function escAttr(str) {
   return window.escHtml(str).replace(/\\/g, "\\\\");
+};
+
+window.fmtEssence = function fmtEssence(sheetOrObj) {
+  if (typeof sheetOrObj === "number" && Number.isFinite(sheetOrObj)) return sheetOrObj.toFixed(2);
+  const sh = sheetOrObj || {};
+  if (typeof sh.essence === "number" && Number.isFinite(sh.essence)) return sh.essence.toFixed(2);
+  if (sh.essenceRange && typeof sh.essenceRange.min === "number" && typeof sh.essenceRange.max === "number") {
+    return `${sh.essenceRange.min.toFixed(2)}-${sh.essenceRange.max.toFixed(2)}`;
+  }
+  const st = sh.essenceStatus || sh.v2Sheet?.anchors?.["ANC.ESS.REMAINING"]?.status;
+  return st === "unresolved" ? "? (conflict)" : "? (unknown)";
 };
 
 window.SR5DomPreserve = (function() {
@@ -355,6 +366,7 @@ window.AppStore = (function() {
       contacts: [],
       lifestyle: { name: "Low", months: 1 },
       damage: { physical: 0, stun: 0, matrix: 0 },
+      disabledBooks: ["2050"],
       activeModules: { combat: true, matrix: false, magic: false, rigger: false, social: true }
     };
   }
@@ -457,62 +469,223 @@ window.AppStore = (function() {
     }
   };
 
-  let currentView = "builder", builderTab = "heritage";
+  let currentView = "dashboard", builderTab = "heritage";
   let character = JSON.parse(JSON.stringify(ARCHETYPE_PRESETS.samurai));
   let roster = {};
   let listeners = [];
 
   function subscribe(fn) { listeners.push(fn); }
 
+  function storageGet(key) {
+    if (window.SR5StorageDB?.getSync) return window.SR5StorageDB.getSync(key);
+    try { return localStorage.getItem(key); } catch (_) { return null; }
+  }
+
+  function storageSet(key, val) {
+    if (window.SR5StorageDB?.setSync) return window.SR5StorageDB.setSync(key, val);
+    try {
+      localStorage.setItem(key, val);
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
   function saveRoster() {
     if (!character.uid) character.uid = "runner_" + Date.now();
     roster[character.uid] = JSON.parse(JSON.stringify(character));
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(character));
-      localStorage.setItem(ROSTER_KEY, JSON.stringify(roster));
+    const okChar = storageSet(STORAGE_KEY, JSON.stringify(character));
+    const okRoster = storageSet(ROSTER_KEY, JSON.stringify(roster));
+    if (okChar && okRoster) {
       if (window.SR5Toast?.updateSaveStatus) window.SR5Toast.updateSaveStatus();
-    } catch (e) {
-      console.warn("AppStore saveRoster warning:", e);
-      window.SR5Toast?.error("Local storage quota reached! Export a Campaign Backup immediately.");
+    } else {
+      console.warn("AppStore saveRoster warning: both IndexedDB and localStorage write failed.");
+      try {
+        window.SR5Toast?.error("Local storage quota reached! Export a Campaign Backup immediately.");
+      } catch (_) {}
     }
+  }
+
+  function interpolateSheetWeapons(sheet) {
+    if (!sheet || !Array.isArray(sheet.computedWeapons)) return sheet;
+    const strTotal = Number(sheet.attrs?.STR?.total ?? sheet.attrs?.STR?.nat ?? 1);
+    for (const w of sheet.computedWeapons) {
+      if (!w) continue;
+      if (typeof w.damage === "string" && /\{STR\}/i.test(w.damage)) {
+        if (window.SR5Formula && typeof window.SR5Formula.evalWeaponDamage === "function") {
+          const res = window.SR5Formula.evalWeaponDamage({ damage: w.damage }, { attrs: { STR: { total: strTotal } } });
+          w.damage = res.display;
+        } else {
+          w.damage = w.damage.replace(/\(\s*\{STR\}\s*\+\s*(\d+)\s*\)/i, (_, n) => String(strTotal + Number(n)))
+            .replace(/\{STR\}/gi, String(strTotal));
+        }
+      }
+      if (String(w.type || "").toLowerCase() === "melee") {
+        w.ammoType = "";
+      }
+    }
+    return sheet;
   }
 
   function notify() {
     saveRoster();
-    const computed = window.SR5Calculator.compute(character);
+    const computed = interpolateSheetWeapons(window.SR5Calculator.compute(character));
     for (const fn of listeners) fn(character, computed, currentView, builderTab);
   }
 
-  function init() {
+  function hydrateFromStorage() {
     try {
-      const savedRoster = localStorage.getItem(ROSTER_KEY);
+      const savedRoster = storageGet(ROSTER_KEY);
       if (savedRoster) roster = JSON.parse(savedRoster) || {};
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = storageGet(STORAGE_KEY);
       if (saved) {
         const p = JSON.parse(saved);
         if (p && p.metatype) character = p;
       }
     } catch (e) { console.warn("AppStore init warning:", e); }
     try {
-      const rawSess = localStorage.getItem(SESSION_KEY);
+      const rawSess = storageGet(SESSION_KEY);
       if (rawSess) {
         const sess = JSON.parse(rawSess);
         if (sess && sess.view) { currentView = sess.view; hasSavedSession = true; }
         if (sess && sess.builderTab) builderTab = sess.builderTab;
       }
     } catch (_) {}
-    if (window.SR5Schema?.migrateLocalStorage) window.SR5Schema.migrateLocalStorage();
     Object.keys(roster).forEach(k => { roster[k] = window.SR5Schema.migrateCharacterState(roster[k]); });
-    if (character) character = window.SR5Schema.migrateCharacterState(character);
+    // F-02: Seeda standardroster direkt vid kall start så direkt hash-navigering (#play) alltid har aktiva karaktärer
+    if (Object.keys(roster).length === 0) {
+      ["samurai", "decker", "mage", "rigger"].forEach((key) => {
+        if (ARCHETYPE_PRESETS[key]) {
+          const cloned = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(ARCHETYPE_PRESETS[key])));
+          roster[cloned.uid] = cloned;
+        }
+      });
+    }
+    if (character) {
+      character = window.SR5Schema.migrateCharacterState(character);
+      if (character.uid && !roster[character.uid]) roster[character.uid] = character;
+    } else {
+      const first = Object.values(roster)[0];
+      if (first) character = first;
+    }
+  }
+
+  const VALID_NAV_VIEWS = new Set(["dashboard", "builder", "play", "workshop", "gm", "run_planner", "group_overview", "world_overview"]);
+  let navHistory = [];
+  let navIndex = -1;
+  let isNavigatingHistory = false;
+  let navHashBound = false;
+
+  function formatNavHash(view, tab) {
+    return view === "builder" ? `#builder/${tab || "heritage"}` : `#${view || "dashboard"}`;
+  }
+
+  function parseNavHash(hashStr) {
+    const clean = String(hashStr || "").replace(/^#/, "").trim();
+    if (!clean) return null;
+    const [v, t] = clean.split("/");
+    if (!VALID_NAV_VIEWS.has(v)) return null;
+    return { view: v, tab: v === "builder" && t ? t : null };
+  }
+
+  function syncBrowserHash(view, tab) {
+    try {
+      if (typeof window === "undefined" || !window.location) return;
+      const target = formatNavHash(view, tab);
+      if (window.location.hash !== target) {
+        window.location.hash = target;
+      }
+    } catch (_) {}
+  }
+
+  function recordNavEntry(view, tab, skipHash) {
+    if (isNavigatingHistory) return;
+    const entry = { view, tab: view === "builder" ? (tab || builderTab || "heritage") : builderTab };
+    const cur = navHistory[navIndex];
+    if (cur && cur.view === entry.view && (entry.view !== "builder" || cur.tab === entry.tab)) {
+      if (!skipHash) syncBrowserHash(entry.view, entry.tab);
+      return;
+    }
+    navHistory = navHistory.slice(0, navIndex + 1);
+    navHistory.push(entry);
+    if (navHistory.length > 50) navHistory.shift();
+    navIndex = navHistory.length - 1;
+    if (!skipHash) syncBrowserHash(entry.view, entry.tab);
+  }
+
+  function bindHashHistory() {
+    if (navHashBound || typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+    navHashBound = true;
+    window.addEventListener("hashchange", () => {
+      if (isNavigatingHistory) return;
+      const parsed = parseNavHash(window.location.hash);
+      if (!parsed) return;
+      if (parsed.view === currentView && (!parsed.tab || parsed.tab === builderTab)) return;
+      isNavigatingHistory = true;
+      currentView = parsed.view;
+      if (parsed.tab) builderTab = parsed.tab;
+      // Synka intern navIndex om destinationen ligger ett steg bakåt eller framåt
+      const prev = navHistory[navIndex - 1];
+      const next = navHistory[navIndex + 1];
+      if (prev && prev.view === currentView && (currentView !== "builder" || prev.tab === builderTab)) {
+        navIndex -= 1;
+      } else if (next && next.view === currentView && (currentView !== "builder" || next.tab === builderTab)) {
+        navIndex += 1;
+      } else {
+        navHistory = navHistory.slice(0, navIndex + 1);
+        navHistory.push({ view: currentView, tab: builderTab });
+        navIndex = navHistory.length - 1;
+      }
+      saveSession();
+      notify();
+      isNavigatingHistory = false;
+    });
+  }
+
+  function init() {
+    hydrateFromStorage();
+    if (window.SR5Schema?.migrateLocalStorage) window.SR5Schema.migrateLocalStorage();
     undoStack = [];
     redoStack = [];
+    try {
+      const fromHash = typeof window !== "undefined" && window.location ? parseNavHash(window.location.hash) : null;
+      if (fromHash) {
+        currentView = fromHash.view;
+        if (fromHash.tab) builderTab = fromHash.tab;
+      }
+    } catch (_) {}
+    navHistory = [{ view: currentView, tab: builderTab }];
+    navIndex = 0;
+    bindHashHistory();
+    syncBrowserHash(currentView, builderTab);
+    applyWorkspaceProfileDom();
     notify();
+
+    // Initiera IndexedDB asynkront och hydrera om större data bara fanns i IndexedDB
+    if (window.SR5StorageDB?.init) {
+      const prevRosterCount = Object.keys(roster).length;
+      window.SR5StorageDB.init().then(() => {
+        const idbRosterRaw = window.SR5StorageDB.getSync(ROSTER_KEY);
+        if (idbRosterRaw) {
+          try {
+            const idbRoster = JSON.parse(idbRosterRaw) || {};
+            if (Object.keys(idbRoster).length > prevRosterCount) {
+              hydrateFromStorage();
+              notify();
+            }
+          } catch (_) {}
+        }
+        window.SR5StorageDB.refreshBanner?.();
+      }).catch(() => {});
+    }
   }
 
   function newBlankRunner() {
     character = window.SR5Schema.migrateCharacterState(createBlankCharacter());
     currentView = "builder";
     builderTab = "heritage";
+    recordNavEntry(currentView, builderTab, false);
+    saveSession();
     notify();
   }
 
@@ -524,6 +697,10 @@ window.AppStore = (function() {
   }
 
   function loadFromRoster(uid) {
+    if (typeof uid === "string" && uid.startsWith("preset:")) {
+      loadArchetype(uid.slice(7));
+      return;
+    }
     if (roster[uid]) {
       character = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(roster[uid])));
       notify();
@@ -724,7 +901,50 @@ window.AppStore = (function() {
   }
 
 
+  /**
+   * Slår ihop en enskild importerad rollperson i rostern utan att skriva över övriga karaktärer.
+   */
+  function mergeRunnerIntoRoster(charObj, mergeOpts) {
+    const opts = mergeOpts || {};
+    const migrated = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(charObj)));
+    if (!migrated.uid) {
+      migrated.uid = "import_" + Date.now() + "_" + (++branchSeq);
+    }
+    let renamed = false;
+    let replaced = false;
+    if (roster[migrated.uid]) {
+      if (opts.overwrite) {
+        replaced = true;
+      } else {
+        migrated.uid = "import_" + Date.now() + "_" + (++branchSeq);
+        if (!/\(Imported\)$/i.test(String(migrated.name || ""))) {
+          migrated.name = (migrated.name || "Unnamed Runner") + " (Imported)";
+        }
+        renamed = true;
+      }
+    }
+    roster[migrated.uid] = migrated;
+    if (opts.activate !== false) {
+      character = JSON.parse(JSON.stringify(migrated));
+      undoStack = [];
+      redoStack = [];
+    }
+    saveSession();
+    notify();
+    return {
+      uid: migrated.uid,
+      name: migrated.name || "Unnamed Runner",
+      renamed,
+      replaced,
+      rosterCount: Object.keys(roster).length
+    };
+  }
+
   function importJsonFile(fileInput) {
+    if (window.SR5SharePacks && typeof window.SR5SharePacks.importRunnerFile === "function") {
+      window.SR5SharePacks.importRunnerFile(fileInput);
+      return;
+    }
     const file = fileInput.files?.[0];
     if (!file) return;
     const reader = new FileReader();
@@ -739,10 +959,7 @@ window.AppStore = (function() {
           charObj = parsed.character || parsed;
         }
         if (charObj && charObj.metatype) {
-          if (!charObj.uid) charObj.uid = "import_" + Date.now();
-          charObj = window.SR5Schema.migrateCharacterState(charObj);
-          character = charObj;
-          notify();
+          mergeRunnerIntoRoster(charObj, { activate: true, overwrite: false });
         }
       } catch (err) {
         console.error("Could not import character file:", err.message);
@@ -810,11 +1027,17 @@ window.AppStore = (function() {
     return true;
   }
 
+  let branchSeq = 0;
+
   function cloneCharacter(uid) {
     const src = (uid && roster[uid]) ? roster[uid] : character;
     if (!src) return;
     const copy = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(src)));
-    copy.uid = "runner_" + Date.now();
+    delete copy.isWhatIfBranch;
+    delete copy.branchOf;
+    delete copy.branchLabel;
+    delete copy.branchCreatedAt;
+    copy.uid = "runner_" + Date.now() + "_" + (++branchSeq);
     copy.name = (copy.name || "Unnamed Runner") + " (Copy)";
     character = copy;
     undoStack = [];
@@ -822,10 +1045,203 @@ window.AppStore = (function() {
     notify();
   }
 
+  /**
+   * Skapar en isolerad "What-If"-gren (fork) av en rollperson utan att ändra originalet.
+   */
+  function cloneAsWhatIfBranch(uid, branchLabel) {
+    const src = (uid && roster[uid]) ? roster[uid] : character;
+    if (!src) return null;
+    const rootUid = src.isWhatIfBranch && src.branchOf && roster[src.branchOf] ? src.branchOf : src.uid;
+    const rootRunner = roster[rootUid] || src;
+    const label = String(branchLabel || "What-If").trim() || "What-If";
+    const baseName = String(rootRunner.name || "Unnamed Runner").replace(/\s*\[[^\]]+\]\s*$/, "");
+
+    const branch = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(src)));
+    branch.uid = "branch_" + Date.now() + "_" + (++branchSeq);
+    branch.isWhatIfBranch = true;
+    branch.branchOf = rootUid;
+    branch.branchLabel = label;
+    branch.branchCreatedAt = new Date().toISOString();
+    branch.name = `${baseName} [${label}]`;
+
+    roster[branch.uid] = branch;
+    character = JSON.parse(JSON.stringify(branch));
+    undoStack = [];
+    redoStack = [];
+    notify();
+    return branch;
+  }
+
+  function listBranches(parentUid) {
+    const target = parentUid || (character?.isWhatIfBranch ? character.branchOf : character?.uid);
+    if (!target) return [];
+    return Object.values(roster).filter(c => c && c.isWhatIfBranch && c.branchOf === target);
+  }
+
+  function deleteBranch(branchUid) {
+    const br = branchUid ? roster[branchUid] : null;
+    if (!br || !br.isWhatIfBranch) return false;
+    const parentUid = br.branchOf;
+    delete roster[branchUid];
+    if (character && character.uid === branchUid) {
+      const nextUid = (parentUid && roster[parentUid]) ? parentUid : Object.keys(roster)[0];
+      if (nextUid && roster[nextUid]) {
+        character = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(roster[nextUid])));
+      }
+    }
+    notify();
+    return true;
+  }
+
+  /**
+   * Befordrar en What-If-gren till huvudkaraktären och rensar bort grenen ur rostern.
+   */
+  function promoteBranchToMain(branchUid) {
+    const br = branchUid ? roster[branchUid] : null;
+    if (!br || !br.isWhatIfBranch) return null;
+    const parentUid = br.branchOf;
+    const parent = parentUid ? roster[parentUid] : null;
+    if (!parent) return null;
+
+    const cleanName = parent.name || String(br.name || "Unnamed Runner").replace(/\s*\[[^\]]+\]\s*$/, "");
+    const promoted = window.SR5Schema.migrateCharacterState(JSON.parse(JSON.stringify(br)));
+    promoted.uid = parentUid;
+    promoted.name = cleanName;
+    delete promoted.isWhatIfBranch;
+    delete promoted.branchOf;
+    delete promoted.branchLabel;
+    delete promoted.branchCreatedAt;
+
+    roster[parentUid] = promoted;
+    delete roster[branchUid];
+    character = JSON.parse(JSON.stringify(promoted));
+    undoStack = [];
+    redoStack = [];
+    notify();
+    return promoted;
+  }
+
+  /**
+   * Jämför två rollpersoner (t.ex. Main vs What-If) via SR5Calculator utan duplicerad regelmatematik.
+   */
+  function compareRunners(baseUidOrObj, branchUidOrObj) {
+    const baseObj = typeof baseUidOrObj === "string" ? roster[baseUidOrObj] : baseUidOrObj;
+    const branchObj = typeof branchUidOrObj === "string" ? roster[branchUidOrObj] : branchUidOrObj;
+    if (!baseObj || !branchObj) return null;
+
+    const baseSh = window.SR5Calculator ? window.SR5Calculator.compute(baseObj) : null;
+    const branchSh = window.SR5Calculator ? window.SR5Calculator.compute(branchObj) : null;
+
+    const ATTR_KEYS = ["BOD", "AGI", "REA", "STR", "WIL", "LOG", "INT", "CHA", "EDG", "MAG", "RES"];
+    const summarize = (obj, sh) => {
+      const attrs = {};
+      for (const k of ATTR_KEYS) {
+        attrs[k] = Number(sh?.attrs?.[k]?.total ?? sh?.attrs?.[k]?.base ?? 0);
+      }
+      return {
+        uid: obj.uid,
+        name: obj.name || "Unnamed Runner",
+        branchLabel: obj.branchLabel || null,
+        metatype: sh?.metatypeName || obj.metatype || "Human",
+        talent: sh?.talentName || obj.selectedTalent || "Mundane",
+        essence: Number(sh?.essence ?? 6),
+        karmaSpent: Number(sh?.budgets?.karma?.totalSpent ?? 0),
+        karmaRemaining: Number(sh?.budgets?.karma?.remainingKarma ?? 0),
+        nuyenSpent: Number(sh?.budgets?.nuyen?.spent ?? 0),
+        nuyenRemaining: Number(sh?.budgets?.nuyen?.remaining ?? 0),
+        armor: Number(sh?.derived?.armor?.total ?? 0),
+        defensePool: Number(sh?.derived?.defensePool ?? 0),
+        soakPool: Number(sh?.derived?.soakPool ?? 0),
+        initiative: sh?.derived?.initiative?.display || "—",
+        limits: sh?.derived?.limits || { Physical: 0, Mental: 0, Social: 0 },
+        attributes: attrs,
+        augmentationCount: (obj.augmentations || []).length,
+        spellCount: (obj.spells || []).length,
+        powerCount: (obj.powers || []).length,
+        skillCount: Object.keys(obj.skills || {}).filter(k => Number(obj.skills[k] || 0) > 0).length
+      };
+    };
+
+    const base = summarize(baseObj, baseSh);
+    const branch = summarize(branchObj, branchSh);
+
+    const attrDeltas = {};
+    for (const k of ATTR_KEYS) {
+      attrDeltas[k] = branch.attributes[k] - base.attributes[k];
+    }
+
+    const round2 = (n) => Math.round(n * 100) / 100;
+    const deltas = {
+      essence: round2(branch.essence - base.essence),
+      karmaSpent: branch.karmaSpent - base.karmaSpent,
+      karmaRemaining: branch.karmaRemaining - base.karmaRemaining,
+      nuyenSpent: branch.nuyenSpent - base.nuyenSpent,
+      nuyenRemaining: branch.nuyenRemaining - base.nuyenRemaining,
+      armor: branch.armor - base.armor,
+      defensePool: branch.defensePool - base.defensePool,
+      soakPool: branch.soakPool - base.soakPool,
+      attributes: attrDeltas
+    };
+
+    const listNames = (arr) => (arr || []).map(x => (typeof x === "string" ? x : (x?.name || ""))).filter(Boolean);
+    const diffNames = (aList, bList) => {
+      const aCounts = new Map();
+      const bCounts = new Map();
+      aList.forEach(n => aCounts.set(n, (aCounts.get(n) || 0) + 1));
+      bList.forEach(n => bCounts.set(n, (bCounts.get(n) || 0) + 1));
+      const added = [];
+      const removed = [];
+      for (const [n, c] of bCounts.entries()) {
+        const diff = c - (aCounts.get(n) || 0);
+        for (let i = 0; i < diff; i++) added.push(n);
+      }
+      for (const [n, c] of aCounts.entries()) {
+        const diff = c - (bCounts.get(n) || 0);
+        for (let i = 0; i < diff; i++) removed.push(n);
+      }
+      return { added, removed };
+    };
+
+    const augDiff = diffNames(listNames(baseObj.augmentations), listNames(branchObj.augmentations));
+    const spellDiff = diffNames(listNames(baseObj.spells), listNames(branchObj.spells));
+
+    const allSkillKeys = new Set([...Object.keys(baseObj.skills || {}), ...Object.keys(branchObj.skills || {})]);
+    const changedSkills = [];
+    for (const sk of allSkillKeys) {
+      const bVal = Number(baseObj.skills?.[sk] || 0);
+      const brVal = Number(branchObj.skills?.[sk] || 0);
+      if (bVal !== brVal) {
+        changedSkills.push({ name: sk, base: bVal, branch: brVal, delta: brVal - bVal });
+      }
+    }
+    changedSkills.sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta) || a.name.localeCompare(b.name));
+
+    return {
+      base,
+      branch,
+      deltas,
+      addedAugmentations: augDiff.added,
+      removedAugmentations: augDiff.removed,
+      addedSpells: spellDiff.added,
+      removedSpells: spellDiff.removed,
+      changedSkills
+    };
+  }
+
+  function updateSaveStatusIndicator() {
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("topbar-save-status");
+    if (!el) return;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, "0");
+    const mm = String(now.getMinutes()).padStart(2, "0");
+    el.textContent = `Saved ${hh}:${mm}`;
+    el.title = `Auto-saved locally at ${now.toLocaleTimeString()}`;
+  }
+
   function saveSession() {
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify({ view: currentView, builderTab }));
-    } catch (_) {}
+    storageSet(SESSION_KEY, JSON.stringify({ view: currentView, builderTab }));
+    updateSaveStatusIndicator();
   }
 
   function update(mutatorFn) {
@@ -860,28 +1276,131 @@ window.AppStore = (function() {
     notify();
   }
 
-  function setView(v) { currentView = v; saveSession(); notify(); }
-  function setBuilderTab(t) { builderTab = t; saveSession(); notify(); }
+  const WORKSPACE_PROFILE_KEY = "swn_workspace_profile_v1";
+  const GM_VIEW_SET = new Set(["gm", "run_planner", "world_overview"]);
+  let workspaceProfile = "player";
+  try {
+    const savedProf = localStorage.getItem(WORKSPACE_PROFILE_KEY);
+    if (savedProf === "gm" || savedProf === "player") workspaceProfile = savedProf;
+  } catch (_) {}
 
-  function exportJson() {
-    const computed = window.SR5Calculator.compute(character);
-    const blob = new Blob([JSON.stringify({ format: "SixthWorldNexus.v4", schemaVersion: window.SR5Schema.CURRENT_SCHEMA_VERSION, character, computed }, null, 2)], { type: "application/json" });
+  function applyWorkspaceProfileDom() {
+    if (typeof document === "undefined") return;
+    if (document.body && document.body.dataset) document.body.dataset.swnProfile = workspaceProfile;
+    const btn = typeof document.getElementById === "function" ? document.getElementById("rail-gm-toggle") : null;
+    if (btn) {
+      const isGm = workspaceProfile === "gm";
+      if (typeof btn.setAttribute === "function") btn.setAttribute("aria-pressed", isGm ? "true" : "false");
+      btn.title = isGm ? "Hide GM Tools (Switch to Player Workspace)" : "Show GM Tools (GM Mode, Run Plan, Group, World)";
+      if (btn.classList && typeof btn.classList.toggle === "function") btn.classList.toggle("active", isGm);
+      const lbl = typeof btn.querySelector === "function" ? btn.querySelector("span") : null;
+      if (lbl) lbl.textContent = isGm ? "GM: ON" : "GM Tools";
+    }
+  }
+
+  function getWorkspaceProfile() {
+    return workspaceProfile;
+  }
+
+  function setWorkspaceProfile(mode) {
+    const next = mode === "gm" ? "gm" : "player";
+    if (next === "player" && GM_VIEW_SET.has(currentView)) {
+      currentView = "dashboard";
+    }
+    workspaceProfile = next;
+    try { localStorage.setItem(WORKSPACE_PROFILE_KEY, workspaceProfile); } catch (_) {}
+    applyWorkspaceProfileDom();
+    notify();
+  }
+
+  function toggleGmTools() {
+    setWorkspaceProfile(workspaceProfile === "gm" ? "player" : "gm");
+  }
+
+  function setView(v) {
+    const prevView = currentView;
+    currentView = v;
+    if (GM_VIEW_SET.has(v) && workspaceProfile !== "gm") {
+      workspaceProfile = "gm";
+      try { localStorage.setItem(WORKSPACE_PROFILE_KEY, "gm"); } catch (_) {}
+    }
+    applyWorkspaceProfileDom();
+    recordNavEntry(currentView, builderTab, false);
+    saveSession();
+    notify();
+    if (prevView !== currentView && typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      window.scrollTo(0, 0);
+    }
+  }
+  function setBuilderTab(t) {
+    builderTab = t;
+    if (currentView === "builder") recordNavEntry(currentView, builderTab, false);
+    saveSession();
+    notify();
+  }
+  function navigate(v, t) {
+    currentView = v;
+    if (t) builderTab = t;
+    recordNavEntry(currentView, builderTab, false);
+    saveSession();
+    notify();
+  }
+  function goBack() {
+    if (navIndex <= 0) return false;
+    isNavigatingHistory = true;
+    navIndex -= 1;
+    const target = navHistory[navIndex];
+    currentView = target.view;
+    if (target.tab) builderTab = target.tab;
+    syncBrowserHash(currentView, builderTab);
+    saveSession();
+    notify();
+    isNavigatingHistory = false;
+    return true;
+  }
+  function goForward() {
+    if (navIndex >= navHistory.length - 1) return false;
+    isNavigatingHistory = true;
+    navIndex += 1;
+    const target = navHistory[navIndex];
+    currentView = target.view;
+    if (target.tab) builderTab = target.tab;
+    syncBrowserHash(currentView, builderTab);
+    saveSession();
+    notify();
+    isNavigatingHistory = false;
+    return true;
+  }
+  function canGoBack() { return navIndex > 0; }
+  function canGoForward() { return navIndex >= 0 && navIndex < navHistory.length - 1; }
+
+  function exportJson(uid) {
+    if (window.SR5SharePacks && typeof window.SR5SharePacks.exportRunner === "function") {
+      window.SR5SharePacks.exportRunner(uid);
+      return;
+    }
+    const target = (uid && roster[uid]) ? roster[uid] : character;
+    const computed = window.SR5Calculator.compute(target);
+    const blob = new Blob([JSON.stringify({ format: "SixthWorldNexus.v4", schemaVersion: window.SR5Schema.CURRENT_SCHEMA_VERSION, character: target, computed }, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = `${(character.name || "runner").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.swn.json`;
+    a.download = `${(target.name || "runner").toLowerCase().replace(/[^a-z0-9]+/g, "_")}.swn.json`;
     a.click();
   }
 
   return {
     subscribe, init, newBlankRunner, loadArchetype, loadFromRoster, deleteFromRoster,
-    cloneCharacter, undo, redo,
+    cloneCharacter, cloneAsWhatIfBranch, listBranches, deleteBranch, promoteBranchToMain, compareRunners,
+    mergeRunnerIntoRoster,
+    undo, redo,
     canUndo() { return undoStack.length > 0; },
     canRedo() { return redoStack.length > 0; },
     hasSavedSession() { return hasSavedSession; },
     deleteWithConfirm, resetWholeCharacter, resetSection,
     importJsonFile,
     CURRENT_SCHEMA_VERSION: window.SR5Schema.CURRENT_SCHEMA_VERSION,
-    migrateCharacterState: window.SR5Schema.migrateCharacterState, update, setView, setBuilderTab, exportJson,
+    migrateCharacterState: window.SR5Schema.migrateCharacterState, update, setView, setBuilderTab, setTab: setBuilderTab, navigate, goBack, goForward, canGoBack, canGoForward, interpolateSheetWeapons, exportJson,
+    getWorkspaceProfile, setWorkspaceProfile, toggleGmTools, applyWorkspaceProfileDom,
     getState() { return character; },
     get state() { return character; },
     get roster() { return roster; },

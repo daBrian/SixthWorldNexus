@@ -31,30 +31,113 @@ window.SR5GMChaseTracker = (function() {
     { id: "exposed", label: "Exposed / Bike (0 Cover)" }
   ];
 
-  const QUICK_PURSUERS = [
-    { name: "KE Patrol Cruiser (Ares Roadmaster)", side: "NPC", rangeBand: 2, handling: "3/3", speed: 3, accel: 1, body: 18, armor: 18, pilot: 3, sensor: 3, pilotPool: 11, isDrone: false, passengers: [{ name: "KE Driver", role: "Driver", cover: "inside" }, { name: "KE Officer", role: "Gunner", cover: "leaning" }] },
-    { name: "KE Interceptor Bike (Dodge Scoot/Mirage)", side: "NPC", rangeBand: 1, handling: "5/3", speed: 6, accel: 3, body: 5, armor: 6, pilot: 2, sensor: 2, pilotPool: 13, isDrone: false, passengers: [{ name: "KE Outrider", role: "Driver", cover: "exposed" }] },
-    { name: "HTR Armored Van (GMC Bulldog)", side: "NPC", rangeBand: 2, handling: "3/3", speed: 3, accel: 1, body: 16, armor: 12, pilot: 2, sensor: 3, pilotPool: 12, isDrone: false, passengers: [{ name: "HTR Driver", role: "Driver", cover: "inside" }, { name: "HTR Squad (4x)", role: "Passenger", cover: "inside" }] },
-    { name: "Go-Gang Combat Biker", side: "NPC", rangeBand: 1, handling: "4/3", speed: 5, accel: 2, body: 8, armor: 6, pilot: 1, sensor: 1, pilotPool: 10, isDrone: false, passengers: [{ name: "Ganger Rider", role: "Driver", cover: "exposed" }] },
-    { name: "Pursuit Roto-Drone (Aerial)", side: "NPC", rangeBand: 1, handling: "4", speed: 4, accel: 2, body: 4, armor: 4, pilot: 3, sensor: 3, pilotPool: 9, isDrone: true, passengers: [] }
-  ];
+  const QUICK_STORAGE_KEY = "swn_chase_quick_pursuers_v1";
+
+  let quickConfig = (() => {
+    try {
+      const raw = localStorage.getItem(QUICK_STORAGE_KEY);
+      if (raw) {
+        const p = JSON.parse(raw);
+        return {
+          custom: Array.isArray(p.custom) ? p.custom : [],
+          hiddenDefaultIds: Array.isArray(p.hiddenDefaultIds) ? p.hiddenDefaultIds : []
+        };
+      }
+    } catch (_) {}
+    return { custom: [], hiddenDefaultIds: [] };
+  })();
+
+  function saveQuickConfig() {
+    try { localStorage.setItem(QUICK_STORAGE_KEY, JSON.stringify(quickConfig)); } catch (_) {}
+  }
+
+  function getQuickPursuers() {
+    const defaults = (window.SR5Registry?.getCollection?.("reference_tables", "chasePursuers", true) || [])
+      .map((d, i) => ({ ...d, _qId: String(d.id || ("def_" + i)), _isCustom: false }))
+      .filter(d => !quickConfig.hiddenDefaultIds.includes(d._qId));
+    const customs = (quickConfig.custom || []).map(c => ({ ...c, _qId: String(c.id), _isCustom: true }));
+    return [...defaults, ...customs];
+  }
+
+  function pinDbVehicleToQuick(vName) {
+    if (!vName || !window.SR5Registry?.getByName) return false;
+    const vDef = window.SR5Registry.getByName("vehicles", "vehicles", vName);
+    if (!vDef) return false;
+    const isDrone = /drone/i.test(vDef.category || "");
+    const body = Number(vDef.body || 8);
+    quickConfig.custom.push({
+      id: "qp_db_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      name: vDef.name,
+      side: "NPC",
+      rangeBand: 2,
+      handling: String(vDef.handling || "3"),
+      speed: Number(vDef.speed || 3),
+      accel: Number(vDef.accel || 1),
+      body,
+      armor: Number(Array.isArray(vDef.armor) ? vDef.armor[0] : (vDef.armor ?? 6)),
+      pilot: Number(vDef.pilot || 2),
+      sensor: Number(vDef.sensor || 2),
+      pilotPool: isDrone ? (Number(vDef.pilot || 2) * 2) : 11,
+      isDrone,
+      passengers: isDrone ? [] : [{ name: "NPC Driver", role: "Driver", cover: "inside" }]
+    });
+    saveQuickConfig();
+    if (window.SR5Toast) window.SR5Toast.success(`Pinned "${vDef.name}" to Quick Spawner.`);
+    rerender();
+    return true;
+  }
+
+  function addCustomQuickPursuerFromInputs() {
+    const nm = String(document.getElementById("swn-qp-name")?.value || "").trim();
+    if (!nm) return false;
+    const hnd = String(document.getElementById("swn-qp-hnd")?.value || "3/3").trim();
+    const spd = Math.max(1, parseInt(document.getElementById("swn-qp-spd")?.value, 10) || 3);
+    const bod = Math.max(1, parseInt(document.getElementById("swn-qp-bod")?.value, 10) || 10);
+    const arm = Math.max(0, parseInt(document.getElementById("swn-qp-arm")?.value, 10) || 8);
+    quickConfig.custom.push({
+      id: "qp_cust_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+      name: nm,
+      side: "NPC",
+      rangeBand: 2,
+      handling: hnd,
+      speed: spd,
+      accel: 2,
+      body: bod,
+      armor: arm,
+      pilot: 2,
+      sensor: 2,
+      pilotPool: 11,
+      isDrone: false,
+      passengers: [{ name: "NPC Driver", role: "Driver", cover: "inside" }]
+    });
+    saveQuickConfig();
+    rerender();
+    return true;
+  }
+
+  function removeQuickPursuer(qId, isCustom) {
+    const sid = String(qId || "");
+    if (isCustom) {
+      quickConfig.custom = quickConfig.custom.filter(c => String(c.id) !== sid);
+    } else if (sid && !quickConfig.hiddenDefaultIds.includes(sid)) {
+      quickConfig.hiddenDefaultIds.push(sid);
+    }
+    saveQuickConfig();
+    rerender();
+  }
+
+  function resetQuickPursuers() {
+    quickConfig.hiddenDefaultIds = [];
+    saveQuickConfig();
+    rerender();
+  }
 
   let chaseState = {
-    sceneName: "I-5 Downtown Pursuit",
+    sceneName: "",
     terrain: "urban",
     chaseTurn: 1,
     dbFilter: "",
-    vehicles: [
-      {
-        id: 201, name: "Runner Getaway Van (GMC Bulldog)", side: "PC", rangeBand: 1,
-        handling: "3/3", speed: 3, accel: 1, body: 16, armor: 12, pilot: 1, sensor: 2,
-        damage: 0, maxCM: 16, pilotPool: 12, sensorLocked: false, isDrone: false,
-        passengers: [
-          { name: "Driver / Rigger", role: "Driver", cover: "inside" },
-          { name: "Rear Gunner", role: "Gunner", cover: "leaning" }
-        ]
-      }
-    ]
+    vehicles: []
   };
 
   function load() {
@@ -104,29 +187,33 @@ window.SR5GMChaseTracker = (function() {
     rerender();
   }
 
+  function findVeh(vId) {
+    return chaseState.vehicles.find(x => String(x.id) === String(vId));
+  }
+
   function moveRange(vId, delta) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v) return;
     v.rangeBand = Math.max(0, Math.min(4, Number(v.rangeBand || 0) + Number(delta || 0)));
     rerender();
   }
 
   function modDamage(vId, delta) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v) return;
     v.damage = Math.max(0, Number(v.damage || 0) + Number(delta || 0));
     rerender();
   }
 
   function toggleSensorLock(vId) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v) return;
     v.sensorLocked = !v.sensorLocked;
     rerender();
   }
 
   function setVehicleField(vId, field, val) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v) return;
     if (["speed", "pilotPool", "body", "armor", "sensor"].includes(field)) {
       v[field] = Math.max(0, parseInt(val, 10) || 0);
@@ -138,12 +225,12 @@ window.SR5GMChaseTracker = (function() {
   }
 
   function removeVehicle(vId) {
-    chaseState.vehicles = chaseState.vehicles.filter(x => x.id !== vId);
+    chaseState.vehicles = chaseState.vehicles.filter(x => String(x.id) !== String(vId));
     rerender();
   }
 
   function addPassenger(vId) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v) return;
     v.passengers = v.passengers || [];
     v.passengers.push({ name: `Passenger #${v.passengers.length + 1}`, role: "Passenger", cover: "inside" });
@@ -151,25 +238,26 @@ window.SR5GMChaseTracker = (function() {
   }
 
   function setPassengerField(vId, pIdx, field, val) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v || !v.passengers?.[pIdx]) return;
     v.passengers[pIdx][field] = String(val ?? "");
     rerender();
   }
 
   function removePassenger(vId, pIdx) {
-    const v = chaseState.vehicles.find(x => x.id === vId);
+    const v = findVeh(vId);
     if (!v || !v.passengers) return;
     v.passengers.splice(pIdx, 1);
     rerender();
   }
 
   function spawnQuickPursuer(idx) {
-    const tpl = QUICK_PURSUERS[idx];
+    const tpl = getQuickPursuers()[idx];
     if (!tpl) return;
+    const cloned = JSON.parse(JSON.stringify(tpl));
     chaseState.vehicles.push({
-      id: Date.now() + Math.random(),
-      ...JSON.parse(JSON.stringify(tpl)),
+      ...cloned,
+      id: "veh_" + Date.now() + "_" + Math.floor(Math.random() * 100000),
       damage: 0,
       maxCM: calcMaxCM(tpl.body, tpl.isDrone),
       sensorLocked: false
@@ -194,7 +282,7 @@ window.SR5GMChaseTracker = (function() {
         speed: Number(cv.stats.speed || 3),
         accel: Number(cv.stats.accel || 1),
         body: Number(cv.stats.body || 6),
-        armor: Number(cv.stats.armor || 6),
+        armor: Number(cv.stats.armor ?? 6),
         pilot: Number(cv.stats.pilot || 1),
         sensor: Number(cv.stats.sensor || 2),
         damage: Number(cv.monitors?.physicalCurrent || 0),
@@ -233,7 +321,7 @@ window.SR5GMChaseTracker = (function() {
       speed: Number(vDef.speed || 3),
       accel: Number(vDef.accel || 1),
       body,
-      armor: Number(Array.isArray(vDef.armor) ? vDef.armor[0] : (vDef.armor || 6)),
+      armor: Number(Array.isArray(vDef.armor) ? vDef.armor[0] : (vDef.armor ?? 6)),
       pilot: Number(vDef.pilot || 2),
       sensor: Number(vDef.sensor || 2),
       damage: 0,
@@ -286,7 +374,7 @@ window.SR5GMChaseTracker = (function() {
                 ${TERRAINS.map(t => `<option value="${t.id}" ${chaseState.terrain === t.id ? 'selected' : ''}>${esc(t.label)} (Thresh ${t.threshold} | Hnd ${t.hndMod})</option>`).join("")}
               </select>
             </div>
-            <div class="md-card-inner p-2.5 flex items-center justify-around text-center mono">
+            <div class="md-card-inner p-2.5 grid grid-cols-2 gap-4 text-center mono">
               <div><div class="md-overline text-[10px]">Base Thresh</div><b class="text-sm" style="color: var(--md-primary);">${ter.threshold}</b></div>
               <div><div class="md-overline text-[10px]">Hnd Mod</div><b class="text-sm" style="color: var(--md-tertiary);">${ter.hndMod}</b></div>
             </div>
@@ -333,6 +421,7 @@ window.SR5GMChaseTracker = (function() {
               const effPilot = Math.max(0, Number(v.pilotPool || 0) + woundPen);
               const ramMed = Number(v.body || 4);
               const ramHigh = ramMed * 2;
+              const safeId = escJs(String(v.id));
               return `
                 <div class="md-card p-4 space-y-3 text-xs">
                   <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b md-divider">
@@ -343,9 +432,9 @@ window.SR5GMChaseTracker = (function() {
                       ${v.sensorLocked ? '<span class="md-badge-tertiary px-2 py-0.5 mono font-bold">SENSOR LOCKED</span>' : ''}
                     </div>
                     <div class="flex items-center gap-1.5 mono shrink-0">
-                      <button type="button" onclick="SR5GMChaseTracker.moveRange(${v.id}, -1)" ${v.rangeBand <= 0 ? 'disabled' : ''} class="md-btn-tonal py-1 px-2.5 disabled:opacity-30">&lt;&lt; Closer</button>
-                      <button type="button" onclick="SR5GMChaseTracker.moveRange(${v.id}, 1)" ${v.rangeBand >= 4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2.5 disabled:opacity-30">Farther &gt;&gt;</button>
-                      <button type="button" onclick="SR5GMChaseTracker.removeVehicle(${v.id})" class="md-icon-btn w-7 h-7 text-xs">X</button>
+                      <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', -1)" ${v.rangeBand <= 0 ? 'disabled' : ''} class="md-btn-tonal py-1 px-2.5 disabled:opacity-30">&lt;&lt; Closer</button>
+                      <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', 1)" ${v.rangeBand >= 4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2.5 disabled:opacity-30">Farther &gt;&gt;</button>
+                      <button aria-label="Remove" type="button" onclick="SR5GMChaseTracker.removeVehicle('${safeId}')" class="md-icon-btn w-7 h-7 text-xs">X</button>
                     </div>
                   </div>
 
@@ -361,13 +450,13 @@ window.SR5GMChaseTracker = (function() {
                   <div class="flex flex-wrap items-center justify-between gap-2 mono">
                     <div class="flex flex-wrap items-center gap-2">
                       <span style="color: var(--md-error); font-weight: 700;">Hull Dmg ${v.damage}/${v.maxCM} ${woundPen < 0 ? `(${woundPen}d6)` : ''}</span>
-                      <button type="button" onclick="SR5GMChaseTracker.modDamage(${v.id}, 1)" class="md-btn-error py-0.5 px-2">+1</button>
-                      <button type="button" onclick="SR5GMChaseTracker.modDamage(${v.id}, 3)" class="md-btn-error py-0.5 px-2">+3</button>
-                      <button type="button" onclick="SR5GMChaseTracker.modDamage(${v.id}, -1)" class="md-btn-outlined py-0.5 px-2">-1</button>
+                      <button type="button" onclick="SR5GMChaseTracker.modDamage('${safeId}', 1)" class="md-btn-error py-0.5 px-2">+1</button>
+                      <button type="button" onclick="SR5GMChaseTracker.modDamage('${safeId}', 3)" class="md-btn-error py-0.5 px-2">+3</button>
+                      <button type="button" onclick="SR5GMChaseTracker.modDamage('${safeId}', -1)" class="md-btn-outlined py-0.5 px-2">-1</button>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                      <label class="flex items-center gap-1"><span>Drive Pool:</span><input type="number" value="${v.pilotPool}" onchange="SR5GMChaseTracker.setVehicleField(${v.id}, 'pilotPool', this.value)" class="md-input w-14 py-0.5 px-1 text-center font-bold text-xs" /></label>
-                      <button type="button" onclick="SR5GMChaseTracker.toggleSensorLock(${v.id})" class="md-chip ${v.sensorLocked ? 'selected' : ''}" style="height:28px; padding:0 10px;">
+                      <label class="flex items-center gap-1"><span>Drive Pool:</span><input type="number" value="${v.pilotPool}" onchange="SR5GMChaseTracker.setVehicleField('${safeId}', 'pilotPool', this.value)" class="md-input w-14 py-0.5 px-1 text-center font-bold text-xs" /></label>
+                      <button type="button" onclick="SR5GMChaseTracker.toggleSensorLock('${safeId}')" class="md-chip ${v.sensorLocked ? 'selected' : ''}" style="height:28px; padding:0 10px;">
                         ${v.sensorLocked ? '&#10003; Sensor Lock' : 'Sensor Lock'}
                       </button>
                     </div>
@@ -377,22 +466,22 @@ window.SR5GMChaseTracker = (function() {
                   <div class="pt-2 border-t md-divider space-y-2">
                     <div class="flex items-center justify-between">
                       <span class="md-overline">Crew &amp; Passenger Cover (${(v.passengers || []).length})</span>
-                      <button type="button" onclick="SR5GMChaseTracker.addPassenger(${v.id})" class="md-btn-outlined py-0.5 px-2.5 text-[11px]">+ Passenger</button>
+                      <button type="button" onclick="SR5GMChaseTracker.addPassenger('${safeId}')" class="md-btn-outlined py-0.5 px-2.5 text-[11px]">+ Passenger</button>
                     </div>
                     <div class="space-y-1.5">
                       ${(v.passengers || []).map((p, pIdx) => `
                         <div class="md-card-inner px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
                           <div class="flex flex-wrap items-center gap-1.5 flex-1 min-w-[160px]">
-                            <input type="text" value="${esc(p.name)}" onchange="SR5GMChaseTracker.setPassengerField(${v.id}, ${pIdx}, 'name', this.value)" class="md-input py-0.5 px-2 text-xs flex-1 min-w-[100px]" />
-                            <select onchange="SR5GMChaseTracker.setPassengerField(${v.id}, ${pIdx}, 'role', this.value)" class="md-select py-0.5 px-1.5 text-[11px]">
+                            <input type="text" value="${esc(p.name)}" onchange="SR5GMChaseTracker.setPassengerField('${safeId}', ${pIdx}, 'name', this.value)" class="md-input py-0.5 px-2 text-xs flex-1 min-w-[100px]" />
+                            <select onchange="SR5GMChaseTracker.setPassengerField('${safeId}', ${pIdx}, 'role', this.value)" class="md-select py-0.5 px-1.5 text-[11px]">
                               ${["Driver", "Gunner", "Passenger", "Rigger (VR)"].map(r => `<option value="${r}" ${p.role === r ? 'selected' : ''}>${r}</option>`).join("")}
                             </select>
                           </div>
                           <div class="flex items-center gap-1.5 shrink-0">
-                            <select onchange="SR5GMChaseTracker.setPassengerField(${v.id}, ${pIdx}, 'cover', this.value)" class="md-select py-0.5 px-1.5 text-[11px] mono">
+                            <select onchange="SR5GMChaseTracker.setPassengerField('${safeId}', ${pIdx}, 'cover', this.value)" class="md-select py-0.5 px-1.5 text-[11px] mono">
                               ${COVER_OPTS.map(co => `<option value="${co.id}" ${p.cover === co.id ? 'selected' : ''}>${esc(co.label)}</option>`).join("")}
                             </select>
-                            <button type="button" onclick="SR5GMChaseTracker.removePassenger(${v.id}, ${pIdx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                            <button aria-label="Remove" type="button" onclick="SR5GMChaseTracker.removePassenger('${safeId}', ${pIdx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                           </div>
                         </div>
                       `).join("") || '<div class="md-body-sm">Unmanned / Drone.</div>'}
@@ -408,18 +497,40 @@ window.SR5GMChaseTracker = (function() {
             <details class="swn-hud-fold" data-fold-id="chase-quick-spawner">
               <summary class="swn-hud-fold-sum">
                 <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Quick Spawner</span></span>
-                <span class="swn-fold-meta">${QUICK_PURSUERS.length} presets</span>
+                <span class="swn-fold-meta">${getQuickPursuers().length} presets</span>
               </summary>
               <div class="swn-hud-fold-body space-y-2">
-                ${QUICK_PURSUERS.map((qp, idx) => `
-                  <button type="button" onclick="SR5GMChaseTracker.spawnQuickPursuer(${idx})" class="md-card-inner p-3 w-full text-left border-0 cursor-pointer hover:brightness-110 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
+                ${getQuickPursuers().map((qp, idx) => {
+                  const safeQId = escJs(qp._qId || "");
+                  return `
+                  <div class="md-card-inner p-2.5 flex items-center justify-between gap-2">
+                    <button type="button" onclick="SR5GMChaseTracker.spawnQuickPursuer(${idx})" class="flex-1 min-w-0 text-left bg-transparent border-0 p-0 cursor-pointer text-inherit hover:brightness-110">
                       <div class="text-xs font-semibold truncate">+ ${esc(qp.name)}</div>
                       <div class="md-body-sm mono text-[11px]">Hnd ${esc(qp.handling)} | Spd ${qp.speed} | Bod ${qp.body} | Arm ${qp.armor}</div>
+                    </button>
+                    <div class="flex items-center gap-1 shrink-0">
+                      <button type="button" onclick="SR5GMChaseTracker.spawnQuickPursuer(${idx})" class="md-btn-error py-0.5 px-2 text-[10px] mono font-bold">ADD</button>
+                      <button type="button" onclick="SR5GMChaseTracker.removeQuickPursuer('${safeQId}', ${qp._isCustom ? 'true' : 'false'})" class="md-icon-btn w-6 h-6 text-[10px]" aria-label="Remove preset" title="Remove from Quick Spawner">X</button>
                     </div>
-                    <span class="md-badge-error px-2 py-0.5 mono text-[10px] font-bold shrink-0">ADD</span>
-                  </button>
-                `).join("")}
+                  </div>
+                `;
+                }).join("") || '<div class="md-body-sm text-xs">Quick Spawner is empty. Pin any vehicle below or add a custom preset.</div>'}
+
+                <!-- ADD CUSTOM QUICK PRESET -->
+                <div class="pt-2 border-t md-divider space-y-1.5 text-xs">
+                  <div class="flex items-center justify-between">
+                    <span class="md-overline text-[10px]">Add Custom Preset</span>
+                    ${quickConfig.hiddenDefaultIds.length > 0 ? `<button type="button" onclick="SR5GMChaseTracker.resetQuickPursuers()" class="md-btn-text py-0 px-1.5 text-[10px]">Restore Defaults</button>` : ""}
+                  </div>
+                  <input id="swn-qp-name" type="text" placeholder="Vehicle name (e.g. Yakuza Van)..." class="md-input w-full py-1 px-2 text-xs" />
+                  <div class="grid grid-cols-4 gap-1 mono">
+                    <input id="swn-qp-hnd" type="text" value="3/3" placeholder="Hnd" title="Handling" class="md-input py-1 px-1 text-center text-[11px]" />
+                    <input id="swn-qp-spd" type="number" value="4" min="1" placeholder="Spd" title="Speed" class="md-input py-1 px-1 text-center text-[11px]" />
+                    <input id="swn-qp-bod" type="number" value="12" min="1" placeholder="Bod" title="Body" class="md-input py-1 px-1 text-center text-[11px]" />
+                    <input id="swn-qp-arm" type="number" value="10" min="0" placeholder="Arm" title="Armor" class="md-input py-1 px-1 text-center text-[11px]" />
+                  </div>
+                  <button type="button" onclick="SR5GMChaseTracker.addCustomQuickPursuerFromInputs()" class="md-btn-tonal w-full py-1 text-xs">+ Save to Quick Spawner</button>
+                </div>
               </div>
             </details>
 
@@ -441,6 +552,7 @@ window.SR5GMChaseTracker = (function() {
                           <div class="md-body-sm mono text-[11px]">Spd ${v.speed || 0} | Bod ${v.body || 0} | Arm ${Array.isArray(v.armor) ? v.armor[0] : (v.armor || 0)}</div>
                         </div>
                         <div class="flex gap-1 shrink-0">
+                          <button type="button" onclick="SR5GMChaseTracker.pinDbVehicleToQuick('${safeN}')" class="md-btn-outlined py-0.5 px-1.5 text-[10px]" title="Pin to Quick Spawner">+Pin</button>
                           <button type="button" onclick="SR5GMChaseTracker.spawnFromDb('${safeN}', 'PC')" class="md-btn-tonal py-0.5 px-2 text-[11px]">+PC</button>
                           <button type="button" onclick="SR5GMChaseTracker.spawnFromDb('${safeN}', 'NPC')" class="md-btn-error py-0.5 px-2 text-[11px]">+NPC</button>
                         </div>
@@ -469,6 +581,10 @@ window.SR5GMChaseTracker = (function() {
     setPassengerField,
     removePassenger,
     spawnQuickPursuer,
+    pinDbVehicleToQuick,
+    addCustomQuickPursuerFromInputs,
+    removeQuickPursuer,
+    resetQuickPursuers,
     syncPcVehicles,
     spawnFromDb,
     clearNpcs,

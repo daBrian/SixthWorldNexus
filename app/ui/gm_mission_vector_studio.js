@@ -17,34 +17,291 @@ window.SR5MissionVectorStudio = (function() {
   const BASE_H = 280;
 
   const DRAW_TOOLS = [
-    { id: "pan",      label: "Pan",      tip: "Click & drag to pan the map (or hold Alt / Middle-click from any tool)" },
-    { id: "move",     label: "Select / Move", tip: "Click to select & resize walls/rooms/zones, or drag to move" },
-    { id: "pin",      label: "Pin",      tip: "Click map to place tactical pins" },
-    { id: "wall",     label: "Wall",     tip: "Click & drag to draw a straight wall" },
-    { id: "room",     label: "Room",     tip: "Click & drag to draw a room box" },
-    { id: "zone",     label: "Zone",     tip: "Click & drag to mark a shaded tactical zone" },
-    { id: "door",     label: "Door",     tip: "Click map to place a door/maglock (toggle H/V)" },
-    { id: "freehand", label: "Freehand", tip: "Click & drag to sketch freehand (auto-compressed)" },
-    { id: "text",     label: "Text",     tip: "Click map to place a text label" },
-    { id: "erase",    label: "Erase",    tip: "Click any drawn shape or pin to delete it" }
+    { id: "pan",      key: "V", label: "Select / Pan", tip: "[V] Click/drag objects to select & move; drag empty space to box-select; Middle-click / Space+drag / Alt+drag (or touch) to pan" },
+    { id: "wall",     key: "W", label: "Wall",     tip: "[W] Click & drag to draw a straight wall (pick Thin / Standard / Thick / Heavy)" },
+    { id: "room",     key: "R", label: "Room",     tip: "[R] Click & drag to draw a room (Rect, Circle, or Polygon shape)" },
+    { id: "zone",     key: "Z", label: "Zone",     tip: "[Z] Click & drag to mark a shaded tactical zone (Rect, Circle, or Polygon shape)" },
+    { id: "door",     key: "D", label: "Door / Win", tip: "[D] Click map to place a Door (Standard, Double, Sliding, Maglock, Vault) or Window (Standard, Armored)" },
+    { id: "route",    key: "A", label: "Route / Duct", tip: "[A] Click & drag to draw a Patrol/Escape Route arrow or HVAC Ventilation Duct" },
+    { id: "freehand", key: "F", label: "Freehand", tip: "[F] Click & drag to sketch freehand (auto-compressed)" },
+    { id: "text",     key: "T", label: "Text",     tip: "[T] Click map to place a text label" },
+    { id: "pin",      key: "P", label: "Pin",      tip: "[P] Click map to place Shadowrun tactical pins" },
+    { id: "measure",  key: "M", label: "Measure",  tip: "[M] Click & drag anywhere to measure exact distance in meters & squares" },
+    { id: "erase",    key: "E", label: "Erase",    tip: "[E] Click any drawn shape or pin to delete it" }
   ];
+
+  const POLY_PRESETS = [
+    { id: "triangle", label: "Triangle", sides: 3, rot: -90 },
+    { id: "diamond",  label: "Diamond",  sides: 4, rot: 0 },
+    { id: "pentagon", label: "Pentagon", sides: 5, rot: -90 },
+    { id: "hexagon",  label: "Hexagon",  sides: 6, rot: 0 },
+    { id: "octagon",  label: "Octagon",  sides: 8, rot: 22.5 }
+  ];
+
+  const SHAPE_KINDS = [
+    { id: "rect",   label: "Rect" },
+    { id: "circle", label: "Circle" },
+    ...POLY_PRESETS
+  ];
+
+  const WALL_THICKNESSES = [
+    { id: 2, label: "Thin (2px)",     tip: "Drywall / Glass partition" },
+    { id: 3, label: "Standard (3px)", tip: "Standard interior / concrete wall" },
+    { id: 5, label: "Thick (5px)",    tip: "Exterior / structural load-bearing wall" },
+    { id: 8, label: "Heavy (8px)",    tip: "Reinforced vault / blast wall" }
+  ];
+
+  const DOOR_STYLES = [
+    { id: "standard",       label: "Standard",    tip: "Single-swing architectural door" },
+    { id: "double",         label: "Double",      tip: "Double-leaf lobby / security doors" },
+    { id: "sliding",        label: "Sliding",     tip: "Automated corp sliding door" },
+    { id: "maglock",        label: "Maglock",     tip: "Armored maglock security door with LED status" },
+    { id: "vault",          label: "Vault",       tip: "Heavy blast / vault bulkhead door" },
+    { id: "window",         label: "Window",      tip: "Standard glazing window (auto-projects at sill height on N/E/W/S)" },
+    { id: "window_armored", label: "Armored Win", tip: "Ballistic / armored security window (auto-projects on N/E/W/S)" }
+  ];
+
+  const ROUTE_STYLES = [
+    { id: "route", label: "Patrol / Route", tip: "Directional dashed patrol, drone, or escape arrow" },
+    { id: "duct",  label: "HVAC / Air Duct", tip: "Ventilation ductwork (double-line sheet-metal duct, projects in ceiling plenum on N/E/W/S)" }
+  ];
+
+  /** Renderar taktisk Shadowrun-vektorikon (centered vid cx, cy) inuti en kartpin. */
+  function renderPinGlyphSvg(type, cx, cy, color) {
+    const c = color || "#7AD4E6";
+    const g = (inner) => `<g data-swn-pin-glyph="true" transform="translate(${cx}, ${cy})" stroke="${c}" fill="none" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">${inner}</g>`;
+    switch (type) {
+      case "camera":
+        return g(`<rect x="-5.5" y="-3.2" width="7.5" height="6.4" rx="1" /><polygon points="2,-1.8 5.8,-3.5 5.8,3.5 2,1.8" /><circle cx="-1.8" cy="0" r="1.4" fill="${c}" />`);
+      case "secdoor":
+        return g(`<rect x="-4.5" y="-1" width="9" height="6.2" rx="1" /><path d="M -2.6,-1 V -3.5 A 2.6,2.6 0 0 1 2.6,-3.5 V -1" /><circle cx="0" cy="2" r="1" fill="${c}" />`);
+      case "sensor":
+        return g(`<circle cx="0" cy="0" r="1.4" fill="${c}" /><path d="M -3.5,-3.5 A 5,5 0 0 0 -3.5,3.5" /><path d="M 3.5,-3.5 A 5,5 0 0 1 3.5,3.5" /><path d="M -5.8,-5.2 A 7.5,7.5 0 0 0 -5.8,5.2" opacity="0.6" /><path d="M 5.8,-5.2 A 7.5,7.5 0 0 1 5.8,5.2" opacity="0.6" />`);
+      case "stairs":
+        return g(`<polyline points="-5.5,4.5 -2,4.5 -2,1.5 1.5,1.5 1.5,-1.5 5,-1.5 5,-4.5" />`);
+      case "vent":
+        return g(`<rect x="-5.2" y="-4.5" width="10.4" height="9" rx="1" /><line x1="-3.2" y1="-2" x2="3.2" y2="-2" /><line x1="-3.2" y1="0" x2="3.2" y2="0" /><line x1="-3.2" y1="2" x2="3.2" y2="2" />`);
+      case "obj":
+        return g(`<circle cx="0" cy="0" r="4.8" /><circle cx="0" cy="0" r="1.5" fill="${c}" /><line x1="0" y1="-6.5" x2="0" y2="-3.5" /><line x1="0" y1="3.5" x2="0" y2="6.5" /><line x1="-6.5" y1="0" x2="-3.5" y2="0" /><line x1="3.5" y1="0" x2="6.5" y2="0" />`);
+      case "guard":
+        return g(`<path d="M 0,-5.5 L 5,-3.2 V 1 C 5,3.8 2.8,5.4 0,6.2 C -2.8,5.4 -5,3.8 -5,1 V -3.2 Z" /><line x1="-2.5" y1="-0.5" x2="2.5" y2="-0.5" />`);
+      case "server":
+        return g(`<rect x="-5" y="-5" width="10" height="3.8" rx="0.8" /><rect x="-5" y="1.2" width="10" height="3.8" rx="0.8" /><circle cx="2.5" cy="-3.1" r="0.8" fill="${c}" /><circle cx="2.5" cy="3.1" r="0.8" fill="${c}" />`);
+      case "jammer":
+        return g(`<path d="M -4.2,-1.5 A 5.5,5.5 0 0 1 4.2,-1.5" /><path d="M -2.2,1 A 3,3 0 0 1 2.2,1" /><circle cx="0" cy="3.5" r="1" fill="${c}" /><line x1="-5" y1="-5" x2="5" y2="5" stroke="#FFB4AB" />`);
+      case "datatap":
+        return g(`<polygon points="0,-5.5 5.2,-2.5 5.2,2.5 0,5.5 -5.2,2.5 -5.2,-2.5" /><circle cx="0" cy="0" r="1.6" fill="${c}" />`);
+      case "ward":
+        return g(`<polygon points="0,-5.8 5,2.8 -5,2.8" /><polygon points="0,5.8 5,-2.8 -5,-2.8" opacity="0.85" />`);
+      case "bgc":
+        return g(`<circle cx="0" cy="0" r="5" stroke-dasharray="2.5 2" /><path d="M 0,-3.5 C 2.8,-3.5 3.5,0 0,0 C -3.5,0 -2.8,3.5 0,3.5" />`);
+      case "lodge":
+        return g(`<path d="M -5.8,0 Q 0,-5 5.8,0 Q 0,5 -5.8,0 Z" /><circle cx="0" cy="0" r="1.8" fill="${c}" />`);
+      case "chk":
+        return g(`<polygon points="0,-5.5 5.5,4.5 -5.5,4.5" /><line x1="0" y1="-2" x2="0" y2="1.3" /><circle cx="0" cy="3.1" r="0.7" fill="${c}" />`);
+      case "exit":
+        return g(`<path d="M -4.5,-4.5 H 1 V -2.5 M 1,2.5 V 4.5 H -4.5 V -4.5" /><line x1="-1" y1="0" x2="5.5" y2="0" /><polyline points="3,-2.5 5.5,0 3,2.5" />`);
+      case "entry":
+      default:
+        return g(`<line x1="-5.5" y1="0" x2="4.5" y2="0" /><polyline points="1.5,-3 4.8,0 1.5,3" /><line x1="5.5" y1="-4.5" x2="5.5" y2="4.5" opacity="0.7" />`);
+    }
+  }
+
+  function buildPolygonPoints(cx, cy, r, sides, rotDeg) {
+    const n = Math.max(3, Math.min(12, Math.round(Number(sides || 6))));
+    const rad = Math.max(10, Number(r || 42));
+    const baseRad = ((Number(rotDeg || 0)) * Math.PI) / 180;
+    const pts = [];
+    for (let i = 0; i < n; i++) {
+      const a = baseRad + (i * 2 * Math.PI) / n;
+      pts.push(`${(cx + Math.cos(a) * rad).toFixed(1)},${(cy + Math.sin(a) * rad).toFixed(1)}`);
+    }
+    return pts.join(" ");
+  }
+
+  // SR5 Core p. 197 Barrier Ratings & Architectural Presets
+  const BARRIER_PRESETS = {
+    glass:      { id: "glass",      label: "Glass / Fragile",             structure: 1,  armor: 1 },
+    drywall:    { id: "drywall",    label: "Drywall / Wood Door",         structure: 4,  armor: 4 },
+    concrete:   { id: "concrete",   label: "Standard Concrete / Brick",   structure: 8,  armor: 12 },
+    reinforced: { id: "reinforced", label: "Reinforced Concrete / Steel", structure: 12, armor: 16 },
+    plasteel:   { id: "plasteel",   label: "Heavy Security / Plasteel",   structure: 14, armor: 20 },
+    vault:      { id: "vault",      label: "Vault / Hardened Military",   structure: 16, armor: 24 }
+  };
+
+  const COVER_PRESETS = {
+    none:    { id: "none",    label: "No Cover",          mod: 0 },
+    partial: { id: "partial", label: "Partial Cover (+2)",mod: 2 },
+    good:    { id: "good",    label: "Good Cover (+4)",   mod: 4 }
+  };
+
+  const LOCK_TYPES = [
+    "Mechanical",
+    "Maglock (Keypad)",
+    "Maglock (Cardreader)",
+    "Biometric (Print)",
+    "Biometric (Voice)",
+    "Biometric (Retinal)",
+    "Biometric (DNA)",
+    "Blast / Vault Door"
+  ];
+
+  const SENSOR_TYPES = [
+    "Optical Camera",
+    "MAD Scanner",
+    "Motion / Ultrasound",
+    "Laser Tripwire",
+    "Pressure Pad",
+    "Automated Turret",
+    "Bio / Olfactory Scanner"
+  ];
+
+  function computeDistanceMeters(x1, y1, x2, y2, gridScaleMeters) {
+    const pxDist = Math.hypot(Number(x2 || 0) - Number(x1 || 0), Number(y2 || 0) - Number(y1 || 0));
+    const scale = Math.max(0.5, Number(gridScaleMeters || 1));
+    return Math.round((pxDist / 20) * scale * 10) / 10;
+  }
+
+  function formatMeasureReadout(meters, gridScaleMeters) {
+    const m = Math.max(0, Number(meters || 0));
+    const sqM = Math.max(0.5, Number(gridScaleMeters || 1));
+    const sq = Math.round((m / sqM) * 10) / 10;
+    const fragDrop = Math.floor(m) * -1;
+    const heDrop = Math.floor(m) * -2;
+    return `${m.toFixed(1)} m (${sq} sq) | Blast Drop: Frag ${fragDrop} / HE ${heDrop} DV`;
+  }
+
+  function formatItemSpecSummary(kind, item, floors) {
+    if (!item || !item.spec || typeof item.spec !== "object") return "";
+    const sp = item.spec;
+    const parts = [];
+    if (sp.barrier && BARRIER_PRESETS[sp.barrier]) {
+      const bp = BARRIER_PRESETS[sp.barrier];
+      parts.push(`${bp.label} (S${bp.structure}/A${bp.armor})`);
+    }
+    if (sp.cover && sp.cover !== "none" && COVER_PRESETS[sp.cover]) {
+      parts.push(`Cover +${COVER_PRESETS[sp.cover].mod}`);
+    }
+    if (sp.wifiPaint) parts.push("Wi-Fi Paint (+4 Noise)");
+    if (sp.astralBarrier) parts.push("Astral/FAB Barrier");
+    if (sp.ballistic) parts.push("Ballistic Glass");
+    if (sp.lockType) {
+      const r = Number(sp.lockRating || 0);
+      parts.push(r > 0 ? `${sp.lockType} R${r}` : sp.lockType);
+    } else if (Number(sp.lockRating || 0) > 0) {
+      parts.push(`Lock R${Number(sp.lockRating)}`);
+    }
+    if (Number(sp.antiTamper || 0) > 0) parts.push(`AT R${Number(sp.antiTamper)}`);
+    if (sp.sensorType) {
+      const dr = Number(sp.deviceRating || 0);
+      parts.push(dr > 0 ? `${sp.sensorType} DR${dr}` : sp.sensorType);
+    } else if (Number(sp.deviceRating || 0) > 0) {
+      parts.push(`DR${Number(sp.deviceRating)}`);
+    }
+    if (sp.slaved) parts.push("Slaved");
+    if (sp.targetFloorId && Array.isArray(floors)) {
+      const fl = floors.find(f => f.id === sp.targetFloorId);
+      if (fl) parts.push(`-> ${fl.name}`);
+    }
+    return parts.join(" · ");
+  }
+
+  function renderFovWedge(pin) {
+    const sp = pin?.spec;
+    if (!sp || !sp.fovEnabled) return "";
+    const range = Math.max(20, Math.min(240, Number(sp.fovRange || 70)));
+    const spread = Math.max(15, Math.min(180, Number(sp.fovSpread || 60)));
+    const angle = Number(sp.fovAngle || 0);
+    const a1 = ((angle - spread / 2) * Math.PI) / 180;
+    const a2 = ((angle + spread / 2) * Math.PI) / 180;
+    const x1 = (pin.x + Math.cos(a1) * range).toFixed(1);
+    const y1 = (pin.y + Math.sin(a1) * range).toFixed(1);
+    const x2 = (pin.x + Math.cos(a2) * range).toFixed(1);
+    const y2 = (pin.y + Math.sin(a2) * range).toFixed(1);
+    const largeArc = spread > 180 ? 1 : 0;
+    const col = pin.type === "sensor" ? "#FFB4AB" : "#F0C06E";
+    return `<path data-swn-fov="true" d="M ${pin.x} ${pin.y} L ${x1} ${y1} A ${range} ${range} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="4 3" pointer-events="none" />`;
+  }
+
+  const MAP_LAYERS = {
+    physical: { id: "physical", label: "Physical", short: "PHY", color: "#C4C7D0" },
+    matrix:   { id: "matrix",   label: "Matrix",   short: "MTX", color: "#7AD4E6" },
+    astral:   { id: "astral",   label: "Astral",   short: "AST", color: "#C5B3FF" }
+  };
+
+  const OVERLAY_MODES = {
+    all:      { id: "all",      label: "All Planes",     short: "ALL", tip: "Show Physical, Matrix and Astral overlays together" },
+    physical: { id: "physical", label: "Physical Only",  short: "PHY", tip: "Show Physical architecture and meatspace security only" },
+    matrix:   { id: "matrix",   label: "Matrix Focus",   short: "MTX", tip: "Ghost Physical blueprint and highlight Matrix hosts, PANs & noise zones" },
+    astral:   { id: "astral",   label: "Astral Focus",   short: "AST", tip: "Ghost Physical blueprint and highlight Astral wards, lodges & background count" }
+  };
+
+  const OVERLAY_PRESETS = {
+    wifi_jammer: {
+      id: "wifi_jammer",
+      label: "+ Wi-Fi Jammer",
+      layer: "matrix",
+      shape: { t: "circle", x: 340, y: 140, r: 54, txt: "JAM +4", c: "#7AD4E6", layer: "matrix", name: "Area Jammer (+4 Noise)", details: "Rating 4 Area Jammer — adds +4 Noise inside radius (SR5 p. 441)" }
+    },
+    host_subnet: {
+      id: "host_subnet",
+      label: "+ Host Subnet",
+      layer: "matrix",
+      shape: { t: "zone", x1: 230, y1: 60, x2: 430, y2: 190, c: "#7AD4E6", layer: "matrix", name: "Host Subnet / PAN", details: "Slaved devices inside subnet share Host Firewall & rating" }
+    },
+    astral_ward: {
+      id: "astral_ward",
+      label: "+ Astral Ward",
+      layer: "astral",
+      shape: { t: "circle", x: 340, y: 140, r: 52, txt: "WRD F5", c: "#C5B3FF", layer: "astral", name: "Astral Ward (Force 5)", details: "Force 5 Mana Barrier — blocks astral perception & projection (SR5 p. 315)" }
+    },
+    bgc_zone: {
+      id: "bgc_zone",
+      label: "+ BGC Zone",
+      layer: "astral",
+      shape: { t: "zone", x1: 230, y1: 70, x2: 430, y2: 200, c: "#C5B3FF", layer: "astral", name: "Background Count (-2)", details: "BGC -2 penalty to Magic & Resonance tests inside zone" }
+    }
+  };
+
+  function inferDefaultLayer(kind, subType) {
+    if (kind === "pin") {
+      if (subType === "server" || subType === "jammer" || subType === "datatap") return "matrix";
+      if (subType === "ward" || subType === "bgc" || subType === "lodge") return "astral";
+    }
+    return "physical";
+  }
+
+  function resolveItemLayer(kind, item) {
+    if (item && MAP_LAYERS[item.layer]) return item.layer;
+    return inferDefaultLayer(kind, kind === "pin" ? item?.type : item?.t);
+  }
 
   const DRAW_COLORS = [
     { id: "#7AD4E6", label: "Cyan (Matrix / Access)" },
-    { id: "#F0C06E", label: "Amber (Objective / Ward)" },
+    { id: "#C5B3FF", label: "Violet (Astral / Magic)" },
+    { id: "#F0C06E", label: "Amber (Objective / Alert)" },
     { id: "#FFB4AB", label: "Red (Threat / Security)" },
     { id: "#A6D8A8", label: "Green (Safe / Exfil)" },
     { id: "#C4C7D0", label: "Slate (Structure / Wall)" }
   ];
 
   const PIN_TYPES = {
-    entry:  { label: "Entry Point",   short: "IN",   color: "#7AD4E6" },
-    obj:    { label: "Objective",     short: "OBJ",  color: "#F0C06E" },
-    guard:  { label: "Guard / Patrol",short: "GRD",  color: "#FFB4AB" },
-    camera: { label: "Camera / Mag",  short: "CAM",  color: "#B4CBD6" },
-    server: { label: "Server / Host", short: "SRV",  color: "#7AD4E6" },
-    ward:   { label: "Astral Ward",   short: "WRD",  color: "#F0C06E" },
-    exit:   { label: "Exfil / Exit",  short: "OUT",  color: "#A6D8A8" }
+    entry:   { label: "Entry Point",           short: "IN",   color: "#7AD4E6" },
+    secdoor: { label: "Maglock / Sec Door",    short: "DOOR", color: "#F0C06E" },
+    sensor:  { label: "Sensor / Trap / Turret",short: "SENS", color: "#FFB4AB" },
+    stairs:  { label: "Stairs / Elevator",     short: "LIFT", color: "#9EC2FF" },
+    vent:    { label: "Vent / Duct / Hatch",   short: "VENT", color: "#80DEEA" },
+    obj:     { label: "Objective",             short: "OBJ",  color: "#F0C06E" },
+    guard:   { label: "Guard / Patrol",        short: "GRD",  color: "#FFB4AB" },
+    camera:  { label: "Camera / Mag",          short: "CAM",  color: "#B4CBD6" },
+    server:  { label: "Server / Host",         short: "SRV",  color: "#7AD4E6" },
+    jammer:  { label: "Wi-Fi Jammer / Noise",  short: "JAM",  color: "#7AD4E6" },
+    datatap: { label: "Data Tap / Node",       short: "TAP",  color: "#5EEAD4" },
+    ward:    { label: "Astral Ward",           short: "WRD",  color: "#C5B3FF" },
+    bgc:     { label: "Background Count",      short: "BGC",  color: "#C5B3FF" },
+    lodge:   { label: "Magical Lodge / Spirit",short: "MAG",  color: "#C5B3FF" },
+    chk:     { label: "Checkpoint (CHK)",      short: "CHK",  color: "#FFB4AB" },
+    exit:    { label: "Exfil / Exit",          short: "OUT",  color: "#A6D8A8" }
   };
 
   const BLUEPRINTS = {
@@ -61,6 +318,8 @@ window.SR5MissionVectorStudio = (function() {
         { t: "wall", x1: 450, y1: 150, x2: 450, y2: 250, c: "#646B78" },
         { t: "wall", x1: 210, y1: 135, x2: 450, y2: 135, c: "#646B78" },
         { t: "room", x1: 480, y1: 55,  x2: 615, y2: 145, c: "#7AD4E6" },
+        { t: "zone", x1: 472, y1: 48,  x2: 624, y2: 154, c: "#7AD4E6", layer: "matrix", name: "Host R6 Vault Subnet", details: "Slaved vault devices + Rating 2 Noise buffer" },
+        { t: "circle", x: 547, y: 102, r: 58, txt: "", c: "#C5B3FF", layer: "astral", name: "Force 5 Astral Ward", details: "Mana Barrier enclosing Server Vault" },
         { t: "text", x: 125,  y: 52,   txt: "LOBBY / RECEPTION",    c: "#B4CBD6" },
         { t: "text", x: 330,  y: 52,   txt: "CLEANROOM CORRIDOR",   c: "#B4CBD6" },
         { t: "text", x: 547,  y: 105,  txt: "SERVER VAULT",         c: "#7AD4E6" },
@@ -79,6 +338,7 @@ window.SR5MissionVectorStudio = (function() {
         { t: "room", x1: 210, y1: 75,  x2: 300, y2: 120, c: "#646B78" },
         { t: "room", x1: 90,  y1: 155, x2: 220, y2: 205, c: "#646B78" },
         { t: "room", x1: 350, y1: 45,  x2: 460, y2: 120, c: "#8E9099" },
+        { t: "zone", x1: 52,  y1: 42,  x2: 468, y2: 238, c: "#7AD4E6", layer: "matrix", name: "Static Noise Zone (+2)", details: "Corrugated metal & Barrens interference (+2 Noise)" },
         { t: "text", x: 405,  y: 86,   txt: "OFFICE",       c: "#B4CBD6" },
         { t: "text", x: 560,  y: 145,  txt: "PUGET SOUND",  c: "#7AD4E6" },
         { t: "text", x: 155,  y: 185,  txt: "CRATE STACKS", c: "#B4CBD6" }
@@ -95,6 +355,8 @@ window.SR5MissionVectorStudio = (function() {
         { t: "wall",   x1: 440, y1: 120, x2: 487, y2: 120, c: "#646B78" },
         { t: "wall",   x1: 440, y1: 160, x2: 487, y2: 160, c: "#646B78" },
         { t: "circle", x: 555,  y: 140,  r: 68,   txt: "H", c: "#7AD4E6" },
+        { t: "zone",   x1: 230, y1: 44,  x2: 432, y2: 236, c: "#C5B3FF", layer: "astral", name: "Executive Astral Ward (F6)", details: "Force 6 Mana Barrier protecting Executive Suite" },
+        { t: "zone",   x1: 70,  y1: 44,  x2: 432, y2: 236, c: "#7AD4E6", layer: "matrix", name: "Zero-Zone Host Mesh (R8)", details: "Downtown Spam Zone (+3 Noise) + Host R8 PAN" },
         { t: "text",   x: 140,  y: 60,   txt: "ELEVATOR FOYER",  c: "#B4CBD6" },
         { t: "text",   x: 330,  y: 60,   txt: "EXECUTIVE SUITE", c: "#B4CBD6" }
       ]
@@ -112,14 +374,14 @@ window.SR5MissionVectorStudio = (function() {
 
   function renderSelectionHandles(m, opts) {
     const { drawTool, selectedObj, scale } = opts || {};
-    if (drawTool !== "move" || !selectedObj || selectedObj.kind !== "shape") return "";
+    if ((drawTool !== "pan" && drawTool !== "move") || !selectedObj || selectedObj.kind !== "shape") return "";
     const sh = m.drawShapes?.[selectedObj.idx];
     if (!sh) return "";
     const r = Math.max(4, Math.min(7, 5.5 / Math.sqrt(scale || 1)));
     const hDot = (id, x, y, title) =>
       `<circle data-swn-handle="${id}" cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="#7AD4E6" stroke="#0B1116" stroke-width="1.6" class="swn-mb-handle" pointer-events="all"><title>${title}</title></circle>`;
 
-    if (sh.t === "wall") {
+    if (sh.t === "wall" || sh.t === "route" || sh.t === "duct") {
       return hDot("p1", sh.x1, sh.y1, "Drag endpoint 1") + hDot("p2", sh.x2, sh.y2, "Drag endpoint 2");
     }
     if (sh.t === "room" || sh.t === "zone") {
@@ -133,7 +395,7 @@ window.SR5MissionVectorStudio = (function() {
         hDot("se", x2, y2, "Resize bottom-right")
       );
     }
-    if (sh.t === "circle") {
+    if (sh.t === "circle" || sh.t === "poly") {
       const rad = Math.max(10, Number(sh.r || 48));
       return hDot("r", sh.x + rad, sh.y, "Drag to resize radius");
     }
@@ -141,9 +403,11 @@ window.SR5MissionVectorStudio = (function() {
   }
 
   function renderShapeElement(sh, idx, interactive, opts) {
-    const { drawTool, selectedObj } = opts || {};
-    const col = sh.c || "#7AD4E6";
-    const isMove = interactive && drawTool === "move";
+    const { drawTool, selectedObj, gridPatternId } = opts || {};
+    const layer = resolveItemLayer("shape", sh);
+    const defaultCol = layer === "matrix" ? "#7AD4E6" : (layer === "astral" ? "#C5B3FF" : "#7AD4E6");
+    const col = sh.c || defaultCol;
+    const isMove = interactive && (drawTool === "pan" || drawTool === "move");
     const isErase = interactive && drawTool === "erase";
     const isSel = isMove && selectedObj?.kind === "shape" && selectedObj.idx === idx;
     const strokeCol = isSel ? "#FFFFFF" : col;
@@ -152,41 +416,129 @@ window.SR5MissionVectorStudio = (function() {
     const eraseAttr = isErase ? `onclick="event.stopPropagation(); SR5GMMissionBriefing.removeShape(${idx})"` : "";
     const peAttr = (isMove || isErase) ? 'pointer-events="all"' : "";
     const wrapAttrs = `${dataAttrs} ${clsAttr} ${eraseAttr} ${peAttr}`.trim();
+    const patBase = gridPatternId || "swn-mb-grid-live";
+    const overlayFill = layer === "matrix"
+      ? `url(#${patBase}-matrix-hatch)`
+      : (layer === "astral" ? `url(#${patBase}-astral-aura)` : null);
+    const overlayDash = layer === "matrix"
+      ? ' stroke-dasharray="4 2"'
+      : (layer === "astral" ? ' stroke-dasharray="7 3 2 3"' : "");
 
-    if (sh.t === "wall") {
+    if (sh.t === "duct") {
+      const hitLine = (isMove || isErase)
+        ? `<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="rgba(0,0,0,0.001)" stroke-width="18" stroke-linecap="round" pointer-events="stroke" />`
+        : "";
+      return `<g ${wrapAttrs} data-swn-duct="true">${hitLine}<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="${strokeCol}" stroke-width="${isSel ? '9.5' : '8.5'}" stroke-linecap="butt" opacity="0.9" /><line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="#0F141D" stroke-width="5.2" stroke-linecap="butt" /><line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="${strokeCol}" stroke-width="1.2" stroke-dasharray="3 6" opacity="0.75" /></g>`;
+    }
+    if (sh.t === "route") {
       const hitLine = (isMove || isErase)
         ? `<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="rgba(0,0,0,0.001)" stroke-width="16" stroke-linecap="round" pointer-events="stroke" />`
         : "";
-      return `<g ${wrapAttrs}>${hitLine}<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="${strokeCol}" stroke-width="${isSel ? '3.5' : '3'}" stroke-linecap="square" /></g>`;
+      return `<g ${wrapAttrs}>${hitLine}<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="${strokeCol}" stroke-width="${isSel ? '2.6' : '2'}" stroke-dasharray="6 4" marker-end="url(#${patBase}-arrow)" /></g>`;
+    }
+    if (sh.t === "wall") {
+      const baseW = Math.max(1.5, Math.min(12, Number(sh.w || 3)));
+      const sw = isSel ? (baseW + 0.8) : baseW;
+      const hitLine = (isMove || isErase)
+        ? `<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="rgba(0,0,0,0.001)" stroke-width="${Math.max(16, baseW + 10)}" stroke-linecap="round" pointer-events="stroke" />`
+        : "";
+      return `<g ${wrapAttrs}>${hitLine}<line x1="${sh.x1}" y1="${sh.y1}" x2="${sh.x2}" y2="${sh.y2}" stroke="${strokeCol}" stroke-width="${sw}" stroke-linecap="square"${overlayDash} /></g>`;
     }
     if (sh.t === "room") {
       const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2);
       const w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
-      return `<g ${wrapAttrs}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#191C22" fill-opacity="0.72" stroke="${strokeCol}" stroke-width="${isSel ? '2.4' : '2'}" pointer-events="all" /></g>`;
+      if (sh.fogged && opts?.hideGmOnly) {
+        return `<g ${wrapAttrs}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="#0B0E14" fill-opacity="0.97" stroke="#3A404D" stroke-width="1.5" stroke-dasharray="4 3" /><text x="${x + w / 2}" y="${y + h / 2 + 3}" text-anchor="middle" fill="#6F7A8A" font-size="9" font-family="monospace" font-weight="bold">UNEXPLORED</text></g>`;
+      }
+      const fillAttr = overlayFill ? `fill="${overlayFill}" fill-opacity="0.95"` : 'fill="#191C22" fill-opacity="0.72"';
+      const fogBadge = sh.fogged ? `<rect x="${x + 2}" y="${y + 2}" width="${Math.max(0, w - 4)}" height="${Math.max(0, h - 4)}" fill="rgba(10,12,18,0.45)" pointer-events="none" /><text x="${x + w / 2}" y="${y + 13}" text-anchor="middle" fill="#FFB4AB" font-size="8" font-family="monospace" font-weight="bold" pointer-events="none">FOG</text>` : "";
+      return `<g ${wrapAttrs}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" ${fillAttr} stroke="${strokeCol}" stroke-width="${isSel ? '2.4' : '2'}"${overlayDash} pointer-events="all" />${fogBadge}</g>`;
     }
     if (sh.t === "zone") {
       const x = Math.min(sh.x1, sh.x2), y = Math.min(sh.y1, sh.y2);
       const w = Math.abs(sh.x2 - sh.x1), h = Math.abs(sh.y2 - sh.y1);
-      return `<g ${wrapAttrs}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${col}" fill-opacity="0.16" stroke="${strokeCol}" stroke-width="${isSel ? '2' : '1.4'}" stroke-dasharray="5 3" pointer-events="all" /></g>`;
+      if (sh.fogged && opts?.hideGmOnly) {
+        return `<g ${wrapAttrs}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="#0B0E14" fill-opacity="0.97" stroke="#3A404D" stroke-width="1.5" stroke-dasharray="4 3" /><text x="${x + w / 2}" y="${y + h / 2 + 3}" text-anchor="middle" fill="#6F7A8A" font-size="9" font-family="monospace" font-weight="bold">UNEXPLORED</text></g>`;
+      }
+      const fillAttr = overlayFill ? `fill="${overlayFill}" fill-opacity="0.95"` : `fill="${col}" fill-opacity="0.16"`;
+      const dash = layer === "astral" ? "7 3 2 3" : (layer === "matrix" ? "4 2" : "5 3");
+      const fogBadge = sh.fogged ? `<text x="${x + w / 2}" y="${y + 13}" text-anchor="middle" fill="#FFB4AB" font-size="8" font-family="monospace" font-weight="bold" pointer-events="none">FOG</text>` : "";
+      return `<g ${wrapAttrs}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" ${fillAttr} stroke="${strokeCol}" stroke-width="${isSel ? '2.2' : '1.5'}" stroke-dasharray="${dash}" pointer-events="all" />${fogBadge}</g>`;
+    }
+    if (sh.t === "poly") {
+      const r = Math.max(10, Number(sh.r || 42));
+      const sides = Math.max(3, Math.min(12, Math.round(Number(sh.sides || 6))));
+      const rot = Number(sh.rot ?? (sides === 3 || sides === 5 ? -90 : (sides === 8 ? 22.5 : 0)));
+      const pts = buildPolygonPoints(sh.x, sh.y, r, sides, rot);
+      if (sh.fogged && opts?.hideGmOnly) {
+        return `<g ${wrapAttrs}><polygon points="${pts}" fill="#0B0E14" fill-opacity="0.97" stroke="#3A404D" stroke-width="1.5" stroke-dasharray="4 3" /><text x="${sh.x}" y="${sh.y + 3}" text-anchor="middle" fill="#6F7A8A" font-size="8.5" font-family="monospace" font-weight="bold">UNEXPLORED</text></g>`;
+      }
+      const isZoneRole = sh.role === "zone";
+      const fillAttr = overlayFill ? `fill="${overlayFill}" fill-opacity="0.92"` : (isZoneRole ? `fill="${col}" fill-opacity="0.16"` : 'fill="#191C22" fill-opacity="0.72"');
+      const dash = layer === "astral" ? "7 3 2 3" : (layer === "matrix" ? "4 2" : (isZoneRole ? "5 3" : "none"));
+      const dashAttr = dash === "none" ? "" : ` stroke-dasharray="${dash}"`;
+      const lbl = sh.txt ? `<text x="${sh.x}" y="${sh.y + 4}" text-anchor="middle" fill="${col}" font-size="10" font-family="monospace" font-weight="bold">${esc(sh.txt)}</text>` : "";
+      const fogBadge = sh.fogged ? `<text x="${sh.x}" y="${sh.y - r + 14}" text-anchor="middle" fill="#FFB4AB" font-size="8" font-family="monospace" font-weight="bold" pointer-events="none">FOG</text>` : "";
+      return `<g ${wrapAttrs}><polygon points="${pts}" ${fillAttr} stroke="${strokeCol}" stroke-width="${isSel ? '2.4' : '1.8'}"${dashAttr} pointer-events="all" />${lbl}${fogBadge}</g>`;
     }
     if (sh.t === "circle") {
       const r = Math.max(10, Number(sh.r || 48));
-      const lbl = sh.txt ? `<text x="${sh.x}" y="${sh.y + 6}" text-anchor="middle" fill="${col}" font-size="22" font-family="monospace" font-weight="bold">${esc(sh.txt)}</text>` : "";
-      return `<g ${wrapAttrs}><circle cx="${sh.x}" cy="${sh.y}" r="${r}" fill="#191C22" fill-opacity="0.75" stroke="${strokeCol}" stroke-opacity="${isSel ? '1' : '0.65'}" stroke-width="${isSel ? '2.4' : '1.8'}" stroke-dasharray="6 4" pointer-events="all" />${lbl}</g>`;
+      const isZoneRole = sh.role === "zone";
+      const fillAttr = overlayFill ? `fill="${overlayFill}" fill-opacity="0.92"` : (isZoneRole ? `fill="${col}" fill-opacity="0.16"` : 'fill="#191C22" fill-opacity="0.75"');
+      const dash = layer === "astral" ? "7 3 2 3" : (layer === "matrix" ? "4 2" : (isZoneRole ? "5 3" : "6 4"));
+      const lbl = sh.txt ? `<text x="${sh.x}" y="${sh.y + 5}" text-anchor="middle" fill="${col}" font-size="${String(sh.txt).length > 3 ? '11' : '22'}" font-family="monospace" font-weight="bold">${esc(sh.txt)}</text>` : "";
+      return `<g ${wrapAttrs}><circle cx="${sh.x}" cy="${sh.y}" r="${r}" ${fillAttr} stroke="${strokeCol}" stroke-opacity="${isSel ? '1' : '0.8'}" stroke-width="${isSel ? '2.4' : '1.8'}" stroke-dasharray="${dash}" pointer-events="all" />${lbl}</g>`;
     }
     if (sh.t === "door") {
-      const len = 18;
-      if (sh.v) {
-        return `<g ${wrapAttrs}><rect x="${sh.x - 10}" y="${sh.y - len / 2 - 4}" width="20" height="${len + 8}" fill="rgba(0,0,0,0.001)" pointer-events="all" /><line x1="${sh.x}" y1="${sh.y - len / 2}" x2="${sh.x}" y2="${sh.y + len / 2}" stroke="#111318" stroke-width="5" /><rect x="${sh.x - 3}" y="${sh.y - len / 2}" width="6" height="${len}" rx="1" fill="${col}" stroke="${isSel ? '#FFFFFF' : '#111318'}" stroke-width="${isSel ? '1.5' : '1'}" /></g>`;
+      const style = DOOR_STYLES.some(d => d.id === sh.doorStyle) ? sh.doorStyle : "standard";
+      const rot = sh.v ? `rotate(90 ${sh.x} ${sh.y})` : "";
+      const hitBox = `<rect x="${sh.x - 16}" y="${sh.y - 12}" width="32" height="24" fill="rgba(0,0,0,0.001)" pointer-events="all" />`;
+      const selStroke = isSel ? "#FFFFFF" : "#111318";
+      const selSw = isSel ? "1.6" : "1";
+      let doorGeom = "";
+      if (style === "double") {
+        doorGeom = `<line x1="${sh.x - 14}" y1="${sh.y}" x2="${sh.x + 14}" y2="${sh.y}" stroke="#111318" stroke-width="5" />` +
+          `<rect x="${sh.x - 14}" y="${sh.y - 2.5}" width="12.5" height="5" rx="1" fill="${col}" stroke="${selStroke}" stroke-width="${selSw}" />` +
+          `<rect x="${sh.x + 1.5}" y="${sh.y - 2.5}" width="12.5" height="5" rx="1" fill="${col}" stroke="${selStroke}" stroke-width="${selSw}" />` +
+          `<path d="M ${sh.x - 14},${sh.y} A 13,13 0 0 1 ${sh.x - 1},${sh.y - 11}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 2" opacity="0.7" />` +
+          `<path d="M ${sh.x + 14},${sh.y} A 13,13 0 0 0 ${sh.x + 1},${sh.y - 11}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 2" opacity="0.7" />`;
+      } else if (style === "sliding") {
+        doorGeom = `<line x1="${sh.x - 14}" y1="${sh.y}" x2="${sh.x + 14}" y2="${sh.y}" stroke="#111318" stroke-width="6" />` +
+          `<rect x="${sh.x - 13}" y="${sh.y - 3.5}" width="14" height="3" rx="0.8" fill="${col}" stroke="${selStroke}" stroke-width="0.9" />` +
+          `<rect x="${sh.x - 1}" y="${sh.y + 0.5}" width="14" height="3" rx="0.8" fill="${col}" stroke="${selStroke}" stroke-width="0.9" />`;
+      } else if (style === "maglock") {
+        doorGeom = `<line x1="${sh.x - 12}" y1="${sh.y}" x2="${sh.x + 12}" y2="${sh.y}" stroke="#111318" stroke-width="6" />` +
+          `<rect x="${sh.x - 11}" y="${sh.y - 3.5}" width="22" height="7" rx="1.5" fill="#1F2229" stroke="${isSel ? "#FFFFFF" : col}" stroke-width="1.6" />` +
+          `<circle cx="${sh.x + 6}" cy="${sh.y}" r="2.2" fill="#7AD4E6" />` +
+          `<line x1="${sh.x - 7}" y1="${sh.y}" x2="${sh.x + 1}" y2="${sh.y}" stroke="${col}" stroke-width="1.6" />`;
+      } else if (style === "vault") {
+        doorGeom = `<line x1="${sh.x - 14}" y1="${sh.y}" x2="${sh.x + 14}" y2="${sh.y}" stroke="#111318" stroke-width="9" />` +
+          `<rect x="${sh.x - 13}" y="${sh.y - 5}" width="26" height="10" rx="1.5" fill="#292D36" stroke="${isSel ? "#FFFFFF" : "#FFB4AB"}" stroke-width="2" />` +
+          `<line x1="${sh.x - 8}" y1="${sh.y - 4.5}" x2="${sh.x - 8}" y2="${sh.y + 4.5}" stroke="#FFB4AB" stroke-width="1.4" />` +
+          `<line x1="${sh.x + 8}" y1="${sh.y - 4.5}" x2="${sh.x + 8}" y2="${sh.y + 4.5}" stroke="#FFB4AB" stroke-width="1.4" />` +
+          `<circle cx="${sh.x}" cy="${sh.y}" r="2.6" fill="none" stroke="${col}" stroke-width="1.3" />`;
+      } else if (style === "window") {
+        doorGeom = `<line x1="${sh.x - 12}" y1="${sh.y}" x2="${sh.x + 12}" y2="${sh.y}" stroke="#111318" stroke-width="6" />` +
+          `<rect x="${sh.x - 12}" y="${sh.y - 2.5}" width="24" height="5" fill="#0B3B49" fill-opacity="0.75" stroke="${isSel ? "#FFFFFF" : "#7AD4E6"}" stroke-width="1.2" />` +
+          `<line x1="${sh.x - 11}" y1="${sh.y}" x2="${sh.x + 11}" y2="${sh.y}" stroke="#7AD4E6" stroke-width="0.9" />`;
+      } else if (style === "window_armored") {
+        doorGeom = `<line x1="${sh.x - 13}" y1="${sh.y}" x2="${sh.x + 13}" y2="${sh.y}" stroke="#111318" stroke-width="7.5" />` +
+          `<rect x="${sh.x - 13}" y="${sh.y - 3.2}" width="26" height="6.4" fill="#183242" stroke="${isSel ? "#FFFFFF" : "#9EC2FF"}" stroke-width="1.6" />` +
+          `<line x1="${sh.x - 5}" y1="${sh.y - 3}" x2="${sh.x - 5}" y2="${sh.y + 3}" stroke="#9EC2FF" stroke-width="1.1" />` +
+          `<line x1="${sh.x + 5}" y1="${sh.y - 3}" x2="${sh.x + 5}" y2="${sh.y + 3}" stroke="#9EC2FF" stroke-width="1.1" />`;
+      } else {
+        doorGeom = `<line x1="${sh.x - 10}" y1="${sh.y}" x2="${sh.x + 10}" y2="${sh.y}" stroke="#111318" stroke-width="5" />` +
+          `<rect x="${sh.x - 10}" y="${sh.y - 2.5}" width="20" height="5" rx="1" fill="${col}" stroke="${selStroke}" stroke-width="${selSw}" />` +
+          `<path d="M ${sh.x - 10},${sh.y} A 18,18 0 0 1 ${sh.x + 8},${sh.y - 14}" fill="none" stroke="${col}" stroke-width="1" stroke-dasharray="2 2" opacity="0.68" />`;
       }
-      return `<g ${wrapAttrs}><rect x="${sh.x - len / 2 - 4}" y="${sh.y - 10}" width="${len + 8}" height="20" fill="rgba(0,0,0,0.001)" pointer-events="all" /><line x1="${sh.x - len / 2}" y1="${sh.y}" x2="${sh.x + len / 2}" y2="${sh.y}" stroke="#111318" stroke-width="5" /><rect x="${sh.x - len / 2}" y="${sh.y - 3}" width="${len}" height="6" rx="1" fill="${col}" stroke="${isSel ? '#FFFFFF' : '#111318'}" stroke-width="${isSel ? '1.5' : '1'}" /></g>`;
+      return `<g ${wrapAttrs} data-swn-door-style="${style}"${rot ? ` transform="${rot}"` : ""}>${hitBox}${doorGeom}</g>`;
     }
     if (sh.t === "freehand" && Array.isArray(sh.pts) && sh.pts.length > 1) {
       const d = sh.pts.map((p, i) => `${i === 0 ? "M" : "L"}${p[0]} ${p[1]}`).join(" ");
       const hitPath = (isMove || isErase)
         ? `<path d="${d}" fill="none" stroke="rgba(0,0,0,0.001)" stroke-width="16" stroke-linecap="round" stroke-linejoin="round" pointer-events="stroke" />`
         : "";
-      return `<g ${wrapAttrs}>${hitPath}<path d="${d}" fill="none" stroke="${strokeCol}" stroke-width="${isSel ? '2.8' : '2.2'}" stroke-linecap="round" stroke-linejoin="round" /></g>`;
+      return `<g ${wrapAttrs}>${hitPath}<path d="${d}" fill="none" stroke="${strokeCol}" stroke-width="${isSel ? '2.8' : '2.2'}" stroke-linecap="round" stroke-linejoin="round"${overlayDash} /></g>`;
     }
     if (sh.t === "text") {
       const lbl = String(sh.txt || "Label").slice(0, 28);
@@ -196,6 +548,169 @@ window.SR5MissionVectorStudio = (function() {
     return "";
   }
 
+  function computeExportBounds(m, hideGmOnly) {
+    let minX = 0, minY = 0, maxX = BASE_W, maxY = BASE_H;
+    const pad = 24;
+    const expand = (x, y) => {
+      if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+      if (x - pad < minX) minX = Math.floor(x - pad);
+      if (x + pad > maxX) maxX = Math.ceil(x + pad);
+      if (y - pad < minY) minY = Math.floor(y - pad);
+      if (y + pad > maxY) maxY = Math.ceil(y + pad);
+    };
+    for (const sh of (m?.drawShapes || [])) {
+      if (sh.hidden || (hideGmOnly && sh.gmOnly)) continue;
+      if (sh.t === "wall" || sh.t === "route" || sh.t === "duct" || sh.t === "room" || sh.t === "zone") {
+        expand(sh.x1, sh.y1); expand(sh.x2, sh.y2);
+      } else if (sh.t === "circle" || sh.t === "poly") {
+        const r = Math.max(10, Number(sh.r || 48));
+        expand(sh.x - r, sh.y - r); expand(sh.x + r, sh.y + r);
+      } else if (sh.t === "door" || sh.t === "text") {
+        expand(sh.x, sh.y);
+      } else if (sh.t === "freehand" && Array.isArray(sh.pts)) {
+        for (const p of sh.pts) expand(p[0], p[1]);
+      }
+    }
+    for (const p of (m?.mapPins || [])) {
+      if (p.hidden || (hideGmOnly && p.gmOnly)) continue;
+      expand(p.x, p.y);
+    }
+    return { x: minX, y: minY, w: Math.max(BASE_W, maxX - minX), h: Math.max(BASE_H, maxY - minY) };
+  }
+
+  function renderElevationDatums(m, activeFloor, opts) {
+    if (!activeFloor || activeFloor.viewType !== "elevation") return "";
+    const o = opts || {};
+    const visibleLayers = o.visibleLayers || { physical: true, matrix: true, astral: true };
+    const overlayMode = OVERLAY_MODES[o.overlayMode] ? o.overlayMode : "all";
+    const ghostPhysical = overlayMode === "matrix" || overlayMode === "astral";
+    const hideGmOnly = Boolean(o.hideGmOnly);
+    const interactive = Boolean(o.interactive);
+    const selectedObj = o.selectedObj || null;
+    const patBase = o.gridPatternId || "swn-mb-grid-live";
+    const gridScaleMeters = o.gridScaleMeters ?? m?.gridScaleMeters ?? 1;
+
+    const dirNames = { N: "NORTH", E: "EAST", W: "WEST", S: "SOUTH" };
+    const dir = activeFloor.direction || "N";
+    const dirLabel = `${dirNames[dir] || "SIDE"} ELEVATION`;
+    const planFloors = (m?.mapFloors || []).filter(f => f.viewType !== "elevation");
+    const floorH = Math.max(2, Number(m?.floorHeightMeters || 3));
+    const pxPerM = 20 / Math.max(0.5, Number(gridScaleMeters || 1));
+    const stepPx = floorH * pxPerM;
+    const groundY = 236;
+    const isEW = dir === "E" || dir === "W";
+    // Centrera Y-spannet (0..280) horisontellt på East/West-fasader
+    const ewOffsetX = (BASE_W - BASE_H) / 2;
+
+    const projectSpan = (sh) => {
+      if (sh.t === "circle" || sh.t === "poly") {
+        const r = Math.max(10, Number(sh.r || 42));
+        const c = isEW
+          ? (dir === "W" ? (BASE_H - Number(sh.y || 0)) : Number(sh.y || 0)) + ewOffsetX
+          : (dir === "S" ? (BASE_W - Number(sh.x || 0)) : Number(sh.x || 0));
+        return [c - r, c + r];
+      }
+      if (isEW) {
+        const y1 = sh.y1 !== undefined ? sh.y1 : (sh.y ?? 0);
+        const y2 = sh.y2 !== undefined ? sh.y2 : y1;
+        const a = dir === "W" ? (BASE_H - y1) : y1;
+        const b = dir === "W" ? (BASE_H - y2) : y2;
+        return [ewOffsetX + Math.min(a, b), ewOffsetX + Math.max(a, b)];
+      }
+      const x1 = sh.x1 !== undefined ? sh.x1 : (sh.x ?? 0);
+      const x2 = sh.x2 !== undefined ? sh.x2 : x1;
+      const a = dir === "S" ? (BASE_W - x1) : x1;
+      const b = dir === "S" ? (BASE_W - x2) : x2;
+      return [Math.min(a, b), Math.max(a, b)];
+    };
+
+    const massingParts = [];
+    const linesSvg = planFloors.map((fl, idx) => {
+      const yBottom = groundY - idx * stepPx;
+      const yTop = yBottom - stepPx;
+      const elevM = (idx * floorH).toFixed(1);
+      const isGround = idx === 0;
+      const stroke = isGround ? "#7AD4E6" : "#64748B";
+      const dash = isGround ? "none" : "8 4";
+
+      // Projicera planvåningens väggar, rum, zoner, cirklar, dörrar, fönster och kanaler med klick-markering
+      (fl.drawShapes || []).forEach((sh, sIdx) => {
+        if (sh.hidden || (hideGmOnly && sh.gmOnly)) return;
+        const layer = resolveItemLayer("shape", sh);
+        if (visibleLayers[layer] === false) return;
+        const isSel = Boolean(selectedObj && selectedObj.kind === "shape" && selectedObj.idx === sIdx && selectedObj.floorId === fl.id);
+        const selAttr = isSel ? ' data-swn-elev-selected="true"' : "";
+        const pickAttr = interactive ? ` data-swn-kind="shape" data-swn-idx="${sIdx}" data-swn-floor-id="${esc(fl.id)}" style="cursor:pointer;"` : "";
+        const ghostAttr = (!isSel && ghostPhysical && layer === "physical") ? ' data-swn-ghosted="true" opacity="0.22"' : "";
+        const overlayFill = layer === "matrix"
+          ? `url(#${patBase}-matrix-hatch)`
+          : (layer === "astral" ? `url(#${patBase}-astral-aura)` : null);
+
+        if (sh.t === "wall" || sh.t === "room" || sh.t === "zone" || sh.t === "circle" || sh.t === "poly") {
+          const [p1, p2] = projectSpan(sh);
+          const span = p2 - p1;
+          if (span < 4) return;
+          const col = sh.c || (layer === "matrix" ? "#7AD4E6" : (layer === "astral" ? "#C5B3FF" : "#646B78"));
+          const fillVal = overlayFill || col;
+          const fillOp = overlayFill ? "0.92" : (sh.t === "room" ? "0.22" : (sh.t === "zone" ? "0.18" : "0.10"));
+          const sw = isSel ? 2.6 : (sh.t === "wall" ? Math.min(3, Math.max(1.2, Number(sh.w || 3) * 0.5)) : (layer !== "physical" ? 1.8 : 1.2));
+          const dashAttr = (!isSel && layer === "matrix") ? ' stroke-dasharray="4 2"' : ((!isSel && layer === "astral") ? ' stroke-dasharray="7 3 2 3"' : "");
+          massingParts.push(`<rect${pickAttr} data-swn-layer="${layer}"${selAttr}${ghostAttr} x="${p1.toFixed(1)}" y="${yTop.toFixed(1)}" width="${span.toFixed(1)}" height="${stepPx.toFixed(1)}" fill="${fillVal}" fill-opacity="${fillOp}" stroke="${isSel ? "#FF9100" : col}" stroke-opacity="${isSel ? "1" : "0.72"}" stroke-width="${sw}"${dashAttr} />`);
+        } else if (sh.t === "duct") {
+          const [p1, p2] = projectSpan(sh);
+          const span = Math.max(8, p2 - p1);
+          const ductH = Math.max(5, Math.min(10, stepPx * 0.14));
+          const ductY = yTop + 3;
+          massingParts.push(`<rect${pickAttr} data-swn-layer="${layer}" data-swn-duct="true"${selAttr}${ghostAttr} x="${p1.toFixed(1)}" y="${ductY.toFixed(1)}" width="${span.toFixed(1)}" height="${ductH.toFixed(1)}" fill="#0F141D" fill-opacity="0.88" stroke="${isSel ? "#FF9100" : (sh.c || "#80DEEA")}" stroke-width="${isSel ? "2.4" : "1.2"}" stroke-dasharray="${isSel ? "none" : "4 2"}" />`);
+        } else if (sh.t === "door") {
+          const [px] = projectSpan(sh);
+          const isWin = sh.doorStyle === "window" || sh.doorStyle === "window_armored";
+          if (isWin) {
+            const winW = Math.max(14, 1.6 * pxPerM);
+            const winH = Math.min(stepPx * 0.42, 1.3 * pxPerM);
+            const winY = yBottom - Math.min(stepPx * 0.78, 2.2 * pxPerM);
+            const wCol = sh.doorStyle === "window_armored" ? "#9EC2FF" : "#7AD4E6";
+            massingParts.push(`<rect${pickAttr} data-swn-layer="${layer}" data-swn-window-elev="true"${selAttr}${ghostAttr} x="${(px - winW / 2).toFixed(1)}" y="${winY.toFixed(1)}" width="${winW.toFixed(1)}" height="${winH.toFixed(1)}" fill="#0B3B49" fill-opacity="0.72" stroke="${isSel ? "#FF9100" : wCol}" stroke-width="${isSel ? "2.5" : (sh.doorStyle === "window_armored" ? "1.6" : "1.1")}" />`);
+          } else {
+            const doorH = Math.min(stepPx * 0.72, 2.2 * pxPerM);
+            const doorW = Math.max(10, 1.1 * pxPerM);
+            massingParts.push(`<rect${pickAttr} data-swn-layer="${layer}"${selAttr}${ghostAttr} x="${(px - doorW / 2).toFixed(1)}" y="${(yBottom - doorH).toFixed(1)}" width="${doorW.toFixed(1)}" height="${doorH.toFixed(1)}" fill="#0C0E13" fill-opacity="0.85" stroke="${isSel ? "#FF9100" : (sh.c || "#F0C06E")}" stroke-opacity="${isSel ? "1" : "0.85"}" stroke-width="${isSel ? "2.5" : "1.3"}" />`);
+          }
+        }
+      });
+
+      // Projicera även Matrix/Astral-pins (t.ex. Vault R6, Ward F5) som klickbara markörer på respektive våning
+      (fl.mapPins || []).forEach((p, pIdx) => {
+        if (p.hidden || (hideGmOnly && p.gmOnly)) return;
+        const layer = resolveItemLayer("pin", p);
+        if (visibleLayers[layer] === false) return;
+        if (layer === "physical") return; // Håll fysiska plan-pins rena; visa Matrix/Astral-noder
+        const isSel = Boolean(selectedObj && selectedObj.kind === "pin" && selectedObj.idx === pIdx && selectedObj.floorId === fl.id);
+        const selAttr = isSel ? ' data-swn-elev-selected="true"' : "";
+        const pickAttr = interactive ? ` data-swn-kind="pin" data-swn-idx="${pIdx}" data-swn-floor-id="${esc(fl.id)}" style="cursor:pointer;"` : "";
+        const [px] = projectSpan(p);
+        const info = PIN_TYPES[p.type] || PIN_TYPES.entry;
+        const py = yTop + stepPx * 0.5;
+        massingParts.push(`<g${pickAttr} data-swn-layer="${layer}"${selAttr}><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="${isSel ? "11" : "9"}" fill="#111318" stroke="${isSel ? "#FF9100" : info.color}" stroke-width="${isSel ? "2.4" : "1.6"}" />${renderPinGlyphSvg(p.type, px.toFixed(1), py.toFixed(1), info.color)}</g>`);
+      });
+
+      return `
+        <line x1="-600" y1="${yBottom.toFixed(1)}" x2="1280" y2="${yBottom.toFixed(1)}" stroke="${stroke}" stroke-width="${isGround ? "1.6" : "1"}" stroke-dasharray="${dash}" opacity="${isGround ? "0.75" : "0.55"}" />
+        <rect x="8" y="${(yBottom - 12).toFixed(1)}" width="136" height="13" rx="2" fill="#0C0E13" fill-opacity="0.86" />
+        <text x="12" y="${(yBottom - 3).toFixed(1)}" fill="${isGround ? "#7AD4E6" : "#9EB3C2"}" font-size="8" font-family="monospace" font-weight="bold">${isGround ? "GL " : ""}+${elevM}m // ${esc(String(fl.name || "").slice(0, 14))}</text>
+      `;
+    }).join("");
+
+    return `
+      <g data-swn-elevation-massing="true"${interactive ? "" : ' pointer-events="none"'}>${massingParts.join("")}</g>
+      <g data-swn-elevation-datums="true" pointer-events="none">
+        ${linesSvg}
+        <rect x="${BASE_W - 148}" y="8" width="138" height="18" rx="3" fill="#0C0E13" fill-opacity="0.9" stroke="#7AD4E6" stroke-width="1" />
+        <text x="${BASE_W - 79}" y="20" text-anchor="middle" fill="#7AD4E6" font-size="9" font-family="monospace" font-weight="bold">${esc(dirLabel)}</text>
+      </g>
+    `;
+  }
+
   function renderMapSvg(m, opts) {
     const o = opts || {};
     const interactive = o.interactive !== false;
@@ -203,7 +718,13 @@ window.SR5MissionVectorStudio = (function() {
     const hideGmOnly = Boolean(o.hideGmOnly);
     const drawTool = o.drawTool || "pan";
     const selectedObj = o.selectedObj || null;
+    const multiSelected = Array.isArray(o.multiSelected) ? o.multiSelected : [];
+    const isMultiSel = (kind, idx) => multiSelected.some(x => x.kind === kind && x.idx === idx);
     const resolveLinkFn = o.resolveLinkFn || (() => null);
+    const visibleLayers = o.visibleLayers || { physical: true, matrix: true, astral: true };
+    const overlayMode = OVERLAY_MODES[o.overlayMode] ? o.overlayMode : "all";
+    const ghostPhysical = overlayMode === "matrix" || overlayMode === "astral";
+    const expBounds = !interactive ? computeExportBounds(m, hideGmOnly) : { x: 0, y: 0, w: BASE_W, h: BASE_H };
 
     const gridPatternId = standalone ? "swn-mb-grid-export" : "swn-mb-grid-live";
     const gridLayer = `
@@ -215,67 +736,211 @@ window.SR5MissionVectorStudio = (function() {
           <rect width="40" height="40" fill="url(#${gridPatternId}-minor)" />
           <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2F3542" stroke-width="0.9" />
         </pattern>
+        <pattern id="${gridPatternId}-matrix-hatch" width="12" height="12" patternUnits="userSpaceOnUse">
+          <rect width="12" height="12" fill="rgba(122,212,230,0.08)" />
+          <path d="M 12 0 L 0 0 0 12" fill="none" stroke="rgba(122,212,230,0.24)" stroke-width="0.7" />
+        </pattern>
+        <pattern id="${gridPatternId}-astral-aura" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <rect width="14" height="14" fill="rgba(197,179,255,0.09)" />
+          <line x1="0" y1="0" x2="0" y2="14" stroke="rgba(197,179,255,0.28)" stroke-width="1.2" />
+        </pattern>
+        <marker id="${gridPatternId}-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 10 5 L 0 8.5 z" fill="#F6A65B" />
+        </marker>
       </defs>
-      <rect x="${standalone ? 0 : -4000}" y="${standalone ? 0 : -4000}" width="${standalone ? BASE_W : 9000}" height="${standalone ? BASE_H : 9000}" fill="url(#${gridPatternId})" pointer-events="none" />
+      <rect x="${standalone ? expBounds.x : -4000}" y="${standalone ? expBounds.y : -4000}" width="${standalone ? expBounds.w : 9000}" height="${standalone ? expBounds.h : 9000}" fill="url(#${gridPatternId})" pointer-events="none" />
+      ${(() => {
+        const activeFl = (m.mapFloors || []).find(f => f.id === m.activeFloorId) || m.mapFloors?.[0];
+        const bg = activeFl?.bgImage || m.bgImage;
+        if (!bg || !bg.dataUrl || bg.visible === false) return "";
+        const op = Math.max(0.05, Math.min(1, Number(bg.opacity ?? 0.45)));
+        return `<image data-swn-bg-trace="true" href="${esc(bg.dataUrl)}" x="0" y="0" width="${BASE_W}" height="${BASE_H}" preserveAspectRatio="xMidYMid meet" opacity="${op}" pointer-events="none" />`;
+      })()}
+      ${(() => {
+        const activeFl = (m.mapFloors || []).find(f => f.id === m.activeFloorId) || m.mapFloors?.[0];
+        if (!interactive || !activeFl || activeFl.viewType === "elevation" || !activeFl.underlayFloorId) return "";
+        const refFl = (m.mapFloors || []).find(f => f.id === activeFl.underlayFloorId && f.id !== activeFl.id && f.viewType !== "elevation");
+        if (!refFl) return "";
+        const uShapes = (refFl.drawShapes || []).map(sh => {
+          if (sh.hidden) return "";
+          return renderShapeElement(sh, -1, false, { drawTool: "pan", gridPatternId });
+        }).join("");
+        return `<g data-swn-underlay="true" opacity="0.22" pointer-events="none">${uShapes}</g>`;
+      })()}
+      ${(() => {
+        const activeFl = (m.mapFloors || []).find(f => f.id === m.activeFloorId) || m.mapFloors?.[0];
+        return renderElevationDatums(m, activeFl, {
+          gridScaleMeters: o.gridScaleMeters ?? m.gridScaleMeters ?? 1,
+          visibleLayers,
+          overlayMode,
+          hideGmOnly,
+          interactive,
+          selectedObj,
+          gridPatternId
+        });
+      })()}
     `;
 
     const shapesHtml = (m.drawShapes || []).map((sh, idx) => {
+      if (sh.hidden) return "";
       if (hideGmOnly && sh.gmOnly) return "";
-      const el = renderShapeElement(sh, idx, interactive, { drawTool, selectedObj });
+      const layer = resolveItemLayer("shape", sh);
+      if (visibleLayers[layer] === false) return "";
+      const el = renderShapeElement(sh, idx, interactive, { drawTool, selectedObj, gridPatternId, hideGmOnly });
       if (!el) return "";
       const tipParts = [];
       if (sh.name || sh.txt) tipParts.push(sh.name || sh.txt);
+      if (layer !== "physical") tipParts.push(`[${MAP_LAYERS[layer].short}]`);
+      const specSum = formatItemSpecSummary("shape", sh, m.mapFloors);
+      if (specSum) tipParts.push(specSum);
       if (sh.details) tipParts.push(sh.details);
       const lnk = resolveLinkFn(m, sh.linkRef, hideGmOnly);
       if (lnk) tipParts.push(`[${lnk.badge}] ${lnk.label}`);
       if (sh.gmOnly) tipParts.push("(GM ONLY)");
-      if (!tipParts.length) return el;
-      return el.replace("</g>", `<title>${esc(tipParts.join(" - "))}</title></g>`);
+      const ghostAttr = (ghostPhysical && layer === "physical") ? ' data-swn-ghosted="true" opacity="0.28"' : "";
+      const mSel = isMultiSel("shape", idx);
+      const multiAttr = mSel ? ' data-swn-multi-selected="true" style="filter: drop-shadow(0 0 2px #FF9100);"' : "";
+      const layerDecor = el.replace("<g ", `<g data-swn-layer="${layer}"${ghostAttr}${multiAttr} `);
+      if (!tipParts.length) return layerDecor;
+      return layerDecor.replace("</g>", `<title>${esc(tipParts.join(" - "))}</title></g>`);
     }).join("");
 
     const pinsHtml = (m.mapPins || []).map((p, idx) => {
+      if (p.hidden) return "";
       if (hideGmOnly && p.gmOnly) return "";
+      const layer = resolveItemLayer("pin", p);
+      if (visibleLayers[layer] === false) return "";
       const info = PIN_TYPES[p.type] || PIN_TYPES.entry;
-      const isMove = interactive && drawTool === "move";
-      const isSel = isMove && selectedObj?.kind === "pin" && selectedObj.idx === idx;
+      const isMove = interactive && (drawTool === "pan" || drawTool === "move");
+      const mSel = isMultiSel("pin", idx);
+      const isSel = (isMove && selectedObj?.kind === "pin" && selectedObj.idx === idx) || mSel;
       const canClickRemove = interactive && (drawTool === "erase" || drawTool === "pin");
+      const ghostAttr = (ghostPhysical && layer === "physical") ? ' data-swn-ghosted="true" opacity="0.28"' : "";
+      const multiAttr = mSel ? ' data-swn-multi-selected="true"' : "";
       const pinAttrs = isMove
-        ? `data-swn-kind="pin" data-swn-idx="${idx}" class="swn-mb-movable"`
-        : (canClickRemove ? `data-swn-kind="pin" data-swn-idx="${idx}" class="cursor-pointer" onclick="event.stopPropagation(); SR5GMMissionBriefing.removeMapPin(${idx})"` : "");
+        ? `data-swn-kind="pin" data-swn-idx="${idx}" data-swn-layer="${layer}"${ghostAttr}${multiAttr} class="swn-mb-movable"`
+        : (canClickRemove ? `data-swn-kind="pin" data-swn-idx="${idx}" data-swn-layer="${layer}"${ghostAttr}${multiAttr} class="cursor-pointer" onclick="event.stopPropagation(); SR5GMMissionBriefing.removeMapPin(${idx})"` : `data-swn-layer="${layer}"${ghostAttr}${multiAttr}`);
       const lnk = resolveLinkFn(m, p.linkRef, hideGmOnly);
-      const hasMeta = Boolean((p.details && p.details.trim()) || lnk);
+      const specSum = formatItemSpecSummary("pin", p, m.mapFloors);
+      const hasMeta = Boolean((p.details && p.details.trim()) || lnk || specSum);
       const tipParts = [`${p.label || info.label} (${info.label})`];
+      if (layer !== "physical") tipParts.push(`[${MAP_LAYERS[layer].short}]`);
+      if (specSum) tipParts.push(specSum);
       if (p.details) tipParts.push(p.details);
       if (lnk) tipParts.push(`[${lnk.badge}] ${lnk.label}`);
       if (p.gmOnly) tipParts.push("(GM ONLY)");
+      const fovSvg = renderFovWedge(p);
+      const layerRing = layer === "matrix"
+        ? `<circle cx="${p.x}" cy="${p.y}" r="14.5" fill="none" stroke="#7AD4E6" stroke-width="1.2" stroke-opacity="0.82" stroke-dasharray="2 2" />`
+        : (layer === "astral"
+          ? `<circle cx="${p.x}" cy="${p.y}" r="14.5" fill="none" stroke="#C5B3FF" stroke-width="1.3" stroke-opacity="0.85" stroke-dasharray="4 2" />`
+          : "");
       return `
         <g ${pinAttrs}>
           <title>${esc(tipParts.join(" - "))}</title>
+          ${fovSvg}
+          ${layerRing}
           ${p.gmOnly ? `<circle cx="${p.x}" cy="${p.y}" r="14" fill="none" stroke="#FFB4AB" stroke-width="1.3" stroke-dasharray="3 2" />` : ''}
-          <circle cx="${p.x}" cy="${p.y}" r="11" fill="#111318" stroke="${isSel ? '#FFFFFF' : info.color}" stroke-width="${isSel ? '2.6' : '2'}" />
+          <circle cx="${p.x}" cy="${p.y}" r="11" fill="#111318" stroke="${mSel ? '#FF9100' : (isSel ? '#FFFFFF' : info.color)}" stroke-width="${isSel ? '2.6' : '2'}" />
           ${hasMeta ? `<circle cx="${p.x + 8}" cy="${p.y - 8}" r="3.2" fill="${lnk ? '#F0C06E' : '#7AD4E6'}" stroke="#111318" stroke-width="1" />` : ''}
-          <text x="${p.x}" y="${p.y + 3.5}" text-anchor="middle" fill="${info.color}" font-size="8.5" font-family="monospace" font-weight="bold">${esc(info.short)}</text>
+          ${renderPinGlyphSvg(p.type, p.x, p.y, info.color)}
           <rect x="${p.x - 38}" y="${p.y + 13}" width="76" height="14" rx="4" fill="#111318" fill-opacity="0.88" />
           <text x="${p.x}" y="${p.y + 23}" text-anchor="middle" fill="${p.gmOnly ? '#FFB4AB' : '#E2E2E9'}" font-size="9" font-family="monospace">${esc(String(p.label || "").slice(0, 11))}</text>
         </g>
       `;
     }).join("");
 
-    const cursorCls = !interactive ? "" : (drawTool === "pan" ? "cursor-grab" : (drawTool === "move" ? "" : (drawTool === "erase" ? "cursor-pointer" : "cursor-crosshair")));
+    const cursorCls = !interactive ? "" : (drawTool === "pan" ? "cursor-default" : (drawTool === "move" ? "" : (drawTool === "erase" ? "cursor-pointer" : "cursor-crosshair")));
     const events = interactive
       ? `id="swn-mb-svg" onwheel="SR5GMMissionBriefing.onMapWheel(event)" onpointerdown="SR5GMMissionBriefing.onMapPointerDown(event)" onpointermove="SR5GMMissionBriefing.onMapPointerMove(event)" onpointerup="SR5GMMissionBriefing.onMapPointerUp(event)" onpointercancel="SR5GMMissionBriefing.onMapPointerUp(event)"`
       : "";
     const xmlns = standalone ? ' xmlns="http://www.w3.org/2000/svg"' : "";
-    const vbStr = interactive ? (o.viewBoxStr || `0 0 ${BASE_W} ${BASE_H}`) : `0 0 ${BASE_W} ${BASE_H}`;
+    const vbStr = interactive ? (o.viewBoxStr || `0 0 ${BASE_W} ${BASE_H}`) : `${expBounds.x} ${expBounds.y} ${expBounds.w} ${expBounds.h}`;
 
-    return `<svg${xmlns} viewBox="${vbStr}" class="swn-mb-svg w-full h-auto rounded-xl ${cursorCls}" ${events} style="background-color: #0C0E13; border: 1px solid ${interactive ? 'var(--md-primary)' : '#444750'};" role="img" aria-label="Mission Tactical Blueprint Sketch">
-      ${standalone ? '<rect width="680" height="280" fill="#0C0E13" />' : ''}
+    return `<svg${xmlns} viewBox="${vbStr}" data-swn-overlay-mode="${overlayMode}" class="swn-mb-svg w-full h-auto rounded-xl ${cursorCls}" ${events} style="background-color: #0C0E13; border: 1px solid ${interactive ? 'var(--md-primary)' : '#444750'};" role="img" aria-label="Mission Tactical Blueprint Sketch">
+      ${standalone ? `<rect x="${expBounds.x}" y="${expBounds.y}" width="${expBounds.w}" height="${expBounds.h}" fill="#0C0E13" />` : ''}
       ${gridLayer}
       <g id="swn-mb-shapes">${shapesHtml}</g>
       ${interactive ? '<g id="swn-mb-preview" style="pointer-events:none; opacity:0.85;"></g>' : ''}
       <g id="swn-mb-pins">${pinsHtml}</g>
       ${interactive ? `<g id="swn-mb-handles">${renderSelectionHandles(m, { drawTool, selectedObj, scale: o.scale })}</g>` : ""}
     </svg>`;
+  }
+
+  function renderScaleBar(gridScaleMeters, zoomScale) {
+    const sqM = Math.max(0.5, Number(gridScaleMeters || 1));
+    const z = Math.max(0.5, Number(zoomScale || 1));
+    const zPct = Math.round(z * 100);
+    // Välj antal rutor som ryms snyggt (10, 5, 2 eller 1) med exakt bredd = rutor * 20 * zoom
+    const pxPerSqEst = 20 * z;
+    const sqCount = [10, 5, 2, 1].find(n => n * pxPerSqEst <= 320) || 1;
+    const barPx = Math.round(sqCount * pxPerSqEst);
+    const totalM = Math.round(sqM * sqCount * 10) / 10;
+    const halfM = Math.round((totalM / 2) * 10) / 10;
+    const ticks = Array.from({ length: sqCount }, (_, i) => {
+      const bg = i % 2 === 0 ? "var(--md-primary, #7AD4E6)" : "rgba(122,212,230,0.22)";
+      return `<span style="flex:1; height:6px; background:${bg};"></span>`;
+    }).join("");
+    return `
+      <div data-swn-scale-bar="true" class="md-card-inner px-3 py-1.5 flex flex-wrap items-center justify-between gap-3 text-[11px] mono" role="note" aria-label="Site Map Scale Bar">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="swn-mb-scale-title" class="md-overline text-[10px] shrink-0">Scale (${sqCount} sq):</span>
+          <div id="swn-mb-scale-track" style="width:${barPx}px;" class="space-y-0.5 shrink-0">
+            <div id="swn-mb-scale-ticks" class="flex w-full rounded-sm overflow-hidden" style="border:1px solid var(--md-outline-variant);">${ticks}</div>
+            <div class="flex items-center justify-between text-[10px] opacity-80">
+              <span>0</span>
+              <span id="swn-mb-scale-mid">${halfM}m</span>
+              <span id="swn-mb-scale-max" class="font-bold" style="color:var(--md-primary);">${totalM}m</span>
+            </div>
+          </div>
+        </div>
+        <div class="flex items-center gap-3 shrink-0">
+          <span id="swn-mb-status" class="text-[10px] opacity-85">X: &mdash; &middot; Y: &mdash;</span>
+          <span class="text-[10px] opacity-75">1 sq = ${sqM}m &bull; <span id="swn-mb-scale-zoom">Zoom ${zPct}%</span></span>
+        </div>
+      </div>
+    `;
+  }
+
+  function countLayerItems(m, hideGmOnly) {
+    const counts = { physical: 0, matrix: 0, astral: 0 };
+    if (!m) return counts;
+    for (const sh of (m.drawShapes || [])) {
+      if (sh.hidden) continue;
+      if (hideGmOnly && sh.gmOnly) continue;
+      const ly = resolveItemLayer("shape", sh);
+      counts[ly] = (counts[ly] || 0) + 1;
+    }
+    for (const p of (m.mapPins || [])) {
+      if (p.hidden) continue;
+      if (hideGmOnly && p.gmOnly) continue;
+      const ly = resolveItemLayer("pin", p);
+      counts[ly] = (counts[ly] || 0) + 1;
+    }
+    return counts;
+  }
+
+  function renderOverlayLegend(counts, overlayMode) {
+    const c = counts || { physical: 0, matrix: 0, astral: 0 };
+    const modeLabel = OVERLAY_MODES[overlayMode]?.label || "All Planes";
+    return `
+      <div class="swn-map-legend mono" role="note" aria-label="Tactical Site Map Overlay Legend">
+        <span class="swn-map-legend-title">Planes:</span>
+        <span class="swn-map-legend-item">
+          <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" rx="1.5" fill="#191C22" stroke="#C4C7D0" stroke-width="1.5" /></svg>
+          Physical (${c.physical})
+        </span>
+        <span class="swn-map-legend-item">
+          <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><rect x="1" y="1" width="14" height="10" rx="1.5" fill="rgba(122,212,230,0.16)" stroke="#7AD4E6" stroke-width="1.4" stroke-dasharray="3 1.5" /></svg>
+          Matrix (${c.matrix})
+        </span>
+        <span class="swn-map-legend-item">
+          <svg width="16" height="12" viewBox="0 0 16 12" aria-hidden="true"><circle cx="8" cy="6" r="5" fill="rgba(197,179,255,0.16)" stroke="#C5B3FF" stroke-width="1.4" stroke-dasharray="4 2" /></svg>
+          Astral (${c.astral})
+        </span>
+        <span class="swn-map-legend-note">View: <b>${esc(modeLabel)}</b></span>
+      </div>
+    `;
   }
 
   function exportPlayerHandoutHtml(m, opts) {
@@ -348,9 +1013,31 @@ window.SR5MissionVectorStudio = (function() {
     BASE_W,
     BASE_H,
     DRAW_TOOLS,
+    POLY_PRESETS,
+    SHAPE_KINDS,
+    WALL_THICKNESSES,
+    DOOR_STYLES,
+    ROUTE_STYLES,
+    BARRIER_PRESETS,
+    COVER_PRESETS,
+    LOCK_TYPES,
+    SENSOR_TYPES,
+    MAP_LAYERS,
+    OVERLAY_MODES,
+    OVERLAY_PRESETS,
     DRAW_COLORS,
     PIN_TYPES,
     BLUEPRINTS,
+    renderPinGlyphSvg,
+    buildPolygonPoints,
+    computeDistanceMeters,
+    formatMeasureReadout,
+    formatItemSpecSummary,
+    inferDefaultLayer,
+    resolveItemLayer,
+    countLayerItems,
+    renderScaleBar,
+    renderOverlayLegend,
     cloneBlueprintShapes,
     renderSelectionHandles,
     renderShapeElement,

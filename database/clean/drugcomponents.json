@@ -1,0 +1,3001 @@
+{
+  "categories": [
+    "Foundation",
+    "Block",
+    "Enhancer"
+  ],
+  "grades": [
+    {
+      "id": "swn.drug_grade.standard",
+      "name": "Standard",
+      "cost": 1,
+      "source": "CF",
+      "_cost": {
+        "raw": "1",
+        "type": "flat",
+        "value": 1
+      }
+    },
+    {
+      "id": "swn.drug_grade.street_cooked",
+      "name": "Street Cooked",
+      "cost": 0.5,
+      "source": "CF",
+      "_cost": {
+        "raw": "0.5",
+        "type": "flat",
+        "value": 0
+      }
+    },
+    {
+      "id": "swn.drug_grade.pharmaceutical",
+      "name": "Pharmaceutical",
+      "cost": 2,
+      "addictionthreshold": -1,
+      "source": "CF",
+      "_cost": {
+        "raw": "2",
+        "type": "flat",
+        "value": 2
+      }
+    },
+    {
+      "id": "swn.drug_grade.designer",
+      "name": "Designer",
+      "cost": 6,
+      "source": "CF",
+      "_cost": {
+        "raw": "6",
+        "type": "flat",
+        "value": 6
+      }
+    }
+  ],
+  "drugs": [
+    {
+      "id": "swn.drug.bliss",
+      "name": "Bliss",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 411,
+      "avail": "3F",
+      "cost": 15,
+      "speed": 1,
+      "vectors": "Inhalation,Injection",
+      "duration": "(6-{BOD})*3600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "REA",
+            "value": 1
+          }
+        ],
+        "limit": [
+          {
+            "name": "Mental",
+            "value": -1
+          },
+          {
+            "name": "Physical",
+            "value": -1
+          },
+          {
+            "name": "Social",
+            "value": -1
+          }
+        ],
+        "quality": [
+          {
+            "_val": "High Pain Tolerance",
+            "rating": 3
+          }
+        ]
+      },
+      "_avail": {
+        "raw": "3F",
+        "base": 3,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "15",
+        "type": "flat",
+        "value": 15
+      }
+    },
+    {
+      "id": "swn.drug.cram",
+      "name": "Cram",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 411,
+      "avail": "2R",
+      "cost": 10,
+      "speed": 600,
+      "vectors": "Inhalation,Injection",
+      "duration": "(12-{BOD})*3600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "REA",
+            "value": 1
+          }
+        ],
+        "initiativedice": 1
+      },
+      "_avail": {
+        "raw": "2R",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "10",
+        "type": "flat",
+        "value": 10
+      }
+    },
+    {
+      "id": "swn.drug.deepweed",
+      "name": "Deepweed",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 411,
+      "avail": "8F",
+      "cost": 400,
+      "speed": 1,
+      "vectors": "Inhalation,Injection",
+      "duration": "(6-{BOD})*3600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "REA",
+            "value": 1
+          },
+          {
+            "name": "WIL",
+            "value": 1
+          }
+        ],
+        "limit": [
+          {
+            "name": "Physical",
+            "value": -1
+          },
+          {
+            "name": "Mental",
+            "value": 1
+          }
+        ],
+        "initiativedice": 1
+      },
+      "_avail": {
+        "raw": "8F",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "400",
+        "type": "flat",
+        "value": 400
+      }
+    },
+    {
+      "id": "swn.drug.jazz",
+      "name": "Jazz",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 411,
+      "avail": "2R",
+      "cost": 75,
+      "speed": 1,
+      "vectors": "Inhalation",
+      "duration": "{D6}*600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "REA",
+            "value": 1
+          }
+        ],
+        "limit": {
+          "name": "Physical",
+          "value": 1
+        },
+        "initiativedice": 2
+      },
+      "_avail": {
+        "raw": "2R",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug.kamikaze",
+      "name": "Kamikaze",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 412,
+      "avail": "4R",
+      "cost": 100,
+      "speed": 1,
+      "vectors": "Inhalation",
+      "duration": "{D6}*600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "AGI",
+            "value": 1
+          },
+          {
+            "name": "BOD",
+            "value": 1
+          },
+          {
+            "name": "REA",
+            "value": 1
+          },
+          {
+            "name": "STR",
+            "value": 2
+          },
+          {
+            "name": "WIL",
+            "value": 1
+          }
+        ],
+        "limit": {
+          "name": "Physical",
+          "value": 2
+        },
+        "initiativedice": 2,
+        "quality": [
+          {
+            "_val": "High Pain Tolerance",
+            "rating": 3
+          }
+        ]
+      },
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.drug.long_haul",
+      "name": "Long Haul",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 412,
+      "avail": 0,
+      "cost": 50,
+      "speed": 600,
+      "vectors": "Injection",
+      "duration": 345600,
+      "_avail": {
+        "raw": "",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug.nitro",
+      "name": "Nitro",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 412,
+      "avail": "2R",
+      "cost": 50,
+      "speed": 6,
+      "vectors": "Inhalation",
+      "duration": "{D6}*600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "STR",
+            "value": 2
+          },
+          {
+            "name": "WIL",
+            "value": 2
+          }
+        ],
+        "limit": {
+          "name": "Physical",
+          "value": 2
+        },
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": 2
+          }
+        ],
+        "quality": [
+          {
+            "_val": "High Pain Tolerance",
+            "rating": 6
+          }
+        ]
+      },
+      "_avail": {
+        "raw": "2R",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug.novacoke",
+      "name": "Novacoke",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 412,
+      "avail": "2R",
+      "cost": 10,
+      "speed": 6,
+      "vectors": "Inhalation,Injection",
+      "duration": "(10-{BOD})*3600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "CHA",
+            "value": 1
+          },
+          {
+            "name": "REA",
+            "value": 1
+          }
+        ],
+        "limit": {
+          "name": "Social",
+          "value": 2
+        },
+        "quality": [
+          {
+            "_val": "High Pain Tolerance",
+            "rating": 1
+          }
+        ],
+        "specificskill": [
+          {
+            "name": "Perception",
+            "bonus": 1
+          }
+        ]
+      },
+      "_avail": {
+        "raw": "2R",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "10",
+        "type": "flat",
+        "value": 10
+      }
+    },
+    {
+      "id": "swn.drug.psyche",
+      "name": "Psyche",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 412,
+      "avail": 0,
+      "cost": 200,
+      "speed": 600,
+      "vectors": "Inhalation,Injection",
+      "duration": "(12-{BOD})*3600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "INT",
+            "value": 1
+          },
+          {
+            "name": "LOG",
+            "value": 1
+          }
+        ],
+        "limit": {
+          "name": "Mental",
+          "value": 1
+        }
+      },
+      "_avail": {
+        "raw": "",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "200",
+        "type": "flat",
+        "value": 200
+      }
+    },
+    {
+      "id": "swn.drug.zen",
+      "name": "Zen",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SR5",
+      "page": 412,
+      "avail": "4R",
+      "cost": 5,
+      "speed": 300,
+      "vectors": "Inhalation",
+      "duration": "{D6}*600",
+      "bonus": {
+        "attribute": [
+          {
+            "name": "REA",
+            "value": -2
+          },
+          {
+            "name": "WIL",
+            "value": 1
+          }
+        ]
+      },
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "5",
+        "type": "flat",
+        "value": 5
+      }
+    },
+    {
+      "id": "swn.drug.crash",
+      "name": "Crash",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": 3,
+      "cost": 800,
+      "_avail": {
+        "raw": "3",
+        "base": 3,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "800",
+        "type": "flat",
+        "value": 800
+      }
+    },
+    {
+      "id": "swn.drug.cryo",
+      "name": "Cryo",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": "8R",
+      "cost": 1000,
+      "_avail": {
+        "raw": "8R",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      }
+    },
+    {
+      "id": "swn.drug.hemosynth",
+      "name": "HemoSynth",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": 4,
+      "cost": 2000,
+      "_avail": {
+        "raw": "4",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "2000",
+        "type": "flat",
+        "value": 2000
+      }
+    },
+    {
+      "id": "swn.drug.nanoscan",
+      "name": "NanoScan",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": 5,
+      "cost": 500,
+      "_avail": {
+        "raw": "5",
+        "base": 5,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.drug.neostigmine",
+      "name": "Neostigmine",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": 2,
+      "cost": 100,
+      "_avail": {
+        "raw": "2",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.drug.ondansetron",
+      "name": "Ondansetron",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": 2,
+      "cost": 50,
+      "_avail": {
+        "raw": "2",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug.sugammadex",
+      "name": "Sugammadex",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "BB",
+      "page": 19,
+      "avail": 6,
+      "cost": 100,
+      "_avail": {
+        "raw": "6",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.drug.evo_aphrodite_reactive_biomatter",
+      "name": "Evo Aphrodite Reactive Biomatter",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "TVG",
+      "page": 19,
+      "avail": 8,
+      "cost": 1000,
+      "_avail": {
+        "raw": "8",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      }
+    },
+    {
+      "id": "swn.drug.accelerator",
+      "name": "Accelerator",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "LCD",
+      "page": 205,
+      "avail": "6R",
+      "cost": 200,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "200",
+        "type": "flat",
+        "value": 200
+      }
+    },
+    {
+      "id": "swn.drug.buffout",
+      "name": "Buffout",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "LCD",
+      "page": 204,
+      "avail": "6R",
+      "cost": 100,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.drug.numb",
+      "name": "Numb",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "LCD",
+      "page": 204,
+      "avail": "6R",
+      "cost": 150,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "150",
+        "type": "flat",
+        "value": 150
+      }
+    },
+    {
+      "id": "swn.drug.pinpoint",
+      "name": "Pinpoint",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "LCD",
+      "page": 204,
+      "avail": "6R",
+      "cost": 75,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug.liquid_nutrients",
+      "name": "Liquid Nutrients",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SS",
+      "page": 189,
+      "avail": "4R",
+      "cost": 75,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug.normal_saline",
+      "name": "Normal Saline",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "SS",
+      "page": 189,
+      "avail": 0,
+      "cost": 30,
+      "_avail": {
+        "raw": "",
+        "base": 0,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      }
+    },
+    {
+      "id": "swn.drug.slab",
+      "name": "Slab",
+      "category": "Toxins",
+      "rating": 0,
+      "source": "SS",
+      "page": 189,
+      "avail": "8R",
+      "cost": 250,
+      "_avail": {
+        "raw": "8R",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.drug.aexd",
+      "name": "AEXD",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 179,
+      "avail": 4,
+      "cost": 80,
+      "_avail": {
+        "raw": "4",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "80",
+        "type": "flat",
+        "value": 80
+      }
+    },
+    {
+      "id": "swn.drug.aisa",
+      "name": "Aisa",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 179,
+      "avail": 4,
+      "cost": 25,
+      "_avail": {
+        "raw": "4",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "25",
+        "type": "flat",
+        "value": 25
+      }
+    },
+    {
+      "id": "swn.drug.animal_tongue",
+      "name": "Animal Tongue",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 186,
+      "avail": "6R",
+      "cost": 1500,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1500",
+        "type": "flat",
+        "value": 1500
+      }
+    },
+    {
+      "id": "swn.drug.ayao_s_will",
+      "name": "Ayao's Will",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 184,
+      "avail": "14F",
+      "cost": 750,
+      "_avail": {
+        "raw": "14F",
+        "base": 14,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "750",
+        "type": "flat",
+        "value": 750
+      }
+    },
+    {
+      "id": "swn.drug.betameth",
+      "name": "Betameth",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": "5F",
+      "cost": 30,
+      "_avail": {
+        "raw": "5F",
+        "base": 5,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      }
+    },
+    {
+      "id": "swn.drug.betel",
+      "name": "Betel",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": 4,
+      "cost": 5,
+      "_avail": {
+        "raw": "4",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "5",
+        "type": "flat",
+        "value": 5
+      }
+    },
+    {
+      "id": "swn.drug.cereprax",
+      "name": "Cereprax",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": "14F",
+      "cost": 800,
+      "_avail": {
+        "raw": "14F",
+        "base": 14,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "800",
+        "type": "flat",
+        "value": 800
+      }
+    },
+    {
+      "id": "swn.drug.crimson_orchid",
+      "name": "Crimson Orchid",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 184,
+      "avail": "6F",
+      "cost": 300,
+      "_avail": {
+        "raw": "6F",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "300",
+        "type": "flat",
+        "value": 300
+      }
+    },
+    {
+      "id": "swn.drug.dopadrine",
+      "name": "Dopadrine",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": 8,
+      "cost": 45,
+      "_avail": {
+        "raw": "8",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "45",
+        "type": "flat",
+        "value": 45
+      }
+    },
+    {
+      "id": "swn.drug.ex",
+      "name": "eX",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": "3R",
+      "cost": 20,
+      "_avail": {
+        "raw": "3R",
+        "base": 3,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug.forget_me_not",
+      "name": "Forget-Me-Not",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": "10F",
+      "cost": 400,
+      "_avail": {
+        "raw": "10F",
+        "base": 10,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "400",
+        "type": "flat",
+        "value": 400
+      }
+    },
+    {
+      "id": "swn.drug.galak",
+      "name": "Galak",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 180,
+      "avail": "4R",
+      "cost": 45,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "45",
+        "type": "flat",
+        "value": 45
+      }
+    },
+    {
+      "id": "swn.drug.g3",
+      "name": "G3",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 181,
+      "avail": 2,
+      "cost": 15,
+      "_avail": {
+        "raw": "2",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "15",
+        "type": "flat",
+        "value": 15
+      }
+    },
+    {
+      "id": "swn.drug.guts",
+      "name": "Guts",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 181,
+      "avail": "8R",
+      "cost": 60,
+      "_avail": {
+        "raw": "8R",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "60",
+        "type": "flat",
+        "value": 60
+      }
+    },
+    {
+      "id": "swn.drug.hecate_s_blessing",
+      "name": "Hecate's Blessing",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 185,
+      "avail": "12F",
+      "cost": 500,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.drug.hurlg",
+      "name": "Hurlg",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 181,
+      "avail": "2R",
+      "cost": 10,
+      "_avail": {
+        "raw": "2R",
+        "base": 2,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "10",
+        "type": "flat",
+        "value": 10
+      }
+    },
+    {
+      "id": "swn.drug.immortal_flower",
+      "name": "Immortal Flower",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 186,
+      "avail": "14R",
+      "cost": 2500,
+      "_avail": {
+        "raw": "14R",
+        "base": 14,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "2500",
+        "type": "flat",
+        "value": 2500
+      }
+    },
+    {
+      "id": "swn.drug.k_10",
+      "name": "K-10",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 181,
+      "avail": "16F",
+      "cost": 900,
+      "_avail": {
+        "raw": "16F",
+        "base": 16,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "900",
+        "type": "flat",
+        "value": 900
+      }
+    },
+    {
+      "id": "swn.drug.laes",
+      "name": "Laés",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 185,
+      "avail": "12F",
+      "cost": 750,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "750",
+        "type": "flat",
+        "value": 750
+      }
+    },
+    {
+      "id": "swn.drug.leal",
+      "name": "Leäl",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 185,
+      "avail": "10F",
+      "cost": 400,
+      "_avail": {
+        "raw": "10F",
+        "base": 10,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "400",
+        "type": "flat",
+        "value": 400
+      }
+    },
+    {
+      "id": "swn.drug.little_smoke",
+      "name": "Little Smoke",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "12F",
+      "cost": 1800,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1800",
+        "type": "flat",
+        "value": 1800
+      }
+    },
+    {
+      "id": "swn.drug.memory_fog",
+      "name": "Memory Fog",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 181,
+      "avail": "6R",
+      "cost": 100,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "100",
+        "type": "flat",
+        "value": 100
+      }
+    },
+    {
+      "id": "swn.drug.nightwatch",
+      "name": "Nightwatch",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 182,
+      "avail": "3R",
+      "cost": 25,
+      "_avail": {
+        "raw": "3R",
+        "base": 3,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "25",
+        "type": "flat",
+        "value": 25
+      }
+    },
+    {
+      "id": "swn.drug.nopaint",
+      "name": "NoPaint",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 182,
+      "avail": 3,
+      "cost": 15,
+      "_avail": {
+        "raw": "3",
+        "base": 3,
+        "per_rating": 0,
+        "legality": "L",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "15",
+        "type": "flat",
+        "value": 15
+      }
+    },
+    {
+      "id": "swn.drug.oneiro",
+      "name": "Oneiro",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 186,
+      "avail": "6F",
+      "cost": 1250,
+      "_avail": {
+        "raw": "6F",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1250",
+        "type": "flat",
+        "value": 1250
+      }
+    },
+    {
+      "id": "swn.drug.overdrive",
+      "name": "Overdrive",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 186,
+      "avail": "10F",
+      "cost": 800,
+      "_avail": {
+        "raw": "10F",
+        "base": 10,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "800",
+        "type": "flat",
+        "value": 800
+      }
+    },
+    {
+      "id": "swn.drug.oxygenated_fluorocarbons",
+      "name": "Oxygenated Fluorocarbons",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 182,
+      "avail": "12R",
+      "cost": 2000,
+      "_avail": {
+        "raw": "12R",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "2000",
+        "type": "flat",
+        "value": 2000
+      }
+    },
+    {
+      "id": "swn.drug.pixie_dust",
+      "name": "Pixie Dust",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 186,
+      "avail": "8F",
+      "cost": 800,
+      "_avail": {
+        "raw": "8F",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "800",
+        "type": "flat",
+        "value": 800
+      }
+    },
+    {
+      "id": "swn.drug.push",
+      "name": "Push",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 182,
+      "avail": "4F",
+      "cost": 25,
+      "_avail": {
+        "raw": "4F",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "25",
+        "type": "flat",
+        "value": 25
+      }
+    },
+    {
+      "id": "swn.drug.psychchips_illegal",
+      "name": "PsychChips (Illegal)",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "6F",
+      "cost": 500,
+      "_avail": {
+        "raw": "6F",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "500",
+        "type": "flat",
+        "value": 500
+      }
+    },
+    {
+      "id": "swn.drug.psychchips_legal",
+      "name": "PsychChips (Legal)",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "4R",
+      "cost": 350,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "350",
+        "type": "flat",
+        "value": 350
+      }
+    },
+    {
+      "id": "swn.drug.red_mescaline",
+      "name": "Red Mescaline",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 182,
+      "avail": "4R",
+      "cost": 50,
+      "_avail": {
+        "raw": "4R",
+        "base": 4,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug.ripper",
+      "name": "Ripper",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 182,
+      "avail": "6F",
+      "cost": 60,
+      "_avail": {
+        "raw": "6F",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "60",
+        "type": "flat",
+        "value": 60
+      }
+    },
+    {
+      "id": "swn.drug.rock_lizard_blood",
+      "name": "Rock Lizard Blood",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "10R",
+      "cost": 1700,
+      "_avail": {
+        "raw": "10R",
+        "base": 10,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1700",
+        "type": "flat",
+        "value": 1700
+      }
+    },
+    {
+      "id": "swn.drug.shade",
+      "name": "Shade",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "6R",
+      "cost": 1000,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1000",
+        "type": "flat",
+        "value": 1000
+      }
+    },
+    {
+      "id": "swn.drug.slab_cf",
+      "name": "Slab",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 183,
+      "avail": "8R",
+      "cost": 250,
+      "_avail": {
+        "raw": "8R",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "250",
+        "type": "flat",
+        "value": 250
+      }
+    },
+    {
+      "id": "swn.drug.snuff",
+      "name": "Snuff",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 183,
+      "avail": "1R",
+      "cost": 10,
+      "_avail": {
+        "raw": "1R",
+        "base": 1,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "10",
+        "type": "flat",
+        "value": 10
+      }
+    },
+    {
+      "id": "swn.drug.sober_time",
+      "name": "Sober Time",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 183,
+      "avail": "6F",
+      "cost": 125,
+      "_avail": {
+        "raw": "6F",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "125",
+        "type": "flat",
+        "value": 125
+      }
+    },
+    {
+      "id": "swn.drug.soothsayer",
+      "name": "Soothsayer",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 184,
+      "avail": "12F",
+      "cost": 150,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "150",
+        "type": "flat",
+        "value": 150
+      }
+    },
+    {
+      "id": "swn.drug.trance",
+      "name": "Trance",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 186,
+      "avail": "10F",
+      "cost": 1100,
+      "_avail": {
+        "raw": "10F",
+        "base": 10,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1100",
+        "type": "flat",
+        "value": 1100
+      }
+    },
+    {
+      "id": "swn.drug.woad",
+      "name": "Woad",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 184,
+      "avail": "3R",
+      "cost": 15,
+      "_avail": {
+        "raw": "3R",
+        "base": 3,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "15",
+        "type": "flat",
+        "value": 15
+      }
+    },
+    {
+      "id": "swn.drug.wudu_aku",
+      "name": "Wudu'aku",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "12F",
+      "cost": 2350,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "2350",
+        "type": "flat",
+        "value": 2350
+      }
+    },
+    {
+      "id": "swn.drug.zero",
+      "name": "Zero",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 184,
+      "avail": "8R",
+      "cost": 150,
+      "_avail": {
+        "raw": "8R",
+        "base": 8,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "150",
+        "type": "flat",
+        "value": 150
+      }
+    },
+    {
+      "id": "swn.drug.zombie_dust",
+      "name": "Zombie Dust",
+      "category": "Drugs",
+      "rating": 0,
+      "source": "CF",
+      "page": 187,
+      "avail": "12F",
+      "cost": 1500,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "1500",
+        "type": "flat",
+        "value": 1500
+      }
+    },
+    {
+      "id": "swn.drug.shiva_vintage",
+      "name": "Shiva (Vintage)",
+      "category": "Drugs",
+      "rating": 0,
+      "avail": "12F",
+      "cost": 200,
+      "source": "SAG",
+      "page": 97,
+      "_avail": {
+        "raw": "12F",
+        "base": 12,
+        "per_rating": 0,
+        "legality": "F",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "200",
+        "type": "flat",
+        "value": 200
+      }
+    },
+    {
+      "id": "swn.drug.shiva_ii",
+      "name": "Shiva II",
+      "category": "Drugs",
+      "rating": 0,
+      "avail": "6R",
+      "cost": 150,
+      "source": "SAG",
+      "page": 97,
+      "_avail": {
+        "raw": "6R",
+        "base": 6,
+        "per_rating": 0,
+        "legality": "R",
+        "is_additive": false,
+        "fixed": null
+      },
+      "_cost": {
+        "raw": "150",
+        "type": "flat",
+        "value": 150
+      }
+    }
+  ],
+  "drugcomponents": [
+    {
+      "id": "swn.drug_component.tank",
+      "name": "Tank",
+      "category": "Foundation",
+      "effects": {
+        "effect": {
+          "level": 0,
+          "attribute": [
+            {
+              "name": "BOD",
+              "value": 2
+            },
+            {
+              "name": "CHA",
+              "value": -2
+            },
+            {
+              "name": "WIL",
+              "value": 1
+            }
+          ],
+          "quality": [
+            {
+              "_val": "High Pain Tolerance",
+              "rating": 3
+            }
+          ]
+        }
+      },
+      "availability": "+4R",
+      "cost": 75,
+      "rating": 6,
+      "threshold": 2,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug_component.defender",
+      "name": "Defender",
+      "category": "Foundation",
+      "effects": {
+        "effect": {
+          "level": 0,
+          "attribute": [
+            {
+              "name": "AGI",
+              "value": 1
+            },
+            {
+              "name": "REA",
+              "value": 1
+            },
+            {
+              "name": "INT",
+              "value": 1
+            },
+            {
+              "name": "STR",
+              "value": -1
+            },
+            {
+              "name": "LOG",
+              "value": -1
+            }
+          ]
+        }
+      },
+      "availability": "+4R",
+      "cost": 75,
+      "rating": 6,
+      "threshold": 2,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug_component.genius",
+      "name": "Genius",
+      "category": "Foundation",
+      "effects": {
+        "effect": {
+          "level": 0,
+          "attribute": [
+            {
+              "name": "LOG",
+              "value": 2
+            },
+            {
+              "name": "INT",
+              "value": 2
+            },
+            {
+              "name": "WIL",
+              "value": -1
+            },
+            {
+              "name": "REA",
+              "value": -1
+            }
+          ]
+        }
+      },
+      "availability": "+4R",
+      "cost": 75,
+      "rating": 6,
+      "threshold": 2,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug_component.charmer",
+      "name": "Charmer",
+      "category": "Foundation",
+      "effects": {
+        "effect": {
+          "level": 0,
+          "attribute": [
+            {
+              "name": "CHA",
+              "value": 1
+            },
+            {
+              "name": "AGI",
+              "value": -1
+            }
+          ],
+          "limit": {
+            "name": "Social",
+            "value": 1
+          }
+        }
+      },
+      "availability": "+4R",
+      "cost": 75,
+      "rating": 6,
+      "threshold": 2,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug_component.warrior",
+      "name": "Warrior",
+      "category": "Foundation",
+      "effects": {
+        "effect": {
+          "level": 0,
+          "attribute": [
+            {
+              "name": "STR",
+              "value": 1
+            },
+            {
+              "name": "AGI",
+              "value": 1
+            },
+            {
+              "name": "BOD",
+              "value": 1
+            },
+            {
+              "name": "WIL",
+              "value": -1
+            }
+          ]
+        }
+      },
+      "availability": "+4R",
+      "cost": 75,
+      "rating": 6,
+      "threshold": 2,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "75",
+        "type": "flat",
+        "value": 75
+      }
+    },
+    {
+      "id": "swn.drug_component.crush",
+      "name": "Crush",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "STR",
+                "value": 1
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "STR",
+                "value": 2
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "STR",
+                "value": 3
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2,
+            "quality": [
+              "Low Pain Tolerance"
+            ]
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.brute",
+      "name": "Brute",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "BOD",
+                "value": 1
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "BOD",
+                "value": 2
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "BOD",
+                "value": 3
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.strike",
+      "name": "Strike",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "AGI",
+                "value": 1
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "AGI",
+                "value": 2
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "AGI",
+                "value": 3
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2,
+            "quality": [
+              "Unsteady Hands"
+            ]
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.lighting",
+      "name": "Lighting",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "REA",
+                "value": 1
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "REA",
+                "value": 2
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              },
+              {
+                "name": "WIL",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "REA",
+                "value": 3
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              },
+              {
+                "name": "WIL",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.einstein",
+      "name": "Einstein",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "LOG",
+                "value": 1
+              },
+              {
+                "name": "WIL",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "LOG",
+                "value": 2
+              },
+              {
+                "name": "WIL",
+                "value": -1
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "LOG",
+                "value": 3
+              },
+              {
+                "name": "WIL",
+                "value": -1
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ],
+            "info": "Crash Effect: -1d6 initiative dice"
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.gut_check",
+      "name": "Gut Check",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "INT",
+                "value": 1
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "INT",
+                "value": 2
+              },
+              {
+                "name": "STR",
+                "value": -1
+              },
+              {
+                "name": "REA",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "INT",
+                "value": 3
+              },
+              {
+                "name": "STR",
+                "value": -1
+              },
+              {
+                "name": "REA",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 190,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.stonewall",
+      "name": "Stonewall",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "WIL",
+                "value": 1
+              },
+              {
+                "name": "BOD",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "WIL",
+                "value": 2
+              },
+              {
+                "name": "BOD",
+                "value": -1
+              },
+              {
+                "name": "AGI",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "WIL",
+                "value": 3
+              },
+              {
+                "name": "BOD",
+                "value": -1
+              },
+              {
+                "name": "AGI",
+                "value": -1
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ]
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.smoothtalk",
+      "name": "Smoothtalk",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "CHA",
+                "value": 1
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "CHA",
+                "value": 2
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          },
+          {
+            "level": 2,
+            "attribute": [
+              {
+                "name": "CHA",
+                "value": 3
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2,
+            "quality": [
+              "Uncouth"
+            ]
+          }
+        ]
+      },
+      "availability": "+1",
+      "cost": 20,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "20",
+        "type": "flat",
+        "value": 20
+      }
+    },
+    {
+      "id": "swn.drug_component.shock_and_awe",
+      "name": "Shock and Awe",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "crashdamage": 4,
+            "initiativedice": 1
+          },
+          {
+            "level": 1,
+            "crashdamage": 4,
+            "initiativedice": 2,
+            "limit": [
+              {
+                "name": "Physical",
+                "value": -1
+              },
+              {
+                "name": "Mental",
+                "value": -1
+              },
+              {
+                "name": "Social",
+                "value": -1
+              }
+            ]
+          },
+          {
+            "level": 2,
+            "crashdamage": 8,
+            "initiativedice": 3,
+            "limit": [
+              {
+                "name": "Physical",
+                "value": -2
+              },
+              {
+                "name": "Mental",
+                "value": -2
+              },
+              {
+                "name": "Social",
+                "value": -2
+              }
+            ]
+          }
+        ]
+      },
+      "availability": "+2",
+      "cost": 40,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "40",
+        "type": "flat",
+        "value": 40
+      }
+    },
+    {
+      "id": "swn.drug_component.razor_mind",
+      "name": "Razor Mind",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "INT",
+                "value": 1
+              },
+              {
+                "name": "LOG",
+                "value": 1
+              },
+              {
+                "name": "CHA",
+                "value": -1
+              }
+            ],
+            "crashdamage": 1
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "INT",
+                "value": 2
+              },
+              {
+                "name": "LOG",
+                "value": 2
+              },
+              {
+                "name": "CHA",
+                "value": -2
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+2",
+      "cost": 30,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      }
+    },
+    {
+      "id": "swn.drug_component.the_general",
+      "name": "The General",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "CHA",
+                "value": 1
+              },
+              {
+                "name": "WIL",
+                "value": 1
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "CHA",
+                "value": 2
+              },
+              {
+                "name": "WIL",
+                "value": 2
+              },
+              {
+                "name": "STR",
+                "value": -1
+              },
+              {
+                "name": "AGI",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+2",
+      "cost": 30,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      }
+    },
+    {
+      "id": "swn.drug_component.resist",
+      "name": "Resist",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "BOD",
+                "value": 1
+              },
+              {
+                "name": "WIL",
+                "value": 1
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              }
+            ],
+            "crashdamage": 1
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "BOD",
+                "value": 2
+              },
+              {
+                "name": "WIL",
+                "value": 2
+              },
+              {
+                "name": "LOG",
+                "value": -1
+              },
+              {
+                "name": "REA",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+2",
+      "cost": 30,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      }
+    },
+    {
+      "id": "swn.drug_component.speed_demon",
+      "name": "Speed Demon",
+      "category": "Block",
+      "effects": {
+        "effect": [
+          {
+            "level": 0,
+            "attribute": [
+              {
+                "name": "AGI",
+                "value": 1
+              },
+              {
+                "name": "REA",
+                "value": 1
+              },
+              {
+                "name": "STR",
+                "value": -1
+              }
+            ],
+            "crashdamage": 1
+          },
+          {
+            "level": 1,
+            "attribute": [
+              {
+                "name": "AGI",
+                "value": 2
+              },
+              {
+                "name": "REA",
+                "value": 2
+              },
+              {
+                "name": "STR",
+                "value": -1
+              },
+              {
+                "name": "INT",
+                "value": -1
+              }
+            ],
+            "crashdamage": 2
+          }
+        ]
+      },
+      "availability": "+2",
+      "cost": 30,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "30",
+        "type": "flat",
+        "value": 30
+      }
+    },
+    {
+      "id": "swn.drug_component.ingestion_enhancer",
+      "name": "Ingestion Enhancer",
+      "category": "Enhancer",
+      "effects": {
+        "effect": {
+          "info": "Ingestion"
+        }
+      },
+      "availability": "+1",
+      "cost": 50,
+      "rating": 1,
+      "threshold": 1,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug_component.inhalation_enhancer",
+      "name": "Inhalation Enhancer",
+      "category": "Enhancer",
+      "effects": {
+        "effect": {
+          "info": "Inhalation"
+        }
+      },
+      "availability": "+1",
+      "cost": 50,
+      "rating": 1,
+      "threshold": 1,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug_component.speed_enhancer",
+      "name": "Speed Enhancer",
+      "category": "Enhancer",
+      "effects": {
+        "effect": {
+          "speed": -3
+        }
+      },
+      "availability": "+1",
+      "cost": 50,
+      "limit": 3,
+      "rating": 1,
+      "threshold": 1,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    },
+    {
+      "id": "swn.drug_component.duration_enhancer",
+      "name": "Duration Enhancer",
+      "category": "Enhancer",
+      "effects": {
+        "effect": {
+          "duration": 1
+        }
+      },
+      "availability": "+1",
+      "cost": 50,
+      "limit": 3,
+      "rating": 1,
+      "threshold": 1,
+      "source": "CF",
+      "page": 191,
+      "_cost": {
+        "raw": "50",
+        "type": "flat",
+        "value": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "echoes": [
+    {
+      "id": "swn.echo.aegis",
+      "name": "Aegis",
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.echo.attack_upgrade",
+      "name": "Attack Upgrade",
+      "source": "SR5",
+      "page": 258,
+      "limit": 2,
+      "bonus": {
+        "livingpersona": {
+          "attack": 1
+        }
+      }
+    },
+    {
+      "id": "swn.echo.data_processing_upgrade",
+      "name": "Data Processing Upgrade",
+      "source": "SR5",
+      "page": 258,
+      "limit": 2,
+      "bonus": {
+        "livingpersona": {
+          "dataprocessing": 1
+        }
+      }
+    },
+    {
+      "id": "swn.echo.draining_spike",
+      "name": "Draining Spike",
+      "source": "KC",
+      "page": 101
+    },
+    {
+      "id": "swn.echo.fight_or_flight_filter",
+      "name": "Fight or Flight Filter",
+      "source": "DT",
+      "page": 58
+    },
+    {
+      "id": "swn.echo.firewall_upgrade",
+      "name": "Firewall Upgrade",
+      "source": "SR5",
+      "page": 258,
+      "limit": 2,
+      "bonus": {
+        "livingpersona": {
+          "firewall": 1
+        }
+      }
+    },
+    {
+      "id": "swn.echo.mathemagics",
+      "name": "Mathemagics",
+      "source": "DT",
+      "page": 58,
+      "bonus": {
+        "limitmodifier": [
+          {
+            "limit": "Mental",
+            "value": 2,
+            "condition": "Scientific/Technical Knowledge"
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.echo.mind_over_machine",
+      "name": "Mind Over Machine",
+      "source": "SR5",
+      "page": 258,
+      "limit": 3
+    },
+    {
+      "id": "swn.echo.mmri",
+      "name": "MMRI",
+      "source": "DT",
+      "page": 59,
+      "limit": 3
+    },
+    {
+      "id": "swn.echo.neural_synergy",
+      "name": "Neural Synergy",
+      "source": "KC",
+      "page": 101,
+      "limit": 3,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "LOG",
+            "val": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "swn.echo.neurofilter",
+      "name": "NeuroFilter",
+      "source": "SR5",
+      "page": 258,
+      "limit": 2
+    },
+    {
+      "id": "swn.echo.overclocking",
+      "name": "Overclocking",
+      "source": "SR5",
+      "page": 258,
+      "bonus": {
+        "matrixinitiativediceadd": 1
+      }
+    },
+    {
+      "id": "swn.echo.predictive_analytics",
+      "name": "Predictive Analytics",
+      "source": "KC",
+      "page": 101,
+      "limit": 4,
+      "bonus": {
+        "initiativepass": 1
+      }
+    },
+    {
+      "id": "swn.echo.quiet",
+      "name": "Quiet",
+      "source": "DT",
+      "page": 59
+    },
+    {
+      "id": "swn.echo.resonance_program",
+      "name": "Resonance [Program]",
+      "source": "SR5",
+      "page": 258,
+      "limit": false
+    },
+    {
+      "id": "swn.echo.resonance_link",
+      "name": "Resonance Link",
+      "source": "SR5",
+      "page": 258
+    },
+    {
+      "id": "swn.echo.resonance_resistance",
+      "name": "Resonance Resistance",
+      "source": "KC",
+      "page": 102
+    },
+    {
+      "id": "swn.echo.resonance_riding",
+      "name": "Resonance Riding",
+      "source": "DT",
+      "page": 59
+    },
+    {
+      "id": "swn.echo.resonance_scream",
+      "name": "Resonance Scream",
+      "source": "DT",
+      "page": 59
+    },
+    {
+      "id": "swn.echo.skinlink",
+      "name": "Skinlink",
+      "source": "DT",
+      "page": 59
+    },
+    {
+      "id": "swn.echo.sleaze_upgrade",
+      "name": "Sleaze Upgrade",
+      "source": "SR5",
+      "page": 258,
+      "limit": 2,
+      "bonus": {
+        "livingpersona": {
+          "sleaze": 1
+        }
+      }
+    },
+    {
+      "id": "swn.echo.sleepwalker",
+      "name": "Sleepwalker",
+      "source": "DT",
+      "page": 59
+    },
+    {
+      "id": "swn.echo.sourcerer_daemon",
+      "name": "Sourcerer Daemon",
+      "source": "KC",
+      "page": 91
+    },
+    {
+      "id": "swn.echo.the_van_der_waals_effect",
+      "name": "The Van der Waals Effect",
+      "source": "KC",
+      "page": 102
+    },
+    {
+      "id": "swn.echo.will_of_the_resonance",
+      "name": "Will of the Resonance",
+      "source": "KC",
+      "page": 102,
+      "limit": 3,
+      "bonus": {
+        "specificattribute": [
+          {
+            "name": "WIL",
+            "val": 1
+          }
+        ]
+      }
+    }
+  ]
+}

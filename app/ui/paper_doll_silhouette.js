@@ -21,15 +21,22 @@ window.SR5PaperDollSilhouette = (function() {
   ];
 
   const PREVIEW_OPTS = [
-    { id: "auto",  label: "Auto (Character)" },
-    { id: "human", label: "Human" },
-    { id: "elf",   label: "Elf" },
-    { id: "dwarf", label: "Dwarf" },
-    { id: "ork",   label: "Ork" },
-    { id: "troll", label: "Troll" },
-    { id: "drake", label: "Drake (Dracoform)" },
-    { id: "ai",    label: "A.I. Persona" }
+    { id: "auto",      label: "Auto (Character)" },
+    { id: "human",     label: "Human" },
+    { id: "elf",       label: "Elf" },
+    { id: "dwarf",     label: "Dwarf" },
+    { id: "ork",       label: "Ork" },
+    { id: "troll",     label: "Troll" },
+    { id: "centaur",   label: "Centaur" },
+    { id: "naga",      label: "Naga" },
+    { id: "pixie",     label: "Pixie" },
+    { id: "sasquatch", label: "Sasquatch" },
+    { id: "shifter",   label: "Shapeshifter" },
+    { id: "drake",     label: "Drake (Dracoform)" },
+    { id: "ai",        label: "A.I. Persona" }
   ];
+
+  const layerByUid = {}; // uid -> "all" | "cyber" | "bio" | "nano"
 
   // Builds a symmetric anatomical silhouette (center x = 120, viewBox 0 0 240 290)
   // Viewer-left = character's Right side; viewer-right = character's Left side.
@@ -276,6 +283,83 @@ window.SR5PaperDollSilhouette = (function() {
           <path d="M 120 154 C 122 186 156 206 196 238 C 208 248 220 244 226 234 C 210 236 198 226 184 210 C 158 184 134 170 126 154 Z" fill="var(--md-tertiary-container, #4b3a12)" fill-opacity="0.38" stroke="var(--md-tertiary, #F0C06E)" stroke-width="1.1" />
         </g>
       `
+    },
+    centaur: {
+      label: "Centaur",
+      heightTag: "2.15m",
+      ...buildAnatomicalBody({
+        headTop: 18, headH: 28, headW: 12, neckW: 6, neckH: 9,
+        shoulderW: 34, shoulderDrop: 7, chestW: 25, waistW: 19, hipW: 26,
+        waistY: 122, hipY: 146, groinDrop: 12,
+        armThick: 12, armSpread: 12, armLen: 88,
+        kneeY: 204, ankleY: 252, footY: 266, kneeSpread: 22, legThick: 13.5
+      }),
+      extraHead: "",
+      extraBack: `
+        <g opacity="0.82">
+          <path d="M 94 148 C 68 152 46 168 42 198 L 38 256 L 49 256 L 55 204 C 66 196 82 190 96 190 Z" fill="#1B212C" stroke="var(--cp-focus, #7AD4E6)" stroke-width="0.9" />
+          <path d="M 146 148 C 172 152 194 168 198 198 L 202 256 L 191 256 L 185 204 C 174 196 158 190 144 190 Z" fill="#1B212C" stroke="var(--cp-focus, #7AD4E6)" stroke-width="0.9" />
+          <path d="M 192 174 C 212 184 218 214 210 238" fill="none" stroke="#8FA7B8" stroke-width="2" stroke-linecap="round" opacity="0.7" />
+        </g>
+      `
+    },
+    naga: {
+      label: "Naga",
+      heightTag: "3.20m",
+      ...buildAnatomicalBody({
+        headTop: 22, headH: 29, headW: 12.5, neckW: 7, neckH: 10,
+        shoulderW: 32, shoulderDrop: 9, chestW: 24, waistW: 19, hipW: 22,
+        waistY: 126, hipY: 152, groinDrop: 18,
+        armThick: 9.5, armSpread: 8, armLen: 74,
+        kneeY: 202, ankleY: 246, footY: 260, kneeSpread: 8, legThick: 12
+      }),
+      extraHead: `<path d="M 103 34 C 94 46 96 64 108 68 M 137 34 C 146 46 144 64 132 68" fill="none" stroke="var(--md-tertiary, #F0C06E)" stroke-width="1.3" opacity="0.75" />`,
+      extraBack: `
+        <path d="M 98 164 C 86 196 152 204 168 232 C 180 252 142 268 102 262 C 66 256 62 232 90 220" fill="none" stroke="var(--md-tertiary, #F0C06E)" stroke-width="9" stroke-linecap="round" opacity="0.34" />
+        <path d="M 98 164 C 86 196 152 204 168 232 C 180 252 142 268 102 262 C 66 256 62 232 90 220" fill="none" stroke="var(--cp-focus, #7AD4E6)" stroke-width="1.1" stroke-linecap="round" opacity="0.8" />
+      `
+    },
+    pixie: {
+      label: "Pixie",
+      heightTag: "0.45m",
+      ...buildAnatomicalBody({
+        headTop: 58, headH: 26, headW: 11.5, neckW: 4.8, neckH: 7,
+        shoulderW: 24, shoulderDrop: 6, chestW: 17.5, waistW: 13.5, hipW: 18,
+        waistY: 142, hipY: 158, groinDrop: 10,
+        armThick: 8, armSpread: 9, armLen: 72,
+        kneeY: 202, ankleY: 240, footY: 252, kneeSpread: 11, legThick: 9.5
+      }),
+      extraHead: `<path d="M 108.5 68 L 96 60 L 107.5 74 Z M 131.5 68 L 144 60 L 132.5 74 Z" fill="var(--md-surface-container-high, #242933)" stroke="var(--md-primary, #7AD4E6)" stroke-width="1" />`,
+      extraBack: `
+        <path d="M 98 104 C 46 58 18 92 52 132 C 28 148 48 174 92 144 Z" fill="var(--md-primary-container, #004E5C)" fill-opacity="0.34" stroke="var(--md-primary, #7AD4E6)" stroke-width="1.1" />
+        <path d="M 142 104 C 194 58 222 92 188 132 C 212 148 192 174 148 144 Z" fill="var(--md-primary-container, #004E5C)" fill-opacity="0.34" stroke="var(--md-primary, #7AD4E6)" stroke-width="1.1" />
+      `
+    },
+    sasquatch: {
+      label: "Sasquatch",
+      heightTag: "2.70m",
+      ...buildAnatomicalBody({
+        headTop: 14, headH: 33, headW: 16, neckW: 11, neckH: 6,
+        shoulderW: 52, shoulderDrop: 11, chestW: 40, waistW: 32, hipW: 35,
+        waistY: 134, hipY: 156, groinDrop: 15,
+        armThick: 20, armSpread: 15, armLen: 112,
+        kneeY: 208, ankleY: 254, footY: 268, kneeSpread: 22, legThick: 21
+      }),
+      extraHead: "",
+      extraBack: ""
+    },
+    shifter: {
+      label: "Shapeshifter",
+      heightTag: "Shifter",
+      ...buildAnatomicalBody({
+        headTop: 20, headH: 29, headW: 12.5, neckW: 6.5, neckH: 9,
+        shoulderW: 35, shoulderDrop: 8, chestW: 26, waistW: 19, hipW: 24,
+        waistY: 128, hipY: 148, groinDrop: 14,
+        armThick: 12.5, armSpread: 12, armLen: 95,
+        kneeY: 202, ankleY: 252, footY: 265, kneeSpread: 16, legThick: 14.5
+      }),
+      extraHead: `<path d="M 109 22 L 103 10 L 116 19 Z M 131 22 L 137 10 L 124 19 Z" fill="var(--md-tertiary-container, #4b3a12)" stroke="var(--md-tertiary, #F0C06E)" stroke-width="1" />`,
+      extraBack: `<ellipse cx="120" cy="144" rx="94" ry="124" fill="none" stroke="var(--md-tertiary, #F0C06E)" stroke-width="1.1" stroke-dasharray="6 4" opacity="0.55" />`
     }
   };
 
@@ -306,6 +390,11 @@ window.SR5PaperDollSilhouette = (function() {
 
   function setPreviewForm(formId) {
     previewByUid[getUid()] = PREVIEW_OPTS.some(o => o.id === formId) ? formId : "auto";
+    rerender();
+  }
+
+  function setLayerMode(mode) {
+    layerByUid[getUid()] = ["all", "cyber", "bio", "nano"].includes(mode) ? mode : "all";
     rerender();
   }
 
@@ -347,12 +436,18 @@ window.SR5PaperDollSilhouette = (function() {
     }
 
     let base = "human";
-    if (/troll|cyclops|fomori|giant|minotaur/i.test(m)) base = "troll";
+    if (/centaur/i.test(m)) base = "centaur";
+    else if (/naga/i.test(m)) base = "naga";
+    else if (/pixie/i.test(m)) base = "pixie";
+    else if (/sasquatch/i.test(m)) base = "sasquatch";
+    else if (/shapeshifter/i.test(m)) base = "shifter";
+    else if (/troll|cyclops|fomori|giant|minotaur/i.test(m)) base = "troll";
     else if (/ork|hobgoblin|ogre|oni|satyr/i.test(m)) base = "ork";
     else if (/dwarf|gnome|hanuman|koborokuru|menehune/i.test(m)) base = "dwarf";
     else if (/elf|dryad|nocturna|wakyambi|xapiri/i.test(m)) base = "elf";
 
-    return { base, displayLabel: metaRaw, isHoloAI: isAI, isShifterAnimal, isPixie, isNartaki, tags };
+    const sexCode = String(state?.sex || "M").toUpperCase();
+    return { base, sexCode, displayLabel: `${metaRaw} (${sexCode})`, isHoloAI: isAI, isShifterAnimal, isPixie, isNartaki, tags };
   }
 
   function classifyZone(text) {
@@ -375,8 +470,8 @@ window.SR5PaperDollSilhouette = (function() {
 
   function collectByZone(state) {
     const map = { head: [], torso: [], left_arm: [], right_arm: [], left_hand: [], right_hand: [], left_leg: [], right_leg: [] };
-    const pushEntry = (zone, kind, label, meta = "", isCyber = false) => {
-      if (map[zone]) map[zone].push({ kind, label, meta, isCyber });
+    const pushEntry = (zone, kind, label, meta = "", isCyber = false, layer = "gear") => {
+      if (map[zone]) map[zone].push({ kind, label, meta, isCyber, layer });
     };
 
     const augList = Array.isArray(state?.augmentations) ? state.augmentations : [];
@@ -385,15 +480,18 @@ window.SR5PaperDollSilhouette = (function() {
       const name = a.name || a.label || "Augmentation";
       const loc = a.location || a.limbSide || a.category || "";
       const z = classifyZone(`${name} ${loc}`);
-      const isBio = a.type === "bioware" || /bioware|cultured|geneware/i.test(String(a.category || ""));
+      const hay = `${name} ${a.category || ""}`.toLowerCase();
+      const isNano = /nano|gene|nanohive|nanite|genetic|pushed/i.test(hay);
+      const isBio = !isNano && (a.type === "bioware" || /bioware|cultured|muscle|synaptic|orthoskin|platelet/i.test(hay));
+      const layer = isNano ? "nano" : (isBio ? "bio" : "cyber");
       const metaParts = [];
       if (a.rating && Number(a.rating) > 0) metaParts.push(`R${a.rating}`);
       if (a.grade && a.grade !== "Standard") metaParts.push(a.grade);
-      pushEntry(z, isBio ? "Bioware" : "Cyberware", name, metaParts.join(" · "), !isBio);
+      pushEntry(z, isNano ? "Nano/Gene" : (isBio ? "Bioware" : "Cyberware"), name, metaParts.join(" · "), layer === "cyber", layer);
       if (Array.isArray(a.children)) {
         a.children.forEach(ch => {
           if (!ch) return;
-          pushEntry(z, "Plugin", `${ch.name || "Plugin"} (${name})`, ch.rating ? `R${ch.rating}` : "", !isBio);
+          pushEntry(z, "Plugin", `${ch.name || "Plugin"} (${name})`, ch.rating ? `R${ch.rating}` : "", layer === "cyber", layer);
         });
       }
     });
@@ -418,7 +516,7 @@ window.SR5PaperDollSilhouette = (function() {
     return map;
   }
 
-  function renderSvg(byZone, selectedZone, profile, uid) {
+  function renderSvg(byZone, selectedZone, profile, uid, layerMode = "all") {
     const prof = PROFILES[profile.base] || PROFILES.human;
     const safeId = String(uid || "swn").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 12) || "swn";
     const clipId = `swn-pd-clip-${safeId}`;
@@ -426,8 +524,20 @@ window.SR5PaperDollSilhouette = (function() {
     const scanId = `swn-pd-scan-${safeId}`;
     const glowId = `swn-pd-glow-${safeId}`;
 
-    const hasCyber = (z) => (byZone[z] || []).some(it => it.isCyber);
-    const countOf = (z) => (byZone[z] || []).length;
+    const itemsInLayer = (z) => (byZone[z] || []).filter(it => layerMode === "all" || it.layer === layerMode);
+    const hasCyber = (z) => itemsInLayer(z).some(it => it.isCyber);
+    const countOf = (z) => itemsInLayer(z).length;
+    const totalInActiveLayer = ZONES.reduce((acc, z) => acc + countOf(z.id), 0);
+    // Rita endast lager-vektorer om karaktären faktiskt har installerade augmenteringar i valt lager
+    const layerVec = totalInActiveLayer === 0
+      ? ""
+      : (layerMode === "cyber"
+        ? `<line x1="120" y1="64" x2="120" y2="148" stroke="#7AD4E6" stroke-dasharray="3 2" stroke-width="1.6" opacity="0.85" />`
+        : (layerMode === "bio"
+          ? `<circle cx="112" cy="96" r="5" fill="none" stroke="#A6D8A8" stroke-width="1.3" opacity="0.8" /><circle cx="128" cy="108" r="4" fill="none" stroke="#A6D8A8" stroke-width="1.3" opacity="0.8" />`
+          : (layerMode === "nano"
+            ? `<polygon points="120,84 131,90 131,103 120,109 109,103 109,90" fill="none" stroke="#CE93D8" stroke-width="1.4" opacity="0.85" />`
+            : "")));
 
     const fillFor = (z) => {
       if (profile.isHoloAI) {
@@ -536,7 +646,7 @@ window.SR5PaperDollSilhouette = (function() {
 
         <!-- HUD Labels -->
         <text x="18" y="25" fill="#7C8A9E" font-size="9" font-family="monospace" font-weight="bold">R</text>
-        <text x="18" y="36" fill="#5D6B80" font-size="7.5" font-family="monospace">${esc(prof.heightTag)}</text>
+        <text x="18" y="36" fill="#5D6B80" font-size="7.5" font-family="monospace">${esc(prof.heightTag)}${profile.sexFrame ? ' ' + esc(profile.sexFrame) : ''}</text>
         <text x="216" y="25" fill="#7C8A9E" font-size="9" font-family="monospace" font-weight="bold">L</text>
         <text x="120" y="279" text-anchor="middle" fill="#9AA8BC" font-size="8.2" font-family="monospace" font-weight="bold">${esc(profile.displayLabel.toUpperCase().slice(0, 26))}</text>
 
@@ -554,6 +664,7 @@ window.SR5PaperDollSilhouette = (function() {
           ${profile.isHoloAI ? `<rect x="0" y="0" width="240" height="290" fill="url(#${scanId})" style="pointer-events:none;" />` : ""}
           <g style="color: #B8EEFA; pointer-events: none;">
             ${prof.bioLines}
+            ${layerVec}
           </g>
         </g>
 
@@ -575,11 +686,18 @@ window.SR5PaperDollSilhouette = (function() {
     const uid = getUid(state);
     const selectedZone = zoneByUid[uid] || "torso";
     const previewMode = previewByUid[uid] || "auto";
+    const layerMode = layerByUid[uid] || "all";
     const byZone = collectByZone(state || {});
     const totalTagged = Object.values(byZone).reduce((acc, arr) => acc + arr.length, 0);
     const activeZoneMeta = ZONES.find(z => z.id === selectedZone) || ZONES[1];
-    const zoneItems = byZone[activeZoneMeta.id] || [];
+    const zoneItems = (byZone[activeZoneMeta.id] || []).filter(it => layerMode === "all" || it.layer === layerMode);
+    const cranialItems = (byZone.head || []).filter(it => it.layer !== "gear");
     const profile = resolveCharacterProfile(state || {}, sheet || {});
+    const rawSex = String((state && state.sex) || "").trim().toUpperCase();
+    profile.sexFrame = (rawSex === "M" || rawSex === "F" || rawSex === "X") ? rawSex : "";
+    if (profile.sexFrame && !profile.tags.includes(`FRAME:${profile.sexFrame}`)) {
+      profile.tags = [...profile.tags, `FRAME:${profile.sexFrame}`];
+    }
 
     return `
       <div class="pt-3 mt-3 border-t md-divider space-y-2.5">
@@ -603,7 +721,18 @@ window.SR5PaperDollSilhouette = (function() {
             <!-- LEFT: ATTACHED ITEMS & BODY ZONE SELECTOR -->
             <div class="space-y-3 min-w-0">
               <div class="flex flex-wrap items-center justify-between gap-2">
-                <span class="md-overline text-[10px]">Body Zones &amp; Attached Gear</span>
+                <div class="flex flex-wrap items-center gap-1">
+                  ${[
+                    { id: "all",   label: "ALL" },
+                    { id: "cyber", label: "CYBER" },
+                    { id: "bio",   label: "BIO" },
+                    { id: "nano",  label: "NANO / GENE" }
+                  ].map(lm => `
+                    <button type="button" onclick="SR5PaperDollSilhouette.setLayerMode('${lm.id}')" class="md-chip py-0 px-2 text-[10px] ${layerMode === lm.id ? "selected" : ""}" style="height:24px;">
+                      ${lm.label}
+                    </button>
+                  `).join("")}
+                </div>
                 <select onchange="SR5PaperDollSilhouette.setPreviewForm(this.value)" title="Switch silhouette view or use Auto character metatype" class="md-select py-0.5 px-2 text-[11px]">
                   ${PREVIEW_OPTS.map(o => `<option value="${o.id}" ${previewMode === o.id ? 'selected' : ''}>${esc(o.label)}</option>`).join("")}
                 </select>
@@ -644,12 +773,25 @@ window.SR5PaperDollSilhouette = (function() {
                   <div class="md-body-sm">No armor, weapon, or augmentation mapped to ${esc(activeZoneMeta.label)}.</div>
                 `}
               </div>
+              <!-- CRANIAL HUD INSET (HEADWARE / CYBEREYES / CYBEREARS) -->
+              <div class="md-card-high p-2.5 flex items-center gap-3">
+                <svg viewBox="0 0 80 56" width="64" height="44" class="shrink-0" aria-label="Cranial HUD Inset" style="color: var(--md-on-surface-variant);">
+                  <circle cx="40" cy="28" r="22" fill="rgba(11,14,20,0.65)" stroke="currentColor" stroke-width="1.2" />
+                  <rect x="26" y="21" width="10" height="6" rx="2" fill="none" stroke="var(--cp-focus, #7AD4E6)" stroke-width="1.2" />
+                  <rect x="44" y="21" width="10" height="6" rx="2" fill="none" stroke="var(--cp-focus, #7AD4E6)" stroke-width="1.2" />
+                  <circle cx="62" cy="29" r="3" fill="none" stroke="var(--md-tertiary, #F0C06E)" stroke-width="1.2" />
+                </svg>
+                <div class="min-w-0 flex-1 space-y-1">
+                  <div class="md-overline text-[10px]">Cranial HUD Inset (Head / Eye / Ear Ware)</div>
+                  ${cranialItems.length ? `<div class="flex flex-wrap gap-1">${cranialItems.map(c => `<span class="md-badge-secondary px-1.5 py-0.5 text-[10px]">${esc(c.label)}</span>`).join("")}</div>` : `<div class="md-body-sm">No cranial, eye, or ear implants installed.</div>`}
+                </div>
+              </div>
             </div>
 
             <!-- RIGHT: COMPACT THIN-LINE SCHEMATIC -->
             <div class="flex flex-col items-center space-y-1.5">
-              <div style="width: 100%; max-width: 180px;">
-                ${renderSvg(byZone, selectedZone, profile, uid)}
+              <div style="width: 100%; max-width: 196px;">
+                ${renderSvg(byZone, selectedZone, profile, uid, layerMode)}
               </div>
               <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] md-body-sm">
                 <span class="inline-flex items-center gap-1"><span style="width:8px;height:8px;background:var(--cp-focus,var(--md-primary));display:inline-block;"></span>Active</span>
@@ -663,5 +805,5 @@ window.SR5PaperDollSilhouette = (function() {
     `;
   }
 
-  return { renderPanel, togglePanel, selectZone, setPreviewForm };
+  return { renderPanel, togglePanel, selectZone, setPreviewForm, setLayerMode, PROFILES };
 })();

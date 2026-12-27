@@ -177,8 +177,6 @@ window.SR5AugLinks = (function() {
     if (window.AppStore) {
       if (typeof window.AppStore.setView === "function") window.AppStore.setView("builder");
       if (typeof window.AppStore.setBuilderTab === "function") window.AppStore.setBuilderTab("augs");
-      else if (typeof window.AppStore.setTab === "function") window.AppStore.setTab("augs");
-      else if (window.SR5OmniBuilder && typeof window.SR5OmniBuilder.setTab === "function") window.SR5OmniBuilder.setTab("augs");
     }
 
     if (highlightedAugIdx !== null) {
@@ -363,7 +361,7 @@ window.SR5AugLinks = (function() {
             }).join("")}
           </div>
         ` : `
-          <div class="md-body-sm">No ${esc(meta.title.toLowerCase())} augmentations installed yet. Click <b>Edit Augs in Builder</b> to add cyberware, bioware or geneware.</div>
+          <div class="md-body-sm">No ${esc(meta.shortLabel.toLowerCase())} augmentations installed yet. Click <b>Edit Augs in Builder</b> to add cyberware, bioware or geneware.</div>
         `}
       </div>
     `;

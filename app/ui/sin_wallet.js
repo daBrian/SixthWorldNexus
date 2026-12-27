@@ -295,7 +295,7 @@ window.SR5SinWallet = (function() {
                         ${licList.map(lic => `
                           <span class="${sin.burned ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 text-[11px] mono inline-flex items-center gap-1">
                             <span>${esc(lic.name)} (R${lic.rating})</span>
-                            <button type="button" onclick="SR5SinWallet.removeLicense('${escJs(sin.id)}', '${escJs(lic.id)}')" class="border-0 bg-transparent cursor-pointer font-bold opacity-75 hover:opacity-100">x</button>
+                            <button aria-label="Remove" type="button" onclick="SR5SinWallet.removeLicense('${escJs(sin.id)}', '${escJs(lic.id)}')" class="border-0 bg-transparent cursor-pointer font-bold opacity-75 hover:opacity-100">x</button>
                           </span>
                         `).join("") || '<span class="md-body-sm">No licenses on this SIN.</span>'}
                       </div>

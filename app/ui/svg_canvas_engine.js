@@ -66,18 +66,6 @@ window.SR5SvgCanvas = (function() {
     }
     const lbl = inst._lbl || document.getElementById(inst.id + "-zoom-lbl");
     if (lbl) lbl.textContent = `${Math.round(inst.scale * 100)}%`;
-
-    const miniRect = inst._miniRect || document.getElementById(inst.id + "-mini-rect");
-    if (miniRect) {
-      const vwPct = clamp(100 / inst.scale, 12, 100);
-      const vhPct = clamp(100 / inst.scale, 12, 100);
-      const leftPct = clamp((-inst.tx / (inst.cw * inst.scale)) * 100, 0, 100 - vwPct);
-      const topPct = clamp((-inst.ty / (inst.ch * inst.scale)) * 100, 0, 100 - vhPct);
-      miniRect.style.width = vwPct + "%";
-      miniRect.style.height = vhPct + "%";
-      miniRect.style.left = leftPct + "%";
-      miniRect.style.top = topPct + "%";
-    }
   }
 
   function scheduleApply(inst) {
@@ -114,8 +102,7 @@ window.SR5SvgCanvas = (function() {
       selectedNodeId: prev ? prev.selectedNodeId : null,
       _raf: 0,
       _vp: document.getElementById(canvasId + "-vp"),
-      _lbl: document.getElementById(canvasId + "-zoom-lbl"),
-      _miniRect: document.getElementById(canvasId + "-mini-rect")
+      _lbl: document.getElementById(canvasId + "-zoom-lbl")
     };
     instances.set(canvasId, inst);
 
@@ -258,11 +245,6 @@ window.SR5SvgCanvas = (function() {
     reset(canvasId);
   }
 
-  function toggleMinimap(canvasId) {
-    const mm = document.getElementById(canvasId + "-minimap");
-    if (mm) mm.classList.toggle("hidden");
-  }
-
   function selectNode(canvasId, nodeId) {
     const inst = instances.get(canvasId);
     if (inst) inst.selectedNodeId = nodeId;
@@ -273,5 +255,5 @@ window.SR5SvgCanvas = (function() {
     });
   }
 
-  return { renderShell, renderToolbar, mount, zoomBy, reset, fit, toggleMinimap, selectNode };
+  return { renderShell, renderToolbar, mount, zoomBy, reset, fit, selectNode };
 })();

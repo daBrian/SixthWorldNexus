@@ -61,9 +61,9 @@ window.SR5SpecialForms = (function() {
         allergyExposed: false,
         surgeFreakMod: 0,
         aiState: "home",
-        aiHomeNode: "Private Safehouse Host (R4)",
+        aiHomeNode: "",
         aiHomeDR: 4,
-        aiHostVehicle: "MCT-Nissan Roto-Drone"
+        aiHostVehicle: ""
       };
     }
     return st.specialForms;
@@ -324,11 +324,11 @@ window.SR5SpecialForms = (function() {
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 <div>
                   <label class="md-overline block text-[10px] mb-0.5">Home Node (Host / Device)</label>
-                  <input type="text" value="${esc(sf.aiHomeNode || '')}" onchange="SR5SpecialForms.setField('aiHomeNode', this.value)" class="md-input w-full py-1 text-xs" />
+                  <input type="text" value="${esc(sf.aiHomeNode || '')}" placeholder="e.g. Private Safehouse Host (R4)" onchange="SR5SpecialForms.setField('aiHomeNode', this.value)" class="md-input w-full py-1 text-xs" />
                 </div>
                 <div>
                   <label class="md-overline block text-[10px] mb-0.5">Loaded Drone / Host Chassis</label>
-                  <input type="text" value="${esc(sf.aiHostVehicle || '')}" onchange="SR5SpecialForms.setField('aiHostVehicle', this.value)" class="md-input w-full py-1 text-xs" />
+                  <input type="text" value="${esc(sf.aiHostVehicle || '')}" placeholder="e.g. Linked Vehicle / Drone" onchange="SR5SpecialForms.setField('aiHostVehicle', this.value)" class="md-input w-full py-1 text-xs" />
                 </div>
               </div>
             </div>

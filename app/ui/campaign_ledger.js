@@ -315,7 +315,7 @@ window.SR5CampaignLedger = (function() {
               <div class="md-overline text-[10px]">Group Reputation</div>
               <div class="flex items-center justify-between">
                 <span>SC <b style="color: var(--md-primary);">${rep.streetCred}</b></span>
-                <div class="flex gap-1"><button type="button" onclick="SR5CampaignLedger.modGroupRep('streetCred', -1)" class="md-icon-btn w-5 h-5 text-xs">-</button><button type="button" onclick="SR5CampaignLedger.modGroupRep('streetCred', 1)" class="md-icon-btn w-5 h-5 text-xs">+</button></div>
+                <div class="flex gap-1"><button aria-label="Decrease" type="button" onclick="SR5CampaignLedger.modGroupRep('streetCred', -1)" class="md-icon-btn w-5 h-5 text-xs">-</button><button aria-label="Increase" type="button" onclick="SR5CampaignLedger.modGroupRep('streetCred', 1)" class="md-icon-btn w-5 h-5 text-xs">+</button></div>
               </div>
               <div class="flex items-center justify-between">
                 <span>Not <b style="color: var(--md-error);">${rep.notoriety}</b> | PA <b>${rep.publicAwareness}</b></span>
@@ -406,7 +406,7 @@ window.SR5CampaignLedger = (function() {
                     <div class="flex items-center gap-1.5 shrink-0">
                       ${tx.nuyen ? `<span class="${tx.nuyen > 0 ? 'md-badge-tertiary' : 'md-badge-error'} px-2 py-0.5 font-bold">${tx.nuyen > 0 ? '+' : ''}${Number(tx.nuyen).toLocaleString()}&yen;</span>` : ''}
                       ${tx.karma ? `<span class="md-badge-primary px-2 py-0.5 font-bold">+${tx.karma}K</span>` : ''}
-                      <button type="button" onclick="SR5CampaignLedger.removeTransaction(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
+                      <button aria-label="Remove" type="button" onclick="SR5CampaignLedger.removeTransaction(${idx})" class="md-icon-btn w-6 h-6 text-xs">X</button>
                     </div>
                   </div>
                 `).join("") || '<div class="md-body-sm">No transactions logged yet.</div>'}
@@ -444,7 +444,7 @@ window.SR5CampaignLedger = (function() {
                         <div class="md-body-sm">Base ${Number(p.baseValue || 0).toLocaleString()}&yen; &times; ${p.fenceRatePct}% = <b style="color: var(--md-tertiary);">${netSale.toLocaleString()}&yen;</b></div>
                         ${p.notes ? `<div class="md-body-sm">${esc(p.notes)}</div>` : ''}
                       </div>
-                      <button type="button" onclick="SR5CampaignLedger.removePaydataItem(${idx})" class="md-icon-btn w-6 h-6 text-xs shrink-0">X</button>
+                      <button aria-label="Remove" type="button" onclick="SR5CampaignLedger.removePaydataItem(${idx})" class="md-icon-btn w-6 h-6 text-xs shrink-0">X</button>
                     </div>
                     <div class="flex items-center justify-between pt-1.5 border-t md-divider">
                       <span class="${p.sold ? 'md-badge-secondary' : 'md-badge-primary'} px-2 py-0.5 text-[10px] font-bold">${p.sold ? 'SOLD & BANKED' : 'UNFENCED'}</span>
@@ -498,7 +498,35 @@ window.SR5CampaignLedger = (function() {
     if (m) m.classList.add("hidden");
   }
 
+  function getState() {
+    return ledgerState;
+  }
+
+  function adjustGroupRep(field, delta) {
+    if (typeof modGroupRep === "function") modGroupRep(field, delta);
+  }
+
+  function recordDebriefPayout(summary) {
+    const s = summary || {};
+    const ny = Number(s.totalNuyen || 0);
+    const km = Number(s.karmaAward || 0);
+    ledgerState.groupNuyen += ny;
+    ledgerState.totalDistributedKarma += km;
+    ledgerState.transactions.unshift({
+      id: "tx_" + Date.now().toString(36),
+      date: s.date || new Date().toISOString().slice(0, 10),
+      note: `Debrief Payout: ${s.runName || "Shadowrun"}`,
+      nuyen: ny,
+      karma: km,
+      type: "Payout"
+    });
+    rerender();
+  }
+
   return {
+    getState,
+    adjustGroupRep,
+    recordDebriefPayout,
     setPayoutDraft,
     toggleRunnerInSplit,
     distributePayout,
