@@ -71,7 +71,7 @@ window.SR5Appearance = (function() {
 
     // 2. Accent color tokens (defer to active HUD style unless user picks an override)
     const isLight = prefs.theme === "light" || prefs.theme === "e-ink";
-    if (prefs.accent && prefs.accent !== "theme" && ACCENTS[prefs.accent]) {
+    if (prefs.theme !== "e-ink" && prefs.accent && prefs.accent !== "theme" && ACCENTS[prefs.accent]) {
       const acc = ACCENTS[prefs.accent];
       root.style.setProperty("--md-primary", isLight ? acc.lightPrimary : acc.primary);
       root.style.setProperty("--md-on-primary", isLight ? acc.lightOnPrimary : acc.onPrimary);
