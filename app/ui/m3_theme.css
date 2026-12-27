@@ -3740,3 +3740,80 @@ html.swn-theme-hc .md-top-bar {
     max-width: 100%;
   }
 }
+
+/* E-Ink: strictly monochrome surfaces and static, clearly outlined controls. */
+html.swn-theme-eink {
+  color-scheme: light;
+  --md-surface: #ffffff;
+  --md-surface-container-lowest: #ffffff;
+  --md-surface-container-low: #ffffff;
+  --md-surface-container: #ffffff;
+  --md-surface-container-high: #ffffff;
+  --md-surface-container-highest: #ffffff;
+  --md-on-surface: #000000;
+  --md-on-surface-variant: #000000;
+  --md-outline: #000000;
+  --md-outline-variant: #000000;
+  --md-primary: #000000;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #000000;
+  --md-on-primary-container: #ffffff;
+  --md-secondary: #000000;
+  --md-on-secondary: #ffffff;
+  --md-secondary-container: #ffffff;
+  --md-on-secondary-container: #000000;
+  --md-tertiary: #000000;
+  --md-on-tertiary: #ffffff;
+  --md-tertiary-container: #ffffff;
+  --md-on-tertiary-container: #000000;
+  --md-error: #000000;
+  --md-on-error: #ffffff;
+  --md-error-container: #ffffff;
+  --md-on-error-container: #000000;
+  --cp-struct: #000000;
+  --cp-focus: #000000;
+  --cp-focus-text: #ffffff;
+  --cp-data: #000000;
+  --ps-domain-accent: #000000;
+}
+html.swn-theme-eink,
+html.swn-theme-eink *,
+html.swn-theme-eink *::before,
+html.swn-theme-eink *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  background-image: none !important;
+  backdrop-filter: none !important;
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+html.swn-theme-eink body,
+html.swn-theme-eink body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon),
+html.swn-theme-eink body *::before,
+html.swn-theme-eink body *::after {
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  border-color: #000000 !important;
+}
+html.swn-theme-eink :is(.md-card, .glass-card, .md-card-inner, .md-card-high,
+  .md-dialog, .md-btn-filled, .md-btn-tonal, .md-btn-outlined, .md-chip,
+  .md-tab, .md-input, .md-select, .md-search-bar, .swn-state-banner,
+  .swn-state-loading, .swn-tactical-row) {
+  border: 1px solid #000000 !important;
+  border-radius: 0 !important;
+  clip-path: none !important;
+}
+html.swn-theme-eink :is(.md-btn-filled, .md-chip.selected, .md-tab.active,
+  .md-rail-item.active) {
+  color: #ffffff !important;
+  background-color: #000000 !important;
+}
+html.swn-theme-eink :is(.md-btn-filled, .md-chip.selected, .md-tab.active,
+  .md-rail-item.active) *:not(svg):not(path) {
+  color: #ffffff !important;
+  background-color: #000000 !important;
+}
+html.swn-theme-eink #swn-appearance-modal {
+  background-color: #ffffff !important;
+}
