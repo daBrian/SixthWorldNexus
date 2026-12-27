@@ -16,7 +16,7 @@ To run completely offline, download `SixthWorldNexus.html` from the latest relea
 - **Play Sheet:** Condition monitors (Physical, Stun, Overflow), dice pools for physical dice at the table, loadouts, ammo/recoil tracking, Magic/Astral, Matrix/PAN, and Rigger/Vehicle panels.
 - **GM & Campaign Suite:** Combat and tri-plane initiative tracker, security & HTR alerts, chase tracker, Run Planner with interactive maps and host mindmaps, Group Overview, Downtime/Journal, and World Overview with configurable table/house rules.
 - **Chummer5a Import & Print:** Import `.chum5` characters, export JSON backups, and print clean A4 PDF character sheets.
-- **Themes & Responsive Layout:** 7 built-in themes (`Graphite`, `Neo-Militarism`, `Entropism`, `Neo-Kitsch`, `Kitsch`, `Executive Light`, `High Contrast`) for desktop, tablet, and mobile.
+- **Themes & Responsive Layout:** 8 built-in themes (`Graphite`, `Neo-Militarism`, `Entropism`, `Neo-Kitsch`, `Kitsch`, `Executive Light`, `High Contrast`, `E-Ink`) for desktop, tablet, and mobile.
 
 ## Build from Source
 
