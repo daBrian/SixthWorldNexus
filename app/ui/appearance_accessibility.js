@@ -12,7 +12,8 @@ window.SR5Appearance = (function() {
     "neo-mil":    { label: "Neo-Militarism", desc: "2077 Crimson Frame + Cyan Focus", swatch: "#d94b4a", focus: "#5ef6ff" },
     "entropism":  { label: "Entropism",      desc: "Olive-Gold + Mint (90° Corners)", swatch: "#c4ab62", focus: "#a3d9b1" },
     "neo-kitsch": { label: "Neo-Kitsch",     desc: "Royal Violet + Brushed Gold",     swatch: "#b695ff", focus: "#e8c766" },
-    "kitsch":     { label: "Kitsch",         desc: "Teal + Cyber Yellow Neon",        swatch: "#14d8c4", focus: "#f3e600" }
+    "kitsch":     { label: "Kitsch",         desc: "Teal + Cyber Yellow Neon",        swatch: "#14d8c4", focus: "#f3e600" },
+    "e-ink":     { label: "E-Ink",          desc: "Pure Black + White, No Animation", swatch: "#ffffff", focus: "#000000" }
   };
 
   const ACCENTS = {
@@ -137,6 +138,7 @@ window.SR5Appearance = (function() {
 
   function setTheme(t) {
     prefs.theme = ["dark", "light", "high-contrast", "e-ink"].includes(t) ? t : "dark";
+    if (prefs.hudStyle === "e-ink" && prefs.theme !== "e-ink") prefs.hudStyle = "graphite";
     savePrefs();
     applyAll();
     renderModalIfOpen();
@@ -144,7 +146,8 @@ window.SR5Appearance = (function() {
 
   function setHudStyle(styleId) {
     prefs.hudStyle = HUD_STYLES[styleId] ? styleId : "graphite";
-    if (prefs.theme === "light") prefs.theme = "dark";
+    if (styleId === "e-ink") prefs.theme = "e-ink";
+    else if (prefs.theme === "light" || prefs.theme === "e-ink") prefs.theme = "dark";
     savePrefs();
     applyAll();
     renderModalIfOpen();
@@ -262,8 +265,7 @@ window.SR5Appearance = (function() {
             ${[
               { id: "dark",          label: "Dark (Default)" },
               { id: "light",         label: "Executive Light" },
-              { id: "high-contrast", label: "High Contrast (AAA+)" },
-              { id: "e-ink",         label: "E-Ink (Black & White)" }
+              { id: "high-contrast", label: "High Contrast (AAA+)" }
             ].map(t => `
               <button type="button" onclick="SR5Appearance.setTheme('${t.id}')" class="md-chip ${prefs.theme === t.id ? "selected" : ""}">
                 ${t.label}
