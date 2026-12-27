@@ -3788,10 +3788,10 @@ html.swn-theme-eink *::after {
   transition: none !important;
   scroll-behavior: auto !important;
 }
-html.swn-theme-eink body,
-html.swn-theme-eink body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon),
-html.swn-theme-eink body *::before,
-html.swn-theme-eink body *::after {
+html.swn-theme-eink :where(body),
+html.swn-theme-eink :where(body *:not(svg):not(path):not(circle):not(rect):not(line):not(polyline):not(polygon)),
+html.swn-theme-eink :where(body *::before),
+html.swn-theme-eink :where(body *::after) {
   color: #000000 !important;
   background-color: #ffffff !important;
   border-color: #000000 !important;
