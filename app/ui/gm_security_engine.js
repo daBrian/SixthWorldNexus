@@ -43,6 +43,8 @@ window.SR5GMSecurityEngine = (function() {
     htrTurnsLeft: 100, // 5 min * 20 turns/min (1 turn = 3 sec)
     htrArrived: false,
     countermeasures: { maglocks: false, turrets: false, hostIC: false, astralWard: true, gasVents: false, jammer: false },
+    godTrackers: [],
+    lastCalMs: null,
     log: []
   };
 
@@ -52,7 +54,12 @@ window.SR5GMSecurityEngine = (function() {
       if (raw) {
         const p = JSON.parse(raw);
         if (p && typeof p === "object") {
-          secState = { ...secState, ...p, countermeasures: { ...secState.countermeasures, ...(p.countermeasures || {}) } };
+          secState = {
+            ...secState,
+            ...p,
+            countermeasures: { ...secState.countermeasures, ...(p.countermeasures || {}) },
+            godTrackers: Array.isArray(p.godTrackers) ? p.godTrackers : []
+          };
         }
       }
     } catch (_) {}
@@ -317,6 +324,211 @@ window.SR5GMSecurityEngine = (function() {
     return `<button type="button" onclick="SR5GMOverwatch.setGmSubTab('security')" class="${st.badge} px-2.5 py-1 mono text-xs font-bold border-0 cursor-pointer">${esc(secState.zone)}: ${esc(st.name)}${htrTxt}</button>`;
   }
 
+  // === v2.4: GM HIDDEN G.O.D. & OVERWATCH CHECKUP (SR5 pp. 231–232, 238) ===
+
+  function ensureGodList() {
+    if (!Array.isArray(secState.godTrackers)) secState.godTrackers = [];
+    return secState.godTrackers;
+  }
+
+  function findGodEntry(idOrUid) {
+    const key = String(idOrUid || "");
+    return ensureGodList().find((g) => g && (String(g.id) === key || (g.uid && String(g.uid) === key) || String(g.name) === key)) || null;
+  }
+
+  function getGodEntryForRunner(uid, name) {
+    const list = ensureGodList();
+    if (uid) {
+      const byUid = list.find((g) => g && g.uid && String(g.uid) === String(uid));
+      if (byUid) return byUid;
+    }
+    if (name) {
+      const byName = list.find((g) => g && g.name && String(g.name).toLowerCase() === String(name).toLowerCase());
+      if (byName) return byName;
+    }
+    return null;
+  }
+
+  function syncGodFromRoster() {
+    const list = ensureGodList();
+    const rosterObj = window.AppStore?.roster;
+    const runners = rosterObj && typeof rosterObj === "object"
+      ? Object.values(rosterObj)
+      : (window.AppStore?.state ? [window.AppStore.state] : []);
+    let added = 0;
+    for (const r of runners) {
+      if (!r || typeof r !== "object") continue;
+      const isMatrix = Boolean(r.cyberdeck?.name || r.cyberdeck?.active || r.selectedTalent === "Technomancer" || Number(r.attrs?.RES || 0) > 0);
+      if (!isMatrix) continue;
+      if (getGodEntryForRunner(r.uid, r.name)) continue;
+      const hasDataHog = Array.isArray(r.qualities) && r.qualities.some((q) => /data\s*hog/i.test(String(q?.name || q || "")));
+      const startOs = Math.max(0, Number(r.cyberdeck?.overwatchScore || 0));
+      const cap = hasDataHog ? 30 : 40;
+      list.push({
+        id: "god_" + Date.now().toString(36) + "_" + added,
+        uid: r.uid || "",
+        name: r.name || "Decker",
+        realOs: startOs,
+        lastKnownOs: null,
+        threshold: cap,
+        elapsedMins: 0,
+        tickDue: false,
+        converged: startOs >= cap
+      });
+      added += 1;
+    }
+    if (added > 0) addLog(`Synced ${added} Matrix PC(s) into GM Hidden G.O.D. tracker.`);
+    rerender();
+    return list;
+  }
+
+  function addGodDecker(name, threshold) {
+    const clean = String(name || "").trim() || `Decker ${ensureGodList().length + 1}`;
+    const cap = Number(threshold) === 30 ? 30 : 40;
+    const entry = {
+      id: "god_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      uid: "",
+      name: clean,
+      realOs: 0,
+      lastKnownOs: null,
+      threshold: cap,
+      elapsedMins: 0,
+      tickDue: false,
+      converged: false
+    };
+    ensureGodList().push(entry);
+    rerender();
+    return entry;
+  }
+
+  function removeGodDecker(id) {
+    secState.godTrackers = ensureGodList().filter((g) => g.id !== id);
+    rerender();
+  }
+
+  function setGodThreshold(id, threshold) {
+    const g = findGodEntry(id);
+    if (!g) return;
+    g.threshold = Number(threshold) === 30 ? 30 : 40;
+    g.converged = g.realOs >= g.threshold;
+    rerender();
+  }
+
+  function modGodOs(id, delta, reason) {
+    const g = findGodEntry(id);
+    if (!g) return null;
+    const prev = Number(g.realOs || 0);
+    const next = Math.max(0, prev + Number(delta || 0));
+    g.realOs = next;
+    if (prev === 0 && next > 0) {
+      g.elapsedMins = 0;
+      g.tickDue = false;
+    }
+    if (next === 0) {
+      g.elapsedMins = 0;
+      g.tickDue = false;
+      g.converged = false;
+      g.lastKnownOs = 0;
+    } else if (next >= g.threshold && !g.converged) {
+      g.converged = true;
+      addLog(`G.O.D. CONVERGENCE! ${g.name} hit ${next}/${g.threshold} OS — 12 DV Matrix, Forced Reboot & Physical GPS Trace (SR5 p. 231).`);
+      if (window.SR5Toast) window.SR5Toast.error(`G.O.D. CONVERGENCE: ${g.name} (${next}/${g.threshold} OS)!`);
+    } else if (reason) {
+      addLog(`G.O.D. [${g.name}]: ${delta >= 0 ? "+" : ""}${delta} OS (${reason}) -> hidden ${next}/${g.threshold}.`);
+    }
+    rerender();
+    return g;
+  }
+
+  function advanceGodMinutes(mins) {
+    const m = Math.max(0, Number(mins || 0));
+    if (m <= 0) return;
+    let anyDue = false;
+    for (const g of ensureGodList()) {
+      if (!g || g.realOs <= 0 || g.converged) continue;
+      g.elapsedMins = Number(g.elapsedMins || 0) + m;
+      if (g.elapsedMins >= 15) {
+        g.tickDue = true;
+        anyDue = true;
+      }
+    }
+    if (anyDue) addLog(`G.O.D. 15-minute Overwatch tick due (+2d6 OS, SR5 p. 231).`);
+    rerender();
+  }
+
+  function applyGod15mTick(id, rolled2d6) {
+    const g = findGodEntry(id);
+    if (!g) return null;
+    const roll = Math.max(2, Math.min(12, parseInt(rolled2d6, 10) || 7));
+    g.elapsedMins = Math.max(0, Number(g.elapsedMins || 0) - 15);
+    g.tickDue = g.elapsedMins >= 15;
+    return modGodOs(id, roll, `15m G.O.D. +2d6 tick`);
+  }
+
+  function checkOverwatchScore(id, gmDefenseHits) {
+    const g = findGodEntry(id);
+    if (!g) return null;
+    const hits = Math.max(0, parseInt(gmDefenseHits, 10) || 0);
+    modGodOs(id, hits, `Check OS (+${hits} GM hits)`);
+    g.lastKnownOs = g.realOs;
+    const st = window.AppStore?.state;
+    if (st && ((g.uid && st.uid === g.uid) || (g.name && st.name === g.name))) {
+      st.cyberdeck = st.cyberdeck || { overwatchScore: 0 };
+      st.cyberdeck.overwatchScore = g.lastKnownOs;
+    }
+    addLog(`Check Overwatch Score [${g.name}]: revealed OS = ${g.lastKnownOs}/${g.threshold}.`);
+    rerender();
+    return g;
+  }
+
+  function rebootGodDecker(idOrUid) {
+    const g = findGodEntry(idOrUid);
+    if (!g) return null;
+    g.realOs = 0;
+    g.lastKnownOs = 0;
+    g.elapsedMins = 0;
+    g.tickDue = false;
+    g.converged = false;
+    const st = window.AppStore?.state;
+    if (st && ((g.uid && st.uid === g.uid) || (g.name && st.name === g.name))) {
+      if (st.cyberdeck) st.cyberdeck.overwatchScore = 0;
+    }
+    addLog(`G.O.D. [${g.name}]: Persona rebooted — OS reset to 0.`);
+    rerender();
+    return g;
+  }
+
+  function escalateFromConvergence(id) {
+    const g = findGodEntry(id);
+    if (!g) return;
+    if (secState.stage < 3) setStage(3);
+    addLog(`G.O.D. GPS Trace from ${g.name} Convergence escalated physical facility security!`);
+    rerender();
+  }
+
+  function getGodAlerts() {
+    const list = ensureGodList();
+    return {
+      converged: list.filter((g) => g && g.converged),
+      ticksDue: list.filter((g) => g && g.tickDue && !g.converged)
+    };
+  }
+
+  if (window.SR5Calendar && typeof window.SR5Calendar.subscribe === "function") {
+    try {
+      const initCal = window.SR5Calendar.getState?.();
+      if (initCal && typeof initCal.ms === "number") secState.lastCalMs = initCal.ms;
+      window.SR5Calendar.subscribe((calSt) => {
+        if (!calSt || typeof calSt.ms !== "number") return;
+        if (typeof secState.lastCalMs === "number" && calSt.ms > secState.lastCalMs) {
+          const diffMins = Math.floor((calSt.ms - secState.lastCalMs) / 60000);
+          if (diffMins > 0) advanceGodMinutes(diffMins);
+        }
+        secState.lastCalMs = calSt.ms;
+      });
+    } catch (_) {}
+  }
+
   function renderPanel(gmState) {
     const z = ZONES[secState.zone] || ZONES.AA;
     const st = STAGES[secState.stage] || STAGES[0];
@@ -467,6 +679,79 @@ window.SR5GMSecurityEngine = (function() {
               </div>
             </section>
 
+            <!-- GM HIDDEN G.O.D. & OVERWATCH CHECKUP (v2.4 — SR5 pp. 231, 238) -->
+            <section class="md-card p-5 space-y-3" data-swn-god-panel="true">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="md-overline">Matrix Security // GM Secret (SR5 p. 231, 238)</span>
+                  <h3 class="md-title">G.O.D. &amp; Hidden Overwatch Score Tracker</h3>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  <button type="button" onclick="SR5GMSecurityEngine.syncGodFromRoster()" class="md-btn-tonal py-1 px-2.5">+ Sync Matrix PCs</button>
+                  <button type="button" onclick="const n=prompt('Decker / Technomancer name:'); if(n) SR5GMSecurityEngine.addGodDecker(n, 40);" class="md-btn-outlined py-1 px-2.5">+ Add Decker</button>
+                  <button type="button" onclick="SR5GMSecurityEngine.advanceGodMinutes(15)" class="md-btn-outlined py-1 px-2.5 mono" title="Advance G.O.D. timer by +15 minutes for all illegally online deckers">+15 min</button>
+                </div>
+              </div>
+
+              ${ensureGodList().length ? `
+                <div class="space-y-2.5 text-xs">
+                  ${ensureGodList().map((g) => `
+                    <div class="${g.converged ? 'md-card-high' : 'md-card-inner'} p-3.5 space-y-2.5 rounded-lg" style="${g.converged ? 'border:1.5px solid var(--md-error);' : ''}">
+                      <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="text-sm font-bold">${esc(g.name)}</span>
+                          <span class="${g.converged ? 'md-badge-error' : (g.realOs >= g.threshold - 10 ? 'md-badge-tertiary' : 'md-badge-primary')} px-2 py-0.5 mono font-bold">
+                            REAL OS: ${g.realOs}/${g.threshold}
+                          </span>
+                          <span class="md-badge-secondary px-2 py-0.5 mono">
+                            Player Knows: ${g.lastKnownOs === null ? "Unknown" : g.lastKnownOs}
+                          </span>
+                          <select onchange="SR5GMSecurityEngine.setGodThreshold('${esc(g.id)}', this.value)" class="md-select py-0 px-1.5 text-[11px] mono" style="height:24px;" title="Convergence threshold (40 Standard, 30 Data Hog)">
+                            <option value="40" ${g.threshold === 40 ? "selected" : ""}>Cap 40</option>
+                            <option value="30" ${g.threshold === 30 ? "selected" : ""}>Cap 30 (Data Hog)</option>
+                          </select>
+                        </div>
+                        <div class="flex items-center gap-1 mono">
+                          <button type="button" onclick="SR5GMSecurityEngine.modGodOs('${esc(g.id)}', 1, 'Action hits')" class="md-btn-outlined py-0.5 px-2 text-xs">+1</button>
+                          <button type="button" onclick="SR5GMSecurityEngine.modGodOs('${esc(g.id)}', 2, 'Action hits')" class="md-btn-outlined py-0.5 px-2 text-xs">+2</button>
+                          <button type="button" onclick="SR5GMSecurityEngine.modGodOs('${esc(g.id)}', 3, 'Action hits')" class="md-btn-outlined py-0.5 px-2 text-xs">+3</button>
+                          <button type="button" onclick="SR5GMSecurityEngine.modGodOs('${esc(g.id)}', 5, 'Action hits')" class="md-btn-tonal py-0.5 px-2 text-xs">+5</button>
+                          <button type="button" onclick="SR5GMSecurityEngine.rebootGodDecker('${esc(g.id)}')" class="md-btn-outlined py-0.5 px-2 text-xs" title="Reboot persona &amp; reset OS to 0">Reboot (0)</button>
+                          <button type="button" onclick="SR5GMSecurityEngine.removeGodDecker('${esc(g.id)}')" class="md-icon-btn w-6 h-6 text-xs" aria-label="Remove">&times;</button>
+                        </div>
+                      </div>
+
+                      ${g.converged ? `
+                        <div class="md-badge-error p-2.5 rounded flex flex-wrap items-center justify-between gap-2">
+                          <span><b>G.O.D. CONVERGENCE!</b> 12 DV Matrix Damage &bull; Forced Reboot (Dumpshock 6S/6P) &bull; Physical GPS Trace Sent!</span>
+                          <button type="button" onclick="SR5GMSecurityEngine.escalateFromConvergence('${esc(g.id)}')" class="md-btn-filled py-0.5 px-2.5 text-[11px]">Escalate Physical Alert &rarr;</button>
+                        </div>
+                      ` : ""}
+
+                      ${g.tickDue && !g.converged ? `
+                        <div class="md-badge-tertiary p-2 rounded flex flex-wrap items-center justify-between gap-2 mono">
+                          <span><b>15m G.O.D. Tick Due!</b> Roll physical 2d6 &amp; apply:</span>
+                          <div class="flex items-center gap-1.5">
+                            <input id="god-tick-${esc(g.id)}" type="number" min="2" max="12" value="7" class="md-input w-14 py-0.5 px-1.5 text-center mono text-xs" />
+                            <button type="button" onclick="SR5GMSecurityEngine.applyGod15mTick('${esc(g.id)}', document.getElementById('god-tick-${esc(g.id)}')?.value)" class="md-btn-filled py-0.5 px-2.5 text-[11px]">Apply +2d6</button>
+                          </div>
+                        </div>
+                      ` : ""}
+
+                      <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t md-divider mono text-[11px]">
+                        <span class="opacity-75">Timer: ${g.elapsedMins || 0}/15 min &middot; Check OS: EW+LOG [Sleaze] vs 6 dice</span>
+                        <div class="flex items-center gap-1.5">
+                          <label class="opacity-80">GM 6d6 Hits:</label>
+                          <input id="god-chk-${esc(g.id)}" type="number" min="0" max="6" value="2" class="md-input w-12 py-0.5 px-1 text-center text-xs" />
+                          <button type="button" onclick="SR5GMSecurityEngine.checkOverwatchScore('${esc(g.id)}', document.getElementById('god-chk-${esc(g.id)}')?.value)" class="md-btn-tonal py-0.5 px-2.5 text-[11px]">Check OS &rarr; Reveal</button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : `<div class="md-body-sm">No deckers tracked yet. Click <b>+ Sync Matrix PCs</b> to track hidden G.O.D. Overwatch Scores behind the GM screen.</div>`}
+            </section>
+
             <section class="md-card p-5 space-y-3">
               <div class="flex items-center justify-between">
                 <div>
@@ -506,6 +791,18 @@ window.SR5GMSecurityEngine = (function() {
     spawnWave,
     clearLog,
     loadFacilityProfile,
+    syncGodFromRoster,
+    addGodDecker,
+    removeGodDecker,
+    setGodThreshold,
+    modGodOs,
+    advanceGodMinutes,
+    applyGod15mTick,
+    checkOverwatchScore,
+    rebootGodDecker,
+    escalateFromConvergence,
+    getGodEntryForRunner,
+    getGodAlerts,
     renderStatusPill,
     renderPanel
   };

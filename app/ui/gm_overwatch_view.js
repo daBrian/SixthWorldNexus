@@ -398,6 +398,22 @@ window.SR5GMOverwatch = (function() {
             `;
           })()}
 
+          <!-- v2.4: COMPACT G.O.D. CONVERGENCE / 15m TICK ALERT BANNER (ONLY SHOWN WHEN TRIGGERED) -->
+          ${(() => {
+            const ga = window.SR5GMSecurityEngine?.getGodAlerts?.();
+            if (!ga || (ga.converged.length === 0 && ga.ticksDue.length === 0)) return "";
+            const isConv = ga.converged.length > 0;
+            const msg = isConv
+              ? `G.O.D. CONVERGENCE: ${ga.converged.map((g) => `${g.name} (${g.realOs}/${g.threshold} OS)`).join(", ")}`
+              : `G.O.D. 15m +2d6 Tick Due: ${ga.ticksDue.map((g) => g.name).join(", ")}`;
+            return `
+              <div class="${isConv ? "md-badge-error" : "md-badge-tertiary"} px-3 py-2 rounded-lg flex flex-wrap items-center justify-between gap-2 text-xs mono" data-swn-god-alert="true">
+                <span class="font-bold">${(window.escHtml || (v => String(v ?? "")))(msg)}</span>
+                <button type="button" onclick="SR5GMOverwatch.setGmSubTab('security')" class="md-btn-outlined py-0.5 px-2 text-[11px]">Open G.O.D. Panel &rarr;</button>
+              </div>
+            `;
+          })()}
+
           <!-- UNIFIED PLANE FILTER BAR (MERGES COMBAT TRACKER & TRI-PLANE) -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filter by Plane">

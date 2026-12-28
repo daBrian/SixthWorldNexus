@@ -488,7 +488,15 @@ window.SR5AdaptivePlaySheet = (function() {
   }
   function setVR(mode) { AppStore.update(c => { c.vrMode = mode; }); }
   function modNoise(d) { AppStore.update(c => { c.matrixNoise = Math.max(0, (c.matrixNoise || 0) + d); }); }
-  function modOS(d) { AppStore.update(c => { c.cyberdeck = c.cyberdeck || { overwatchScore: 0 }; c.cyberdeck.overwatchScore = Math.max(0, (c.cyberdeck.overwatchScore || 0) + d); }); }
+  function modOS(d) {
+    AppStore.update(c => {
+      c.cyberdeck = c.cyberdeck || { overwatchScore: 0 };
+      c.cyberdeck.overwatchScore = Math.max(0, (c.cyberdeck.overwatchScore || 0) + d);
+      if (d <= -900 && window.SR5GMSecurityEngine?.rebootGodDecker) {
+        window.SR5GMSecurityEngine.rebootGodDecker(c.uid || c.name);
+      }
+    });
+  }
   function modReagents(d) { AppStore.update(c => { c.reagents = Math.max(0, Number(c.reagents || 0) + d); }); }
   function previewForce(val) {
     const f = Math.max(1, Math.min(12, parseInt(val, 10) || 6));

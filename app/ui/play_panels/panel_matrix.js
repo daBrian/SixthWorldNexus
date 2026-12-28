@@ -23,25 +23,37 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
     }
     const act = mx.matrixActions || {};
     const progs = mx.programs || [];
+    const hasBabyMonitor = progs.some((p) => p && p.running && /baby\s*monitor/i.test(String(p.name || "")));
+    const godEntry = window.SR5GMSecurityEngine?.getGodEntryForRunner?.(state.uid, state.name) || null;
     const overSlots = (mx.runningProgramsCount || 0) > (mx.maxProgramSlots || 3);
-    const osCap = Number(mx.convergenceThreshold || 40);
+    const osCap = Number(godEntry?.threshold || mx.convergenceThreshold || 40);
     const deckNr = Number(mx.deckNoiseReductionBonus || 0);
     const showTechno = mx.isTechnomancer || (mx.complexForms?.length > 0) || (mx.sprites?.length > 0);
     const resVal = sheet.attrs.RES?.total || 0;
     const isOverthread = (mx.selectedComplexFormLevel || 6) > resVal;
 
+    const osLabel = godEntry
+      ? (hasBabyMonitor ? "LIVE Overwatch (Baby Monitor)" : "Last Checked Overwatch")
+      : "Overwatch";
+    const osDisplayVal = godEntry
+      ? (hasBabyMonitor ? godEntry.realOs : (godEntry.lastKnownOs === null ? "?" : godEntry.lastKnownOs))
+      : (mx.overwatchScore || 0);
+    const osNumForWarn = typeof osDisplayVal === "number" ? osDisplayVal : 0;
+
     return `
       <section class="md-card p-5 space-y-4">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="min-w-0">
             <span class="md-overline block truncate">${mx.isTechnomancer ? 'Living Persona' : (mx.deckModel || 'Cyberdeck HUD')}</span>
             <h3 class="md-title truncate">Matrix Attributes &amp; Pools</h3>
           </div>
-          <div tabindex="0" data-tip="Overwatch Score (0-${osCap}): Illegal Attack/Sleaze actions build Overwatch Score. At ${osCap}, GOD converges (dumpshock, physical GPS trace, reboot). Rebooting resets it to 0." class="${mx.overwatchScore >= (osCap - 10) ? 'md-badge-error' : 'md-card-high'} px-3 py-1.5 rounded-full flex items-center gap-1.5 mono text-xs shrink-0">
-            <span>Overwatch</span>
-            <span class="inline-block w-11 text-right font-bold">${mx.overwatchScore || 0}/${osCap}</span>
-            <button onclick="SR5AdaptivePlaySheet.modOS(1)" class="md-icon-btn w-6 h-6 text-xs">+1</button>
-            <button onclick="SR5AdaptivePlaySheet.modOS(5)" class="md-icon-btn w-6 h-6 text-xs">+5</button>
+          <div tabindex="0" data-swn-os-widget="true" data-tip="Overwatch Score (0-${osCap}): ${godEntry ? (hasBabyMonitor ? 'Baby Monitor running — real-time synced with GM G.O.D. tracker.' : 'GM Hidden G.O.D. active — displays only your last Check Overwatch Score reveal (run Baby Monitor for real-time OS).') : 'Illegal Attack/Sleaze actions build Overwatch Score. At ' + osCap + ', G.O.D. converges (12 DV Matrix, reboot, GPS trace).'}" class="${osNumForWarn >= (osCap - 10) ? 'md-badge-error' : 'md-card-high'} px-3 py-1.5 rounded-full flex items-center gap-1.5 mono text-xs shrink-0">
+            ${godEntry ? `<span>${osLabel}</span>` : '<span>Overwatch</span>'}
+            <span class="inline-block min-w-[44px] text-right font-bold">${osDisplayVal}/${osCap}</span>
+            ${!godEntry ? `
+              <button onclick="SR5AdaptivePlaySheet.modOS(1)" class="md-icon-btn w-6 h-6 text-xs">+1</button>
+              <button onclick="SR5AdaptivePlaySheet.modOS(5)" class="md-icon-btn w-6 h-6 text-xs">+5</button>
+            ` : ""}
             <button onclick="SR5AdaptivePlaySheet.modOS(-999)" class="md-btn-tonal py-0.5 px-2.5 text-xs">Reboot</button>
           </div>
         </div>
