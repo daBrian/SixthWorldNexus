@@ -10388,6 +10388,21 @@ function resolveDomainBonuses(c, registry) {
     if (pDef?.bonus) {
       applyBonusObj(pDef.bonus, rating, target, { includeAttr: true, includeInit: true });
     }
+    // Aktiverbara Adept Powers (SR5 Core s. 308–309): Adrenaline Boost, Attribute Boost m.fl.
+    if (p.active) {
+      if (/adrenaline\s*boost/i.test(nm)) {
+        mods.initiative += rating * 2;
+      } else if (/attribute\s*boost/i.test(nm)) {
+        const hits = Math.max(0, Math.min(4, parseInt(p.activeBoostHits, 10) || 0));
+        const rawAttr = String(target || "STR").trim().toUpperCase().slice(0, 3);
+        const aKey = ["BOD", "AGI", "REA", "STR"].includes(rawAttr) ? rawAttr : "";
+        if (hits > 0 && aKey) {
+          mods.attrAug[aKey] = (mods.attrAug[aKey] || 0) + hits;
+        }
+      } else if (/berserk/i.test(nm)) {
+        mods.limits.physical = (mods.limits.physical || 0) + 1;
+      }
+    }
   }
 
   // 3. Mentor Spirit (UI sparar på c.mentorSpirit, legacy/test kan använda c.mentor)
@@ -11471,15 +11486,31 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
       selectedTarget: pwObj.selectedTarget
     });
 
+    const pName = pwObj.name || pwDef?.name || "Adept Power";
+    const pAction = pwObj.action || pwDef?.action || "Auto";
+    const isAdrenalineBoost = /adrenaline\s*boost/i.test(pName);
+    const isAttributeBoost = /attribute\s*boost/i.test(pName);
+    const isActionToggle = !isAdrenalineBoost && !isAttributeBoost && (/^(free|simple|complex|interrupt)/i.test(String(pAction)) || /berserk/i.test(pName));
+    const activatableKind = isAdrenalineBoost
+      ? "adrenaline_boost"
+      : (isAttributeBoost ? "attribute_boost" : (isActionToggle ? "toggle" : "passive"));
+    const activeBoostHits = Math.max(0, Math.min(4, parseInt(pwObj.activeBoostHits, 10) || 0));
+
     return {
-      name: pwObj.name || pwDef?.name || "Adept Power",
+      idx,
+      name: pName,
       pointsCost: pointsCost,
-      action: pwObj.action || pwDef?.action || "Auto",
+      action: pAction,
       hasLevels: hasLevels,
       rating: rating,
       canWayDiscount: canWayDiscount,
       wayDiscounted: wayDiscounted,
-      selectedTarget: pwObj.selectedTarget || ""
+      selectedTarget: pwObj.selectedTarget || "",
+      active: Boolean(pwObj.active),
+      activeBoostHits,
+      activatableKind,
+      boostPool: isAttributeBoost ? (magEff + rating) : 0,
+      drainValue: (isAdrenalineBoost || isAttributeBoost) ? rating : 0
     };
   });
 

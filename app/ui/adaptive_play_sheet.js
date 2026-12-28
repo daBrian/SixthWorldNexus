@@ -592,6 +592,27 @@ window.SR5AdaptivePlaySheet = (function() {
   function modSustainedCF(d) { AppStore.update(c => { c.sustainedComplexFormsCount = Math.max(0, (c.sustainedComplexFormsCount || 0) + d); }); }
   function modSpriteTasks(idx, d) { AppStore.update(c => { if (c.sprites?.[idx]) c.sprites[idx].tasks = Math.max(0, (c.sprites[idx].tasks || 0) + d); }); }
   function toggleFocusActive(idx) { AppStore.update(c => { if (c.foci?.[idx]) c.foci[idx].active = !c.foci[idx].active; }); }
+  function toggleAdeptPowerActive(idx) {
+    AppStore.update(c => {
+      const list = Array.isArray(c.powers) ? c.powers : (Array.isArray(c.adeptPowers) ? c.adeptPowers : null);
+      if (!list || !list[idx] || typeof list[idx] !== "object") return;
+      const pw = list[idx];
+      pw.active = !pw.active;
+      if (/attribute\s*boost/i.test(String(pw.name || ""))) {
+        if (pw.active && !(Number(pw.activeBoostHits || 0) > 0)) pw.activeBoostHits = 1;
+        if (!pw.active) pw.activeBoostHits = 0;
+      }
+    });
+  }
+  function setAdeptPowerBoostHits(idx, hits) {
+    const clamped = Math.max(0, Math.min(4, parseInt(hits, 10) || 0));
+    AppStore.update(c => {
+      const list = Array.isArray(c.powers) ? c.powers : (Array.isArray(c.adeptPowers) ? c.adeptPowers : null);
+      if (!list || !list[idx] || typeof list[idx] !== "object") return;
+      list[idx].activeBoostHits = clamped;
+      list[idx].active = clamped > 0;
+    });
+  }
   function modSpiritServices(idx, d) { AppStore.update(c => { if (c.spirits?.[idx]) c.spirits[idx].services = Math.max(0, (c.spirits[idx].services || 0) + d); }); }
 
 
@@ -687,5 +708,5 @@ window.SR5AdaptivePlaySheet = (function() {
     document.body.appendChild(overlay);
   }
 
-  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, showTrace };
+  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, toggleAdeptPowerActive, setAdeptPowerBoostHits, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, showTrace };
 })();

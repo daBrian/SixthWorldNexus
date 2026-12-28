@@ -50,9 +50,16 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
     window.AppStore?.update(c => {
       c.combatTactical = { ...(c.combatTactical || {}), progressiveRecoil: 0, attacksDefended: 0, surprised: false, blindFire: false };
       c.edgeBlitzActive = false;
+      const pList = Array.isArray(c.powers) ? c.powers : (Array.isArray(c.adeptPowers) ? c.adeptPowers : []);
+      for (const pw of pList) {
+        if (pw && typeof pw === "object" && /adrenaline\s*boost|attribute\s*boost|berserk/i.test(String(pw.name || ""))) {
+          pw.active = false;
+          pw.activeBoostHits = 0;
+        }
+      }
     });
     if (window.SR5InterruptEconomy?.resetInit) window.SR5InterruptEconomy.resetInit();
-    window.SR5Toast?.info("End of Combat: Cumulative Defense, Recoil, Surprise & Initiative reset.");
+    window.SR5Toast?.info("End of Combat: Cumulative Defense, Recoil, Surprise, Adept Boosts & Initiative reset.");
   };
 
   P.setCombatSubTab = function(tab) {
@@ -129,6 +136,46 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                   ${vt.dead ? 'CRITICAL: Physical Overflow exceeded. Character dying / dead.' : (vt.bleeding ? `BLEEDING OUT (Overflow ${vt.overflow}/${vt.maxOverflow}): Lose 1 Physical Overflow box every ${vt.bleedIntervalTurns} Combat Turns until stabilized.` : 'STUN FULL: Unconscious. Every 2 extra Stun boxes overflow to 1 Physical box (SR5 p. 170).')}
                 </div>
               ` : ''}
+            `;
+          })()}
+
+          <!-- Active Adept Powers Quick-Bar (synkad med Magic-panelen & live INIT/Attributes) -->
+          ${(() => {
+            const pList = sheet.magic?.adeptPowers?.list || [];
+            if (!pList.length) return "";
+            const escA = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+            return `
+              <div class="md-card-inner p-2.5 space-y-2 text-xs">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="md-overline">Adept Powers (Live Combat Toggles)</span>
+                  <span class="md-body-sm mono text-[10px]">${sheet.magic.adeptPowers.spent} / ${sheet.magic.adeptPowers.available} PP</span>
+                </div>
+                <div class="flex flex-wrap items-center gap-1.5 mono">
+                  ${pList.map((pw, idx) => {
+                    const pIdx = typeof pw.idx === "number" ? pw.idx : idx;
+                    const kind = pw.activatableKind || "passive";
+                    if (kind === "adrenaline_boost") {
+                      const bonus = Number(pw.rating || 1) * 2;
+                      return `<button type="button" onclick="SR5AdaptivePlaySheet.toggleAdeptPowerActive(${pIdx})" class="md-chip py-0 px-2.5 text-[11px] ${pw.active ? 'selected' : ''}" style="height:26px;" title="Adrenaline Boost R${pw.rating}: Free Action, +${bonus} Initiative Score (Drain ${pw.drainValue}S).">${pw.active ? `&#10003; Adrenaline +${bonus} INIT` : `Adrenaline Boost (+${bonus} Init)`}</button>`;
+                    }
+                    if (kind === "attribute_boost") {
+                      const hits = Number(pw.activeBoostHits || 0);
+                      const tgt = escA(pw.selectedTarget || "STR");
+                      return `
+                        <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded" style="background:var(--md-surface-container-low); border:1px solid ${pw.active ? 'var(--md-primary)' : 'var(--md-outline-variant)'};">
+                          <button type="button" onclick="SR5AdaptivePlaySheet.setAdeptPowerBoostHits(${pIdx}, ${Math.max(0, hits - 1)})" class="md-icon-btn w-5 h-5 text-[10px]" aria-label="Decrease Attribute Boost hits">-</button>
+                          <button type="button" onclick="SR5AdaptivePlaySheet.toggleAdeptPowerActive(${pIdx})" class="px-1 text-[11px] font-semibold" style="color:${pw.active ? 'var(--md-primary)' : 'inherit'};" title="Attribute Boost (${tgt}) R${pw.rating}: Roll ${pw.boostPool}d6, enter hits (max +4), Drain ${pw.drainValue}S.">${pw.active ? `&#10003; ${tgt} +${hits}` : `Boost ${tgt} (${pw.boostPool}d6)`}</button>
+                          <button type="button" onclick="SR5AdaptivePlaySheet.setAdeptPowerBoostHits(${pIdx}, ${Math.min(4, hits + 1)})" class="md-icon-btn w-5 h-5 text-[10px]" aria-label="Increase Attribute Boost hits">+</button>
+                        </span>
+                      `;
+                    }
+                    if (kind === "toggle") {
+                      return `<button type="button" onclick="SR5AdaptivePlaySheet.toggleAdeptPowerActive(${pIdx})" class="md-chip py-0 px-2.5 text-[11px] ${pw.active ? 'selected' : ''}" style="height:26px;">${pw.active ? '&#10003; ' : ''}${escA(pw.name)}${pw.hasLevels ? ' R' + pw.rating : ''}</button>`;
+                    }
+                    return `<span class="md-badge-secondary px-2 py-0.5 text-[10px]" title="Passive Adept Power (always active)">${escA(pw.name)}${pw.hasLevels ? ' R' + pw.rating : ''}</span>`;
+                  }).join("")}
+                </div>
+              </div>
             `;
           })()}
 

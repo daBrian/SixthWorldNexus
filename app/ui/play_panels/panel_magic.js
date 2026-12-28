@@ -185,15 +185,54 @@ window.SR5PlayMagicPanel = (function() {
               <span class="md-badge-tertiary px-2 py-0.5 mono font-semibold">${adept.spent} / ${adept.available} PP</span>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              ${adept.list.map(pw => `
-                <div class="md-card-inner px-3 py-2 flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="text-sm font-semibold truncate">${escAttr(pw.name)} ${pw.hasLevels ? "(R" + escAttr(pw.rating) + ")" : ""}</div>
-                    <div class="md-body-sm">${escAttr(pw.action || "Passive")}</div>
+              ${adept.list.map((pw, idx) => {
+                const pIdx = typeof pw.idx === "number" ? pw.idx : idx;
+                const kind = pw.activatableKind || "passive";
+                const tgt = pw.selectedTarget ? ` (${pw.selectedTarget})` : "";
+                let ctrlHtml = `<span class="mono text-xs font-bold shrink-0" style="color: var(--md-tertiary);">${escAttr(pw.pointsCost)} PP</span>`;
+                if (kind === "adrenaline_boost") {
+                  const initBonus = Number(pw.rating || 1) * 2;
+                  ctrlHtml = `
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="SR5AdaptivePlaySheet.toggleAdeptPowerActive(${pIdx})" class="md-chip py-0 px-2.5 text-[11px] mono ${pw.active ? 'selected' : ''}" style="height:26px;" title="Free Action: +${initBonus} Initiative Score for 1 Combat Turn (Drain ${pw.drainValue}S).">
+                        ${pw.active ? `&#10003; +${initBonus} INIT` : `Activate (+${initBonus} Init)`}
+                      </button>
+                    </div>
+                  `;
+                } else if (kind === "attribute_boost") {
+                  const hits = Number(pw.activeBoostHits || 0);
+                  const tgtAttr = escAttr(pw.selectedTarget || "STR");
+                  ctrlHtml = `
+                    <div class="flex items-center gap-1 shrink-0 mono">
+                      <button type="button" onclick="SR5AdaptivePlaySheet.setAdeptPowerBoostHits(${pIdx}, ${Math.max(0, hits - 1)})" class="md-icon-btn w-6 h-6 text-xs" aria-label="Decrease Attribute Boost hits">-</button>
+                      <button type="button" onclick="SR5AdaptivePlaySheet.toggleAdeptPowerActive(${pIdx})" class="md-chip py-0 px-2 text-[11px] ${pw.active ? 'selected' : ''}" style="height:26px;" title="Simple Action: Roll MAG+R (${pw.boostPool}d6). Each hit adds +1 ${tgtAttr} (max +4) for ${Number(pw.rating || 1) * 2} turns (Drain ${pw.drainValue}S).">
+                        ${pw.active ? `&#10003; +${hits} ${tgtAttr}` : `Boost ${tgtAttr} (${pw.boostPool}d6)`}
+                      </button>
+                      <button type="button" onclick="SR5AdaptivePlaySheet.setAdeptPowerBoostHits(${pIdx}, ${Math.min(4, hits + 1)})" class="md-icon-btn w-6 h-6 text-xs" aria-label="Increase Attribute Boost hits">+</button>
+                    </div>
+                  `;
+                } else if (kind === "toggle") {
+                  ctrlHtml = `
+                    <button type="button" onclick="SR5AdaptivePlaySheet.toggleAdeptPowerActive(${pIdx})" class="md-chip py-0 px-2.5 text-[11px] mono shrink-0 ${pw.active ? 'selected' : ''}" style="height:26px;">
+                      ${pw.active ? "&#10003; Active" : "Activate"}
+                    </button>
+                  `;
+                }
+                const subText = kind === "adrenaline_boost"
+                  ? `Free Action &bull; Drain ${pw.drainValue}S &bull; ${pw.pointsCost} PP`
+                  : (kind === "attribute_boost"
+                    ? `Simple &bull; Roll ${pw.boostPool}d6 &bull; Drain ${pw.drainValue}S &bull; ${pw.pointsCost} PP`
+                    : `${escAttr(pw.action || "Passive")} &bull; ${pw.pointsCost} PP`);
+                return `
+                  <div class="md-card-inner px-3 py-2 flex flex-wrap items-center justify-between gap-2" style="${pw.active ? 'border-left: 3px solid var(--md-primary);' : ''}">
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-semibold truncate">${escAttr(pw.name)}${escAttr(tgt)} ${pw.hasLevels ? "(R" + escAttr(pw.rating) + ")" : ""}</div>
+                      <div class="md-body-sm mono text-[11px]">${subText}</div>
+                    </div>
+                    ${ctrlHtml}
                   </div>
-                  <span class="mono text-xs font-bold shrink-0" style="color: var(--md-tertiary);">${escAttr(pw.pointsCost)} PP</span>
-                </div>
-              `).join("")}
+                `;
+              }).join("")}
             </div>
           </div>
         ` : ""}
