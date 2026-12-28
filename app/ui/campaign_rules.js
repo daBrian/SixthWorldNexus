@@ -17,13 +17,19 @@ window.SR5CampaignRules = (function() {
       allowBetaChargen: false,
       allowGroupBreakChargen: false,
       ignoreGridPenalties: false,
-      extraKnowledgeMult: false
+      extraKnowledgeMult: false,
+      disableHeatConsequences: false,
+      edgeRefreshPerSession: false,
+      noWirelessBrick: false,
+      freeNativeLanguage: false
     },
+    customHouseRules: [],
     conflictSelections: {},
     notes: ""
   };
 
   let rules = JSON.parse(JSON.stringify(DEFAULT_RULES));
+  let customDraft = { title: "", coreRef: "", overrideText: "" };
   let conflictTopicFilter = "ALL";
 
   function classifyConflictTopic(cid) {
@@ -57,6 +63,7 @@ window.SR5CampaignRules = (function() {
             ...DEFAULT_RULES,
             ...parsed,
             houseRules: { ...DEFAULT_RULES.houseRules, ...(parsed.houseRules || {}) },
+            customHouseRules: Array.isArray(parsed.customHouseRules) ? parsed.customHouseRules : [],
             conflictSelections: { ...(parsed.conflictSelections || {}) }
           };
         }
@@ -629,7 +636,7 @@ window.SR5CampaignRules = (function() {
     if (!pack) return null;
     const payload = {
       format: "SixthWorldNexus.CampaignPack.v1",
-      appVersion: "2.7.0",
+      appVersion: "3.0.0",
       exportedAt: new Date().toISOString(),
       packName: pack.name,
       summary: pack.summary,
@@ -669,11 +676,25 @@ window.SR5CampaignRules = (function() {
       allowBetaChargen: "Betaware at Chargen",
       allowGroupBreakChargen: "Break Skill Groups in Chargen",
       ignoreGridPenalties: "Ignore Cross-Grid (-2) Penalty",
-      extraKnowledgeMult: "Expanded Knowledge Pool ((INT+LOG) x 3)"
+      extraKnowledgeMult: "Expanded Knowledge Pool ((INT+LOG) x 3)",
+      disableHeatConsequences: "Pause Campaign Heat Modifiers",
+      edgeRefreshPerSession: "Session Edge Refresh",
+      noWirelessBrick: "No Wireless Gear Bricking",
+      freeNativeLanguage: "Free Native Language (+2 Knowledge)"
     };
     for (const [k, label] of Object.entries(hrLabels)) {
       if (rules.houseRules?.[k]) {
-        diffs.push({ category: "House Rule", rule: label, sr5Default: "OFF", tableValue: "ON" });
+        diffs.push({ category: "Non-Core House Rule", rule: label, sr5Default: "OFF (SR5 Core)", tableValue: "ON" });
+      }
+    }
+    for (const chr of (rules.customHouseRules || [])) {
+      if (chr && chr.enabled) {
+        diffs.push({
+          category: "Custom House Rule",
+          rule: chr.title || "Custom Rule",
+          sr5Default: chr.coreRef || "SR5 Core",
+          tableValue: chr.overrideText || "Enabled (Non-Core Override)"
+        });
       }
     }
     for (const [cid, sel] of Object.entries(rules.conflictSelections || {})) {
@@ -720,14 +741,61 @@ ${d.notes ? `<div style="margin-top:14px;padding:10px;border:1px solid #bbb;bord
     return html;
   }
 
+  function setCustomDraft(k, v) {
+    customDraft[k] = String(v || "");
+  }
+
+  function addCustomHouseRule(entry) {
+    const src = entry || customDraft;
+    const title = String(src.title || "").trim();
+    if (!title) return null;
+    const rec = {
+      id: "chr_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      title,
+      coreRef: String(src.coreRef || "SR5 Core").trim(),
+      overrideText: String(src.overrideText || "Table override active").trim(),
+      enabled: src.enabled !== false
+    };
+    rules.customHouseRules = Array.isArray(rules.customHouseRules) ? rules.customHouseRules : [];
+    rules.customHouseRules.unshift(rec);
+    if (!entry) customDraft = { title: "", coreRef: "", overrideText: "" };
+    save();
+    refreshModalIfOpen();
+    if (window.AppStore && typeof window.AppStore.update === "function") window.AppStore.update(() => {});
+    return rec;
+  }
+
+  function toggleCustomHouseRule(id) {
+    const hit = (rules.customHouseRules || []).find((x) => x.id === id);
+    if (!hit) return false;
+    hit.enabled = !hit.enabled;
+    save();
+    refreshModalIfOpen();
+    if (window.AppStore && typeof window.AppStore.update === "function") window.AppStore.update(() => {});
+    return hit.enabled;
+  }
+
+  function deleteCustomHouseRule(id) {
+    rules.customHouseRules = (rules.customHouseRules || []).filter((x) => x.id !== id);
+    save();
+    refreshModalIfOpen();
+    if (window.AppStore && typeof window.AppStore.update === "function") window.AppStore.update(() => {});
+  }
+
   function renderPanel() {
     const hr = rules.houseRules || {};
-    const activeCount = countActiveOverrides();
+    const customList = Array.isArray(rules.customHouseRules) ? rules.customHouseRules : [];
+    const customActiveCount = customList.filter((x) => x && x.enabled).length;
+    const activeCount = countActiveOverrides() + customActiveCount;
     const toggles = [
-      { id: "allowBetaChargen", label: "Allow Betaware at Chargen", desc: "Lifts the Prime Runner / Career lock on Betaware during Character Creation." },
-      { id: "allowGroupBreakChargen", label: "Allow Breaking Skill Groups in Chargen", desc: "Allows adding individual ranks or specializations to grouped skills during Chargen." },
-      { id: "ignoreGridPenalties", label: "Ignore Matrix Cross-Grid (-2) [Kill Code Rule]", desc: "Kill Code / table rule removing Cross-Grid (-2) while keeping Public Grid (-2)." },
-      { id: "extraKnowledgeMult", label: "Expanded Knowledge Pool ((INT+LOG) x 3)", desc: "Notes table house rule granting (INT+LOG) x 3 free Knowledge points." }
+      { id: "allowBetaChargen", label: "Allow Betaware at Chargen", coreRef: "SR5 p. 94", desc: "Lifts the Prime Runner / Career lock on Betaware during Character Creation." },
+      { id: "allowGroupBreakChargen", label: "Allow Breaking Skill Groups in Chargen", coreRef: "SR5 p. 88", desc: "Allows adding individual ranks or specializations to grouped skills during Chargen." },
+      { id: "ignoreGridPenalties", label: "Ignore Matrix Cross-Grid (-2) [Kill Code]", coreRef: "SR5 p. 233", desc: "Removes Cross-Grid (-2) penalty while keeping Public Grid (-2)." },
+      { id: "extraKnowledgeMult", label: "Expanded Knowledge Pool ((INT+LOG) x 3)", coreRef: "SR5 p. 89", desc: "Grants (INT+LOG) x 3 free Knowledge points instead of x2." },
+      { id: "edgeRefreshPerSession", label: "Session Edge Refresh", coreRef: "SR5 p. 56", desc: "Refreshes spent Edge at the start of every session instead of GM milestones." },
+      { id: "noWirelessBrick", label: "No Wireless Gear Bricking", coreRef: "SR5 p. 228", desc: "Disables Matrix bricking of personal gear; marks and noise penalties still apply." },
+      { id: "freeNativeLanguage", label: "Free Native Language + Bonus Knowledge (+2)", coreRef: "SR5 p. 89", desc: "Grants +2 bonus Knowledge/Language points at Chargen." },
+      { id: "disableHeatConsequences", label: "Pause Campaign Heat Modifiers", coreRef: "v3.0 Heat", desc: "Keeps District/Faction Heat tracking visible but pauses automatic Fixer & Checkpoint modifiers." }
     ];
 
     return `
@@ -843,23 +911,73 @@ ${d.notes ? `<div style="margin-top:14px;padding:10px;border:1px solid #bbb;bord
           </div>
         </div>
 
-        <div class="space-y-2.5">
-          <span class="md-overline block">Optional Group House Rules</span>
+        <div class="space-y-2.5" data-swn-house-rules-panel="true">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="md-overline block">Optional Group House Rules (Explicitly Non-Core SR5)</span>
+            <span class="md-badge-tertiary px-2 py-0.5 mono text-[10px] font-bold">ALL DEFAULT OFF &middot; NON-CORE</span>
+          </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             ${toggles.map(t => {
               const on = Boolean(hr[t.id]);
               return `
                 <button type="button" onclick="SR5CampaignRules.toggleHouseRule('${t.id}')"
+                  data-swn-non-core-house-rule="${t.id}"
                   class="${on ? 'md-card-high' : 'md-card-inner'} p-3.5 text-left border-0 cursor-pointer flex items-start justify-between gap-3"
                   style="${on ? 'outline: 1px solid var(--md-tertiary);' : ''}">
                   <div class="min-w-0">
-                    <div class="text-sm font-semibold">${esc(t.label)}</div>
+                    <div class="flex flex-wrap items-center gap-1.5">
+                      <span class="text-sm font-semibold">${esc(t.label)}</span>
+                      <span class="md-badge-secondary px-1.5 py-0 text-[9px] mono">NON-CORE &middot; ${esc(t.coreRef || "SR5")}</span>
+                    </div>
                     <div class="md-body-sm mt-0.5">${esc(t.desc)}</div>
                   </div>
                   <span class="${on ? 'md-badge-tertiary' : 'md-badge-secondary'} px-2 py-0.5 mono text-[11px] font-bold shrink-0">${on ? 'ON' : 'OFF'}</span>
                 </button>
               `;
             }).join("")}
+          </div>
+
+          <!-- CUSTOM OVERRIDABLE HOUSE RULES (v3.0 Phase 3.2) -->
+          <div class="md-card-inner p-3.5 space-y-2.5 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="md-overline">Custom Overridable House Rules (${customList.length})</span>
+              <span class="mono text-[10px] opacity-75">Printed automatically in Session Zero Rules Diff</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-2 items-end">
+              <div>
+                <label class="text-[10px] opacity-75 block mb-0.5">House Rule Title</label>
+                <input type="text" value="${esc(customDraft.title)}" oninput="SR5CampaignRules.setCustomDraft('title', this.value)" placeholder="e.g. Fast Matrix Search" class="md-input w-full text-xs" />
+              </div>
+              <div>
+                <label class="text-[10px] opacity-75 block mb-0.5">Overrides SR5 Ref</label>
+                <input type="text" value="${esc(customDraft.coreRef)}" oninput="SR5CampaignRules.setCustomDraft('coreRef', this.value)" placeholder="e.g. SR5 p. 241" class="md-input w-full text-xs mono" />
+              </div>
+              <div>
+                <label class="text-[10px] opacity-75 block mb-0.5">Table Ruling / Override</label>
+                <input type="text" value="${esc(customDraft.overrideText)}" oninput="SR5CampaignRules.setCustomDraft('overrideText', this.value)" placeholder="1 Simple Action in Hot-Sim" class="md-input w-full text-xs" />
+              </div>
+              <button type="button" onclick="SR5CampaignRules.addCustomHouseRule()" class="md-btn-tonal py-1.5 px-3 text-xs">+ Add Non-Core Rule</button>
+            </div>
+            ${customList.length ? `
+              <div class="space-y-1.5 pt-1">
+                ${customList.map((chr) => `
+                  <div class="p-2.5 rounded flex flex-wrap items-center justify-between gap-2" style="background:var(--md-surface-container-low); ${chr.enabled ? 'border-left:3px solid var(--md-tertiary);' : 'opacity:0.65;'}">
+                    <div class="min-w-0">
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <strong class="text-xs">${esc(chr.title)}</strong>
+                        <span class="md-badge-tertiary px-1.5 py-0 text-[9px] mono font-bold">NON-CORE HOUSE RULE</span>
+                        <span class="mono text-[10px] opacity-70">Overrides: ${esc(chr.coreRef)}</span>
+                      </div>
+                      <div class="md-body-sm mt-0.5">${esc(chr.overrideText)}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onclick="SR5CampaignRules.toggleCustomHouseRule('${esc(chr.id)}')" class="${chr.enabled ? 'md-badge-tertiary' : 'md-badge-secondary'} px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer">${chr.enabled ? 'ON' : 'OFF'}</button>
+                      <button type="button" onclick="SR5CampaignRules.deleteCustomHouseRule('${esc(chr.id)}')" class="md-btn-outlined px-1.5 py-0.5 text-[10px]">Del</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="md-body-sm opacity-75">No custom house rules added yet.</div>`}
           </div>
         </div>
 
@@ -952,6 +1070,7 @@ ${d.notes ? `<div style="margin-top:14px;padding:10px;border:1px solid #bbb;bord
   }
 
   function refreshModalIfOpen() {
+    if (typeof document === "undefined") return;
     const m = document.getElementById("sr5-campaign-rules-modal");
     const body = document.getElementById("sr5-campaign-rules-modal-body");
     if (m && !m.classList.contains("hidden") && body) {
@@ -980,6 +1099,10 @@ ${d.notes ? `<div style="margin-top:14px;padding:10px;border:1px solid #bbb;bord
     applyRulesData,
     setField,
     toggleHouseRule,
+    setCustomDraft,
+    addCustomHouseRule,
+    toggleCustomHouseRule,
+    deleteCustomHouseRule,
     setConflictSelection,
     setConflictTopic,
     resetDefaults,

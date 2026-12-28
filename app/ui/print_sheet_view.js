@@ -111,6 +111,20 @@ window.SR5PrintSheet = (function() {
                 `).join("")}
               </tbody>
             </table>
+            ${window.SR5Schematics?.renderCompositeSvg ? `
+              <div class="a4-schematics-row" data-swn-a4-schematics="weapons" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:6px;margin-top:6px;">
+                ${weapons.slice(0, 3).map((w, idx) => {
+                  const rawW = (st.weapons || [])[idx] || {};
+                  const comp = window.SR5Schematics.renderCompositeSvg("weapon", { name: w.name, category: w.category, isMelee: w.type === "Melee" }, {
+                    installedMods: rawW.accessories || [],
+                    compact: true,
+                    printMode: true,
+                    uid: `a4_w_${idx}`
+                  });
+                  return `<div style="border:1px solid #cbd5e1;border-radius:4px;padding:3px;background:#fff;"><div style="font-size:8px;font-weight:700;margin-bottom:2px;">${esc(w.name)}</div>${comp.svg}</div>`;
+                }).join("")}
+              </div>
+            ` : ""}
           </section>
         ` : ""}
 
@@ -505,5 +519,92 @@ window.SR5PrintSheet = (function() {
     return html;
   }
 
-  return { printDocument, printMissionFile, printTeamPowerAudit, printGroupLedger, buildGmEncounterCardHtml, openGmEncounterCard, buildA4Html, openPreview, closePreview, printA4, printCurrentScreen };
+  function buildTableCardsHtml(customItems) {
+    const cards = [];
+    if (Array.isArray(customItems) && customItems.length) {
+      customItems.forEach((it) => {
+        if (!it || it.gmOnly === true) return;
+        cards.push({
+          kind: String(it.kind || it.category || "NPC / POI"),
+          title: String(it.title || it.name || "Unnamed Card"),
+          subtitle: String(it.subtitle || it.territory || it.role || ""),
+          body: String(it.body || it.agenda || it.publicNotes || it.notes || ""),
+          footer: String(it.footer || it.assets || "")
+        });
+      });
+    } else {
+      // Samla från Faction & NPC Dossiers (strippa alltid secrets / gmSecrets!)
+      const dossiers = window.SR5GMDossiers?.getDossiers?.() || [];
+      dossiers.forEach((d) => {
+        if (!d || d.gmOnly === true) return;
+        cards.push({
+          kind: String(d.category || "FACTION / NPC"),
+          title: String(d.name || "Unnamed Dossier"),
+          subtitle: String(d.territory || ""),
+          body: String(d.agenda || ""),
+          footer: String(d.assets || "")
+        });
+      });
+      // Samla avslöjade POI-kort från Evidence Board (strippa alltid gmOnly / unrevealed / secrets!)
+      const evCards = window.SR5EvidenceBoard?.getCards?.() || [];
+      evCards.forEach((c) => {
+        if (!c || c.gmOnly === true || c.revealed === false) return;
+        cards.push({
+          kind: String(c.type || "POI / CLUE").toUpperCase(),
+          title: String(c.title || c.label || "Evidence"),
+          subtitle: String(c.subtitle || c.location || ""),
+          body: String(c.publicText || c.summary || c.text || ""),
+          footer: ""
+        });
+      });
+    }
+
+    const safeCards = cards.slice(0, 24);
+    return `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sixth World Nexus - Printable Player-Safe Table Cards</title><style>
+@page { size: A4 portrait; margin: 10mm; }
+body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; margin: 0; font-size: 10px; }
+.hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #0f172a; padding-bottom: 4px; margin-bottom: 8px; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.card { border: 1.5px dashed #475569; border-radius: 6px; padding: 10px; min-height: 112px; display: flex; flex-direction: column; justify-content: space-between; break-inside: avoid; page-break-inside: avoid; background: #fff; }
+.kicker { font-family: ui-monospace, monospace; font-size: 8.5px; font-weight: 700; text-transform: uppercase; color: #0e7490; letter-spacing: 0.06em; }
+.title { font-size: 13px; font-weight: 800; margin: 2px 0; }
+.sub { font-family: ui-monospace, monospace; font-size: 9px; color: #475569; margin-bottom: 5px; }
+.body { font-size: 9.5px; line-height: 1.4; color: #1e293b; }
+.foot { margin-top: 6px; padding-top: 4px; border-top: 1px solid #e2e8f0; font-size: 8.5px; color: #475569; }
+</style></head><body>
+  <div class="hdr">
+    <div><b>SIXTH WORLD NEXUS // PRINTABLE PLAYER-SAFE TABLE CARDS (4-UP A4)</b></div>
+    <div>${safeCards.length} Card(s) &bull; GM Secrets Stripped</div>
+  </div>
+  <div class="grid" data-swn-table-cards="true">
+    ${safeCards.map((c) => `
+      <article class="card">
+        <div>
+          <div class="kicker">${esc(c.kind)}</div>
+          <div class="title">${esc(c.title)}</div>
+          ${c.subtitle ? `<div class="sub">${esc(c.subtitle)}</div>` : ""}
+          <div class="body">${esc(c.body)}</div>
+        </div>
+        ${c.footer ? `<div class="foot"><b>Known Assets:</b> ${esc(c.footer)}</div>` : ""}
+      </article>
+    `).join("") || `<div class="card">No player-safe NPC or POI cards available yet.</div>`}
+  </div>
+</body></html>`;
+  }
+
+  function openPrintableTableCards(customItems) {
+    const html = buildTableCardsHtml(customItems);
+    try {
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        setTimeout(() => { try { win.print(); } catch (_) {} }, 250);
+      }
+    } catch (_) {}
+    return html;
+  }
+
+  return { printDocument, printMissionFile, printTeamPowerAudit, printGroupLedger, buildGmEncounterCardHtml, openGmEncounterCard, buildTableCardsHtml, openPrintableTableCards, buildA4Html, openPreview, closePreview, printA4, printCurrentScreen };
 })();

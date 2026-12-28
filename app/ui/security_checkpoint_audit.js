@@ -132,9 +132,15 @@ window.SR5SecurityCheckpointAudit = (function() {
     const st = state || {};
     const sh = sheet || {};
     const checks = [];
+    const heatCtx = window.SR5CampaignHeat?.getEffectiveConsequences
+      ? window.SR5CampaignHeat.getEffectiveConsequences(chk.district !== undefined ? chk.district : undefined, chk.factionId !== undefined ? chk.factionId : undefined)
+      : { heat: 0, tier: "COLD", scannerMod: 0, guardPoolMod: 0, district: "", summary: "" };
+    const scannerBonus = Number(heatCtx.scannerMod || 0);
+    const guardBonus = Number(heatCtx.guardPoolMod || 0);
 
     // 1. SIN Verification Scanner (SR5 p. 367): Scanner rolls Rating x2 vs Threshold = Fake SIN Rating
-    const sinR = clamp(chk.sinScannerRating, 0, 6);
+    const baseSinR = clamp(chk.sinScannerRating, 0, 6);
+    const sinR = baseSinR > 0 ? clamp(baseSinR + scannerBonus, 0, 6) : 0;
     if (sinR > 0) {
       const sins = Array.isArray(st.sins) ? st.sins : [];
       const activeSin = sins.find((s) => s && s.active) || sins[0] || null;
@@ -154,7 +160,8 @@ window.SR5SecurityCheckpointAudit = (function() {
     }
 
     // 2. MAD Scanner (SR5 p. 362): detects ferrous/metallic firearms, blades, grenades, cyberware
-    const madR = clamp(chk.madScannerRating, 0, 6);
+    const baseMadR = clamp(chk.madScannerRating, 0, 6);
+    const madR = baseMadR > 0 ? clamp(baseMadR + scannerBonus, 0, 6) : 0;
     if (madR > 0) {
       const flagged = [];
       (st.weapons || []).forEach((w) => {
@@ -238,7 +245,8 @@ window.SR5SecurityCheckpointAudit = (function() {
     }
 
     // 6. Guard Physical Pat-Down / Perception (SR5 p. 420)
-    const guardPool = clamp(chk.guardPerceptionPool, 0, 30);
+    const baseGuardPool = clamp(chk.guardPerceptionPool, 0, 30);
+    const guardPool = baseGuardPool > 0 ? clamp(baseGuardPool + guardBonus, 0, 34) : 0;
     if (guardPool > 0) {
       const restricted = (st.gear || []).filter((g) => /[RF]/i.test(String(g?.availability || g?.legal || "")));
       const concealItems = [...(st.weapons || []).map((w) => w.name), ...restricted.map((g) => g.name)].filter(Boolean);
@@ -257,12 +265,13 @@ window.SR5SecurityCheckpointAudit = (function() {
     return {
       checkpointName: chk.name,
       runnerName: st.name || "Active Runner",
+      heatContext: heatCtx,
       checks
     };
   }
 
   function setConfig(k, v) {
-    if (k === "name") config.name = String(v || "");
+    if (k === "name" || k === "district" || k === "factionId") config[k] = String(v || "");
     else config[k] = Number(v || 0);
     rerender();
   }
@@ -280,6 +289,9 @@ window.SR5SecurityCheckpointAudit = (function() {
             <h2 class="md-headline">Security Audit &amp; Gatekeeper Checkpoint (CHK)</h2>
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
+            ${report.heatContext && (report.heatContext.scannerMod > 0 || report.heatContext.guardPoolMod > 0)
+              ? `<span class="md-badge-error px-2.5 py-1 mono text-xs font-bold">HEAT ${report.heatContext.heat}/10 (${esc(report.heatContext.district || "Active")}): +${report.heatContext.scannerMod} Scanner | +${report.heatContext.guardPoolMod}d6 Guard</span>`
+              : ""}
             <span class="md-badge-secondary px-2.5 py-1 mono text-xs">Runner: ${esc(report.runnerName)}</span>
             <button type="button" onclick="SR5SecurityCheckpointAudit.pushToSiteMap()" class="md-btn-outlined py-1 px-2.5 text-xs" title="Place a CHK pin with these scanner ratings on the active Site Map">&rarr; Site Map</button>
             <button type="button" onclick="SR5SecurityCheckpointAudit.newCheckpoint()" class="md-btn-tonal py-1 px-2.5 text-xs">+ New</button>

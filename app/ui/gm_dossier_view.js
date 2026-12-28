@@ -457,10 +457,13 @@ window.SR5GMDossiers = (function() {
               <span class="md-overline">Campaign Worldbuilding</span>
               <h2 class="md-headline">Faction &amp; NPC Dossiers (${dossiers.length} Files)</h2>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
+            ${window.SR5CampaignHeat?.renderDistrictHeatStrip ? window.SR5CampaignHeat.renderDistrictHeatStrip() : ""}
+
+          <div class="flex flex-wrap items-center gap-2">
               <button type="button" onclick="SR5GMDossiers.toggleHideSecrets()" class="${hideSecrets ? 'md-chip selected' : 'swn-chip-tonal'}" style="height:30px;">
                 ${hideSecrets ? '&#10003; GM Secrets Hidden (Player Safe)' : 'GM Secrets Visible'}
               </button>
+              <button type="button" onclick="SR5PrintSheet?.openPrintableTableCards?.()" class="md-btn-outlined py-1.5 px-3 text-xs" title="Print 4-up A4 Player-Safe NPC &amp; POI Table Cards (GM secrets stripped)">Print Table Cards (A4)</button>
               <button type="button" onclick="SR5GMDossiers.exportPlayerSafeHtml()" class="md-btn-outlined py-1.5 px-3 text-xs">Player-Safe (.html)</button>
               <button type="button" onclick="SR5GMDossiers.exportJson()" class="md-btn-outlined py-1.5 px-3 text-xs">Export (.json)</button>
               <button type="button" onclick="SR5GMDossiers.exportPlayerSafeJson()" class="md-btn-outlined py-1.5 px-3 text-xs">Safe .JSON</button>
@@ -471,6 +474,8 @@ window.SR5GMDossiers = (function() {
               <button type="button" onclick="SR5GMDossiers.openCreateModal()" class="md-btn-filled py-1.5 px-3.5 text-xs">+ New Dossier</button>
             </div>
           </div>
+
+          ${window.SR5CampaignHeat?.renderDistrictHeatStrip ? window.SR5CampaignHeat.renderDistrictHeatStrip() : ""}
 
           <div class="flex flex-wrap items-center gap-2">
             ${CATEGORIES.map(c => `
@@ -499,7 +504,21 @@ window.SR5GMDossiers = (function() {
                         <h3 class="text-sm font-bold mt-1">${esc(d.name)}</h3>
                         <div class="md-body-sm mono">Turf: ${esc(d.territory)}</div>
                       </div>
-                      <span class="${rm.badge} px-2.5 py-1 mono text-[11px] font-bold shrink-0">${repNum > 0 ? '+' + repNum : repNum} | ${esc(rm.label)}</span>
+                      <div class="flex flex-col items-end gap-1 shrink-0">
+                        <span class="${rm.badge} px-2.5 py-1 mono text-[11px] font-bold">${repNum > 0 ? '+' + repNum : repNum} | ${esc(rm.label)}</span>
+                        ${(() => {
+                          if (!window.SR5CampaignHeat) return "";
+                          const fh = window.SR5CampaignHeat.getFactionHeat(d.id);
+                          const fm = window.SR5CampaignHeat.getTierMeta(fh);
+                          return `
+                            <div class="inline-flex items-center gap-1">
+                              <span class="${fm.badge} px-2 py-0.5 mono text-[10px] font-bold" title="${esc(fm.summary)}">HEAT ${fh}/10 · ${esc(fm.tier)}</span>
+                              <button type="button" aria-label="Decrease ${esc(d.name)} heat" onclick="SR5CampaignHeat.adjustFactionHeat('${esc(d.id)}', -1, 'GM cool', 'Faction Dossier', '${esc(d.name).replace(/'/g, "\\'")}')" class="md-btn-outlined px-1 py-0 text-[10px] mono">-</button>
+                              <button type="button" aria-label="Increase ${esc(d.name)} heat" onclick="SR5CampaignHeat.adjustFactionHeat('${esc(d.id)}', 1, 'GM heat', 'Faction Dossier', '${esc(d.name).replace(/'/g, "\\'")}')" class="md-btn-outlined px-1 py-0 text-[10px] mono">+</button>
+                            </div>
+                          `;
+                        })()}
+                      </div>
                     </div>
 
                     ${d.agenda ? `<div><span class="md-overline block text-[10px]">Agenda &amp; Goals</span><div class="mt-0.5 leading-relaxed">${esc(d.agenda)}</div></div>` : ''}

@@ -61,6 +61,170 @@ window.SR5Workbench = (function() {
     return [...new Set(out)];
   }
 
+  function acceptsInternalMount(mountStr) {
+    if (!mountStr) return true;
+    const rawList = Array.isArray(mountStr) ? mountStr : [mountStr];
+    for (const part of rawList) {
+      if (part == null) return true;
+      const s = String(part).trim();
+      if (!s || s.toLowerCase() === "none" || s.toLowerCase() === "internal") return true;
+      for (const tok of s.split("/")) {
+        const clean = tok.trim().toLowerCase();
+        if (!clean || clean === "none" || clean === "internal") return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Utvärderar ett enskilt fält i weapondetails (stöder strängar, arrayer,
+   * operationer: contains/exists/greaterthan/greaterthanequals/lessthanequals/lessthan/notequals,
+   * NOT-negation och accessorymounts).
+   */
+  function matchWeaponField(wDef, field, matcher, availMounts) {
+    if (matcher == null) return true;
+    const fLower = String(field || "").toLowerCase();
+
+    if (fLower === "or") return evalWeaponDetails(matcher, wDef, availMounts, "OR");
+    if (fLower === "and") return evalWeaponDetails(matcher, wDef, availMounts, "AND");
+    if (fLower === "not") return !evalWeaponDetails(matcher, wDef, availMounts, "AND");
+
+    if (Array.isArray(matcher)) {
+      return matcher.some(m => matchWeaponField(wDef, field, m, availMounts));
+    }
+
+    if (fLower === "accessorymounts") {
+      const mountsLower = (availMounts || []).map(m => String(m || "").toLowerCase());
+      if (typeof matcher === "object" && matcher.mount != null) {
+        const reqList = Array.isArray(matcher.mount) ? matcher.mount : [matcher.mount];
+        return reqList.some(rm => mountsLower.includes(String(rm || "").toLowerCase()));
+      }
+      return mountsLower.includes(String(matcher).toLowerCase());
+    }
+
+    const actual = wDef ? wDef[field] : undefined;
+    if (typeof matcher === "object") {
+      if ("NOT" in matcher && matcher.operation === "exists") {
+        const exists = actual !== undefined && actual !== null && String(actual).trim() !== "";
+        return !exists;
+      }
+      if ("NOT" in matcher && !matcher.operation) {
+        return !matchWeaponField(wDef, field, matcher.NOT, availMounts);
+      }
+      const op = String(matcher.operation || "").toLowerCase();
+      const target = matcher._val;
+      if (op === "exists") {
+        return actual !== undefined && actual !== null && String(actual).trim() !== "";
+      }
+      if (op === "contains") {
+        if (actual == null) return false;
+        return String(actual).toLowerCase().includes(String(target ?? "").toLowerCase());
+      }
+      if (op === "greaterthan") return Number(actual ?? 0) > Number(target ?? 0);
+      if (op === "greaterthanequals") return Number(actual ?? 0) >= Number(target ?? 0);
+      if (op === "lessthanequals") return Number(actual ?? 0) <= Number(target ?? 0);
+      if (op === "lessthan") return Number(actual ?? 0) < Number(target ?? 0);
+      if (op === "notequals") return String(actual ?? "").toLowerCase() !== String(target ?? "").toLowerCase();
+      if ("_val" in matcher) {
+        return String(actual ?? "").toLowerCase() === String(target ?? "").toLowerCase();
+      }
+      return evalWeaponDetails(matcher, wDef, availMounts, "AND");
+    }
+
+    if (actual == null) return false;
+    return String(actual).toLowerCase() === String(matcher).toLowerCase();
+  }
+
+  /**
+   * Utvärderar ett weapondetails-träd rekursivt (AND/OR/NOT).
+   */
+  function evalWeaponDetails(node, wDef, availMounts, mode = "AND") {
+    if (!node || typeof node !== "object") return true;
+    if (Array.isArray(node)) {
+      return mode === "OR"
+        ? node.some(item => evalWeaponDetails(item, wDef, availMounts, "AND"))
+        : node.every(item => evalWeaponDetails(item, wDef, availMounts, "AND"));
+    }
+    const negate = Boolean(node._attrs && typeof node._attrs === "object" && "NOT" in node._attrs);
+    const entries = Object.entries(node).filter(([k]) => k !== "_attrs");
+    if (entries.length === 0) return !negate;
+    const rawResult = mode === "OR"
+      ? entries.some(([k, v]) => matchWeaponField(wDef, k, v, availMounts))
+      : entries.every(([k, v]) => matchWeaponField(wDef, k, v, availMounts));
+    return negate ? !rawResult : rawResult;
+  }
+
+  /**
+   * Utvärderar en required- eller forbidden-nod på en vapenmodifikation mot wDef + installerade moddar.
+   */
+  function evalWeaponRuleNode(node, wDef, installedNamesSet, availMounts, isForbidden = false) {
+    if (!node || typeof node !== "object") return !isForbidden;
+    const ensureArray = (v) => (Array.isArray(v) ? v : (v == null ? [] : [v]));
+    const checks = [];
+
+    if (node.weapondetails !== undefined) {
+      const wdList = ensureArray(node.weapondetails);
+      const wdRes = isForbidden
+        ? wdList.some(wd => evalWeaponDetails(wd, wDef, availMounts, "AND"))
+        : wdList.every(wd => evalWeaponDetails(wd, wDef, availMounts, "AND"));
+      checks.push(wdRes);
+    }
+
+    if (node.accessory !== undefined) {
+      const accList = ensureArray(node.accessory).map(a => String(typeof a === "object" ? (a.name || a._val || "") : a).toLowerCase()).filter(Boolean);
+      const accRes = accList.some(an => installedNamesSet.has(an));
+      checks.push(accRes);
+    }
+
+    if (node.specialmodificationlimit !== undefined) {
+      const limit = Number(node.specialmodificationlimit) || 2;
+      let specCount = 0;
+      for (const n of installedNamesSet) {
+        if (n.startsWith("special modification")) specCount++;
+      }
+      checks.push(isForbidden ? specCount >= limit : specCount < limit);
+    }
+
+    if (node.oneof !== undefined) {
+      const branches = ensureArray(node.oneof);
+      const anyMatch = branches.some(br => evalWeaponRuleNode(br, wDef, installedNamesSet, availMounts, false));
+      checks.push(anyMatch);
+    }
+
+    if (node.allof !== undefined) {
+      const branches = ensureArray(node.allof);
+      const allMatch = branches.every(br => evalWeaponRuleNode(br, wDef, installedNamesSet, availMounts, false));
+      checks.push(allMatch);
+    }
+
+    if (checks.length === 0) return !isForbidden;
+    return isForbidden ? checks.some(Boolean) : checks.every(Boolean);
+  }
+
+  /**
+   * Kör fullständig SR5-kompatibilitetskontroll (required + forbidden) för en vapenmodifikation.
+   */
+  function evaluateWeaponAccessoryRules(item, wDef, allInstalled, availMounts) {
+    const reasons = [];
+    const installedNamesSet = new Set((allInstalled || []).map(a => String(typeof a === "object" ? (a.name || a.label || "") : a).toLowerCase()).filter(Boolean));
+
+    if (item.required && typeof item.required === "object") {
+      const hasWeaponRules = "weapondetails" in item.required || "oneof" in item.required || "allof" in item.required || "accessory" in item.required || "specialmodificationlimit" in item.required;
+      if (hasWeaponRules && !evalWeaponRuleNode(item.required, wDef, installedNamesSet, availMounts, false)) {
+        reasons.push(`Incompatible with ${wDef.name} (${wDef.category || wDef.type || "weapon"}): does not meet required weapon/accessory rules`);
+      }
+    }
+
+    if (item.forbidden && typeof item.forbidden === "object") {
+      const hasWeaponRules = "weapondetails" in item.forbidden || "oneof" in item.forbidden || "allof" in item.forbidden || "accessory" in item.forbidden;
+      if (hasWeaponRules && evalWeaponRuleNode(item.forbidden, wDef, installedNamesSet, availMounts, true)) {
+        reasons.push(`Forbidden on ${wDef.name} (${wDef.category || wDef.type || "weapon"})`);
+      }
+    }
+
+    return { allowed: reasons.length === 0, reasons };
+  }
+
   function validateModCandidate(item, state, sheet, ctxOverride, ratingOverride) {
     const ctx = ctxOverride || activeCtx;
     const useRating = ratingOverride != null ? ratingOverride : modRating;
@@ -96,28 +260,24 @@ window.SR5Workbench = (function() {
       }
 
       const reqMounts = parseMountOptions(item.mount);
+      const canInternal = acceptsInternalMount(item.mount);
       if (reqMounts.length > 0) {
-        if (wDef.type === "Melee") reasons.push(`Melee weapon cannot mount firearm accessory (${reqMounts.join("/")})`);
-        else {
+        if (wDef.type === "Melee") {
+          if (canInternal) chosenMount = "Internal";
+          else reasons.push(`Melee weapon cannot mount firearm accessory (${reqMounts.join("/")})`);
+        } else {
           const matching = reqMounts.filter(rm => availMounts.some(am => am.toLowerCase() === rm.toLowerCase()));
-          if (matching.length === 0) reasons.push(`Missing mount '${reqMounts.join("/")}' (Weapon has: ${availMounts.join(", ") || "None"})`);
-          else {
-            const freeM = matching.find(m => !occupiedMounts.has(m.toLowerCase()));
-            if (!freeM) reasons.push(`Mount occupied: ${matching.map(m => `${m} (${occupiedMounts.get(m.toLowerCase())})`).join(", ")}`);
-            else chosenMount = freeM;
-          }
+          const freeM = matching.find(m => !occupiedMounts.has(m.toLowerCase()));
+          if (freeM) chosenMount = freeM;
+          else if (canInternal) chosenMount = "Internal";
+          else if (matching.length === 0) reasons.push(`Missing mount '${reqMounts.join("/")}' (Weapon has: ${availMounts.join(", ") || "None"})`);
+          else reasons.push(`Mount occupied: ${matching.map(m => `${m} (${occupiedMounts.get(m.toLowerCase())})`).join(", ")}`);
         }
       } else chosenMount = "Internal";
 
-      if (item.required) {
-        const wd = item.required.weapondetails || item.required.allof?.[0]?.weapondetails;
-        if (wd && typeof wd === "object") {
-          if (wd.type && String(wd.type).toLowerCase() !== String(wDef.type || "").toLowerCase()) reasons.push(`Requires weapon type: ${wd.type}`);
-          if (wd.category && String(wd.category).toLowerCase() !== String(wDef.category || "").toLowerCase()) reasons.push(`Requires category: ${wd.category}`);
-        }
-        const gv = window.SR5Requirements.validateItem(item, sheet, window.SR5Registry, { hasParent: true, parentName: wDef.name });
-        if (!gv.allowed) reasons.push(...gv.reasons);
-      }
+      // Fullständig SR5 required/forbidden-kontroll mot vapnets egenskaper och redan installerade moddar
+      const ruleRes = evaluateWeaponAccessoryRules(item, wDef, allInstalled, availMounts);
+      if (!ruleRes.allowed) reasons.push(...ruleRes.reasons);
     } else if (ctx.type === "armor") {
       const arEntry = state.armors?.[ctx.index], arDef = window.SR5Registry.getByName("armor", "armors", arEntry?.name || arEntry?.id);
       const maxCap = parseInt(String(arDef?.armorcapacity || 12), 10) || 12;
@@ -453,6 +613,50 @@ window.SR5Workbench = (function() {
       return cnt > 0 ? `${z.shortLabel || z.label} [${cnt}]` : (z.shortLabel || z.label);
     };
 
+    const allInstalledMods = [];
+    for (const z of (zones || [])) {
+      for (const bi of (z.builtIn || [])) {
+        const biName = typeof bi === "string" ? bi : (bi?.name || bi?.label || "");
+        if (biName) allInstalledMods.push({ name: biName, mount: z.id });
+      }
+      for (const inst of (z.installed || [])) {
+        const instName = typeof inst === "string" ? inst : (inst?.name || inst?.label || "");
+        if (instName) allInstalledMods.push({ name: instName, mount: inst?.mount || z.id });
+      }
+    }
+
+    if (window.SR5Schematics && typeof window.SR5Schematics.renderCompositeSvg === "function") {
+      const comp = window.SR5Schematics.renderCompositeSvg(ctx.type, meta, {
+        installedMods: allInstalledMods,
+        zones,
+        showCallouts: true,
+        compact: false,
+        printMode: false,
+        uid: `wb_${ctx.type}_${ctx.index}`
+      });
+      const mfrBrand = comp.mfr?.displayBrand || comp.mfr?.name || "";
+      const mfrBtn = (comp.mfr && comp.mfr.dossierQuery)
+        ? `<button type="button" onclick="SR5SchematicManufacturers.openManufacturerDossier('${comp.mfr.key}')" class="md-btn-outlined py-0.5 px-2 text-[10px] mono" title="Open ${escHtml(mfrBrand)} in World Overview Faction Dossiers">${escHtml(mfrBrand)} Dossier &rarr;</button>`
+        : "";
+      const modCountBadge = comp.renderedMods.length > 0
+        ? `<span class="md-badge-tertiary px-2 py-0.5 text-[10px] mono font-bold">${comp.renderedMods.length} Live Mod Layer${comp.renderedMods.length === 1 ? "" : "s"}</span>`
+        : "";
+      return `
+        <div class="w-full rounded overflow-hidden" style="${comp.backgroundStyle}">
+          ${(mfrBtn || modCountBadge || comp.hero) ? `
+            <div class="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color: rgba(122,212,230,0.18); background: rgba(10,13,20,0.65);">
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${comp.hero ? `<span class="md-badge-primary px-2 py-0.5 text-[10px] mono font-bold">HERO CLASSIC</span>` : ""}
+                ${modCountBadge}
+              </div>
+              <div>${mfrBtn}</div>
+            </div>
+          ` : ""}
+          ${comp.svg}
+        </div>
+      `;
+    }
+
     const ph = window.SR5Schematics
       ? window.SR5Schematics.getPlaceholder(ctx.type, meta)
       : { key: ctx.type, label: String(ctx.type || "ITEM").toUpperCase(), silhouette: "", anchors: [] };
@@ -547,7 +751,7 @@ window.SR5Workbench = (function() {
         const zLegal = collapseNamedTiers(
           legalAll.filter(({ item }) => {
             const req = parseMountOptions(item.mount);
-            if (zLower === "internal") return req.length === 0;
+            if (zLower === "internal") return req.length === 0 || acceptsInternalMount(item.mount);
             return req.some(r => r.toLowerCase() === zLower);
           }),
           installed
@@ -813,7 +1017,7 @@ window.SR5Workbench = (function() {
       subtitle = "WEAPON MODS // SLOT CUSTOMIZATION";
       title = `${wEntry.name} (Acc ${compW.accuracy ?? "-"} | RC ${compW.rc ?? 0} | Pool ${compW.dicePool ?? "-"}d6)`;
       hudFooter = `${(wDef?.category || "Weapon").toUpperCase()} | DV ${compW.dv || wDef?.damage || "-"} | AP ${compW.ap ?? wDef?.ap ?? 0}`;
-      meta = { name: wEntry.name, category: wDef?.category || "", isMelee: wDef?.type === "Melee", hudFooter };
+      meta = { name: wEntry.name, category: wDef?.category || "", ammo: wDef?.ammo || "", isMelee: wDef?.type === "Melee", hudFooter };
     } else if (ctx.type === "armor") {
       const arEntry = state.armors?.[ctx.index]; if (!arEntry) return "";
       const arDef = window.SR5Registry.getByName("armor", "armors", arEntry.name || arEntry.id);
@@ -1305,6 +1509,7 @@ window.SR5Workbench = (function() {
   return {
     open, close, onSearch, onRating, onToggleLocked,
     installMod, removeChild, installFromSlot, removeFromSlot, setInstalledModRating,
-    renderInline, setLimbStat, setGearRating, setVehicleAutosoft, setVehicleWeapon
+    renderInline, setLimbStat, setGearRating, setVehicleAutosoft, setVehicleWeapon,
+    evaluateWeaponAccessoryRules, validateModCandidate
   };
 })();

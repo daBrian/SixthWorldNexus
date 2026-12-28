@@ -196,10 +196,18 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                 const catLabel = String(w.category || w.type || "Weapon");
                 const safeCat = catLabel.replace(/'/g, "\\'");
                 const isCardOpen = window.SR5MartialCalledShots ? window.SR5MartialCalledShots.isWeaponCardExpanded(idx) : true;
+                const rawWep = state.weapons?.[idx] || {};
+                const wepMods = [
+                  ...(Array.isArray(w.builtInAccessories) ? w.builtInAccessories : []),
+                  ...(Array.isArray(rawWep.accessories) ? rawWep.accessories : [])
+                ];
+                const wepThumb = (window.SR5Schematics?.renderCompositeSvg)
+                  ? window.SR5Schematics.renderCompositeSvg("weapon", { name: w.name, category: w.category, isMelee }, { installedMods: wepMods, compact: true, uid: `ps_w_${idx}` })
+                  : null;
                 return `
                   <div class="md-card-inner p-4 space-y-3">
                     <div class="flex items-start justify-between gap-3">
-                      <div class="min-w-0">
+                      <div class="min-w-0 flex-1">
                         <div class="text-sm font-semibold flex flex-wrap items-center gap-2">
                           <button type="button" onclick="SR5MartialCalledShots.toggleWeaponCard(${idx})" class="md-icon-btn w-6 h-6 mono text-xs font-bold shrink-0">${isCardOpen ? "v" : ">"}</button>
                           <span>${w.name}</span>
@@ -209,6 +217,11 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                         <div tabindex="0" class="text-xs mono mt-1.5" style="color: var(--md-on-surface-variant);" data-tip="DV = Base Damage Value | AP = Armor Penetration (modifies target Armor)${isMelee ? ` | Reach = Melee reach advantage` : ` | Mode = Firing modes | RC = Recoil Compensation`}">
                           DV <b style="color: var(--md-error);">${w.damage || "—"}</b> | AP <b style="color: var(--md-tertiary);">${w.ap ?? 0}</b>${isMelee ? ` | Reach <b>${w.reach ?? 0}</b>` : ` | Mode <b>${w.mode || "SA"}</b> | RC <b>${w.rc ?? 0}</b>`}
                         </div>
+                        ${wepThumb ? `
+                          <button type="button" onclick="SR5Workbench.open('weapon', ${idx})" data-swn-play-schematic="weapon" title="Click to open Mod Workbench for ${w.name}" class="mt-2 block w-full max-w-[210px] rounded overflow-hidden p-0 cursor-pointer" style="${wepThumb.backgroundStyle} height: 48px;">
+                            ${wepThumb.svg}
+                          </button>
+                        ` : ""}
                       </div>
                       ${(() => {
                         const agiVal = Number(sheet.attrs?.AGI?.total ?? 0);

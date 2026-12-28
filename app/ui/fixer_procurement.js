@@ -15,7 +15,10 @@ window.SR5FixerProcurement = (function() {
     fixerConnection: 4,
     fixerLoyalty: 3,
     negotiationPool: 10,
-    netHits: 1
+    netHits: 1,
+    district: "",
+    factionId: "",
+    applyHeat: true
   };
 
   function load() {
@@ -69,17 +72,25 @@ window.SR5FixerProcurement = (function() {
 
   function estimateOrder(input) {
     const d = { ...draft, ...(input || {}) };
-    const cost = Math.max(0, Number(d.cost || 0));
-    const opp = parseAvailability(d.availability);
+    const baseCost = Math.max(0, Number(d.cost || 0));
+    const baseOpp = parseAvailability(d.availability);
+    const heatCtx = (d.applyHeat !== false && window.SR5CampaignHeat?.getEffectiveConsequences)
+      ? window.SR5CampaignHeat.getEffectiveConsequences(d.district || undefined, d.factionId || undefined)
+      : { heat: 0, tier: "COLD", availMod: 0, priceMarkupPct: 0, district: "", summary: "" };
+    const cost = Math.round(baseCost * (1 + (heatCtx.priceMarkupPct || 0) / 100));
+    const opp = baseOpp + (heatCtx.availMod || 0);
     const baseHours = baseDeliveryHours(cost);
     const hits = Math.max(1, Number(d.netHits || 1));
     const finalHours = Math.max(1, Math.ceil(baseHours / hits));
     const fixerPool = Math.max(Number(d.negotiationPool || 0), Number(d.fixerConnection || 1) * 2 + Number(d.fixerLoyalty || 1));
     return {
       itemName: String(d.itemName || "Black Market Item").trim() || "Black Market Item",
+      baseCost,
       cost,
       availability: String(d.availability || "0"),
+      baseOppositionPool: baseOpp,
       oppositionPool: opp,
+      heatMod: heatCtx,
       fixerName: String(d.fixerName || "Fixer"),
       fixerPool,
       netHits: hits,
@@ -125,7 +136,8 @@ window.SR5FixerProcurement = (function() {
   }
 
   function setDraft(k, v) {
-    if (k === "itemName" || k === "availability" || k === "fixerName") draft[k] = String(v || "");
+    if (k === "itemName" || k === "availability" || k === "fixerName" || k === "district" || k === "factionId") draft[k] = String(v || "");
+    else if (k === "applyHeat") draft[k] = Boolean(v);
     else draft[k] = Number(v || 0);
   }
 
@@ -151,7 +163,12 @@ window.SR5FixerProcurement = (function() {
             <span class="md-overline">Black Market Procurement</span>
             <h3 class="text-sm font-bold">Fixer Procurement &amp; Delivery Queue</h3>
           </div>
-          <span class="mono text-xs opacity-80">Opp: ${est.oppositionPool}d6 | ETA: ${est.finalHours}h</span>
+          <div class="flex flex-wrap items-center gap-2 mono text-xs">
+            ${est.heatMod && (est.heatMod.availMod > 0 || est.heatMod.priceMarkupPct > 0)
+              ? `<span class="md-badge-error px-2 py-0.5 text-[10px] font-bold">HEAT ${est.heatMod.heat}/10 (${esc(est.heatMod.district || "Active")}): +${est.heatMod.availMod} Avail | +${est.heatMod.priceMarkupPct}% Price</span>`
+              : `<span class="md-badge-secondary px-2 py-0.5 text-[10px]">Heat: Cold (0 Mod)</span>`}
+            <span class="opacity-80">Opp: ${est.oppositionPool}d6 | Cost: ${est.cost.toLocaleString()}&yen; | ETA: ${est.finalHours}h</span>
+          </div>
         </div>
 
         <div class="grid grid-cols-2 md:grid-cols-6 gap-2 text-xs items-end">

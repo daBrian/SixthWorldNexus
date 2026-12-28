@@ -74,15 +74,28 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
         })()}
 
         <div class="space-y-2.5">
-          ${sheet.computedVehicles.map((v, idx) => `
+          ${sheet.computedVehicles.map((v, idx) => {
+            const vehMods = [
+              ...(Array.isArray(v.installedMods) ? v.installedMods : []),
+              ...(v.mountedWeaponInfo ? [{ name: "Weapon Mount" }] : [])
+            ];
+            const vehThumb = (window.SR5Schematics?.renderCompositeSvg)
+              ? window.SR5Schematics.renderCompositeSvg("vehicle", { name: v.name, category: v.category }, { installedMods: vehMods, compact: true, uid: `ps_v_${idx}` })
+              : null;
+            return `
             <div class="md-card-inner p-3.5 space-y-2.5">
               <div class="flex items-start justify-between gap-2">
-                <div class="min-w-0">
+                <div class="min-w-0 flex-1">
                   <div class="text-sm font-semibold truncate">${v.name}</div>
                   <div class="md-body-sm mono">Hnd ${v.stats.handling} | Spd ${v.stats.speed} | Bod ${v.stats.body} | Arm ${v.stats.armor} | Sen ${v.stats.sensor}</div>
                   <!-- NIVA2D_RIGGER_WEAPON_AND_RCC -->
                   ${v.mountedWeaponInfo ? `<div class="text-xs mono mt-1" style="color: var(--md-error);">Mounted: <b>${v.mountedWeaponInfo.name}</b> (DV ${v.mountedWeaponInfo.damage} | AP ${v.mountedWeaponInfo.ap} | ${v.mountedWeaponInfo.mode} | Ammo ${v.mountedWeaponInfo.ammo})</div>` : ''}
                   ${(v.installedMods?.length > 0) ? `<div class="text-xs mono mt-0.5" style="color: var(--md-tertiary);">&rarr; ${v.installedMods.map(m => m.name).join(", ")}</div>` : ''}
+                  ${vehThumb ? `
+                    <button type="button" onclick="SR5Workbench.open('vehicle', ${idx})" data-swn-play-schematic="vehicle" title="Click to open Mod Workbench for ${v.name}" class="mt-2 block w-full max-w-[220px] rounded overflow-hidden p-0 cursor-pointer" style="${vehThumb.backgroundStyle} height: 50px;">
+                      ${vehThumb.svg}
+                    </button>
+                  ` : ''}
                 </div>
                 <div class="flex gap-1.5 mono shrink-0">
                   <div tabindex="0" data-tip="Piloting / Maneuvering dice pool in the selected Rigger mode." class="md-badge-secondary px-2.5 py-1 text-right text-xs"><div class="opacity-80">Pilot</div><b>${v.activePools.pilotPool}d6</b></div>
@@ -97,8 +110,8 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                   <button onclick="SR5AdaptivePlaySheet.modVehicleDmg(${idx}, -1)" class="md-btn-outlined py-0.5 px-2.5">Repair</button>
                 </div>
               </div>
-            </div>
-          `).join("") || '<div class="md-body-sm">No vehicles or drones in bay.</div>'}
+            </div>`;
+          }).join("") || '<div class="md-body-sm">No vehicles or drones in bay.</div>'}
         </div>
       </section>
     `;

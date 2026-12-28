@@ -20,7 +20,9 @@ window.SR5PostRunDebrief = (function() {
     civilianCasualties: false,
     heroicsBonus: 0,
     baseNuyen: 12000,
-    bonusNuyen: 0
+    bonusNuyen: 0,
+    district: "Downtown",
+    factionId: ""
   };
 
   let rewardDraft = {
@@ -138,15 +140,22 @@ window.SR5PostRunDebrief = (function() {
     if (d.htrLockdown) publicAwarenessDelta += 2;
     if (d.witnessesLeft) publicAwarenessDelta += 1;
 
+    const heatDelta = window.SR5CampaignHeat?.computeDebriefHeatDelta
+      ? window.SR5CampaignHeat.computeDebriefHeatDelta(d)
+      : ((d.htrLockdown ? 3 : 0) + (d.witnessesLeft ? 2 : 0) + (d.civilianCasualties ? 2 : 0) + (d.contractBreached ? 1 : 0));
+
     return {
       id: "deb_" + Date.now().toString(36),
       date: window.SR5Calendar ? window.SR5Calendar.getState().shortDisplay : new Date().toISOString().slice(0, 10),
       runName: String(d.runName || "Shadowrun"),
+      district: String(d.district || "Downtown"),
+      factionId: String(d.factionId || ""),
       karmaAward,
       totalNuyen,
       streetCredDelta,
       notorietyDelta,
       publicAwarenessDelta,
+      heatDelta,
       breakdown: { survivedKarma, objKarma, oppKarma, heroics }
     };
   }
@@ -167,18 +176,31 @@ window.SR5PostRunDebrief = (function() {
       }
     }
 
+    let heatOutcome = null;
+    if (window.SR5CampaignHeat && typeof window.SR5CampaignHeat.applyDebriefOutcome === "function") {
+      const dosList = window.SR5GMDossiers?.getDossiers?.() || [];
+      const targetF = dosList.find((x) => x.id === s.factionId);
+      heatOutcome = window.SR5CampaignHeat.applyDebriefOutcome({
+        runName: s.runName,
+        district: s.district,
+        factionId: s.factionId,
+        factionName: targetF?.name || "",
+        heatDelta: s.heatDelta
+      });
+    }
+
     if (window.SR5CampaignJournal && typeof window.SR5CampaignJournal.appendDebriefEntry === "function") {
       window.SR5CampaignJournal.appendDebriefEntry({
         title: `Post-Run Debrief: ${s.runName}`,
-        summary: `Karma +${s.karmaAward}, Payout ${s.totalNuyen.toLocaleString()}¥, Cred +${s.streetCredDelta}, Notoriety +${s.notorietyDelta}, PA +${s.publicAwarenessDelta}.`,
+        summary: `Karma +${s.karmaAward}, Payout ${s.totalNuyen.toLocaleString()}¥, Cred +${s.streetCredDelta}, Notoriety +${s.notorietyDelta}, PA +${s.publicAwarenessDelta}, Heat ${s.heatDelta >= 0 ? "+" : ""}${s.heatDelta} (${s.district}).`,
         type: "Run Log",
         gmOnly: false
       });
     }
 
-    if (window.SR5Toast) window.SR5Toast.success(`Debrief posted: +${s.karmaAward} Karma, ${s.totalNuyen.toLocaleString()}¥.`);
+    if (window.SR5Toast) window.SR5Toast.success(`Debrief posted: +${s.karmaAward} Karma, ${s.totalNuyen.toLocaleString()}¥, Heat ${s.heatDelta >= 0 ? "+" : ""}${s.heatDelta} (${s.district}).`);
     rerender();
-    return { ok: true, summary: s };
+    return { ok: true, summary: s, heatOutcome };
   }
 
   function getHistory() { return history.slice(); }
@@ -242,6 +264,28 @@ window.SR5PostRunDebrief = (function() {
               <div class="flex justify-between"><span>Street Cred</span><strong class="mono">+${s.streetCredDelta}</strong></div>
               <div class="flex justify-between"><span>Notoriety</span><strong class="mono">+${s.notorietyDelta}</strong></div>
               <div class="flex justify-between"><span>Public Awareness</span><strong class="mono">+${s.publicAwarenessDelta}</strong></div>
+              <div class="flex justify-between pt-1.5 border-t md-divider"><span>Campaign Heat (${esc(s.district)})</span><strong class="mono" style="color:${s.heatDelta > 0 ? 'var(--md-error)' : 'var(--md-tertiary)'};">${s.heatDelta >= 0 ? '+' : ''}${s.heatDelta}</strong></div>
+              ${(() => {
+                const districts = window.SR5CampaignHeat?.getDistricts?.() || ["Downtown", "Bellevue", "Tacoma", "Redmond", "Puyallup"];
+                const dossiers = window.SR5GMDossiers?.getDossiers?.() || [];
+                return `
+                  <div class="pt-1.5 space-y-1.5">
+                    <div>
+                      <label class="text-[10px] opacity-75 block uppercase">Run District (Heat Loop)</label>
+                      <select onchange="SR5PostRunDebrief.setDraft('district', this.value)" class="md-select w-full py-1 text-xs">
+                        ${districts.map((dist) => `<option value="${esc(dist)}" ${draft.district === dist ? "selected" : ""}>${esc(dist)}</option>`).join("")}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="text-[10px] opacity-75 block uppercase">Target Faction (Dossier)</label>
+                      <select onchange="SR5PostRunDebrief.setDraft('factionId', this.value)" class="md-select w-full py-1 text-xs">
+                        <option value="">None (District Only)</option>
+                        ${dossiers.map((f) => `<option value="${esc(f.id)}" ${draft.factionId === f.id ? "selected" : ""}>${esc(f.name)}</option>`).join("")}
+                      </select>
+                    </div>
+                  </div>
+                `;
+              })()}
             </div>
           </div>
 
