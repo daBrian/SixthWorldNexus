@@ -1,4 +1,4 @@
-# Sixth World Nexus (v2.1.1)
+# Sixth World Nexus (v2.2.0)
 
 An offline character builder, live play sheet, Runner Workshop, tactical Site Map CAD studio, and GM toolkit for **Shadowrun 5th Edition (SR5)**.
 
@@ -18,12 +18,13 @@ To run completely offline, download `SixthWorldNexus.html` (~3.6 MB) from the la
 
 Native browser `DecompressionStream("gzip")` support is required to unpack the offline single-file bundle on startup (older browsers display a clear diagnostic message instead of booting partially).
 
-## What's New in v2.1.1
+## What's New in v2.2.0
 
-- **Compact Gzip Offline Bundle (`14.08 MB → 3.59 MB`, `-74.5%`):** Faster mobile cold starts with native `DecompressionStream("gzip")`, SHA-256 integrity verification (including `file:///` fallback), and fail-closed startup checks.
-- **Upgraded Global `Ctrl+K` Command Palette:** Search and jump directly to Missions, Locations, Matrix Hosts, Dossiers, NPC Library entries, Shadow Wiki pages, Evidence Board cards, gear, and rules.
-- **Campaign Chronicle `2040–2090` & Calendar/Faction Sync:** Full 2040–2090 timeline filter synced with custom Calendar events and Faction Reputation standings.
-- **Deeper Play Sheet Trace Inspector:** 25+ rule-graph `ANC.*` anchors wired across 10 Trace Inspector panels, plus clickable `DEF`, `ESS`, and `COMP / JDG / MEM` badges in the Play Sheet top bar.
+- **Live Tokens & Custom Portrait Uploads (`PNG / JPG / WebP / SVG`):** 1-click Combat Tracker sync with HP/Stun rings, Initiative badges, active-turn halo, drag-and-drop movement, custom portrait upload (auto-resized to `128×128`), and player-safe Table Mode fog filtering.
+- **1-Click Fog-of-War & Line-of-Sight Clipping:** Toggle per-room Fog-of-War and Door Open/Closed in 1 click (`Fog / Door` tool `[G]`); camera, guard, and sensor vision cones raycast-clip against walls and closed doors.
+- **GM-Only Alarm & Security Wiring Layer:** Toggleable orthogonal wiring links between cameras/sensors/checkpoints and Hosts/alarm panels (automatically stripped from Table Mode & Player Handouts).
+- **4 Multi-Floor Presets & Reusable Map Templates:** Built-in 2-floor presets (*Stuffer Shack*, *Corp Lobby + Vault*, *Dock Warehouse*, *Nightclub*) plus *Save as Template* / *Load Template* for your own maps.
+- **Mission Pre-Flight & Run Snapshot Export:** Readiness audit flagging missing maps/hosts, deleted/KIA NPC links, and hidden/isolated clues, plus one-shot `.json` / `.html` session snapshot export.
 
 ## What's Included in v2.x
 

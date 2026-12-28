@@ -8,7 +8,7 @@
  */
 window.SR5SharePacks = (function() {
   const SCHEMA_VERSION = 2;
-  const APP_VERSION = "2.1.1";
+  const APP_VERSION = "2.2.0";
   const ID_SYSTEM = "swn-canonical";
   const RUNNER_FORMAT = "SixthWorldNexus.Runner.v2";
   const CAMPAIGN_PACK_FORMAT = "SixthWorldNexus.CampaignPack.v2";

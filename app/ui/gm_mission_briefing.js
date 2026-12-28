@@ -8,16 +8,41 @@
 window.SR5GMMissionBriefing = (function() {
   const STORAGE_KEY = "chummernext_gm_missions_v1";
   const MAP_LIB_KEY = "chummernext_gm_map_library_v1";
+  const MAP_TEMPLATES_KEY = "swn_map_templates_v1";
 
   const STATUS_OPTS = ["Briefing", "In Progress", "Completed", "Burned"];
 
   const {
     DRAW_TOOLS, POLY_PRESETS, SHAPE_KINDS, WALL_THICKNESSES, DOOR_STYLES, ROUTE_STYLES,
     BARRIER_PRESETS, COVER_PRESETS, LOCK_TYPES, SENSOR_TYPES,
-    MAP_LAYERS, OVERLAY_MODES, OVERLAY_PRESETS, DRAW_COLORS, PIN_TYPES, BLUEPRINTS,
+    MAP_LAYERS, OVERLAY_MODES, OVERLAY_PRESETS, DRAW_COLORS, PIN_TYPES, BLUEPRINTS, MULTI_FLOOR_PRESETS,
     renderPinGlyphSvg, buildPolygonPoints, computeDistanceMeters, formatMeasureReadout, formatItemSpecSummary,
     inferDefaultLayer, resolveItemLayer, countLayerItems, renderScaleBar, renderOverlayLegend, cloneBlueprintShapes
   } = window.SR5MissionVectorStudio;
+
+  let showWiringLayer = false;
+  let mapTemplates = [];
+  function loadMapTemplates() {
+    try {
+      const raw = (window.SR5StorageDB && window.SR5StorageDB.getItem(MAP_TEMPLATES_KEY))
+        || (typeof localStorage !== "undefined" ? localStorage.getItem(MAP_TEMPLATES_KEY) : null);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) mapTemplates = parsed;
+      }
+    } catch (_) {}
+  }
+  function saveMapTemplates() {
+    try {
+      const json = JSON.stringify(mapTemplates);
+      if (window.SR5StorageDB && typeof window.SR5StorageDB.setItem === "function") {
+        window.SR5StorageDB.setItem(MAP_TEMPLATES_KEY, json);
+      } else if (typeof localStorage !== "undefined") {
+        localStorage.setItem(MAP_TEMPLATES_KEY, json);
+      }
+    } catch (_) {}
+  }
+  loadMapTemplates();
 
   const DEFAULT_MISSIONS = [
     {
@@ -278,6 +303,8 @@ window.SR5GMMissionBriefing = (function() {
     fl.blueprint = m.blueprint || "blank";
     fl.drawShapes = Array.isArray(m.drawShapes) ? m.drawShapes : [];
     fl.mapPins = Array.isArray(m.mapPins) ? m.mapPins : [];
+    fl.mapTokens = Array.isArray(m.mapTokens) ? m.mapTokens : [];
+    fl.wiringLinks = Array.isArray(m.wiringLinks) ? m.wiringLinks : [];
     syncAllFloorsObjects(m, fl);
   }
 
@@ -287,6 +314,8 @@ window.SR5GMMissionBriefing = (function() {
     m.blueprint = fl.blueprint || "blank";
     m.drawShapes = Array.isArray(fl.drawShapes) ? fl.drawShapes : [];
     m.mapPins = Array.isArray(fl.mapPins) ? fl.mapPins : [];
+    m.mapTokens = Array.isArray(fl.mapTokens) ? fl.mapTokens : [];
+    m.wiringLinks = Array.isArray(fl.wiringLinks) ? fl.wiringLinks : [];
   }
 
   function normalizeMission(m) {
@@ -295,6 +324,8 @@ window.SR5GMMissionBriefing = (function() {
     if (!Array.isArray(m.clues)) m.clues = [];
     if (!Array.isArray(m.mapPins)) m.mapPins = [];
     if (!Array.isArray(m.drawShapes)) m.drawShapes = [];
+    if (!Array.isArray(m.mapTokens)) m.mapTokens = [];
+    if (!Array.isArray(m.wiringLinks)) m.wiringLinks = [];
     if (!Array.isArray(m.customEntries)) m.customEntries = [];
     if (!m.blueprint) m.blueprint = "lab";
     if (!m.gridScaleV2 && Number(m.gridScaleMeters) === 2) m.gridScaleMeters = 1;
@@ -316,7 +347,9 @@ window.SR5GMMissionBriefing = (function() {
         viewType: "plan",
         blueprint: m.blueprint || "lab",
         drawShapes: m.drawShapes,
-        mapPins: m.mapPins
+        mapPins: m.mapPins,
+        mapTokens: m.mapTokens,
+        wiringLinks: m.wiringLinks
       }];
       m.activeFloorId = "fl_1";
     } else {
@@ -329,6 +362,8 @@ window.SR5GMMissionBriefing = (function() {
         blueprint: String(f?.blueprint || "blank"),
         drawShapes: Array.isArray(f?.drawShapes) ? f.drawShapes : [],
         mapPins: Array.isArray(f?.mapPins) ? f.mapPins : [],
+        mapTokens: Array.isArray(f?.mapTokens) ? f.mapTokens : [],
+        wiringLinks: Array.isArray(f?.wiringLinks) ? f.wiringLinks : [],
         ...(f?.bgImage && f.bgImage.dataUrl ? { bgImage: f.bgImage } : {})
       }));
       const activeFl = m.mapFloors.find(f => f.id === m.activeFloorId) || m.mapFloors[0];
@@ -1947,7 +1982,11 @@ window.SR5GMMissionBriefing = (function() {
   }
 
   function translateMapItem(m, kind, idx, rDx, rDy) {
-    if (kind === "pin" && m.mapPins?.[idx]) {
+    if (kind === "token" && m.mapTokens?.[idx]) {
+      const tk = m.mapTokens[idx];
+      tk.x = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, Math.round(tk.x + rDx)));
+      tk.y = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, Math.round(tk.y + rDy)));
+    } else if (kind === "pin" && m.mapPins?.[idx]) {
       const p = m.mapPins[idx];
       p.x = Math.max(CANVAS_MIN_X, Math.min(CANVAS_MAX_X, Math.round(p.x + rDx)));
       p.y = Math.max(CANVAS_MIN_Y, Math.min(CANVAS_MAX_Y, Math.round(p.y + rDy)));
@@ -2201,7 +2240,7 @@ window.SR5GMMissionBriefing = (function() {
         rerender();
         return;
       }
-      const targetItem = kind === "pin" ? m.mapPins?.[idx] : m.drawShapes?.[idx];
+      const targetItem = kind === "token" ? m.mapTokens?.[idx] : (kind === "pin" ? m.mapPins?.[idx] : m.drawShapes?.[idx]);
       if (isItemLocked(kind, targetItem)) {
         multiSelected = [];
         selectedObj = { kind, idx };
@@ -2766,9 +2805,446 @@ window.SR5GMMissionBriefing = (function() {
     if (window.SR5Toast) window.SR5Toast.success(`Logged ${pay.total.toLocaleString()}¥ + ${m.karmaReward}K to Active Runner.`);
   }
 
+  // === v2.2: LIVE TOKENS, CUSTOM PORTRAIT UPLOAD, FOG/DOOR, ALARM WIRING, TEMPLATES, PRE-FLIGHT & RUN SNAPSHOT ===
+
+  function syncTokensFromCombat() {
+    const m = getActive();
+    if (!m) return [];
+    const gmState = window.SR5GMOverwatch?.getState?.();
+    const combatants = Array.isArray(gmState?.combatants) ? gmState.combatants : [];
+    if (!Array.isArray(m.mapTokens)) m.mapTokens = [];
+    const activeId = gmState?.activeCombatantId || null;
+
+    const existingById = new Map();
+    m.mapTokens.forEach((tk) => {
+      if (tk && tk.combatantId) existingById.set(String(tk.combatantId), tk);
+    });
+
+    combatants.forEach((c, idx) => {
+      if (!c) return;
+      const cid = String(c.id || `c_${idx}`);
+      const prev = existingById.get(cid);
+      const role = c.type === "PC" ? "PC" : (c.type === "Ally" ? "Ally" : "NPC");
+      if (prev) {
+        prev.name = c.name || prev.name;
+        prev.role = role;
+        prev.initScore = c.initScore ?? prev.initScore;
+        prev.physDmg = Number(c.physDmg || 0);
+        prev.maxPhys = Math.max(1, Number(c.maxPhys || 10));
+        prev.stunDmg = Number(c.stunDmg || 0);
+        prev.maxStun = Math.max(1, Number(c.maxStun || 10));
+        prev.activeTurn = activeId ? (cid === String(activeId)) : (idx === 0);
+      } else {
+        m.mapTokens.push({
+          id: "tok_" + Date.now().toString(36) + "_" + idx,
+          combatantId: cid,
+          name: c.name || "Unit",
+          role,
+          x: 90 + (idx % 6) * 44,
+          y: 215 - Math.floor(idx / 6) * 40,
+          initScore: c.initScore ?? 10,
+          physDmg: Number(c.physDmg || 0),
+          maxPhys: Math.max(1, Number(c.maxPhys || 10)),
+          stunDmg: Number(c.stunDmg || 0),
+          maxStun: Math.max(1, Number(c.maxStun || 10)),
+          activeTurn: activeId ? (cid === String(activeId)) : (idx === 0),
+          gmOnly: role !== "PC" && Boolean(c.hidden),
+          avatarDataUrl: c.avatarDataUrl || ""
+        });
+      }
+    });
+
+    syncMissionToActiveFloor(m);
+    rerender();
+    if (window.SR5Toast) window.SR5Toast.success(`Synced ${combatants.length} Combat Tracker token(s) to Site Map.`);
+    return m.mapTokens;
+  }
+
+  function addToken(opts) {
+    const m = getActive();
+    if (!m) return null;
+    if (!Array.isArray(m.mapTokens)) m.mapTokens = [];
+    const o = opts || {};
+    const idx = m.mapTokens.length;
+    const tok = {
+      id: "tok_" + Date.now().toString(36) + "_" + idx,
+      combatantId: o.combatantId || "",
+      name: String(o.name || `Runner ${idx + 1}`).trim() || `Runner ${idx + 1}`,
+      role: o.role === "PC" || o.role === "Ally" ? o.role : "NPC",
+      x: Number.isFinite(Number(o.x)) ? Number(o.x) : (100 + (idx % 6) * 44),
+      y: Number.isFinite(Number(o.y)) ? Number(o.y) : 140,
+      initScore: o.initScore ?? 10,
+      physDmg: Number(o.physDmg || 0),
+      maxPhys: Math.max(1, Number(o.maxPhys || 10)),
+      stunDmg: Number(o.stunDmg || 0),
+      maxStun: Math.max(1, Number(o.maxStun || 10)),
+      activeTurn: Boolean(o.activeTurn),
+      gmOnly: Boolean(o.gmOnly),
+      avatarDataUrl: typeof o.avatarDataUrl === "string" && o.avatarDataUrl.startsWith("data:image/") ? o.avatarDataUrl : ""
+    };
+    m.mapTokens.push(tok);
+    syncMissionToActiveFloor(m);
+    rerender();
+    return tok;
+  }
+
+  function removeToken(idx) {
+    const m = getActive();
+    if (!m || !Array.isArray(m.mapTokens)) return;
+    m.mapTokens.splice(Number(idx), 1);
+    if (selectedObj?.kind === "token") selectedObj = null;
+    syncMissionToActiveFloor(m);
+    rerender();
+  }
+
+  function toggleTokenGmOnly(idx) {
+    const m = getActive();
+    const tk = m?.mapTokens?.[Number(idx)];
+    if (!tk) return;
+    tk.gmOnly = !tk.gmOnly;
+    syncMissionToActiveFloor(m);
+    rerender();
+  }
+
+  function setTokenAvatarDataUrl(idx, dataUrl) {
+    const m = getActive();
+    const tk = m?.mapTokens?.[Number(idx)];
+    if (!tk) return false;
+    if (dataUrl && !/^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,/i.test(String(dataUrl))) {
+      return false;
+    }
+    tk.avatarDataUrl = String(dataUrl || "");
+    syncMissionToActiveFloor(m);
+    rerender();
+    return true;
+  }
+
+  /**
+   * Laddar upp egen spelar-/NPC-porträttbild (PNG, JPG, WebP eller SVG).
+   * Rasterbilder beskärs centrerat och skalas ned till 128x128 för låg lagringsstorlek (~10-15 KB).
+   */
+  function uploadTokenAvatar(idx, inputEl) {
+    const file = inputEl?.files?.[0];
+    if (!file) return;
+    const isSvg = file.type === "image/svg+xml" || /\.svg$/i.test(file.name || "");
+    const reader = new FileReader();
+    reader.onload = () => {
+      const rawUrl = String(reader.result || "");
+      if (isSvg) {
+        if (rawUrl.length > 64000) {
+          if (window.SR5Toast) window.SR5Toast.error("SVG token exceeds 64 KB limit.");
+          return;
+        }
+        setTokenAvatarDataUrl(idx, rawUrl);
+        if (window.SR5Toast) window.SR5Toast.success("Custom SVG token portrait updated.");
+        return;
+      }
+      if (typeof Image === "undefined" || typeof document === "undefined") {
+        setTokenAvatarDataUrl(idx, rawUrl);
+        return;
+      }
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const size = 128;
+          const canvas = document.createElement("canvas");
+          canvas.width = size;
+          canvas.height = size;
+          const ctx = canvas.getContext("2d");
+          if (!ctx) { setTokenAvatarDataUrl(idx, rawUrl); return; }
+          const minSide = Math.min(img.width, img.height);
+          const sx = Math.floor((img.width - minSide) / 2);
+          const sy = Math.floor((img.height - minSide) / 2);
+          ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+          let out = "";
+          try { out = canvas.toDataURL("image/webp", 0.82); } catch (_) {}
+          if (!out || !out.startsWith("data:image/webp")) out = canvas.toDataURL("image/png");
+          setTokenAvatarDataUrl(idx, out);
+          if (window.SR5Toast) window.SR5Toast.success("Custom token portrait uploaded (128x128).");
+        } catch (_) {
+          setTokenAvatarDataUrl(idx, rawUrl);
+        }
+      };
+      img.src = rawUrl;
+    };
+    reader.readAsDataURL(file);
+    if (inputEl) inputEl.value = "";
+  }
+
+  function toggleDoorOpen(idx) {
+    const m = getActive();
+    const sh = m?.drawShapes?.[Number(idx)];
+    if (!sh || sh.t !== "door") return;
+    if (!sh.spec || typeof sh.spec !== "object") sh.spec = {};
+    sh.spec.isOpen = !sh.spec.isOpen;
+    syncMissionToActiveFloor(m);
+    rerender();
+  }
+
+  function setAllRoomsFogged(fogged) {
+    const m = getActive();
+    if (!m || !Array.isArray(m.drawShapes)) return;
+    pushUndoSnapshot(m);
+    m.drawShapes.forEach((sh) => {
+      if (sh && (sh.t === "room" || sh.t === "zone" || sh.t === "poly")) {
+        sh.fogged = Boolean(fogged);
+      }
+    });
+    syncMissionToActiveFloor(m);
+    rerender();
+  }
+
+  function toggleWiringLayer() {
+    showWiringLayer = !showWiringLayer;
+    rerender();
+  }
+
+  function addWiringLink(fromRef, toRef, type, label) {
+    const m = getActive();
+    if (!m) return null;
+    if (!Array.isArray(m.wiringLinks)) m.wiringLinks = [];
+    const lnk = {
+      id: "wire_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      from: fromRef,
+      to: toRef,
+      type: type === "slave" || type === "power" ? type : "alarm",
+      label: String(label || "").trim()
+    };
+    m.wiringLinks.push(lnk);
+    showWiringLayer = true;
+    syncMissionToActiveFloor(m);
+    rerender();
+    return lnk;
+  }
+
+  function removeWiringLink(id) {
+    const m = getActive();
+    if (!m || !Array.isArray(m.wiringLinks)) return;
+    m.wiringLinks = m.wiringLinks.filter((w) => w.id !== id);
+    syncMissionToActiveFloor(m);
+    rerender();
+  }
+
+  function applyMultiFloorPreset(presetId) {
+    const m = getActive();
+    const preset = MULTI_FLOOR_PRESETS?.[presetId];
+    if (!m || !preset) return false;
+    pushUndoSnapshot(m);
+    m.blueprint = presetId;
+    m.gridScaleMeters = preset.gridScaleMeters || 1;
+    m.mapFloors = JSON.parse(JSON.stringify(preset.floors)).map((fl, i) => ({
+      ...fl,
+      id: fl.id || `fl_${presetId}_${i + 1}`,
+      mapTokens: Array.isArray(fl.mapTokens) ? fl.mapTokens : [],
+      wiringLinks: Array.isArray(fl.wiringLinks) ? fl.wiringLinks : []
+    }));
+    loadFloorIntoMission(m, m.mapFloors[0]);
+    selectedObj = null;
+    multiSelected = [];
+    rerender();
+    if (window.SR5Toast) window.SR5Toast.success(`Loaded multi-floor preset: ${preset.label}`);
+    return true;
+  }
+
+  function saveCurrentMapAsTemplate(name) {
+    const m = getActive();
+    if (!m) return null;
+    syncMissionToActiveFloor(m);
+    const tpl = {
+      id: "tpl_" + Date.now().toString(36),
+      name: String(name || `${m.title || "Custom"} Template`).trim() || "Custom Template",
+      savedAt: new Date().toISOString(),
+      gridScaleMeters: m.gridScaleMeters || 1,
+      floorHeightMeters: m.floorHeightMeters || 3,
+      floors: JSON.parse(JSON.stringify(m.mapFloors || []))
+    };
+    mapTemplates.unshift(tpl);
+    saveMapTemplates();
+    rerender();
+    if (window.SR5Toast) window.SR5Toast.success(`Saved reusable template: ${tpl.name}`);
+    return tpl;
+  }
+
+  function loadMapTemplate(id) {
+    const m = getActive();
+    const tpl = mapTemplates.find((t) => t.id === id);
+    if (!m || !tpl) return false;
+    pushUndoSnapshot(m);
+    m.gridScaleMeters = tpl.gridScaleMeters || 1;
+    m.floorHeightMeters = tpl.floorHeightMeters || 3;
+    m.mapFloors = JSON.parse(JSON.stringify(tpl.floors || []));
+    if (m.mapFloors.length > 0) loadFloorIntoMission(m, m.mapFloors[0]);
+    selectedObj = null;
+    multiSelected = [];
+    rerender();
+    if (window.SR5Toast) window.SR5Toast.success(`Loaded map template: ${tpl.name}`);
+    return true;
+  }
+
+  function deleteMapTemplate(id) {
+    mapTemplates = mapTemplates.filter((t) => t.id !== id);
+    saveMapTemplates();
+    rerender();
+  }
+
+  function getMapTemplates() {
+    return mapTemplates.slice();
+  }
+
+  /**
+   * Mission Pre-Flight: flaggar saknade kartor/hosts/platser, raderade/KIA NPC-länkar och onåbara ledtrådar.
+   */
+  function runMissionPreFlight(missionIdx) {
+    const m = missionIdx !== undefined ? missions[Number(missionIdx)] : getActive();
+    if (!m) return { ok: false, issues: [{ severity: "error", code: "NO_MISSION", message: "No active mission selected." }] };
+    const issues = [];
+
+    // 1. Site Map kontroll
+    const totalShapes = (m.mapFloors || []).reduce((s, fl) => s + (fl.drawShapes?.length || 0), 0);
+    const totalPins = (m.mapFloors || []).reduce((s, fl) => s + (fl.mapPins?.length || 0), 0);
+    if (totalShapes === 0 && totalPins === 0) {
+      issues.push({ severity: "warning", code: "MISSING_MAP", message: "Site Map has 0 shapes and 0 pins — load a multi-floor preset or draw a blueprint." });
+    }
+
+    // 2. Linked Location & Matrix Host kontroll
+    if (m.linkedLocationId) {
+      const locs = window.SR5GMLocationBuilder?.getLocations?.() || [];
+      if (locs.length > 0 && !locs.some((l) => l.id === m.linkedLocationId)) {
+        issues.push({ severity: "error", code: "MISSING_LOCATION", message: `Linked Location (${m.linkedLocationId}) no longer exists in Location Builder.` });
+      }
+    } else {
+      issues.push({ severity: "info", code: "UNLINKED_LOCATION", message: "No Location linked to this mission yet." });
+    }
+    if (m.linkedHostId) {
+      const hosts = window.SR5GMHostBuilder?.getHosts?.() || [];
+      if (hosts.length > 0 && !hosts.some((h) => h.id === m.linkedHostId)) {
+        issues.push({ severity: "error", code: "MISSING_HOST", message: `Linked Matrix Host (${m.linkedHostId}) no longer exists in Matrix Host Builder.` });
+      }
+    }
+
+    // 3. Objectives & Unreachable/Unrevealed Clues
+    if (!Array.isArray(m.objectives) || m.objectives.length === 0) {
+      issues.push({ severity: "warning", code: "NO_OBJECTIVES", message: "Mission has no primary or secondary objectives." });
+    }
+    const clues = Array.isArray(m.clues) ? m.clues : [];
+    if (clues.length > 0 && !clues.some((c) => c.revealed)) {
+      issues.push({ severity: "warning", code: "UNREACHABLE_CLUES", message: `All ${clues.length} mission clue(s) are still GM Hidden — players have 0 starting leads.` });
+    }
+
+    // 4. Evidence Board: deleted/KIA NPC links & orphan clues
+    const evSnap = window.SR5EvidenceBoard?.getPlayerSafeSnapshot?.();
+    if (evSnap && Array.isArray(evSnap.nodes) && evSnap.nodes.length > 0) {
+      const linkedNodeIds = new Set();
+      (evSnap.links || []).forEach((lk) => {
+        if (lk?.from) linkedNodeIds.add(lk.from);
+        if (lk?.to) linkedNodeIds.add(lk.to);
+      });
+      evSnap.nodes.forEach((n) => {
+        if (n.linkedNpcId && typeof window.SR5EvidenceBoard?.resolveNpcLink === "function") {
+          const st = window.SR5EvidenceBoard.resolveNpcLink(n);
+          if (st?.status === "deleted") {
+            issues.push({ severity: "error", code: "DELETED_NPC_LINK", message: `Evidence card "${n.title}" points to a deleted NPC (${st.name || n.linkedNpcId}).` });
+          } else if (st?.status === "dead") {
+            issues.push({ severity: "warning", code: "KIA_NPC_LINK", message: `Evidence card "${n.title}" points to a KIA/Dead NPC (${st.name}).` });
+          }
+        }
+        if (evSnap.nodes.length > 1 && n.type === "clue" && !linkedNodeIds.has(n.id)) {
+          issues.push({ severity: "warning", code: "ISOLATED_CLUE", message: `Evidence clue "${n.title}" has 0 links on the Evidence Board (may be unreachable).` });
+        }
+      });
+    }
+
+    const errors = issues.filter((i) => i.severity === "error");
+    const warnings = issues.filter((i) => i.severity === "warning");
+    return { ok: errors.length === 0 && warnings.length === 0, errorsCount: errors.length, warningsCount: warnings.length, issues };
+  }
+
+  /**
+   * Run Snapshot Export: engångsdump (JSON eller HTML) av sessionen (strid, avslöjade ledtrådar, karta).
+   */
+  function buildRunSnapshot(missionIdx) {
+    const m = missionIdx !== undefined ? missions[Number(missionIdx)] : getActive();
+    if (!m) return null;
+    const gmState = window.SR5GMOverwatch?.getState?.() || {};
+    const evSnap = window.SR5EvidenceBoard?.getPlayerSafeSnapshot?.() || { nodes: [], links: [] };
+    const mapSafe = getPlayerSafeMapSnapshot();
+    return {
+      format: "SixthWorldNexus.RunSnapshot.v1",
+      readOnlyExport: true,
+      exportedAt: new Date().toISOString(),
+      inGameDate: window.SR5Calendar?.getCurrentDate?.() || "2075-03-10",
+      mission: {
+        id: m.id,
+        title: m.title,
+        status: m.status,
+        johnson: m.johnson,
+        meetLocation: m.meetLocation,
+        deadline: m.deadline,
+        summary: m.summary,
+        payout: calcPayout(m),
+        objectives: (m.objectives || []).slice(),
+        revealedClues: (m.clues || []).filter((c) => c.revealed)
+      },
+      combat: {
+        round: gmState.round || 1,
+        pass: gmState.pass || 1,
+        combatants: Array.isArray(gmState.combatants) ? gmState.combatants.map((c) => ({
+          id: c.id, name: c.name, type: c.type, initScore: c.initScore,
+          physDmg: c.physDmg, maxPhys: c.maxPhys, stunDmg: c.stunDmg, maxStun: c.maxStun
+        })) : []
+      },
+      evidenceBoard: evSnap,
+      siteMap: {
+        floorName: mapSafe?.floorName || "Floor 1",
+        floorCount: mapSafe?.floorCount || 1,
+        tokenCount: (m.mapTokens || []).filter((t) => !t.gmOnly).length,
+        svg: mapSafe?.svg || ""
+      }
+    };
+  }
+
+  function exportRunSnapshot(format) {
+    const snap = buildRunSnapshot();
+    if (!snap) return null;
+    const safeTitle = String(snap.mission.title || "Run").replace(/[^a-z0-9_-]+/gi, "_");
+    if (format === "html") {
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>${esc(snap.mission.title)} — Run Snapshot</title>
+<style>body{font-family:system-ui,sans-serif;background:#111318;color:#e2e2e9;max-width:960px;margin:20px auto;padding:16px}
+.card{background:#191c22;border:1px solid #39404d;border-radius:12px;padding:16px;margin-bottom:14px}
+h1,h2{margin:0 0 8px 0} .mono{font-family:monospace;font-size:12px;color:#9eb3c2}</style></head><body>
+<div class="card"><div class="mono">SIXTH WORLD NEXUS // RUN SNAPSHOT (${esc(snap.inGameDate)} · ${esc(snap.exportedAt)})</div>
+<h1>${esc(snap.mission.title)}</h1><p>${esc(snap.mission.summary)}</p></div>
+<div class="card"><h2>Combat Tracker (Round ${snap.combat.round} / Pass ${snap.combat.pass})</h2>
+${snap.combat.combatants.length ? `<ul>${snap.combat.combatants.map((c) => `<li><b>${esc(c.name)}</b> (${esc(c.type)}) — Init ${c.initScore} | P:${c.physDmg}/${c.maxPhys} S:${c.stunDmg}/${c.maxStun}</li>`).join("")}</ul>` : "<p>No active combatants.</p>"}</div>
+<div class="card"><h2>Revealed Clues (${snap.mission.revealedClues.length})</h2>
+${snap.mission.revealedClues.length ? `<ul>${snap.mission.revealedClues.map((c) => `<li>${esc(c.text)}</li>`).join("")}</ul>` : "<p>No revealed clues.</p>"}</div>
+<div class="card"><h2>Site Map (${esc(snap.siteMap.floorName)})</h2>${snap.siteMap.svg}</div>
+</body></html>`;
+      if (typeof document !== "undefined" && typeof Blob !== "undefined") {
+        const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = `${safeTitle}_RunSnapshot.html`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+      return html;
+    }
+    const json = JSON.stringify(snap, null, 2);
+    if (typeof document !== "undefined" && typeof Blob !== "undefined") {
+      const blob = new Blob([json], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${safeTitle}_RunSnapshot.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    return json;
+  }
+
   function renderMapSvg(m, interactive = true, standalone = false, hideGmOnly = false) {
     return window.SR5MissionVectorStudio.renderMapSvg(m, {
-      interactive, standalone, hideGmOnly, drawTool, selectedObj, multiSelected, visibleLayers, overlayMode,
+      interactive, standalone, hideGmOnly, drawTool, selectedObj, multiSelected, visibleLayers, overlayMode, showWiringLayer,
       gridScaleMeters: m?.gridScaleMeters || 1,
       scale: mapView.scale, viewBoxStr: currentViewBoxStr(), resolveLinkFn: resolveLinkMeta
     });
@@ -2895,10 +3371,35 @@ window.SR5GMMissionBriefing = (function() {
                   ${playerSafeMode ? '&#10003; Player-Safe ON' : 'Preview Player-Safe'}
                 </button>
                 <button type="button" onclick="SR5GMMissionBriefing.exportPlayerHandoutHtml()" class="md-btn-outlined py-1.5 px-3">Player Handout (.html)</button>
+                <button type="button" onclick="SR5GMMissionBriefing.exportRunSnapshot('json')" class="md-btn-outlined py-1.5 px-3" title="Export one-shot session snapshot (.json)">Snapshot .JSON</button>
+                <button type="button" onclick="SR5GMMissionBriefing.exportRunSnapshot('html')" class="md-btn-outlined py-1.5 px-3" title="Export printable one-shot session snapshot (.html)">Snapshot .HTML</button>
                 <button type="button" onclick="SR5GMMissionBriefing.createMission()" class="md-btn-tonal py-1.5 px-3">+ New Run</button>
                 <button type="button" onclick="SR5GMMissionBriefing.launchRun()" class="md-btn-filled py-1.5 px-3" title="Sync linked Location, Matrix Host &amp; Roster PCs and open GM Mode">Launch Run &rarr; GM Mode</button>
               </div>
             </div>
+
+            ${(() => {
+              if (playerSafeMode) return "";
+              const pf = runMissionPreFlight();
+              const badgeCls = pf.errorsCount > 0 ? "md-badge-error" : (pf.warningsCount > 0 ? "md-badge-tertiary" : "md-badge-primary");
+              const statusTxt = pf.ok ? "PRE-FLIGHT READY" : `${pf.errorsCount} ERROR(S) · ${pf.warningsCount} WARN`;
+              return `
+                <details class="md-card-inner p-2.5 text-xs">
+                  <summary class="flex items-center justify-between gap-2 cursor-pointer list-none select-none">
+                    <span class="font-semibold">Mission Pre-Flight Check</span>
+                    <span class="${badgeCls} px-2 py-0.5 mono text-[10px] font-bold">${statusTxt}</span>
+                  </summary>
+                  <div class="mt-2 pt-2 border-t md-divider space-y-1">
+                    ${pf.issues.length ? pf.issues.map((it) => `
+                      <div class="flex items-start gap-2">
+                        <span class="${it.severity === 'error' ? 'md-badge-error' : (it.severity === 'warning' ? 'md-badge-tertiary' : 'md-badge-secondary')} px-1.5 py-0.5 mono text-[9px] font-bold uppercase shrink-0">${esc(it.severity)}</span>
+                        <span>${esc(it.message)}</span>
+                      </div>
+                    `).join("") : '<div class="md-body-sm">All Pre-Flight checks passed (map, links, objectives &amp; clues ready).</div>'}
+                  </div>
+                </details>
+              `;
+            })()}
 
             <div class="gm-config-3">
               <div class="min-w-0">
@@ -3380,7 +3881,24 @@ window.SR5GMMissionBriefing = (function() {
                     <summary class="md-btn-outlined py-1 px-2.5 text-xs cursor-pointer list-none select-none">File &amp; Clear &#9662;</summary>
                     <div class="md-card-high p-2.5 rounded-lg space-y-2 text-xs shadow-lg" style="position:absolute; right:0; top:calc(100% + 4px); z-index:40; min-width:220px; border:1px solid var(--md-outline-variant);">
                       <div class="space-y-1">
-                        <span class="md-overline text-[10px]">Blueprint Preset</span>
+                        <span class="md-overline text-[10px]">Multi-Floor Presets (v2.2)</span>
+                        <select onchange="if(this.value){SR5GMMissionBriefing.applyMultiFloorPreset(this.value); this.value='';}" class="md-select w-full py-1 text-xs">
+                          <option value="">Load Multi-Floor Preset...</option>
+                          ${Object.values(MULTI_FLOOR_PRESETS || {}).map((pr) => `<option value="${esc(pr.id)}">${esc(pr.label)}</option>`).join("")}
+                        </select>
+                      </div>
+                      <div class="space-y-1 pt-1 border-t md-divider">
+                        <span class="md-overline text-[10px]">Reusable Map Templates (${mapTemplates.length})</span>
+                        <button type="button" onclick="const n=prompt('Template name:', (SR5GMMissionBriefing.getActiveMission()?.title || 'Site') + ' Template'); if(n) SR5GMMissionBriefing.saveCurrentMapAsTemplate(n);" class="md-btn-tonal w-full py-1 px-2 text-[11px]">+ Save Current Map as Template</button>
+                        ${mapTemplates.length ? `
+                          <select onchange="if(this.value){SR5GMMissionBriefing.loadMapTemplate(this.value); this.value='';}" class="md-select w-full py-1 text-xs">
+                            <option value="">Load Saved Template...</option>
+                            ${mapTemplates.map((t) => `<option value="${esc(t.id)}">${esc(t.name)} (${(t.floors || []).length}F)</option>`).join("")}
+                          </select>
+                        ` : ""}
+                      </div>
+                      <div class="space-y-1 pt-1 border-t md-divider">
+                        <span class="md-overline text-[10px]">Single-Floor Blueprint</span>
                         <select onchange="SR5GMMissionBriefing.setField('blueprint', this.value)" class="md-select w-full py-1 text-xs">
                           ${Object.entries(BLUEPRINTS).map(([k, bp]) => `<option value="${k}" ${m.blueprint === k ? 'selected' : ''}>${esc(bp.label)}</option>`).join("")}
                         </select>
@@ -3473,12 +3991,19 @@ window.SR5GMMissionBriefing = (function() {
                         <div class="swn-draw-group" title="Architecture">
                           ${btn("wall")}${btn("room")}${btn("zone")}${btn("door")}
                         </div>
-                        <div class="swn-draw-group" title="Routes, Sketch &amp; Pins">
-                          ${btn("route")}${btn("freehand")}${btn("text")}${btn("pin")}
+                        <div class="swn-draw-group" title="Routes, Sketch, Pins &amp; Fog">
+                          ${btn("route")}${btn("freehand")}${btn("text")}${btn("pin")}${btn("fog")}
                         </div>
                       </div>
-                      <div class="swn-draw-group">
-                        ${btn("erase")}
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <button type="button" onclick="SR5GMMissionBriefing.syncTokensFromCombat()" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:28px;" title="Sync live HP/Stun/Initiative tokens from Combat Tracker">Sync Tokens (${(m.mapTokens || []).length})</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.addToken()" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:28px;" title="Add a custom token to this floor">+ Token</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.toggleWiringLayer()" class="swn-chip-tonal ${showWiringLayer ? 'is-active' : ''}" style="height:28px;" title="Toggle GM-only logical alarm &amp; security wiring overlay">GM Wiring</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.setAllRoomsFogged(false)" class="md-btn-outlined py-0.5 px-2 text-[11px]" style="height:28px;" title="Reveal all fogged rooms on this floor">Reveal All</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.setAllRoomsFogged(true)" class="md-btn-outlined py-0.5 px-2 text-[11px]" style="height:28px;" title="Fog all rooms on this floor">Fog All</button>
+                        <div class="swn-draw-group">
+                          ${btn("erase")}
+                        </div>
                       </div>
                     </div>
                   `;
@@ -3567,6 +4092,29 @@ window.SR5GMMissionBriefing = (function() {
               ${renderMapSvg(m, true, false, playerSafeMode)}
               ${renderScaleBar(m.gridScaleMeters || 1, mapView.scale)}
               ${renderOverlayLegend(countLayerItems(m, playerSafeMode), overlayMode)}
+
+              ${Array.isArray(m.mapTokens) && m.mapTokens.length > 0 ? `
+                <div class="md-card-inner p-2.5 space-y-2 text-xs" data-swn-tokens-strip="true">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="md-overline">Live Tokens on Floor (${m.mapTokens.length}) &middot; Drag on Map or Upload Custom Portrait</span>
+                    <button type="button" onclick="SR5GMMissionBriefing.pushMapToTableMode()" class="md-btn-tonal py-0.5 px-2 text-[10px]">Push Tokens &rarr; Table</button>
+                  </div>
+                  <div class="flex flex-wrap gap-2">
+                    ${m.mapTokens.map((tk, idx) => `
+                      <div class="md-card-high px-2.5 py-1.5 rounded-lg flex items-center gap-2 text-[11px] mono">
+                        <span class="font-bold">${esc(tk.name)}</span>
+                        <span class="opacity-70">Init ${esc(tk.initScore ?? "?")} &middot; P:${tk.physDmg}/${tk.maxPhys} S:${tk.stunDmg}/${tk.maxStun}</span>
+                        <label class="md-btn-outlined py-0.5 px-1.5 text-[10px] cursor-pointer" title="Upload PNG, JPG, WebP, or SVG portrait (auto-resized to 128x128)">
+                          <span>${tk.avatarDataUrl ? "Change Img" : "+ Img"}</span>
+                          <input type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" onchange="SR5GMMissionBriefing.uploadTokenAvatar(${idx}, this)" class="hidden" />
+                        </label>
+                        ${!playerSafeMode ? `<button type="button" onclick="SR5GMMissionBriefing.toggleTokenGmOnly(${idx})" class="swn-chip-tonal ${tk.gmOnly ? 'is-active' : ''}" style="height:22px; font-size:10px;">${tk.gmOnly ? "GM Only" : "Public"}</button>` : ""}
+                        <button type="button" onclick="SR5GMMissionBriefing.removeToken(${idx})" class="md-icon-btn w-5 h-5 text-[10px]" aria-label="Remove token">X</button>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+              ` : ""}
 
               ${renderMapKeyPanel(m)}
             </section>
@@ -3910,6 +4458,25 @@ window.SR5GMMissionBriefing = (function() {
     importMapJson,
     exportMapLibraryArchive,
     payActiveRunner,
+    syncTokensFromCombat,
+    addToken,
+    removeToken,
+    toggleTokenGmOnly,
+    setTokenAvatarDataUrl,
+    uploadTokenAvatar,
+    toggleDoorOpen,
+    setAllRoomsFogged,
+    toggleWiringLayer,
+    addWiringLink,
+    removeWiringLink,
+    applyMultiFloorPreset,
+    saveCurrentMapAsTemplate,
+    loadMapTemplate,
+    deleteMapTemplate,
+    getMapTemplates,
+    runMissionPreFlight,
+    buildRunSnapshot,
+    exportRunSnapshot,
     getPlayerSafeMapSnapshot,
     pushMapToTableMode,
     exportPlayerHandoutHtml,

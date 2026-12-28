@@ -26,6 +26,7 @@ window.SR5MissionVectorStudio = (function() {
     { id: "freehand", key: "F", label: "Freehand", tip: "[F] Click & drag to sketch freehand (auto-compressed)" },
     { id: "text",     key: "T", label: "Text",     tip: "[T] Click map to place a text label" },
     { id: "pin",      key: "P", label: "Pin",      tip: "[P] Click map to place Shadowrun tactical pins" },
+    { id: "fog",      key: "G", label: "Fog / Door", tip: "[G] 1-click any Room/Zone to toggle Fog-of-War, or click any Door to toggle Open/Closed (updates LOS cones)" },
     { id: "measure",  key: "M", label: "Measure",  tip: "[M] Click & drag anywhere to measure exact distance in meters & squares" },
     { id: "erase",    key: "E", label: "Erase",    tip: "[E] Click any drawn shape or pin to delete it" }
   ];
@@ -206,9 +207,125 @@ window.SR5MissionVectorStudio = (function() {
     return parts.join(" · ");
   }
 
-  function renderFovWedge(pin) {
+  /**
+   * Extraherar alla siktblockerande vägg- och stängda dörrsegment (fönster och öppna dörrar släpper igenom LOS).
+   * @param {Array<any>} shapes
+   * @returns {Array<{ x1: number, y1: number, x2: number, y2: number }>}
+   */
+  function collectLosBlockers(shapes) {
+    const segs = [];
+    for (const sh of (shapes || [])) {
+      if (!sh || sh.hidden) continue;
+      const layer = resolveItemLayer("shape", sh);
+      if (layer !== "physical") continue;
+      if (sh.t === "wall") {
+        segs.push({ x1: Number(sh.x1), y1: Number(sh.y1), x2: Number(sh.x2), y2: Number(sh.y2) });
+      } else if (sh.t === "room") {
+        const x1 = Math.min(Number(sh.x1), Number(sh.x2));
+        const x2 = Math.max(Number(sh.x1), Number(sh.x2));
+        const y1 = Math.min(Number(sh.y1), Number(sh.y2));
+        const y2 = Math.max(Number(sh.y1), Number(sh.y2));
+        segs.push({ x1, y1, x2, y2: y1 });
+        segs.push({ x1: x2, y1, x2, y2 });
+        segs.push({ x1: x2, y1: y2, x2: x1, y2 });
+        segs.push({ x1, y1: y2, x2: x1, y2: y1 });
+      } else if (sh.t === "door") {
+        const isWindow = sh.doorStyle === "window" || sh.doorStyle === "window_armored";
+        const isOpen = Boolean(sh.spec?.isOpen);
+        if (!isWindow && !isOpen) {
+          const cx = Number(sh.x || 0), cy = Number(sh.y || 0);
+          if (sh.v) segs.push({ x1: cx, y1: cy - 12, x2: cx, y2: cy + 12 });
+          else segs.push({ x1: cx - 12, y1: cy, x2: cx + 12, y2: cy });
+        }
+      }
+    }
+    return segs;
+  }
+
+  /**
+   * Strål-segment-skärning: returnerar avståndet t >= 0.5 längs enhetsstrålen (ox, oy) + t*(dx, dy) eller null.
+   */
+  function raySegmentDist(ox, oy, dx, dy, seg) {
+    const sx = seg.x2 - seg.x1;
+    const sy = seg.y2 - seg.y1;
+    const denom = dx * sy - dy * sx;
+    if (Math.abs(denom) < 1e-9) return null;
+    const qpx = seg.x1 - ox;
+    const qpy = seg.y1 - oy;
+    const t = (qpx * sy - qpy * sx) / denom;
+    const u = (qpx * dy - qpy * dx) / denom;
+    if (t >= 0.5 && u >= -1e-6 && u <= 1 + 1e-6) return t;
+    return null;
+  }
+
+  /**
+   * Beräknar LOS-klippt polygon för en kameras/vakts synkon mot väggar och stängda dörrar.
+   * @param {any} pin
+   * @param {Array<any>} shapes
+   * @returns {Array<[number, number]> | null}
+   */
+  function computeClippedFovPolygon(pin, shapes) {
+    const sp = pin?.spec;
+    if (!sp || !sp.fovEnabled) return null;
+    const ox = Number(pin.x || 0);
+    const oy = Number(pin.y || 0);
+    const range = Math.max(20, Math.min(240, Number(sp.fovRange || 70)));
+    const spread = Math.max(15, Math.min(180, Number(sp.fovSpread || 60)));
+    const centerDeg = Number(sp.fovAngle || 0);
+    const startRad = ((centerDeg - spread / 2) * Math.PI) / 180;
+    const endRad = ((centerDeg + spread / 2) * Math.PI) / 180;
+    const blockers = collectLosBlockers(shapes);
+
+    // Samla regelbundna strålar (var 3:e grad) + exakta hörnvinklar inom synkonen
+    const angles = [];
+    const steps = Math.max(12, Math.ceil(spread / 3));
+    for (let i = 0; i <= steps; i++) {
+      angles.push(startRad + ((endRad - startRad) * i) / steps);
+    }
+    const normDiff = (a) => {
+      let d = (a - startRad) % (2 * Math.PI);
+      if (d < 0) d += 2 * Math.PI;
+      return d;
+    };
+    const spanRad = endRad - startRad;
+    for (const seg of blockers) {
+      for (const [px, py] of [[seg.x1, seg.y1], [seg.x2, seg.y2]]) {
+        const dist = Math.hypot(px - ox, py - oy);
+        if (dist < 1 || dist > range + 2) continue;
+        const a = Math.atan2(py - oy, px - ox);
+        const rel = normDiff(a);
+        if (rel >= 0 && rel <= spanRad) {
+          angles.push(startRad + Math.max(0, rel - 0.001));
+          angles.push(startRad + rel);
+          angles.push(startRad + Math.min(spanRad, rel + 0.001));
+        }
+      }
+    }
+    angles.sort((a, b) => a - b);
+
+    const pts = [[ox, oy]];
+    for (const rad of angles) {
+      const dx = Math.cos(rad);
+      const dy = Math.sin(rad);
+      let bestT = range;
+      for (const seg of blockers) {
+        const hit = raySegmentDist(ox, oy, dx, dy, seg);
+        if (hit !== null && hit < bestT) bestT = hit;
+      }
+      pts.push([Number((ox + dx * bestT).toFixed(1)), Number((oy + dy * bestT).toFixed(1))]);
+    }
+    return pts;
+  }
+
+  function renderFovWedge(pin, shapes) {
     const sp = pin?.spec;
     if (!sp || !sp.fovEnabled) return "";
+    const col = pin.type === "sensor" ? "#FFB4AB" : "#F0C06E";
+    const clipped = Array.isArray(shapes) && shapes.length > 0 ? computeClippedFovPolygon(pin, shapes) : null;
+    if (clipped && clipped.length >= 3) {
+      const ptsStr = clipped.map((p) => `${p[0]},${p[1]}`).join(" ");
+      return `<polygon data-swn-fov="true" data-swn-los-clipped="true" points="${ptsStr}" fill="${col}" fill-opacity="0.15" stroke="${col}" stroke-opacity="0.55" stroke-width="1" stroke-dasharray="4 3" pointer-events="none" />`;
+    }
     const range = Math.max(20, Math.min(240, Number(sp.fovRange || 70)));
     const spread = Math.max(15, Math.min(180, Number(sp.fovSpread || 60)));
     const angle = Number(sp.fovAngle || 0);
@@ -219,8 +336,146 @@ window.SR5MissionVectorStudio = (function() {
     const x2 = (pin.x + Math.cos(a2) * range).toFixed(1);
     const y2 = (pin.y + Math.sin(a2) * range).toFixed(1);
     const largeArc = spread > 180 ? 1 : 0;
-    const col = pin.type === "sensor" ? "#FFB4AB" : "#F0C06E";
     return `<path data-swn-fov="true" d="M ${pin.x} ${pin.y} L ${x1} ${y1} A ${range} ${range} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="${col}" fill-opacity="0.14" stroke="${col}" stroke-opacity="0.52" stroke-width="1" stroke-dasharray="4 3" pointer-events="none" />`;
+  }
+
+  /**
+   * Kontrollera om punkt (x, y) ligger inuti ett dimhöljt (fogged) rum/zon.
+   */
+  function isPointInFog(x, y, shapes) {
+    for (const sh of (shapes || [])) {
+      if (!sh || !sh.fogged || sh.hidden) continue;
+      if (sh.t === "room" || sh.t === "zone") {
+        const x1 = Math.min(Number(sh.x1), Number(sh.x2));
+        const x2 = Math.max(Number(sh.x1), Number(sh.x2));
+        const y1 = Math.min(Number(sh.y1), Number(sh.y2));
+        const y2 = Math.max(Number(sh.y1), Number(sh.y2));
+        if (x >= x1 && x <= x2 && y >= y1 && y <= y2) return true;
+      } else if (sh.t === "poly" || sh.t === "circle") {
+        const r = Math.max(10, Number(sh.r || 42));
+        if (Math.hypot(x - Number(sh.x || 0), y - Number(sh.y || 0)) <= r) return true;
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Renderar Live Tokens (med cirkulär porträttbild PNG/JPG/WebP/SVG eller initialer,
+   * HP/Stun-bågar samt Initiativ-badge).
+   */
+  function renderTokensLayer(tokens, opts) {
+    const o = opts || {};
+    const interactive = o.interactive !== false;
+    const hideGmOnly = Boolean(o.hideGmOnly);
+    const drawTool = o.drawTool || "pan";
+    const selectedObj = o.selectedObj || null;
+    const shapes = o.shapes || [];
+    const clipPrefix = o.standalone ? "swn-tok-clip-exp" : "swn-tok-clip";
+
+    return (tokens || []).map((tk, idx) => {
+      if (!tk || tk.hidden) return "";
+      if (hideGmOnly && tk.gmOnly) return "";
+      if (hideGmOnly && tk.role !== "PC" && isPointInFog(Number(tk.x || 0), Number(tk.y || 0), shapes)) return "";
+      const x = Number(tk.x || 80);
+      const y = Number(tk.y || 80);
+      const r = 14;
+      const isPC = tk.role === "PC";
+      const baseColor = tk.color || (isPC ? "#7AD4E6" : (tk.role === "Ally" ? "#A6D8A8" : "#FFB4AB"));
+      const maxPhys = Math.max(1, Number(tk.maxPhys || 10));
+      const physDmg = Math.max(0, Math.min(maxPhys, Number(tk.physDmg || 0)));
+      const maxStun = Math.max(1, Number(tk.maxStun || 10));
+      const stunDmg = Math.max(0, Math.min(maxStun, Number(tk.stunDmg || 0)));
+      const physRatio = physDmg / maxPhys;
+      const stunRatio = stunDmg / maxStun;
+      const circ = 2 * Math.PI * (r + 2.5);
+      const physArc = (physRatio * (circ / 2)).toFixed(1);
+      const stunArc = (stunRatio * (circ / 2)).toFixed(1);
+      const isMove = interactive && (drawTool === "pan" || drawTool === "move");
+      const isErase = interactive && drawTool === "erase";
+      const isSel = isMove && selectedObj?.kind === "token" && selectedObj.idx === idx;
+      const tokAttrs = isMove
+        ? `data-swn-kind="token" data-swn-idx="${idx}" data-swn-token="true" class="swn-mb-movable"`
+        : (isErase
+          ? `data-swn-kind="token" data-swn-idx="${idx}" data-swn-token="true" class="cursor-pointer" onclick="event.stopPropagation(); SR5GMMissionBriefing.removeToken(${idx})"`
+          : `data-swn-token="true"`);
+      const initials = String(tk.name || "TK").trim().split(/\s+/).map((w) => w[0] || "").join("").slice(0, 2).toUpperCase() || "TK";
+      const clipId = `${clipPrefix}-${idx}`;
+      const hasAvatar = typeof tk.avatarDataUrl === "string" && tk.avatarDataUrl.startsWith("data:image/");
+      const avatarSvg = hasAvatar
+        ? `<defs><clipPath id="${clipId}"><circle cx="${x}" cy="${y}" r="${r - 1.5}" /></clipPath></defs><image href="${esc(tk.avatarDataUrl)}" x="${x - r + 1.5}" y="${y - r + 1.5}" width="${(r - 1.5) * 2}" height="${(r - 1.5) * 2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${clipId})" pointer-events="none" />`
+        : `<text x="${x}" y="${y + 4}" text-anchor="middle" fill="${baseColor}" font-size="10" font-family="monospace" font-weight="bold" pointer-events="none">${esc(initials)}</text>`;
+      const initVal = tk.initScore !== undefined && tk.initScore !== null ? String(tk.initScore) : "";
+      const activeGlow = tk.activeTurn ? `<circle cx="${x}" cy="${y}" r="${r + 6}" fill="none" stroke="#F0C06E" stroke-width="2" stroke-dasharray="4 2" opacity="0.95" />` : "";
+      const tip = `${tk.name || "Token"} (${tk.role || "NPC"}) | Init ${initVal || "?"} | Phys ${physDmg}/${maxPhys} | Stun ${stunDmg}/${maxStun}${tk.gmOnly ? " (GM ONLY)" : ""}`;
+      return `
+        <g ${tokAttrs}>
+          <title>${esc(tip)}</title>
+          ${activeGlow}
+          <circle cx="${x}" cy="${y}" r="${r}" fill="#111318" stroke="${isSel ? "#FFFFFF" : baseColor}" stroke-width="${isSel ? "2.6" : "2"}" />
+          ${avatarSvg}
+          ${physDmg > 0 ? `<circle cx="${x}" cy="${y}" r="${r + 2.5}" fill="none" stroke="#FFB4AB" stroke-width="2.4" stroke-dasharray="${physArc} ${circ.toFixed(1)}" transform="rotate(-90 ${x} ${y})" pointer-events="none" />` : ""}
+          ${stunDmg > 0 ? `<circle cx="${x}" cy="${y}" r="${r + 2.5}" fill="none" stroke="#7AD4E6" stroke-width="2.4" stroke-dasharray="${stunArc} ${circ.toFixed(1)}" transform="rotate(90 ${x} ${y})" pointer-events="none" />` : ""}
+          ${initVal ? `<rect x="${x + 7}" y="${y - 18}" width="20" height="12" rx="4" fill="#0C0E13" stroke="${tk.activeTurn ? "#F0C06E" : baseColor}" stroke-width="1" /><text x="${x + 17}" y="${y - 9}" text-anchor="middle" fill="${tk.activeTurn ? "#F0C06E" : "#E2E2E9"}" font-size="8.5" font-family="monospace" font-weight="bold">${esc(initVal)}</text>` : ""}
+          <rect x="${x - 36}" y="${y + 16}" width="72" height="13" rx="4" fill="#111318" fill-opacity="0.9" />
+          <text x="${x}" y="${y + 25}" text-anchor="middle" fill="${tk.gmOnly ? "#FFB4AB" : "#E2E2E9"}" font-size="8.5" font-family="monospace" font-weight="bold">${esc(String(tk.name || "").slice(0, 11))}</text>
+        </g>
+      `;
+    }).join("");
+  }
+
+  /**
+   * Renderar GM-exklusiva logiska larm- och säkerhetskopplingar (ortogonala kablar med kopplingspunkter).
+   */
+  function renderWiringLayer(wiringLinks, m, opts) {
+    const o = opts || {};
+    if (o.hideGmOnly || !o.showWiringLayer) return "";
+    const links = Array.isArray(wiringLinks) ? wiringLinks : [];
+    if (links.length === 0) return "";
+
+    const resolveEndpoint = (ref) => {
+      if (!ref) return null;
+      if (ref.kind === "pin") {
+        const p = (m?.mapPins || [])[Number(ref.idx)];
+        return p ? { x: Number(p.x), y: Number(p.y) } : null;
+      }
+      if (ref.kind === "shape") {
+        const sh = (m?.drawShapes || [])[Number(ref.idx)];
+        if (!sh) return null;
+        if (sh.x !== undefined && sh.y !== undefined) return { x: Number(sh.x), y: Number(sh.y) };
+        if (sh.x1 !== undefined && sh.x2 !== undefined) {
+          return { x: (Number(sh.x1) + Number(sh.x2)) / 2, y: (Number(sh.y1) + Number(sh.y2)) / 2 };
+        }
+      }
+      return null;
+    };
+
+    const WIRE_COLORS = {
+      alarm: "#FFB4AB",
+      slave: "#7AD4E6",
+      power: "#F0C06E"
+    };
+
+    const lines = links.map((lnk) => {
+      const a = resolveEndpoint(lnk.from);
+      const b = resolveEndpoint(lnk.to);
+      if (!a || !b) return "";
+      const col = WIRE_COLORS[lnk.type] || "#FFB4AB";
+      const midX = ((a.x + b.x) / 2).toFixed(1);
+      const d = `M ${a.x} ${a.y} H ${midX} V ${b.y} H ${b.x}`;
+      const lbl = lnk.label ? `<rect x="${Number(midX) - 28}" y="${((a.y + b.y) / 2 - 7).toFixed(1)}" width="56" height="13" rx="3" fill="#0C0E13" fill-opacity="0.92" stroke="${col}" stroke-width="0.9" /><text x="${midX}" y="${((a.y + b.y) / 2 + 2.5).toFixed(1)}" text-anchor="middle" fill="${col}" font-size="7.5" font-family="monospace" font-weight="bold">${esc(String(lnk.label).slice(0, 10))}</text>` : "";
+      return `
+        <g data-swn-wiring-link="true" data-swn-wire-id="${esc(lnk.id || "")}">
+          <path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="${lnk.type === "slave" ? "4 2" : "6 3"}" opacity="0.88" />
+          <circle cx="${a.x}" cy="${a.y}" r="3.2" fill="${col}" />
+          <circle cx="${midX}" cy="${a.y}" r="2.2" fill="${col}" />
+          <circle cx="${midX}" cy="${b.y}" r="2.2" fill="${col}" />
+          <circle cx="${b.x}" cy="${b.y}" r="3.6" fill="#0C0E13" stroke="${col}" stroke-width="1.6" />
+          ${lbl}
+        </g>
+      `;
+    }).join("");
+
+    return `<g id="swn-mb-wiring" data-swn-gm-wiring="true" pointer-events="none">${lines}</g>`;
   }
 
   const MAP_LAYERS = {
@@ -367,6 +622,229 @@ window.SR5MissionVectorStudio = (function() {
     }
   };
 
+  const MULTI_FLOOR_PRESETS = {
+    stuffer_shack: {
+      id: "stuffer_shack",
+      label: "Stuffer Shack (2 Floors)",
+      gridScaleMeters: 1,
+      floors: [
+        {
+          id: "fl_ss_1",
+          name: "1F Retail & Counter",
+          viewType: "plan",
+          drawShapes: [
+            { t: "wall", x1: 60, y1: 30, x2: 620, y2: 30, w: 5, c: "#646B78" },
+            { t: "wall", x1: 620, y1: 30, x2: 620, y2: 245, w: 5, c: "#646B78" },
+            { t: "wall", x1: 620, y1: 245, x2: 60, y2: 245, w: 5, c: "#646B78" },
+            { t: "wall", x1: 60, y1: 245, x2: 60, y2: 30, w: 5, c: "#646B78" },
+            { t: "room", x1: 75, y1: 45, x2: 430, y2: 230, c: "#646B78", name: "Retail Aisles" },
+            { t: "room", x1: 445, y1: 45, x2: 605, y2: 145, c: "#F0C06E", name: "Bulletproof Counter", fogged: false },
+            { t: "room", x1: 445, y1: 155, x2: 605, y2: 230, c: "#7AD4E6", name: "Cold Storage & Backroom", fogged: true },
+            { t: "door", x: 180, y: 245, doorStyle: "sliding", c: "#7AD4E6", name: "Front Auto-Door" },
+            { t: "door", x: 445, y: 192, v: true, doorStyle: "maglock", c: "#F0C06E", name: "Stockroom Maglock", spec: { lockType: "Maglock (Keypad)", lockRating: 3 } },
+            { t: "door", x: 620, y: 192, v: true, doorStyle: "maglock", c: "#FFB4AB", name: "Alley Delivery Door", spec: { lockType: "Maglock (Cardreader)", lockRating: 3 } },
+            { t: "text", x: 250, y: 138, txt: "SOYKAF & AISLES", c: "#B4CBD6" },
+            { t: "text", x: 525, y: 95, txt: "CLERK COUNTER", c: "#F0C06E" },
+            { t: "text", x: 525, y: 196, txt: "BACKROOM", c: "#7AD4E6" }
+          ],
+          mapPins: [
+            { x: 180, y: 225, type: "entry", label: "Front Entry" },
+            { x: 465, y: 65, type: "camera", label: "Counter Cam", spec: { fovEnabled: true, fovAngle: 165, fovRange: 110, fovSpread: 65, deviceRating: 2 } },
+            { x: 565, y: 115, type: "server", label: "POS Host R2", layer: "matrix" },
+            { x: 585, y: 170, type: "stairs", label: "Roof Hatch" }
+          ],
+          wiringLinks: [
+            { id: "w_ss_1", from: { kind: "pin", idx: 1 }, to: { kind: "pin", idx: 2 }, type: "slave", label: "POS Feed" }
+          ]
+        },
+        {
+          id: "fl_ss_2",
+          name: "2F Office & Roof",
+          viewType: "plan",
+          drawShapes: [
+            { t: "room", x1: 60, y1: 30, x2: 440, y2: 245, c: "#646B78", name: "Flat Tar Roof & HVAC" },
+            { t: "room", x1: 445, y1: 45, x2: 605, y2: 230, c: "#7AD4E6", name: "Manager Office", fogged: true },
+            { t: "duct", x1: 180, y1: 95, x2: 445, y2: 95, c: "#80DEEA", name: "Roof HVAC Duct" },
+            { t: "door", x: 445, y: 170, v: true, doorStyle: "standard", c: "#F0C06E", name: "Roof Access Door" },
+            { t: "text", x: 250, y: 145, txt: "ROOFTOP / HVAC", c: "#B4CBD6" },
+            { t: "text", x: 525, y: 138, txt: "MANAGER OFFICE", c: "#7AD4E6" }
+          ],
+          mapPins: [
+            { x: 585, y: 170, type: "stairs", label: "Hatch Down" },
+            { x: 530, y: 95, type: "obj", label: "Safe / Ledger" }
+          ],
+          wiringLinks: []
+        }
+      ]
+    },
+    corp_lobby_vault: {
+      id: "corp_lobby_vault",
+      label: "Corp Lobby + Vault (2 Floors)",
+      gridScaleMeters: 1,
+      floors: [
+        {
+          id: "fl_clv_1",
+          name: "1F Corporate Lobby",
+          viewType: "plan",
+          drawShapes: [
+            { t: "wall", x1: 40, y1: 30, x2: 640, y2: 30, w: 5, c: "#646B78" },
+            { t: "wall", x1: 640, y1: 30, x2: 640, y2: 250, w: 5, c: "#646B78" },
+            { t: "wall", x1: 640, y1: 250, x2: 40, y2: 250, w: 5, c: "#646B78" },
+            { t: "wall", x1: 40, y1: 250, x2: 40, y2: 30, w: 5, c: "#646B78" },
+            { t: "room", x1: 55, y1: 45, x2: 320, y2: 235, c: "#646B78", name: "Public Atrium & Reception" },
+            { t: "room", x1: 335, y1: 45, x2: 485, y2: 140, c: "#FFB4AB", name: "Security Guardroom", fogged: true },
+            { t: "room", x1: 335, y1: 150, x2: 625, y2: 235, c: "#7AD4E6", name: "Restricted Elevator Bank", fogged: true },
+            { t: "door", x: 185, y: 250, doorStyle: "double", c: "#7AD4E6", name: "Main Plaza Doors" },
+            { t: "door", x: 335, y: 192, v: true, doorStyle: "maglock", c: "#F0C06E", name: "Badge Turnstile R5", spec: { lockType: "Maglock (Cardreader)", lockRating: 5, antiTamper: 3 } },
+            { t: "zone", x1: 330, y1: 40, x2: 630, y2: 240, c: "#7AD4E6", layer: "matrix", name: "Corp Host R6 Subnet" },
+            { t: "text", x: 185, y: 140, txt: "MAIN ATRIUM", c: "#B4CBD6" },
+            { t: "text", x: 410, y: 95, txt: "SEC DESK", c: "#FFB4AB" },
+            { t: "text", x: 480, y: 196, txt: "BIOMETRIC LIFTS", c: "#7AD4E6" }
+          ],
+          mapPins: [
+            { x: 185, y: 225, type: "chk", label: "SIN + MAD Gate" },
+            { x: 300, y: 65, type: "camera", label: "Lobby Cam", spec: { fovEnabled: true, fovAngle: 140, fovRange: 130, fovSpread: 70, deviceRating: 4 } },
+            { x: 410, y: 115, type: "guard", label: "Corp Guard", spec: { fovEnabled: true, fovAngle: 180, fovRange: 95, fovSpread: 60 } },
+            { x: 575, y: 192, type: "stairs", label: "Vault Lift B1" },
+            { x: 455, y: 70, type: "server", label: "Host R6 Panel", layer: "matrix" }
+          ],
+          wiringLinks: [
+            { id: "w_clv_1", from: { kind: "pin", idx: 0 }, to: { kind: "pin", idx: 4 }, type: "alarm", label: "MAD Alert" },
+            { id: "w_clv_2", from: { kind: "pin", idx: 1 }, to: { kind: "pin", idx: 4 }, type: "slave", label: "Cam Slave" }
+          ]
+        },
+        {
+          id: "fl_clv_2",
+          name: "B1 Server Vault",
+          viewType: "plan",
+          drawShapes: [
+            { t: "wall", x1: 80, y1: 35, x2: 600, y2: 35, w: 8, c: "#646B78" },
+            { t: "wall", x1: 600, y1: 35, x2: 600, y2: 245, w: 8, c: "#646B78" },
+            { t: "wall", x1: 600, y1: 245, x2: 80, y2: 245, w: 8, c: "#646B78" },
+            { t: "wall", x1: 80, y1: 245, x2: 80, y2: 35, w: 8, c: "#646B78" },
+            { t: "room", x1: 95, y1: 50, x2: 270, y2: 230, c: "#646B78", name: "Mantrap Airlock", fogged: true },
+            { t: "room", x1: 285, y1: 50, x2: 585, y2: 230, c: "#7AD4E6", name: "Air-Gapped Server Vault", fogged: true },
+            { t: "door", x: 285, y: 140, v: true, doorStyle: "vault", c: "#FFB4AB", name: "Vault Bulkhead R6", spec: { lockType: "Blast / Vault Door", lockRating: 6, antiTamper: 4 } },
+            { t: "circle", x: 435, y: 140, r: 78, txt: "WRD F6", c: "#C5B3FF", layer: "astral", name: "Force 6 Astral Ward" },
+            { t: "text", x: 182, y: 142, txt: "MANTRAP", c: "#B4CBD6" },
+            { t: "text", x: 435, y: 80, txt: "AIR-GAPPED VAULT", c: "#7AD4E6" }
+          ],
+          mapPins: [
+            { x: 145, y: 140, type: "stairs", label: "Lift to 1F" },
+            { x: 435, y: 140, type: "obj", label: "Paydata Core" },
+            { x: 330, y: 75, type: "sensor", label: "Motion/Laser", spec: { fovEnabled: true, fovAngle: 45, fovRange: 120, fovSpread: 80, sensorType: "Laser Tripwire", deviceRating: 5 } },
+            { x: 530, y: 140, type: "server", label: "Vault Host R6", layer: "matrix" }
+          ],
+          wiringLinks: [
+            { id: "w_clv_3", from: { kind: "pin", idx: 2 }, to: { kind: "pin", idx: 3 }, type: "alarm", label: "Vault Trip" }
+          ]
+        }
+      ]
+    },
+    dock_warehouse: {
+      id: "dock_warehouse",
+      label: "Dock Warehouse (2 Floors)",
+      gridScaleMeters: 1,
+      floors: [
+        {
+          id: "fl_dw_1",
+          name: "1F Warehouse & Pier",
+          viewType: "plan",
+          drawShapes: [
+            { t: "wall", x1: 40, y1: 30, x2: 490, y2: 30, w: 5, c: "#646B78" },
+            { t: "wall", x1: 490, y1: 30, x2: 490, y2: 250, w: 5, c: "#646B78" },
+            { t: "wall", x1: 490, y1: 250, x2: 40, y2: 250, w: 5, c: "#646B78" },
+            { t: "wall", x1: 40, y1: 250, x2: 40, y2: 30, w: 5, c: "#646B78" },
+            { t: "zone", x1: 495, y1: 30, x2: 645, y2: 250, c: "#7AD4E6", name: "Puget Sound Pier" },
+            { t: "room", x1: 70, y1: 55, x2: 190, y2: 120, c: "#646B78", name: "Container Row A", fogged: false },
+            { t: "room", x1: 70, y1: 155, x2: 210, y2: 220, c: "#646B78", name: "Container Row B", fogged: true },
+            { t: "room", x1: 320, y1: 50, x2: 475, y2: 145, c: "#F0C06E", name: "Smuggling Cage", fogged: true },
+            { t: "door", x: 265, y: 250, doorStyle: "double", c: "#F0C06E", name: "Truck Bay Gate" },
+            { t: "door", x: 490, y: 195, v: true, doorStyle: "sliding", c: "#7AD4E6", name: "Pier Dock Door" },
+            { t: "text", x: 398, y: 100, txt: "CARGO CAGE", c: "#F0C06E" },
+            { t: "text", x: 570, y: 142, txt: "BOAT PIER", c: "#7AD4E6" }
+          ],
+          mapPins: [
+            { x: 265, y: 230, type: "entry", label: "Bay Entry" },
+            { x: 470, y: 60, type: "camera", label: "Pier Cam", spec: { fovEnabled: true, fovAngle: 150, fovRange: 130, fovSpread: 70, deviceRating: 3 } },
+            { x: 580, y: 195, type: "exit", label: "Exfil Boat" },
+            { x: 290, y: 70, type: "stairs", label: "Catwalk Stairs" }
+          ],
+          wiringLinks: []
+        },
+        {
+          id: "fl_dw_2",
+          name: "2F Catwalk Mezzanine",
+          viewType: "plan",
+          drawShapes: [
+            { t: "room", x1: 45, y1: 35, x2: 485, y2: 95, c: "#8E9099", name: "North Steel Catwalk", fogged: true },
+            { t: "room", x1: 340, y1: 100, x2: 485, y2: 235, c: "#7AD4E6", name: "Foreman Overwatch Office", fogged: true },
+            { t: "door", x: 412, y: 100, doorStyle: "maglock", c: "#F0C06E", name: "Office Maglock", spec: { lockType: "Maglock (Keypad)", lockRating: 4 } },
+            { t: "text", x: 200, y: 68, txt: "STEEL CATWALK", c: "#B4CBD6" },
+            { t: "text", x: 412, y: 170, txt: "OVERWATCH OFFICE", c: "#7AD4E6" }
+          ],
+          mapPins: [
+            { x: 290, y: 70, type: "stairs", label: "Stairs Down" },
+            { x: 375, y: 155, type: "guard", label: "Sniper / Lookout", spec: { fovEnabled: true, fovAngle: 180, fovRange: 150, fovSpread: 55 } },
+            { x: 450, y: 205, type: "server", label: "Dock Host R3", layer: "matrix" }
+          ],
+          wiringLinks: []
+        }
+      ]
+    },
+    nightclub: {
+      id: "nightclub",
+      label: "Nightclub (2 Floors)",
+      gridScaleMeters: 1,
+      floors: [
+        {
+          id: "fl_nc_1",
+          name: "1F Dancefloor & Bar",
+          viewType: "plan",
+          drawShapes: [
+            { t: "wall", x1: 45, y1: 30, x2: 635, y2: 30, w: 5, c: "#646B78" },
+            { t: "wall", x1: 635, y1: 30, x2: 635, y2: 250, w: 5, c: "#646B78" },
+            { t: "wall", x1: 635, y1: 250, x2: 45, y2: 250, w: 5, c: "#646B78" },
+            { t: "wall", x1: 45, y1: 250, x2: 45, y2: 30, w: 5, c: "#646B78" },
+            { t: "room", x1: 60, y1: 45, x2: 380, y2: 235, c: "#C5B3FF", name: "Main Dancefloor & Stage" },
+            { t: "room", x1: 395, y1: 45, x2: 620, y2: 135, c: "#7AD4E6", name: "Neon Bar & Booths" },
+            { t: "room", x1: 395, y1: 145, x2: 620, y2: 235, c: "#FFB4AB", name: "Staff Corridor & Alley Exit", fogged: true },
+            { t: "door", x: 185, y: 250, doorStyle: "double", c: "#C5B3FF", name: "Velvet Rope Entrance" },
+            { t: "door", x: 635, y: 190, v: true, doorStyle: "maglock", c: "#FFB4AB", name: "Bouncer Alley Door", spec: { lockType: "Maglock (Keypad)", lockRating: 3 } },
+            { t: "text", x: 220, y: 140, txt: "DANCEFLOOR / DJ", c: "#C5B3FF" },
+            { t: "text", x: 508, y: 92, txt: "MAIN BAR", c: "#7AD4E6" },
+            { t: "text", x: 508, y: 192, txt: "STAFF ONLY", c: "#FFB4AB" }
+          ],
+          mapPins: [
+            { x: 185, y: 230, type: "chk", label: "Bouncer Pat-Down" },
+            { x: 350, y: 65, type: "stairs", label: "VIP Stairs" },
+            { x: 595, y: 190, type: "exit", label: "Alley Exit" }
+          ],
+          wiringLinks: []
+        },
+        {
+          id: "fl_nc_2",
+          name: "2F VIP Balcony & Backroom",
+          viewType: "plan",
+          drawShapes: [
+            { t: "room", x1: 60, y1: 45, x2: 360, y2: 235, c: "#C5B3FF", name: "VIP Mezzanine & Booths", fogged: true },
+            { t: "room", x1: 380, y1: 45, x2: 620, y2: 235, c: "#F0C06E", name: "Mr. Johnson Private Suite", fogged: true },
+            { t: "door", x: 380, y: 140, v: true, doorStyle: "maglock", c: "#F0C06E", name: "VIP Suite Maglock", spec: { lockType: "Biometric (Print)", lockRating: 4 } },
+            { t: "circle", x: 500, y: 140, r: 62, txt: "JAM +3", c: "#7AD4E6", layer: "matrix", name: "White Noise & Jammer" },
+            { t: "text", x: 210, y: 140, txt: "VIP BALCONY", c: "#C5B3FF" },
+            { t: "text", x: 500, y: 80, txt: "JOHNSON SUITE", c: "#F0C06E" }
+          ],
+          mapPins: [
+            { x: 350, y: 65, type: "stairs", label: "VIP Stairs" },
+            { x: 500, y: 140, type: "obj", label: "Meet / Paydata" },
+            { x: 420, y: 75, type: "camera", label: "VIP Cam", spec: { fovEnabled: true, fovAngle: 45, fovRange: 110, fovSpread: 65, deviceRating: 4 } }
+          ],
+          wiringLinks: []
+        }
+      ]
+    }
+  };
+
   function cloneBlueprintShapes(key) {
     const bp = BLUEPRINTS[key];
     return (bp && Array.isArray(bp.shapes)) ? JSON.parse(JSON.stringify(bp.shapes)) : [];
@@ -409,13 +887,22 @@ window.SR5MissionVectorStudio = (function() {
     const col = sh.c || defaultCol;
     const isMove = interactive && (drawTool === "pan" || drawTool === "move");
     const isErase = interactive && drawTool === "erase";
+    const isFogTool = interactive && drawTool === "fog";
     const isSel = isMove && selectedObj?.kind === "shape" && selectedObj.idx === idx;
     const strokeCol = isSel ? "#FFFFFF" : col;
     const dataAttrs = (interactive && idx >= 0) ? `data-swn-kind="shape" data-swn-idx="${idx}"` : "";
-    const clsAttr = isMove ? 'class="swn-mb-movable"' : (isErase ? 'class="cursor-pointer"' : "");
-    const eraseAttr = isErase ? `onclick="event.stopPropagation(); SR5GMMissionBriefing.removeShape(${idx})"` : "";
-    const peAttr = (isMove || isErase) ? 'pointer-events="all"' : "";
-    const wrapAttrs = `${dataAttrs} ${clsAttr} ${eraseAttr} ${peAttr}`.trim();
+    const canFogShape = sh.t === "room" || sh.t === "zone" || sh.t === "poly";
+    const canDoorToggle = sh.t === "door" && sh.doorStyle !== "window" && sh.doorStyle !== "window_armored";
+    const clsAttr = isMove ? 'class="swn-mb-movable"' : ((isErase || (isFogTool && (canFogShape || canDoorToggle))) ? 'class="cursor-pointer"' : "");
+    const clickAttr = isErase
+      ? `onclick="event.stopPropagation(); SR5GMMissionBriefing.removeShape(${idx})"`
+      : (isFogTool && canFogShape
+        ? `onclick="event.stopPropagation(); SR5GMMissionBriefing.toggleItemFog('shape', ${idx})"`
+        : (isFogTool && canDoorToggle
+          ? `onclick="event.stopPropagation(); SR5GMMissionBriefing.toggleDoorOpen(${idx})"`
+          : ""));
+    const peAttr = (isMove || isErase || isFogTool) ? 'pointer-events="all"' : "";
+    const wrapAttrs = `${dataAttrs} ${clsAttr} ${clickAttr} ${peAttr}`.trim();
     const patBase = gridPatternId || "swn-mb-grid-live";
     const overlayFill = layer === "matrix"
       ? `url(#${patBase}-matrix-hatch)`
@@ -491,12 +978,17 @@ window.SR5MissionVectorStudio = (function() {
     }
     if (sh.t === "door") {
       const style = DOOR_STYLES.some(d => d.id === sh.doorStyle) ? sh.doorStyle : "standard";
+      const isOpen = Boolean(sh.spec?.isOpen) && style !== "window" && style !== "window_armored";
       const rot = sh.v ? `rotate(90 ${sh.x} ${sh.y})` : "";
       const hitBox = `<rect x="${sh.x - 16}" y="${sh.y - 12}" width="32" height="24" fill="rgba(0,0,0,0.001)" pointer-events="all" />`;
       const selStroke = isSel ? "#FFFFFF" : "#111318";
       const selSw = isSel ? "1.6" : "1";
       let doorGeom = "";
-      if (style === "double") {
+      if (isOpen) {
+        doorGeom = `<line x1="${sh.x - 12}" y1="${sh.y}" x2="${sh.x + 12}" y2="${sh.y}" stroke="#111318" stroke-width="6" />` +
+          `<line x1="${sh.x - 10}" y1="${sh.y}" x2="${sh.x - 10}" y2="${sh.y - 14}" stroke="#A6D8A8" stroke-width="2.4" stroke-linecap="round" />` +
+          `<path d="M ${sh.x - 10},${sh.y - 14} A 14,14 0 0 1 ${sh.x + 4},${sh.y}" fill="none" stroke="#A6D8A8" stroke-width="1" stroke-dasharray="2 2" opacity="0.8" />`;
+      } else if (style === "double") {
         doorGeom = `<line x1="${sh.x - 14}" y1="${sh.y}" x2="${sh.x + 14}" y2="${sh.y}" stroke="#111318" stroke-width="5" />` +
           `<rect x="${sh.x - 14}" y="${sh.y - 2.5}" width="12.5" height="5" rx="1" fill="${col}" stroke="${selStroke}" stroke-width="${selSw}" />` +
           `<rect x="${sh.x + 1.5}" y="${sh.y - 2.5}" width="12.5" height="5" rx="1" fill="${col}" stroke="${selStroke}" stroke-width="${selSw}" />` +
@@ -829,7 +1321,7 @@ window.SR5MissionVectorStudio = (function() {
       if (p.details) tipParts.push(p.details);
       if (lnk) tipParts.push(`[${lnk.badge}] ${lnk.label}`);
       if (p.gmOnly) tipParts.push("(GM ONLY)");
-      const fovSvg = renderFovWedge(p);
+      const fovSvg = renderFovWedge(p, m.drawShapes);
       const layerRing = layer === "matrix"
         ? `<circle cx="${p.x}" cy="${p.y}" r="14.5" fill="none" stroke="#7AD4E6" stroke-width="1.2" stroke-opacity="0.82" stroke-dasharray="2 2" />`
         : (layer === "astral"
@@ -857,12 +1349,17 @@ window.SR5MissionVectorStudio = (function() {
     const xmlns = standalone ? ' xmlns="http://www.w3.org/2000/svg"' : "";
     const vbStr = interactive ? (o.viewBoxStr || `0 0 ${BASE_W} ${BASE_H}`) : `${expBounds.x} ${expBounds.y} ${expBounds.w} ${expBounds.h}`;
 
+    const wiringHtml = renderWiringLayer(m.wiringLinks, m, { hideGmOnly, showWiringLayer: Boolean(o.showWiringLayer) });
+    const tokensHtml = renderTokensLayer(m.mapTokens, { interactive, standalone, hideGmOnly, drawTool, selectedObj, shapes: m.drawShapes });
+
     return `<svg${xmlns} viewBox="${vbStr}" data-swn-overlay-mode="${overlayMode}" class="swn-mb-svg w-full h-auto rounded-xl ${cursorCls}" ${events} style="background-color: #0C0E13; border: 1px solid ${interactive ? 'var(--md-primary)' : '#444750'};" role="img" aria-label="Mission Tactical Blueprint Sketch">
       ${standalone ? `<rect x="${expBounds.x}" y="${expBounds.y}" width="${expBounds.w}" height="${expBounds.h}" fill="#0C0E13" />` : ''}
       ${gridLayer}
       <g id="swn-mb-shapes">${shapesHtml}</g>
+      ${wiringHtml}
       ${interactive ? '<g id="swn-mb-preview" style="pointer-events:none; opacity:0.85;"></g>' : ''}
       <g id="swn-mb-pins">${pinsHtml}</g>
+      <g id="swn-mb-tokens">${tokensHtml}</g>
       ${interactive ? `<g id="swn-mb-handles">${renderSelectionHandles(m, { drawTool, selectedObj, scale: o.scale })}</g>` : ""}
     </svg>`;
   }
@@ -1028,6 +1525,12 @@ window.SR5MissionVectorStudio = (function() {
     DRAW_COLORS,
     PIN_TYPES,
     BLUEPRINTS,
+    MULTI_FLOOR_PRESETS,
+    collectLosBlockers,
+    computeClippedFovPolygon,
+    isPointInFog,
+    renderTokensLayer,
+    renderWiringLayer,
     renderPinGlyphSvg,
     buildPolygonPoints,
     computeDistanceMeters,
