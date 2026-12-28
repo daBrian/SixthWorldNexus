@@ -6,6 +6,132 @@ window.SR5SyncBackup = (function() {
   const AUTO_BACKUP_KEY = "chummernext_autobackup_v1";
   const GM_ACTIVE_KEY = "chummernext_gm_active_v1";
   const GM_ENCOUNTERS_KEY = "chummernext_gm_encounters_v1";
+  const MAX_DIAG_ERRORS = 25;
+  const recentErrors = [];
+
+  function recordDiagError(type, message, source, line) {
+    recentErrors.push({
+      at: new Date().toISOString(),
+      type: String(type || "error"),
+      message: String(message || "Unknown error").slice(0, 400),
+      source: source ? String(source).slice(0, 200) : "",
+      line: typeof line === "number" ? line : null
+    });
+    if (recentErrors.length > MAX_DIAG_ERRORS) recentErrors.shift();
+  }
+
+  if (typeof window !== "undefined" && typeof window.addEventListener === "function" && !window.__swnDiagListenersBound) {
+    window.__swnDiagListenersBound = true;
+    window.addEventListener("error", (ev) => {
+      recordDiagError("error", ev?.message || ev?.error?.message || "Uncaught error", ev?.filename, ev?.lineno);
+    });
+    window.addEventListener("unhandledrejection", (ev) => {
+      const reason = ev?.reason;
+      recordDiagError("unhandledrejection", reason?.message || String(reason || "Unhandled rejection"), "", null);
+    });
+  }
+
+  function stripSecretsDeep(obj) {
+    if (typeof obj === "string") {
+      const trimmed = obj.trim();
+      if ((trimmed.startsWith("{") && trimmed.endsWith("}")) || (trimmed.startsWith("[") && trimmed.endsWith("]"))) {
+        try {
+          return JSON.stringify(stripSecretsDeep(JSON.parse(trimmed)));
+        } catch (_) {}
+      }
+      return obj.replace(/https?:\/\/(?:ptb\.|canary\.)?discord(?:app)?\.com\/api\/webhooks\/[^\s"']+/gi, "[REDACTED_WEBHOOK]");
+    }
+    if (Array.isArray(obj)) return obj.map(stripSecretsDeep);
+    if (obj && typeof obj === "object") {
+      const out = {};
+      for (const [k, v] of Object.entries(obj)) {
+        if (/webhook|secret|token|apikey|password/i.test(k)) continue;
+        out[k] = stripSecretsDeep(v);
+      }
+      return out;
+    }
+    return obj;
+  }
+
+  function buildDiagnosticsReport(opts) {
+    const includeCampaign = Boolean(opts && opts.includeCampaignData === true);
+    const storageStatus = window.SR5StorageDB?.getStatus?.() || { mode: "localStorage", keyCount: 0, migrated: false };
+    let estimatedBytes = 0;
+    try {
+      const allKeys = window.SR5StorageDB?.keysSync?.() || [];
+      for (const k of allKeys) {
+        const v = window.SR5StorageDB.getSync(k);
+        if (typeof v === "string") estimatedBytes += k.length + v.length;
+      }
+    } catch (_) {}
+
+    const nav = typeof navigator !== "undefined" ? navigator : {};
+    const swCtrl = nav.serviceWorker && nav.serviceWorker.controller ? nav.serviceWorker.controller.scriptURL : null;
+    const pwaInfo = window.SR5PwaManager?.getStatus?.() || null;
+
+    const report = {
+      format: "SixthWorldNexus.Diagnostics.v1",
+      generatedAt: new Date().toISOString(),
+      appVersion: "2.1.0",
+      browser: {
+        userAgent: String(nav.userAgent || "unknown"),
+        language: String(nav.language || ""),
+        onLine: typeof nav.onLine === "boolean" ? nav.onLine : null,
+        viewport: typeof window !== "undefined" ? `${window.innerWidth || 0}x${window.innerHeight || 0}` : "headless"
+      },
+      storage: {
+        mode: storageStatus.mode,
+        keyCount: storageStatus.keyCount,
+        estimatedBytes,
+        preUpgradeSnapshot: window.SR5StorageDB?.getPreUpgradeSnapshotInfo?.() || null
+      },
+      serviceWorker: {
+        supported: Boolean(nav.serviceWorker),
+        controllerScript: swCtrl,
+        cacheVersion: pwaInfo?.cacheVersion || null
+      },
+      recentErrors: recentErrors.slice(),
+      campaignDataIncluded: includeCampaign
+    };
+
+    if (includeCampaign) {
+      report.campaignData = stripSecretsDeep(collectCampaignStorage());
+    }
+    return report;
+  }
+
+  function exportDiagnosticsReport(includeCampaignOverride) {
+    const cb = typeof document !== "undefined" ? document.getElementById("swn-diag-include-campaign") : null;
+    const includeCampaign = typeof includeCampaignOverride === "boolean"
+      ? includeCampaignOverride
+      : Boolean(cb && cb.checked);
+    const report = buildDiagnosticsReport({ includeCampaignData: includeCampaign });
+    const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `SixthWorldNexus_Diagnostics_${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    if (window.SR5Toast) {
+      window.SR5Toast.success(includeCampaign
+        ? "Diagnostics exported (with opt-in campaign data)."
+        : "Diagnostics exported (no campaign data included).");
+    }
+    return report;
+  }
+
+  function restorePreUpgradeBackup() {
+    if (!window.SR5StorageDB?.restorePreUpgradeSnapshot) return;
+    const res = window.SR5StorageDB.restorePreUpgradeSnapshot();
+    if (res && res.ok) {
+      if (window.SR5Toast) window.SR5Toast.success(`Restored pre-upgrade snapshot (${res.restoredCount} keys from ${res.fromVersion}). Reloading...`);
+      setTimeout(() => { if (typeof location !== "undefined" && location.reload) location.reload(); }, 450);
+    } else if (window.SR5Toast) {
+      window.SR5Toast.error(res?.error || "No pre-upgrade safety snapshot available.");
+    }
+    return res;
+  }
 
   // =========================================================================
   // MINIMAL PURE-JS QR CODE GENERATOR (BYTE MODE, EC LEVEL L, VERSIONS 1..15)
@@ -927,6 +1053,19 @@ window.SR5SyncBackup = (function() {
               <input type="file" accept=".json" onchange="SR5SyncBackup.importGmPrepPack(this)" class="hidden" />
             </label>
           </div>
+          ${(() => {
+            const preSnap = window.SR5StorageDB?.getPreUpgradeSnapshotInfo?.();
+            if (!preSnap) return "";
+            const ts = preSnap.capturedAt ? preSnap.capturedAt.replace("T", " ").slice(0, 16) : "Unknown";
+            return `
+              <div class="pt-2 border-t md-divider flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div class="md-body-sm">
+                  <b>Pre-Upgrade Safety Snapshot:</b> <span class="mono">${ts}</span> (${preSnap.keyCount} keys, from ${preSnap.fromVersion} &rarr; ${preSnap.toVersion})
+                </div>
+                <button type="button" onclick="SR5SyncBackup.restorePreUpgradeBackup()" class="md-btn-outlined py-1 px-2.5 text-xs shrink-0">Restore Pre-Upgrade Snapshot</button>
+              </div>
+            `;
+          })()}
         </div>
 
         <!-- 4. PLAIN-TEXT / MARKDOWN / DISCORD STATBLOCK EXPORT -->
@@ -946,6 +1085,23 @@ window.SR5SyncBackup = (function() {
           <div class="flex flex-wrap justify-end gap-2">
             <button type="button" onclick="SR5SyncBackup.downloadStatblock()" class="md-btn-outlined py-1.5 px-3 text-xs">Download (.txt / .md)</button>
             <button type="button" onclick="SR5SyncBackup.copyStatblock()" class="md-btn-filled py-1.5 px-3 text-xs">Copy Statblock</button>
+          </div>
+        </div>
+
+        <!-- 5. REPORT A PROBLEM & DIAGNOSTICS EXPORT -->
+        <div class="md-card p-4 space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="md-overline block">5. Report a Problem &amp; Diagnostics</span>
+              <span class="md-body-sm">Exports app version, browser, storage mode/size, service worker status, and recent errors (${recentErrors.length} captured). Campaign data is excluded unless you opt in below.</span>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <label class="flex items-center gap-2 text-xs cursor-pointer">
+              <input id="swn-diag-include-campaign" type="checkbox" />
+              <span>Include campaign data in diagnostics file (optional)</span>
+            </label>
+            <button type="button" onclick="SR5SyncBackup.exportDiagnosticsReport()" class="md-btn-outlined py-1.5 px-3 text-xs">Export Diagnostics (.json)</button>
           </div>
         </div>
       `;
@@ -970,7 +1126,11 @@ window.SR5SyncBackup = (function() {
     collectCampaignStorage,
     restoreCampaignStorage,
     restoreAutoBackup,
+    restorePreUpgradeBackup,
     saveAutoSnapshot,
+    recordDiagError,
+    buildDiagnosticsReport,
+    exportDiagnosticsReport,
     exportGmPrepPack,
     importGmPrepPack,
     buildStatblock,

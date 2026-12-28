@@ -8,7 +8,7 @@
  */
 window.SR5SharePacks = (function() {
   const SCHEMA_VERSION = 2;
-  const APP_VERSION = "1.1";
+  const APP_VERSION = "2.1.0";
   const ID_SYSTEM = "swn-canonical";
   const RUNNER_FORMAT = "SixthWorldNexus.Runner.v2";
   const CAMPAIGN_PACK_FORMAT = "SixthWorldNexus.CampaignPack.v2";
@@ -19,6 +19,7 @@ window.SR5SharePacks = (function() {
   const CONTACTS_STORAGE_KEY = "chummernext_campaign_contacts_v1";
 
   let importSeq = 0;
+  let lastImportReport = null;
 
   function storageGet(key) {
     try {
@@ -390,10 +391,48 @@ window.SR5SharePacks = (function() {
     const parsed = parseCampaignPackEnvelope(rawJsonOrObj);
     const pl = parsed.payload;
 
+    const report = {
+      packName: parsed.packName,
+      format: parsed.format,
+      schemaVersion: parsed.schemaVersion,
+      legacy: parsed.legacy,
+      applied: [],
+      remapped: [],
+      missing: [],
+      ignored: []
+    };
+
+    if (parsed.legacy) {
+      report.remapped.push(`Legacy ${parsed.format} envelope remapped to CampaignPack v${SCHEMA_VERSION}.`);
+    }
+
+    // Rapportera okända toppnivånycklar i payloaden som ignoreras (fail-transparent)
+    const rawObj = typeof rawJsonOrObj === "string" ? (() => { try { return JSON.parse(rawJsonOrObj); } catch (_) { return null; } })() : rawJsonOrObj;
+    const rawPl = (rawObj && typeof rawObj === "object" && rawObj.payload && typeof rawObj.payload === "object") ? rawObj.payload : null;
+    if (rawPl) {
+      const knownPayloadKeys = new Set(["campaignRules", "customItems", "customFactions", "sharedContacts"]);
+      for (const k of Object.keys(rawPl)) {
+        if (!knownPayloadKeys.has(k)) {
+          report.ignored.push(`Unknown payload section "${k}" ignored.`);
+        }
+      }
+    }
+
     let rulesApplied = false;
     let engineRebuilt = false;
 
     if (pl.campaignRules && typeof pl.campaignRules === "object") {
+      // Kontrollera om konfliktval refererar okända conflict-id:n mot nuvarande regelgraf
+      const baseProf = window.SR5Calculator?.getDefaultProfile?.() || null;
+      const knownConflicts = baseProf?.conflictSelections ? new Set(Object.keys(baseProf.conflictSelections)) : null;
+      if (knownConflicts && pl.campaignRules.conflictSelections && typeof pl.campaignRules.conflictSelections === "object") {
+        for (const cKey of Object.keys(pl.campaignRules.conflictSelections)) {
+          if (!knownConflicts.has(cKey)) {
+            report.missing.push(`Conflict policy "${cKey}" is not present in this engine's conflict registry.`);
+          }
+        }
+      }
+
       if (window.SR5CampaignRules && typeof window.SR5CampaignRules.applyRulesData === "function") {
         window.SR5CampaignRules.applyRulesData(pl.campaignRules);
         rulesApplied = true;
@@ -402,49 +441,73 @@ window.SR5SharePacks = (function() {
         storageSet(RULES_STORAGE_KEY, JSON.stringify(pl.campaignRules));
         rulesApplied = true;
         if (window.SR5Calculator && typeof window.SR5Calculator.rebuildWithProfile === "function") {
-          const baseProf = window.SR5Calculator.getDefaultProfile ? window.SR5Calculator.getDefaultProfile() : {};
+          const fallbackProf = baseProf || {};
           window.SR5Calculator.rebuildWithProfile({
-            ...baseProf,
+            ...fallbackProf,
             campaignName: pl.campaignRules.campaignName,
-            conflictSelections: { ...(baseProf.conflictSelections || {}), ...(pl.campaignRules.conflictSelections || {}) }
+            conflictSelections: { ...(fallbackProf.conflictSelections || {}), ...(pl.campaignRules.conflictSelections || {}) }
           });
           engineRebuilt = true;
         }
       }
+      report.applied.push(`Campaign rules applied${engineRebuilt ? " (engine rebuilt)" : ""}.`);
+    } else {
+      report.missing.push("No campaignRules block included in pack.");
     }
 
     let customItemsAdded = 0;
+    let customItemsUpdated = 0;
     if (Array.isArray(pl.customItems) && pl.customItems.length > 0) {
-      if (window.SR5CustomItemBuilder && typeof window.SR5CustomItemBuilder.importItemsArray === "function") {
-        customItemsAdded = Number(window.SR5CustomItemBuilder.importItemsArray(pl.customItems) || 0);
-      } else {
-        let existing = [];
-        try {
-          const raw = storageGet(CUSTOM_ITEMS_STORAGE_KEY);
-          existing = raw ? JSON.parse(raw) : [];
-          if (!Array.isArray(existing)) existing = [];
-        } catch (_) {
-          existing = [];
+      const validItems = [];
+      for (const entry of pl.customItems) {
+        if (!entry || typeof entry !== "object" || !String(entry.name || "").trim()) {
+          report.ignored.push("Malformed custom item without a valid name was ignored.");
+        } else {
+          validItems.push(entry);
         }
-        for (const entry of pl.customItems) {
-          if (!entry || !entry.name) continue;
-          const idx = existing.findIndex(x => x.id === entry.id);
-          if (idx >= 0) existing[idx] = entry;
-          else {
-            existing.unshift(entry);
-            customItemsAdded++;
+      }
+      if (validItems.length > 0) {
+        if (window.SR5CustomItemBuilder && typeof window.SR5CustomItemBuilder.importItemsArray === "function") {
+          customItemsAdded = Number(window.SR5CustomItemBuilder.importItemsArray(validItems) || 0);
+        } else {
+          let existing = [];
+          try {
+            const raw = storageGet(CUSTOM_ITEMS_STORAGE_KEY);
+            existing = raw ? JSON.parse(raw) : [];
+            if (!Array.isArray(existing)) existing = [];
+          } catch (_) {
+            existing = [];
           }
+          for (const entry of validItems) {
+            const idx = existing.findIndex(x => x.id === entry.id);
+            if (idx >= 0) {
+              existing[idx] = entry;
+              customItemsUpdated++;
+              report.remapped.push(`Custom item "${entry.name}" updated existing ID "${entry.id}".`);
+            } else {
+              existing.unshift(entry);
+              customItemsAdded++;
+            }
+          }
+          storageSet(CUSTOM_ITEMS_STORAGE_KEY, JSON.stringify(existing));
         }
-        storageSet(CUSTOM_ITEMS_STORAGE_KEY, JSON.stringify(existing));
+        if (customItemsAdded > 0) report.applied.push(`${customItemsAdded} custom homebrew item(s) added.`);
       }
     }
 
     let customFactionsCount = 0;
     const factionEntries = Object.entries(pl.customFactions || {});
     if (factionEntries.length > 0) {
-      const mergedFactions = { ...getCustomFactions(), ...pl.customFactions };
+      const prevFactions = getCustomFactions();
+      for (const [fKey] of factionEntries) {
+        if (Object.prototype.hasOwnProperty.call(prevFactions, fKey)) {
+          report.remapped.push(`Faction "${fKey}" overwrote existing custom faction entry.`);
+        }
+      }
+      const mergedFactions = { ...prevFactions, ...pl.customFactions };
       storageSet(CUSTOM_FACTIONS_STORAGE_KEY, JSON.stringify(mergedFactions));
       customFactionsCount = factionEntries.length;
+      report.applied.push(`${customFactionsCount} custom faction(s) merged.`);
     }
 
     let sharedContactsAdded = 0;
@@ -463,16 +526,24 @@ window.SR5SharePacks = (function() {
 
       const existingNames = new Set(contactStore.sharedContacts.map(c => String(c?.name || "").toLowerCase()));
       for (const c of pl.sharedContacts) {
-        if (!c || !c.name) continue;
+        if (!c || !String(c.name || "").trim()) {
+          report.ignored.push("Malformed shared contact without name was ignored.");
+          continue;
+        }
         const key = String(c.name).toLowerCase();
         if (!existingNames.has(key)) {
           contactStore.sharedContacts.push(c);
           existingNames.add(key);
           sharedContactsAdded++;
+        } else {
+          report.ignored.push(`Duplicate shared contact "${c.name}" skipped.`);
         }
       }
       storageSet(CONTACTS_STORAGE_KEY, JSON.stringify(contactStore));
+      if (sharedContactsAdded > 0) report.applied.push(`${sharedContactsAdded} shared contact(s) added.`);
     }
+
+    lastImportReport = report;
 
     return {
       ok: true,
@@ -480,10 +551,16 @@ window.SR5SharePacks = (function() {
       packName: parsed.packName,
       rulesApplied,
       customItemsAdded,
+      customItemsUpdated,
       customFactionsCount,
       sharedContactsAdded,
-      engineRebuilt
+      engineRebuilt,
+      report
     };
+  }
+
+  function getLastImportReport() {
+    return lastImportReport ? JSON.parse(JSON.stringify(lastImportReport)) : null;
   }
 
   /**
@@ -585,6 +662,7 @@ window.SR5SharePacks = (function() {
     buildCampaignPackEnvelope,
     parseCampaignPackEnvelope,
     applyCampaignPack,
+    getLastImportReport,
     getCustomFactions,
     exportRunner,
     importRunnerFile,

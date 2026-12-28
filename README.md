@@ -1,4 +1,4 @@
-# Sixth World Nexus (v2.0.2)
+# Sixth World Nexus (v2.1.0)
 
 An offline character builder, live play sheet, Runner Workshop, tactical Site Map CAD studio, and GM toolkit for **Shadowrun 5th Edition (SR5)**.
 

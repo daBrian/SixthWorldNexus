@@ -78,9 +78,9 @@ window.SR5HostMindmap = (function() {
         nid, hostKey: activeHostKey, pointerId: ev.pointerId,
         startX: start.x, startY: start.y,
         origDx: cur.dx, origDy: cur.dy,
-        moved: false
+        moved: false,
+        captured: false
       };
-      try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
     }, true);
 
     stage.addEventListener("pointermove", (ev) => {
@@ -88,12 +88,16 @@ window.SR5HostMindmap = (function() {
       const pos = toWorld(ev);
       const ddx = pos.x - drag.startX;
       const ddy = pos.y - drag.startY;
-      if (Math.abs(ddx) > 4 || Math.abs(ddy) > 4) {
+      if (!drag.moved && (Math.abs(ddx) > 4 || Math.abs(ddy) > 4)) {
         drag.moved = true;
-        ev.stopPropagation();
-        ev.preventDefault();
+        if (!drag.captured) {
+          drag.captured = true;
+          try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
+        }
       }
       if (!drag.moved) return;
+      ev.stopPropagation();
+      ev.preventDefault();
       const tx = Math.round(Math.max(-420, Math.min(420, drag.origDx + ddx)));
       const ty = Math.round(Math.max(-320, Math.min(320, drag.origDy + ddy)));
       if (!savedOffsets[drag.hostKey]) savedOffsets[drag.hostKey] = {};

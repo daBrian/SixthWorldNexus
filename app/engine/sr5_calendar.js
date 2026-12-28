@@ -191,9 +191,14 @@ window.SR5Calendar = (function() {
     return getState();
   }
 
+  function getAnnualEventsMap() {
+    return window.SR5V2?.calendar?.ANNUAL_SIXTH_WORLD_EVENTS || ANNUAL_EVENTS;
+  }
+
   function getMonthGrid(year, month) {
     const y = Math.max(2040, Math.min(2090, parseInt(year, 10) || 2075));
     const m = Math.max(1, Math.min(12, parseInt(month, 10) || 1));
+    const eventsMap = getAnnualEventsMap();
     const daysInMonth = new Date(Date.UTC(y, m, 0)).getUTCDate();
     const cells = [];
     for (let day = 1; day <= daysInMonth; day++) {
@@ -205,7 +210,7 @@ window.SR5Calendar = (function() {
         isoDate: iso,
         weekdayIdx: dt.getUTCDay(),
         weekday: WEEKDAYS[dt.getUTCDay()],
-        event: ANNUAL_EVENTS[mmdd] || "",
+        event: eventsMap[mmdd] || "",
         customEvents: customEvents.filter(e => e.isoDate === iso)
       });
     }

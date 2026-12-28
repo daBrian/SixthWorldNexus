@@ -514,7 +514,6 @@ window.SR5CampaignContactsMap = (function() {
       const nodeEl = ev.target?.closest ? ev.target.closest("[data-ct-drag]") : null;
       if (!nodeEl) return;
       ev.stopPropagation();
-      ev.preventDefault();
       const key = nodeEl.getAttribute("data-ct-drag");
       const idx = parseInt(nodeEl.getAttribute("data-ct-idx") || "0", 10) || 0;
       const start = toWorld(ev);
@@ -526,19 +525,26 @@ window.SR5CampaignContactsMap = (function() {
         busX: Number(nodeEl.getAttribute("data-ct-busx") || 0),
         ny: Number(nodeEl.getAttribute("data-ct-ny") || 0),
         spurX: Number(nodeEl.getAttribute("data-ct-spurx") || 0),
-        moved: false
+        moved: false,
+        captured: false
       };
-      try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
     }, true);
 
     stage.addEventListener("pointermove", (ev) => {
       if (!drag || ev.pointerId !== drag.pointerId) return;
-      ev.stopPropagation();
-      ev.preventDefault();
       const pos = toWorld(ev);
       const ddx = pos.x - drag.startX;
       const ddy = pos.y - drag.startY;
-      if (Math.abs(ddx) > 4 || Math.abs(ddy) > 4) drag.moved = true;
+      if (!drag.moved && (Math.abs(ddx) > 4 || Math.abs(ddy) > 4)) {
+        drag.moved = true;
+        if (!drag.captured) {
+          drag.captured = true;
+          try { stage.setPointerCapture(ev.pointerId); } catch (_) {}
+        }
+      }
+      if (!drag.moved) return;
+      ev.stopPropagation();
+      ev.preventDefault();
       const tx = Math.round(Math.max(-420, Math.min(420, drag.origDx + ddx)));
       const ty = Math.round(Math.max(-320, Math.min(320, drag.origDy + ddy)));
       nodeOffsets[drag.key] = { dx: tx, dy: ty };

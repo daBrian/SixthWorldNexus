@@ -159,6 +159,7 @@ window.SR5EvidenceBoard = (function() {
       type: normalizeNodeType(src.type),
       title: String(src.title ?? "New Intel").trim() || "New Intel",
       notes: String(src.notes ?? ""),
+      gmNotes: String(src.gmNotes ?? ""),
       x: Math.max(-800, Math.min(2400, Number.isFinite(parsedX) ? parsedX : defaultX)),
       y: Math.max(-600, Math.min(1800, Number.isFinite(parsedY) ? parsedY : defaultY)),
       revealed: src.revealed !== undefined ? Boolean(src.revealed) : true,
@@ -169,7 +170,10 @@ window.SR5EvidenceBoard = (function() {
           affiliation: String(src.poi?.affiliation ?? src.affiliation ?? "").trim(),
           threatTrust: String(src.poi?.threatTrust ?? src.threatTrust ?? "Neutral").trim(),
           lastSeen: String(src.poi?.lastSeen ?? src.lastSeen ?? "").trim(),
-          linkedNpc: String(src.poi?.linkedNpc ?? src.linkedNpc ?? "").trim()
+          linkedNpc: String(src.poi?.linkedNpc ?? src.linkedNpc ?? "").trim(),
+          linkedNpcId: String(src.poi?.linkedNpcId ?? src.linkedNpcId ?? "").trim(),
+          linkedNpcSnapshotName: String(src.poi?.linkedNpcSnapshotName ?? src.linkedNpcSnapshotName ?? "").trim(),
+          linkedNpcStatus: String(src.poi?.linkedNpcStatus ?? src.linkedNpcStatus ?? "").trim()
         }
       } : {})
     };
@@ -272,6 +276,7 @@ window.SR5EvidenceBoard = (function() {
       if (clean) n.title = clean;
     }
     if (patch.notes !== undefined) n.notes = String(patch.notes);
+    if (patch.gmNotes !== undefined) n.gmNotes = String(patch.gmNotes);
     if (patch.revealed !== undefined) n.revealed = Boolean(patch.revealed);
     if (n.type === "poi" || patch.poi || patch.affiliation !== undefined || patch.threatTrust !== undefined || patch.lastSeen !== undefined || patch.linkedNpc !== undefined) {
       n.poi = n.poi || {};
@@ -280,9 +285,201 @@ window.SR5EvidenceBoard = (function() {
       if (srcPoi.threatTrust !== undefined) n.poi.threatTrust = String(srcPoi.threatTrust).trim();
       if (srcPoi.lastSeen !== undefined) n.poi.lastSeen = String(srcPoi.lastSeen).trim();
       if (srcPoi.linkedNpc !== undefined) n.poi.linkedNpc = String(srcPoi.linkedNpc).trim();
+      if (srcPoi.linkedNpcId !== undefined) n.poi.linkedNpcId = String(srcPoi.linkedNpcId).trim();
+      if (srcPoi.linkedNpcSnapshotName !== undefined) n.poi.linkedNpcSnapshotName = String(srcPoi.linkedNpcSnapshotName).trim();
+      if (srcPoi.linkedNpcStatus !== undefined) n.poi.linkedNpcStatus = String(srcPoi.linkedNpcStatus).trim();
     }
     rerender();
     return n;
+  }
+
+  /**
+   * Löser en kopplad NPC-referens mot NPC Library (stöder både kanoniskt linkedNpcId och äldre fritextnamn).
+   * @param {any} node
+   */
+  function resolveNpcLink(node) {
+    const poi = node?.poi;
+    if (!poi) return null;
+    const gmPro = typeof window !== "undefined" ? window.SR5GMPro : null;
+    if (poi.linkedNpcId) {
+      const live = gmPro?.findNpcByIdOrName?.(poi.linkedNpcId) || null;
+      if (live) {
+        return {
+          linked: true,
+          id: live.id,
+          name: live.name,
+          pr: live.pr,
+          status: live.status || "alive",
+          deleted: false
+        };
+      }
+      return {
+        linked: true,
+        id: poi.linkedNpcId,
+        name: poi.linkedNpcSnapshotName || poi.linkedNpc || "Unknown NPC",
+        pr: null,
+        status: poi.linkedNpcStatus === "kia" ? "kia" : "deleted",
+        deleted: true
+      };
+    }
+    // Bakåtkompatibel upplösning av äldre fritext-länkar sparade före v2.1
+    if (poi.linkedNpc && gmPro?.findNpcByIdOrName) {
+      const legacyMatch = gmPro.findNpcByIdOrName(poi.linkedNpc);
+      if (legacyMatch) {
+        poi.linkedNpcId = legacyMatch.id;
+        poi.linkedNpcSnapshotName = legacyMatch.name;
+        poi.linkedNpcStatus = legacyMatch.status || "alive";
+        save();
+        return {
+          linked: true,
+          id: legacyMatch.id,
+          name: legacyMatch.name,
+          pr: legacyMatch.pr,
+          status: legacyMatch.status || "alive",
+          deleted: false
+        };
+      }
+    }
+    return null;
+  }
+
+  /**
+   * GM-only: Kopplar valfritt POI-kort (även spelarskapade kort) till en NPC i NPC Library
+   * utan att ändra spelarens egen titel eller anteckning.
+   * @param {string} nodeId
+   * @param {string} npcId
+   */
+  function linkCardToNpc(nodeId, npcId) {
+    const n = boardState.nodes.find((x) => x.id === nodeId);
+    if (!n) return null;
+    n.poi = n.poi || { affiliation: "", threatTrust: "Neutral", lastSeen: "", linkedNpc: "" };
+    const cleanId = String(npcId || "").trim();
+    if (!cleanId) {
+      n.poi.linkedNpcId = "";
+      n.poi.linkedNpcSnapshotName = "";
+      n.poi.linkedNpcStatus = "";
+      if (n.addedBy !== "player") n.poi.linkedNpc = "";
+      rerender();
+      return n;
+    }
+    const live = window.SR5GMPro?.findNpcByIdOrName?.(cleanId) || null;
+    n.poi.linkedNpcId = live ? live.id : cleanId;
+    n.poi.linkedNpcSnapshotName = live ? live.name : cleanId;
+    n.poi.linkedNpcStatus = live ? (live.status || "alive") : "alive";
+    // För GM-kort uppdateras även läsbar etikett; för spelarkort behålls spelarens titel/text orörd
+    if (n.addedBy !== "player" && live) {
+      n.poi.linkedNpc = `${live.name} (PR ${live.pr})`;
+    }
+    rerender();
+    return n;
+  }
+
+  /**
+   * Tar emot namnbyte, dödsstatus eller radering från NPC Library och uppdaterar alla länkade kort.
+   * @param {{ type: string, id?: string, oldName?: string, newName?: string, status?: string }} ev
+   */
+  function onNpcLibraryChange(ev) {
+    if (!ev || typeof ev !== "object") return 0;
+    let touched = 0;
+    const oldLow = String(ev.oldName || "").trim().toLowerCase();
+    for (const n of boardState.nodes) {
+      if (!n.poi) continue;
+      const matchesId = Boolean(ev.id && n.poi.linkedNpcId === ev.id);
+      const legacyClean = String(n.poi.linkedNpc || "").replace(/\s*\(PR\s*\d+\)\s*$/i, "").trim().toLowerCase();
+      const matchesLegacy = Boolean(!n.poi.linkedNpcId && oldLow && legacyClean === oldLow);
+      if (!matchesId && !matchesLegacy) continue;
+      if (ev.id) n.poi.linkedNpcId = ev.id;
+      if (ev.type === "rename" && ev.newName) {
+        n.poi.linkedNpcSnapshotName = ev.newName;
+        if (n.addedBy !== "player") {
+          n.poi.linkedNpc = ev.newName;
+          if (oldLow && String(n.title || "").trim().toLowerCase() === oldLow) {
+            n.title = ev.newName;
+          }
+        }
+        touched++;
+      } else if (ev.type === "status" && ev.status) {
+        n.poi.linkedNpcStatus = ev.status;
+        if (ev.newName) n.poi.linkedNpcSnapshotName = ev.newName;
+        touched++;
+      } else if (ev.type === "delete") {
+        n.poi.linkedNpcSnapshotName = n.poi.linkedNpcSnapshotName || ev.oldName || n.poi.linkedNpc || "Deleted NPC";
+        n.poi.linkedNpcStatus = "deleted";
+        touched++;
+      }
+    }
+    if (touched > 0) save();
+    return touched;
+  }
+
+  /**
+   * Slår ihop två kort på Bevistavlan (t.ex. ett spelarkort + ett GM-kort, gäller alla korttyper).
+   * - Behåller information från båda korten (titel, anteckningar, POI-fält, kopplingar).
+   * - Avslöjar det sammanslagna kortet (revealed = true) för spelarna, men håller gmNotes & GM NPC-länk strikt dolda.
+   * - Kopplar om alla anslutna länkar från sourceId till targetId och rensar självloopar/dubbletter.
+   * @param {string} targetId
+   * @param {string} sourceId
+   */
+  function mergeNodes(targetId, sourceId) {
+    if (!targetId || !sourceId || targetId === sourceId) return null;
+    const target = boardState.nodes.find((n) => n.id === targetId);
+    const source = boardState.nodes.find((n) => n.id === sourceId);
+    if (!target || !source) return null;
+
+    const combineText = (a, b, sep = " | ") => {
+      const sa = String(a || "").trim();
+      const sb = String(b || "").trim();
+      if (!sa) return sb;
+      if (!sb) return sa;
+      if (sa.toLowerCase().includes(sb.toLowerCase())) return sa;
+      if (sb.toLowerCase().includes(sa.toLowerCase())) return sb;
+      return `${sa}${sep}${sb}`;
+    };
+
+    const srcTitle = source.title;
+    target.title = combineText(target.title, source.title, " / ");
+    target.notes = combineText(target.notes, source.notes, " | ");
+    target.gmNotes = combineText(target.gmNotes, source.gmNotes, " | ");
+    target.revealed = true;
+    if (source.type === "poi" && target.type !== "poi") {
+      target.type = "poi";
+    }
+
+    if (target.type === "poi" || target.poi || source.poi) {
+      const tp = target.poi || {};
+      const sp = source.poi || {};
+      target.poi = {
+        affiliation: combineText(tp.affiliation, sp.affiliation, " / "),
+        threatTrust: (tp.threatTrust && tp.threatTrust !== "Neutral") ? tp.threatTrust : (sp.threatTrust || tp.threatTrust || "Neutral"),
+        lastSeen: combineText(tp.lastSeen, sp.lastSeen, " / "),
+        linkedNpc: combineText(tp.linkedNpc, sp.linkedNpc, " / "),
+        linkedNpcId: tp.linkedNpcId || sp.linkedNpcId || "",
+        linkedNpcSnapshotName: tp.linkedNpcSnapshotName || sp.linkedNpcSnapshotName || "",
+        linkedNpcStatus: tp.linkedNpcStatus || sp.linkedNpcStatus || ""
+      };
+    }
+
+    // Koppla om alla länkar som pekade på sourceId till targetId och ta bort självloopar/dubbletter
+    const seenLinks = new Set();
+    const nextLinks = [];
+    for (const l of boardState.links) {
+      const from = l.from === sourceId ? targetId : l.from;
+      const to = l.to === sourceId ? targetId : l.to;
+      if (from === to) continue;
+      const sig = `${from}->${to}::${String(l.label || "").toLowerCase()}`;
+      if (seenLinks.has(sig)) continue;
+      seenLinks.add(sig);
+      nextLinks.push({ ...l, from, to });
+    }
+    boardState.links = nextLinks;
+
+    if (editingNodeId === sourceId) editingNodeId = null;
+    boardState.nodes = boardState.nodes.filter((n) => n.id !== sourceId);
+    rerender();
+    if (typeof window !== "undefined" && window.SR5Toast) {
+      window.SR5Toast.success(`Merged "${srcTitle}" into "${target.title}" (revealed; GM notes stay private).`);
+    }
+    return target;
   }
 
   /** @param {string} id */
@@ -437,7 +634,24 @@ window.SR5EvidenceBoard = (function() {
     const visIds = new Set(visibleNodes.map((n) => n.id));
     const visibleLinks = boardState.links.filter((l) => visIds.has(l.from) && visIds.has(l.to));
     return {
-      nodes: visibleNodes.map((n) => ({ ...n })),
+      nodes: visibleNodes.map((n) => {
+        const clone = { ...n };
+        // Strippa strikt GM-anteckningar så ingen GM-sekretess läcker till spelarevyn
+        delete clone.gmNotes;
+        if (clone.poi && typeof clone.poi === "object") {
+          // Strippa strikt GM-interna NPC-länkar så ingen GM-data läcker till spelarevyn
+          const safePoi = {
+            affiliation: clone.poi.affiliation || "",
+            threatTrust: clone.poi.threatTrust || "Neutral",
+            lastSeen: clone.poi.lastSeen || ""
+          };
+          if (clone.addedBy !== "player" && clone.poi.linkedNpc && !clone.poi.linkedNpcId) {
+            safePoi.linkedNpc = clone.poi.linkedNpc;
+          }
+          clone.poi = safePoi;
+        }
+        return clone;
+      }),
       links: visibleLinks.map((l) => ({ ...l }))
     };
   }
@@ -474,16 +688,24 @@ window.SR5EvidenceBoard = (function() {
   function submitDraftNode(mode) {
     if (!String(draftNode.title ?? "").trim()) return;
     const isPlayerMode = mode === "player";
+    const linkedNpcId = !isPlayerMode ? String(draftNode.linkedNpcId || "").trim() : "";
+    const liveNpc = linkedNpcId ? window.SR5GMPro?.findNpcByIdOrName?.(linkedNpcId) : null;
     addNode({
       ...draftNode,
+      linkedNpcId: liveNpc ? liveNpc.id : linkedNpcId,
+      linkedNpcSnapshotName: liveNpc ? liveNpc.name : "",
+      linkedNpcStatus: liveNpc ? (liveNpc.status || "alive") : "",
+      linkedNpc: liveNpc ? `${liveNpc.name} (PR ${liveNpc.pr})` : (draftNode.linkedNpc || ""),
       revealed: isPlayerMode ? true : Boolean(draftNode.revealed),
       addedBy: isPlayerMode ? "player" : "gm"
     });
     draftNode.title = "";
     draftNode.notes = "";
+    draftNode.gmNotes = "";
     draftNode.affiliation = "";
     draftNode.lastSeen = "";
     draftNode.linkedNpc = "";
+    draftNode.linkedNpcId = "";
     rerender();
   }
 
@@ -921,7 +1143,8 @@ window.SR5EvidenceBoard = (function() {
                         ${Object.entries(NODE_TYPES).map(([k, v]) => `<option value="${k}" ${n.type === k ? "selected" : ""}>${v.label}</option>`).join("")}
                       </select>
                       <input type="text" value="${esc(n.title)}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { title: this.value })" placeholder="Card title..." class="md-input w-full py-1 text-xs" />
-                      <input type="text" value="${esc(n.notes || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { notes: this.value })" placeholder="Short intel note..." class="md-input w-full py-1 text-xs" />
+                      <input type="text" value="${esc(n.notes || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { notes: this.value })" placeholder="Short intel note (visible when revealed)..." class="md-input w-full py-1 text-xs" />
+                      ${!isPlayerBoard ? `<input type="text" value="${esc(n.gmNotes || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { gmNotes: this.value })" placeholder="GM-only secret notes (never shown to players)..." class="md-input w-full py-1 text-xs" />` : ""}
                       ${n.type === "poi" ? `
                         <div class="grid grid-cols-2 gap-1.5">
                           <input type="text" value="${esc(n.poi?.affiliation || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { affiliation: this.value })" placeholder="Affiliation..." class="md-input py-1 text-xs" />
@@ -929,12 +1152,19 @@ window.SR5EvidenceBoard = (function() {
                             ${["Trusted Ally", "Friendly", "Neutral", "Suspicious", "Hostile Threat"].map((t) => `<option value="${t}" ${(n.poi?.threatTrust || "Neutral") === t ? "selected" : ""}>${t}</option>`).join("")}
                           </select>
                           <input type="text" value="${esc(n.poi?.lastSeen || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { lastSeen: this.value })" placeholder="Last seen..." class="md-input py-1 text-xs" />
-                          <input type="text" value="${esc(n.poi?.linkedNpc || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { linkedNpc: this.value })" placeholder="Linked NPC..." class="md-input py-1 text-xs" />
+                          ${!isPlayerBoard ? `
+                            <select onchange="SR5EvidenceBoard.linkCardToNpc('${esc(n.id)}', this.value)" class="md-select py-1 text-xs" aria-label="Link to NPC Library">
+                              <option value="">-- Link to NPC Library --</option>
+                              ${(window.SR5GMPro?.getAllNpcLinkOptions?.() || []).map((opt) => `<option value="${esc(opt.id)}" ${n.poi?.linkedNpcId === opt.id ? "selected" : ""}>${esc(opt.name)} (PR ${opt.pr})${opt.status === "kia" ? " [KIA]" : ""}</option>`).join("")}
+                            </select>
+                          ` : `<input type="text" value="${esc(n.poi?.linkedNpc || "")}" onchange="SR5EvidenceBoard.updateNode('${esc(n.id)}', { linkedNpc: this.value })" placeholder="Known alias / associate..." class="md-input py-1 text-xs" />`}
                         </div>
                       ` : ""}
                     </div>
                     `;
                   }
+                  const npcLink = !isPlayerBoard ? resolveNpcLink(n) : null;
+                  const npcOpts = (!isPlayerBoard && n.type === "poi") ? (window.SR5GMPro?.getAllNpcLinkOptions?.() || []) : [];
                   return `
                   <div class="p-3 rounded flex flex-col justify-between gap-2" style="background:var(--md-surface-container-low); border-left: 3px solid ${meta.color};">
                     <div class="flex items-start justify-between gap-2">
@@ -942,10 +1172,14 @@ window.SR5EvidenceBoard = (function() {
                         <div class="flex flex-wrap items-center gap-1.5">
                           <span class="inline-flex items-center gap-1 mono text-[10px] font-bold uppercase" style="color:${meta.color};">${renderPinGlyph(n.type, meta.color)}${esc(meta.label)}</span>
                           ${n.addedBy === "player" ? `<span class="md-badge-secondary px-1.5 py-0 text-[9px] mono">PLAYER</span>` : ""}
+                          ${npcLink && npcLink.status === "kia" ? `<span class="md-badge-error px-1.5 py-0 text-[9px] mono font-bold">KIA / DEAD</span>` : ""}
+                          ${npcLink && npcLink.status === "missing" ? `<span class="md-badge-tertiary px-1.5 py-0 text-[9px] mono font-bold">MISSING</span>` : ""}
+                          ${npcLink && npcLink.deleted ? `<span class="md-badge-error px-1.5 py-0 text-[9px] mono font-bold">DELETED FROM LIBRARY</span>` : ""}
                         </div>
                         <div class="text-xs font-bold mt-0.5">${esc(n.title)}</div>
-                        ${n.poi ? `<div class="text-[10px] mono opacity-85 mt-0.5">${[n.poi.affiliation ? `Aff: ${esc(n.poi.affiliation)}` : "", n.poi.threatTrust ? `Status: ${esc(n.poi.threatTrust)}` : "", n.poi.lastSeen ? `Seen: ${esc(n.poi.lastSeen)}` : "", n.poi.linkedNpc ? `NPC: ${esc(n.poi.linkedNpc)}` : ""].filter(Boolean).join(" | ")}</div>` : ""}
+                        ${n.poi ? `<div class="text-[10px] mono opacity-85 mt-0.5">${[n.poi.affiliation ? `Aff: ${esc(n.poi.affiliation)}` : "", n.poi.threatTrust ? `Status: ${esc(n.poi.threatTrust)}` : "", n.poi.lastSeen ? `Seen: ${esc(n.poi.lastSeen)}` : "", npcLink ? `GM NPC: ${esc(npcLink.name)}${npcLink.pr !== null ? ` (PR ${npcLink.pr})` : ""}` : (!isPlayerBoard && n.poi.linkedNpc ? `NPC: ${esc(n.poi.linkedNpc)}` : "")].filter(Boolean).join(" | ")}</div>` : ""}
                         ${n.notes ? `<div class="text-[11px] opacity-75 mt-0.5">${esc(n.notes)}</div>` : ""}
+                        ${!isPlayerBoard && n.gmNotes ? `<div class="text-[10px] mono mt-1 px-2 py-1 rounded" style="background:var(--md-surface-container-high); border-left: 2px solid var(--md-error);"><b style="color:var(--md-error);">GM ONLY:</b> ${esc(n.gmNotes)}</div>` : ""}
                       </div>
                       ${!isPlayerBoard ? `
                         <button type="button" onclick="SR5EvidenceBoard.toggleReveal('${esc(n.id)}')" class="md-chip py-0 px-2 text-[10px] shrink-0 ${n.revealed ? "selected" : ""}">
@@ -953,10 +1187,27 @@ window.SR5EvidenceBoard = (function() {
                         </button>
                       ` : ""}
                     </div>
+                    ${(!isPlayerBoard && n.type === "poi") ? `
+                      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t md-divider text-[10px]">
+                        <select onchange="SR5EvidenceBoard.linkCardToNpc('${esc(n.id)}', this.value)" class="md-select py-0.5 px-1.5 text-[10px] flex-1 min-w-0" aria-label="Link to NPC (GM Only)" title="GM-only link to NPC Library (invisible to players)">
+                          <option value="">${n.addedBy === "player" ? "Link to NPC (GM Only)..." : "-- No NPC Link --"}</option>
+                          ${npcOpts.map((opt) => `<option value="${esc(opt.id)}" ${npcLink && npcLink.id === opt.id ? "selected" : ""}>${esc(opt.name)} (PR ${opt.pr})${opt.status === "kia" ? " [KIA]" : ""}</option>`).join("")}
+                        </select>
+                        ${npcLink && !npcLink.deleted ? `<button type="button" onclick="SR5GMPro.spawnNpcById('${esc(npcLink.id)}')" class="md-btn-tonal py-0 px-2 text-[10px] shrink-0">+ Spawn</button>` : ""}
+                      </div>
+                    ` : ""}
                     ${canEdit ? `
-                      <div class="flex items-center justify-end gap-1 text-[10px]">
-                        <button type="button" onclick="SR5EvidenceBoard.startEditNode('${esc(n.id)}')" class="md-btn-outlined py-0 px-2">Edit</button>
-                        <button type="button" onclick="SR5EvidenceBoard.removeNode('${esc(n.id)}')" class="md-btn-error py-0 px-2">Remove</button>
+                      <div class="flex flex-wrap items-center justify-between gap-1 text-[10px]">
+                        ${(!isPlayerBoard && baseData.nodes.length > 1) ? `
+                          <select onchange="if(this.value){ SR5EvidenceBoard.mergeNodes('${esc(n.id)}', this.value); this.value=''; }" class="md-select py-0 px-1.5 text-[10px] max-w-[160px]" aria-label="Merge with another card" title="Merge another card into this card (keeps both infos, reveals non-GM fields, keeps GM notes private)">
+                            <option value="">Merge with...</option>
+                            ${baseData.nodes.filter((other) => other.id !== n.id).map((other) => `<option value="${esc(other.id)}">[${other.addedBy === "player" ? "PLAYER" : "GM"}] ${esc(other.title)}</option>`).join("")}
+                          </select>
+                        ` : `<span></span>`}
+                        <div class="flex items-center gap-1">
+                          <button type="button" onclick="SR5EvidenceBoard.startEditNode('${esc(n.id)}')" class="md-btn-outlined py-0 px-2">Edit</button>
+                          <button type="button" onclick="SR5EvidenceBoard.removeNode('${esc(n.id)}')" class="md-btn-error py-0 px-2">Remove</button>
+                        </div>
                       </div>
                     ` : ""}
                   </div>
@@ -1009,10 +1260,16 @@ window.SR5EvidenceBoard = (function() {
                       ${["Trusted Ally", "Friendly", "Neutral", "Suspicious", "Hostile Threat"].map((t) => `<option value="${t}" ${draftNode.threatTrust === t ? "selected" : ""}>${t}</option>`).join("")}
                     </select>
                     <input type="text" value="${esc(draftNode.lastSeen || "")}" oninput="SR5EvidenceBoard.setDraftNode('lastSeen', this.value)" placeholder="Last seen location/date..." class="md-input text-xs" />
-                    <input type="text" value="${esc(draftNode.linkedNpc || "")}" oninput="SR5EvidenceBoard.setDraftNode('linkedNpc', this.value)" placeholder="Linked NPC name (optional)..." class="md-input text-xs" />
+                    ${!isPlayerBoard ? `
+                      <select onchange="SR5EvidenceBoard.setDraftNode('linkedNpcId', this.value)" class="md-select text-xs" aria-label="Link to NPC Library">
+                        <option value="">-- Link to NPC Library (optional) --</option>
+                        ${(window.SR5GMPro?.getAllNpcLinkOptions?.() || []).map((opt) => `<option value="${esc(opt.id)}" ${draftNode.linkedNpcId === opt.id ? "selected" : ""}>${esc(opt.name)} (PR ${opt.pr})${opt.status === "kia" ? " [KIA]" : ""}</option>`).join("")}
+                      </select>
+                    ` : `<input type="text" value="${esc(draftNode.linkedNpc || "")}" oninput="SR5EvidenceBoard.setDraftNode('linkedNpc', this.value)" placeholder="Known alias / associate (optional)..." class="md-input text-xs" />`}
                   </div>
                 ` : ""}
-                <input type="text" value="${esc(draftNode.notes)}" oninput="SR5EvidenceBoard.setDraftNode('notes', this.value)" placeholder="Short intel note..." class="md-input w-full text-xs" />
+                <input type="text" value="${esc(draftNode.notes)}" oninput="SR5EvidenceBoard.setDraftNode('notes', this.value)" placeholder="Short intel note (visible when revealed)..." class="md-input w-full text-xs" />
+                ${!isPlayerBoard ? `<input type="text" value="${esc(draftNode.gmNotes || "")}" oninput="SR5EvidenceBoard.setDraftNode('gmNotes', this.value)" placeholder="GM-only secret notes (never shown to players)..." class="md-input w-full text-xs" />` : ""}
                 ${!isPlayerBoard ? `<label class="flex items-center gap-2 text-xs"><input type="checkbox" ${draftNode.revealed ? "checked" : ""} onchange="SR5EvidenceBoard.setDraftNode('revealed', this.checked)" /> Revealed to Players</label>` : ""}
                 <button type="button" onclick="SR5EvidenceBoard.submitDraftNode('${isPlayerBoard ? "player" : "gm"}')" class="md-btn-filled w-full text-xs">+ Add Card</button>
               </div>
@@ -1050,6 +1307,10 @@ window.SR5EvidenceBoard = (function() {
     startEditNode,
     cancelEditNode,
     updateNode,
+    resolveNpcLink,
+    linkCardToNpc,
+    onNpcLibraryChange,
+    mergeNodes,
     startEditLink,
     cancelEditLink,
     updateLink,

@@ -6,12 +6,41 @@
 window.SR5GMPro = (function() {
   const NPC_LIB_KEY = "chummernext_gm_npcs_v1";
 
+  function slugNpc(s) {
+    return String(s || "npc").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "") || "npc";
+  }
+
+  function makeCustomNpcId(name) {
+    return "swn_npc_" + slugNpc(name) + "_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5);
+  }
+
   function getBuiltinNpcs() {
-    return window.SR5Registry?.getCollection?.("reference_tables", "gmNpcPresets", true) || [];
+    const raw = window.SR5Registry?.getCollection?.("reference_tables", "gmNpcPresets", true) || [];
+    return raw.map((npc, i) => ({
+      ...npc,
+      id: npc.id || ("swn_builtin_npc_" + slugNpc(npc.name || ("pr" + i))),
+      status: npc.status || "alive"
+    }));
   }
 
   let customNpcs = [];
   let draftNpc = { name: "", pr: 3, plane: "meatspace", initScore: 14, pool: 12, armor: 12, maxPhys: 10, isGrunt: true, notes: "" };
+
+  function ensureCustomNpcMeta() {
+    let changed = false;
+    for (const n of customNpcs) {
+      if (!n || typeof n !== "object") continue;
+      if (!n.id || typeof n.id !== "string") {
+        n.id = makeCustomNpcId(n.name);
+        changed = true;
+      }
+      if (!n.status) {
+        n.status = "alive";
+        changed = true;
+      }
+    }
+    if (changed) saveNpcs();
+  }
 
   function loadNpcs() {
     try {
@@ -21,6 +50,7 @@ window.SR5GMPro = (function() {
         if (Array.isArray(parsed)) customNpcs = parsed;
       }
     } catch (_) {}
+    ensureCustomNpcMeta();
   }
 
   function saveNpcs() {
@@ -687,6 +717,58 @@ window.SR5GMPro = (function() {
     if (window.AppStore?.update) window.AppStore.update(() => {});
   }
 
+  function getAllNpcLinkOptions() {
+    const out = [];
+    customNpcs.forEach((npc, idx) => {
+      if (!npc || !npc.name) return;
+      out.push({ id: npc.id, name: npc.name, pr: Number(npc.pr || 3), group: npc.group || "Ungrouped", status: npc.status || "alive", isCustom: true, idx });
+    });
+    getBuiltinNpcs().forEach((npc, idx) => {
+      if (!npc || !npc.name) return;
+      out.push({ id: npc.id, name: npc.name, pr: Number(npc.pr || 3), group: "SR5 Core", status: npc.status || "alive", isCustom: false, idx });
+    });
+    return out;
+  }
+
+  function findNpcByIdOrName(idOrName) {
+    const q = String(idOrName || "").trim();
+    if (!q) return null;
+    const all = getAllNpcLinkOptions();
+    const byId = all.find(x => x.id === q);
+    if (byId) return byId;
+    const cleanName = q.replace(/\s*\(PR\s*\d+\)\s*$/i, "").trim().toLowerCase();
+    return all.find(x => x.name.toLowerCase() === cleanName) || null;
+  }
+
+  function spawnNpcById(npcId) {
+    const match = findNpcByIdOrName(npcId);
+    if (!match) return false;
+    if (match.isCustom) spawnCustom(match.idx);
+    else spawnBuiltin(match.idx);
+    return true;
+  }
+
+  function renameCustomNpc(idx, newName) {
+    const npc = customNpcs[idx];
+    const clean = String(newName || "").trim();
+    if (!npc || !clean || clean === npc.name) return;
+    const oldName = npc.name;
+    npc.name = clean;
+    saveNpcs();
+    window.SR5EvidenceBoard?.onNpcLibraryChange?.({ type: "rename", id: npc.id, oldName, newName: clean, status: npc.status || "alive" });
+    AppStore.update(() => {});
+  }
+
+  function setCustomNpcStatus(idx, status) {
+    const npc = customNpcs[idx];
+    if (!npc) return;
+    const clean = ["alive", "kia", "missing"].includes(String(status)) ? String(status) : "alive";
+    npc.status = clean;
+    saveNpcs();
+    window.SR5EvidenceBoard?.onNpcLibraryChange?.({ type: "status", id: npc.id, oldName: npc.name, newName: npc.name, status: clean });
+    AppStore.update(() => {});
+  }
+
   function sendNpcToEvidencePoi(isCustom, idx) {
     const npc = isCustom ? customNpcs[idx] : getBuiltinNpcs()[idx];
     if (!npc || !window.SR5EvidenceBoard?.addNode) return;
@@ -697,6 +779,9 @@ window.SR5GMPro = (function() {
       threatTrust: Number(npc.pr || 3) >= 4 ? "Hostile Threat" : "Suspicious",
       lastSeen: npc.locationName || "Unknown",
       linkedNpc: `${npc.name} (PR ${npc.pr || 3})`,
+      linkedNpcId: npc.id,
+      linkedNpcSnapshotName: npc.name,
+      linkedNpcStatus: npc.status || "alive",
       notes: npc.notes || `Pool ${npc.pool}d6 | Armor ${npc.armor}`,
       revealed: true,
       addedBy: "gm"
@@ -920,8 +1005,12 @@ window.SR5GMPro = (function() {
 
   function deleteCustomNpc(idx) {
     if (idx >= 0 && idx < customNpcs.length) {
+      const removed = customNpcs[idx];
       customNpcs.splice(idx, 1);
       saveNpcs();
+      if (removed) {
+        window.SR5EvidenceBoard?.onNpcLibraryChange?.({ type: "delete", id: removed.id, oldName: removed.name, newName: removed.name, status: "deleted" });
+      }
       AppStore.update(() => {});
     }
   }
@@ -1054,9 +1143,16 @@ window.SR5GMPro = (function() {
         </div>
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t md-divider">
           ${isCustom ? `
-            <select onchange="SR5GMPro.assignNpcGroup(${idx}, this.value)" class="md-select py-0.5 px-1.5 text-[10px] mono" aria-label="NPC Group">
-              ${getAllNpcGroups().map(g => `<option value="${esc(g)}" ${(npc.group || "Ungrouped") === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
-            </select>
+            <div class="flex flex-wrap items-center gap-1">
+              <select onchange="SR5GMPro.assignNpcGroup(${idx}, this.value)" class="md-select py-0.5 px-1.5 text-[10px] mono" aria-label="NPC Group">
+                ${getAllNpcGroups().map(g => `<option value="${esc(g)}" ${(npc.group || "Ungrouped") === g ? "selected" : ""}>${esc(g)}</option>`).join("")}
+              </select>
+              <select onchange="SR5GMPro.setCustomNpcStatus(${idx}, this.value)" class="md-select py-0.5 px-1.5 text-[10px] mono" aria-label="NPC Status">
+                <option value="alive" ${(npc.status || "alive") === "alive" ? "selected" : ""}>Alive</option>
+                <option value="kia" ${npc.status === "kia" ? "selected" : ""}>KIA / Dead</option>
+                <option value="missing" ${npc.status === "missing" ? "selected" : ""}>Missing</option>
+              </select>
+            </div>
           ` : `<span class="md-body-sm mono">${npc.isGrunt ? 'Grunt (1 Track)' : 'Prime / Lieutenant (2 Tracks)'}</span>`}
           <div class="flex items-center gap-1.5">
             <button type="button" onclick="SR5GMPro.sendNpcToEvidencePoi(${isCustom ? 'true' : 'false'}, ${idx})" class="md-btn-outlined py-1 px-2 text-[11px]" title="Add as Person of Interest on Evidence Board">+ POI</button>
@@ -1273,6 +1369,11 @@ window.SR5GMPro = (function() {
     deleteCustomNpc,
     spawnBuiltin,
     spawnCustom,
+    spawnNpcById,
+    getAllNpcLinkOptions,
+    findNpcByIdOrName,
+    renameCustomNpc,
+    setCustomNpcStatus,
     exportNpcJson,
     importNpcJson,
     modRosterVital,

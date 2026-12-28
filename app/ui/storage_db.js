@@ -11,6 +11,9 @@ window.SR5StorageDB = (function() {
   const MIGRATION_KEY = "swn_idb_migrated_v1";
   const VAULT_GUARD_KEY = "swn_vault_guard_v1";
   const AUTO_BACKUP_KEY = "chummernext_autobackup_v1";
+  const PRE_UPGRADE_BACKUP_KEY = "swn_pre_upgrade_backup_v1";
+  const DATA_VERSION_KEY = "swn_data_version_v1";
+  const CURRENT_DATA_VERSION = "2.1.0";
   const DAY_MS = 24 * 60 * 60 * 1000;
   const OVERDUE_DAYS = 7;
   const OVERDUE_MS = OVERDUE_DAYS * DAY_MS;
@@ -181,6 +184,99 @@ window.SR5StorageDB = (function() {
   /**
    * Migrerar befintliga swn_* och chummernext_* nycklar från localStorage till IndexedDB en gång.
    */
+  function capturePreUpgradeSnapshot(reason, fromVersion, toVersion) {
+    const data = {};
+    let keyCount = 0;
+    const seen = new Set();
+    for (const [k, v] of cache.entries()) {
+      if (k === PRE_UPGRADE_BACKUP_KEY || !isManagedKey(k) || typeof v !== "string") continue;
+      data[k] = v;
+      seen.add(k);
+      keyCount++;
+    }
+    try {
+      for (const k of safeLocalKeys()) {
+        if (!k || k === PRE_UPGRADE_BACKUP_KEY || seen.has(k) || !isManagedKey(k)) continue;
+        const v = safeLocalGet(k);
+        if (typeof v === "string") {
+          data[k] = v;
+          seen.add(k);
+          keyCount++;
+        }
+      }
+    } catch (_) {}
+    if (keyCount === 0) return null;
+    const snap = {
+      format: "SixthWorldNexus.PreUpgradeSnapshot.v1",
+      capturedAt: new Date().toISOString(),
+      reason: String(reason || "schema_upgrade"),
+      fromVersion: String(fromVersion || "unknown"),
+      toVersion: String(toVersion || CURRENT_DATA_VERSION),
+      keyCount,
+      data
+    };
+    setSync(PRE_UPGRADE_BACKUP_KEY, JSON.stringify(snap));
+    return snap;
+  }
+
+  function getPreUpgradeSnapshotInfo() {
+    const raw = getSync(PRE_UPGRADE_BACKUP_KEY);
+    if (!raw) return null;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !parsed.data || typeof parsed.data !== "object") return null;
+      return {
+        available: true,
+        capturedAt: parsed.capturedAt || "",
+        reason: parsed.reason || "schema_upgrade",
+        fromVersion: parsed.fromVersion || "unknown",
+        toVersion: parsed.toVersion || CURRENT_DATA_VERSION,
+        keyCount: Number(parsed.keyCount || Object.keys(parsed.data).length)
+      };
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function restorePreUpgradeSnapshot() {
+    const raw = getSync(PRE_UPGRADE_BACKUP_KEY);
+    if (!raw) return { ok: false, error: "No pre-upgrade safety snapshot found." };
+    try {
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object" || !parsed.data || typeof parsed.data !== "object") {
+        return { ok: false, error: "Pre-upgrade snapshot is malformed." };
+      }
+      let restoredCount = 0;
+      for (const [k, v] of Object.entries(parsed.data)) {
+        if (k === PRE_UPGRADE_BACKUP_KEY || !isManagedKey(k) || typeof v !== "string") continue;
+        setSync(k, v);
+        restoredCount++;
+      }
+      return {
+        ok: true,
+        restoredCount,
+        capturedAt: parsed.capturedAt || "",
+        reason: parsed.reason || "schema_upgrade",
+        fromVersion: parsed.fromVersion || "unknown"
+      };
+    } catch (e) {
+      return { ok: false, error: e?.message || "Failed to parse pre-upgrade snapshot." };
+    }
+  }
+
+  function ensureUpgradeSafetySnapshot(targetVersion) {
+    const target = String(targetVersion || CURRENT_DATA_VERSION);
+    const prev = getSync(DATA_VERSION_KEY);
+    if (prev === target) return null;
+    const hasExisting = keysSync().some((k) => k !== DATA_VERSION_KEY && k !== PRE_UPGRADE_BACKUP_KEY && k !== MIGRATION_KEY);
+    let snap = null;
+    if (hasExisting) {
+      snap = capturePreUpgradeSnapshot("auto_pre_upgrade", prev || "pre-2.1", target);
+    }
+    setSync(DATA_VERSION_KEY, target);
+    return snap;
+  }
+
   async function migrateFromLocalStorage() {
     if (!db) return 0;
     const already = cache.has(MIGRATION_KEY) || Boolean(await idbGetRecord(MIGRATION_KEY));
@@ -236,6 +332,7 @@ window.SR5StorageDB = (function() {
         }
       }
       ready = true;
+      try { ensureUpgradeSafetySnapshot(CURRENT_DATA_VERSION); } catch (_) {}
       const status = getStatus();
       readyListeners.forEach((fn) => {
         try { fn(status); } catch (_) {}
@@ -538,6 +635,10 @@ window.SR5StorageDB = (function() {
     getStatus,
     exportVault,
     importVault,
+    capturePreUpgradeSnapshot,
+    getPreUpgradeSnapshotInfo,
+    restorePreUpgradeSnapshot,
+    ensureUpgradeSafetySnapshot,
     recordBackupExport,
     snoozeBackupReminder,
     getBackupStatus,
