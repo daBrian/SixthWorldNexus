@@ -555,6 +555,15 @@ window.SR5GMSecurityEngine = (function() {
     rerender();
   }
 
+  function launchExfilChase() {
+    if (!window.SR5GMChaseTracker?.launchFromSecurity) return false;
+    window.SR5GMChaseTracker.launchFromSecurity(secState);
+    addLog(`Launched Exfil Chase from ${secState.facilityName} (Zone ${secState.zone}).`);
+    if (window.SR5GMOverwatch?.setGmSubTab) window.SR5GMOverwatch.setGmSubTab("chase");
+    save();
+    return true;
+  }
+
   function loadFacilityProfile(profile) {
     if (!profile || typeof profile !== "object") return;
     secState.locationId = profile.id || null;
@@ -924,6 +933,9 @@ window.SR5GMSecurityEngine = (function() {
                 <button type="button" onclick="SR5GMSecurityEngine.spawnWave('htr')" class="md-btn-error w-full justify-between py-2.5 px-3.5">
                   <span>+ DEPLOY HTR BREACH TEAM (Lead + 2x)</span><span class="mono text-[11px]">HTR BREACH</span>
                 </button>
+                <button type="button" onclick="SR5GMSecurityEngine.launchExfilChase()" class="md-btn-tonal w-full justify-between py-2 px-3.5 text-xs" title="Open Chase Tracker pre-loaded with Zone ${esc(secState.zone)} pursuers, active Location terrain &amp; hazards">
+                  <span>Launch Exfil Chase (Zone ${esc(secState.zone)} Pursuit) &rarr;</span><span class="mono text-[10px]">CHASE</span>
+                </button>
               </div>
             </section>
           </div>
@@ -1185,6 +1197,7 @@ window.SR5GMSecurityEngine = (function() {
     tickHtr,
     onCombatTurnAdvance,
     spawnWave,
+    launchExfilChase,
     clearLog,
     loadFacilityProfile,
     syncGodFromRoster,

@@ -11,6 +11,20 @@ window.SR5GMLocationBuilder = (function() {
   const VIS_OPTS = ["Clear", "Light Rain / Fog / Smoke", "Mod Rain / Fog / Smoke", "Heavy Rain / Fog / Smoke"];
   const ZONE_CODES = ["AAA", "AA", "A", "B", "C", "D", "E", "Z"];
   const BGC_ASPECTS = ["Unaspected", "Hermetic", "Shamanic", "Blood", "Toxic", "Tradition-Specific"];
+  const EXFIL_TERRAINS = [
+    { id: "highway", label: "Open Highway / Clear (Thresh 1 | Hnd 0)" },
+    { id: "urban",   label: "Urban Traffic / City Streets (Thresh 2 | Hnd -1)" },
+    { id: "barrens", label: "Rain-Slick / Barrens Off-Road (Thresh 3 | Hnd -2)" },
+    { id: "alleys",  label: "Tight Alleys / High-Speed (Thresh 4 | Hnd -3)" }
+  ];
+  const CHASE_HAZARD_PRESETS = [
+    { id: "hz_roadblock", label: "KE Roadblock / Spike Strips", detail: "Police barricade with deployable tire spikes (Ram or Stunt to bypass).", plane: "physical", thresholdMod: 2, hndMod: -1 },
+    { id: "hz_gridguide", label: "GridGuide Speed Limiter",     detail: "Host/GridGuide locks traffic signals & throttles autopilot vehicles (Matrix hack -> G.O.D. OS).", plane: "matrix", thresholdMod: 1, hndMod: -2 },
+    { id: "hz_tunnel",    label: "Smuggler Tunnel Shortcut",    detail: "Tight underground service tunnel; breaks LOS from aerial drones if Stunt succeeds.", plane: "physical", thresholdMod: 1, hndMod: -1 },
+    { id: "hz_bridge",    label: "Drawbridge / Toll Gate",      detail: "Closing security barrier / toll checkpoint across escape artery.", plane: "physical", thresholdMod: 2, hndMod: 0 },
+    { id: "hz_drones",    label: "Pursuit Drone Ambush",        detail: "2x Roto-Drones / Fly-Spies dropping in from rooftop relay.", plane: "physical", thresholdMod: 1, hndMod: -1 },
+    { id: "hz_astral",    label: "Astral Spirit Tail",          detail: "Bound Security Spirit tracking vehicle aura across Astral plane.", plane: "astral", thresholdMod: 0, hndMod: 0 }
+  ];
   const MAP_DEFENSE_PIN_TYPES = new Set(["camera", "turret", "maglock", "sensor", "alarm", "ward", "bgc", "lodge", "spirit", "fab", "jammer", "server", "guard"]);
   const BORDER_COLOR_SWATCHES = [
     { value: "", label: "None" },
@@ -99,11 +113,18 @@ window.SR5GMLocationBuilder = (function() {
       astralMage: { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2 },
       countermeasures: [],
       rooms: [],
+      exfilTerrain: "urban",
+      chaseHazards: [],
       light: "Partial Light", visibility: "Clear", notes: "", secrets: ""
     };
   }
 
   let draft = emptyDraft();
+  let modalFolds = { astralMage: false, countermeasures: false, rooms: false, chase: false };
+
+  function setModalFold(key, isOpen) {
+    if (key in modalFolds) modalFolds[key] = Boolean(isOpen);
+  }
 
   function load() {
     try {
@@ -180,6 +201,7 @@ window.SR5GMLocationBuilder = (function() {
       ? `${p.id}_${Date.now().toString(36).slice(-4)}`
       : p.id;
     draft.countermeasures.push({ ...p, id: uid, linkedRoomId: "", linkedMapRef: "", linkedHostId: draft.linkedHostId || "", linkedSubId: "" });
+    modalFolds.countermeasures = true;
     renderCreateModal();
   }
 
@@ -199,11 +221,13 @@ window.SR5GMLocationBuilder = (function() {
       label, detail, plane, triggerStage, noiseMod, bgcMod, defaultOn,
       linkedRoomId: "", linkedMapRef: "", linkedHostId: draft.linkedHostId || "", linkedSubId: "", spawnKind: ""
     });
+    modalFolds.countermeasures = true;
     renderCreateModal();
   }
 
   function removeDraftCountermeasure(cmId) {
     draft.countermeasures = (Array.isArray(draft.countermeasures) ? draft.countermeasures : []).filter((c) => c.id !== cmId);
+    modalFolds.countermeasures = true;
     renderCreateModal();
   }
 
@@ -222,12 +246,68 @@ window.SR5GMLocationBuilder = (function() {
       matrixHost: mtx,
       magicWard: mag
     });
+    modalFolds.rooms = true;
     renderCreateModal();
   }
 
   function removeDraftRoom(roomId) {
     draft.rooms = (Array.isArray(draft.rooms) ? draft.rooms : []).filter((r) => r.id !== roomId);
+    modalFolds.rooms = true;
     renderCreateModal();
+  }
+
+  function addDraftChaseHazardPreset(presetId) {
+    const p = CHASE_HAZARD_PRESETS.find((x) => x.id === presetId);
+    if (!p) return;
+    draft.chaseHazards = Array.isArray(draft.chaseHazards) ? draft.chaseHazards : [];
+    const uid = draft.chaseHazards.some((h) => h.id === p.id)
+      ? `${p.id}_${Date.now().toString(36).slice(-4)}`
+      : p.id;
+    draft.chaseHazards.push({ ...p, id: uid, active: false });
+    modalFolds.chase = true;
+    renderCreateModal();
+  }
+
+  function addDraftCustomChaseHazardFromInputs() {
+    if (typeof document === "undefined") return;
+    const label = String(document.getElementById("swn-loc-hz-label")?.value || "").trim();
+    if (!label) return;
+    const plane = String(document.getElementById("swn-loc-hz-plane")?.value || "physical");
+    const thresholdMod = Math.max(0, Math.min(6, parseInt(document.getElementById("swn-loc-hz-thresh")?.value, 10) || 0));
+    const hndMod = Math.max(-6, Math.min(0, parseInt(document.getElementById("swn-loc-hz-hnd")?.value, 10) || 0));
+    const detail = String(document.getElementById("swn-loc-hz-detail")?.value || "").trim();
+    draft.chaseHazards = Array.isArray(draft.chaseHazards) ? draft.chaseHazards : [];
+    draft.chaseHazards.push({
+      id: "hz_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999),
+      label, detail, plane, thresholdMod, hndMod, active: false
+    });
+    modalFolds.chase = true;
+    renderCreateModal();
+  }
+
+  function removeDraftChaseHazard(hzId) {
+    draft.chaseHazards = (Array.isArray(draft.chaseHazards) ? draft.chaseHazards : []).filter((h) => h.id !== hzId);
+    modalFolds.chase = true;
+    renderCreateModal();
+  }
+
+  function saveChaseHazardsFromTracker(locId, payload) {
+    const loc = locations.find((l) => l.id === locId);
+    if (!loc || !payload) return false;
+    if (payload.exfilTerrain) loc.exfilTerrain = String(payload.exfilTerrain);
+    if (Array.isArray(payload.chaseHazards)) {
+      loc.chaseHazards = payload.chaseHazards.map((h) => ({ ...h }));
+    }
+    rerender();
+    return true;
+  }
+
+  function launchExfilChase(idx) {
+    const loc = locations[idx];
+    if (!loc || !window.SR5GMChaseTracker?.launchFromLocation) return false;
+    window.SR5GMChaseTracker.launchFromLocation(loc);
+    if (window.SR5GMOverwatch?.setGmSubTab) window.SR5GMOverwatch.setGmSubTab("chase");
+    return true;
   }
 
   function setFilter(q) {
@@ -292,7 +372,11 @@ window.SR5GMLocationBuilder = (function() {
       secrets: (draft.secrets || "").trim(),
       rooms: Array.isArray(draft.rooms)
         ? draft.rooms.map((r) => ({ ...r }))
-        : (Array.isArray(existing?.rooms) ? existing.rooms : [])
+        : (Array.isArray(existing?.rooms) ? existing.rooms : []),
+      exfilTerrain: EXFIL_TERRAINS.some((t) => t.id === draft.exfilTerrain) ? draft.exfilTerrain : (existing?.exfilTerrain || "urban"),
+      chaseHazards: Array.isArray(draft.chaseHazards)
+        ? draft.chaseHazards.map((h) => ({ ...h }))
+        : (Array.isArray(existing?.chaseHazards) ? existing.chaseHazards : [])
     };
 
     if (editingId) {
@@ -319,7 +403,15 @@ window.SR5GMLocationBuilder = (function() {
       ...emptyDraft(),
       ...loc,
       countermeasures: Array.isArray(loc.countermeasures) ? loc.countermeasures.map((c) => ({ ...c })) : [],
-      rooms: Array.isArray(loc.rooms) ? loc.rooms.map((r) => ({ ...r })) : []
+      rooms: Array.isArray(loc.rooms) ? loc.rooms.map((r) => ({ ...r })) : [],
+      exfilTerrain: loc.exfilTerrain || (["Z", "D", "E"].includes(loc.zone) ? "barrens" : "urban"),
+      chaseHazards: Array.isArray(loc.chaseHazards) ? loc.chaseHazards.map((h) => ({ ...h })) : []
+    };
+    modalFolds = {
+      astralMage: false,
+      countermeasures: draft.countermeasures.length > 0,
+      rooms: draft.rooms.length > 0,
+      chase: draft.chaseHazards.length > 0
     };
     renderCreateModal();
     rerender();
@@ -328,6 +420,7 @@ window.SR5GMLocationBuilder = (function() {
   function openCreateModal() {
     editingId = null;
     draft = emptyDraft();
+    modalFolds = { astralMage: false, countermeasures: false, rooms: false, chase: false };
     renderCreateModal();
   }
 
@@ -975,126 +1068,189 @@ window.SR5GMLocationBuilder = (function() {
           </div>
         </div>
 
-        <div class="md-card-inner p-3 space-y-2 text-xs">
-          <div class="md-overline text-[10px]">On-Call Astral Security Mage ("Astral Spider")</div>
-          <div style="display: grid; grid-template-columns: 1.6fr 1.1fr 0.65fr 0.65fr; gap: 8px; align-items: end;">
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Mage Name</label>
-              <input type="text" value="${esc(draft.astralMage?.name || 'On-Call Security Mage')}" oninput="SR5GMLocationBuilder.setDraft('astralMage.name', this.value)" placeholder="Mage Name" class="md-input w-full py-1 px-2 text-xs" />
-            </div>
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Tradition</label>
-              <input type="text" value="${esc(draft.astralMage?.tradition || 'Hermetic')}" oninput="SR5GMLocationBuilder.setDraft('astralMage.tradition', this.value)" placeholder="Tradition" class="md-input w-full py-1 px-2 text-xs" />
-            </div>
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Magic</label>
-              <input type="number" min="0" max="12" value="${draft.astralMage?.rating ?? 4}" oninput="SR5GMLocationBuilder.setDraft('astralMage.rating', this.value)" title="Magic Rating" class="md-input w-full py-1 px-2 text-xs mono" />
-            </div>
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">ETA (T)</label>
-              <input type="number" min="0" max="20" value="${draft.astralMage?.etaTurns ?? 2}" oninput="SR5GMLocationBuilder.setDraft('astralMage.etaTurns', this.value)" title="Astral Travel ETA (Turns)" class="md-input w-full py-1 px-2 text-xs mono" />
+        <details class="swn-hud-fold" ${modalFolds.astralMage ? 'open' : ''} ontoggle="SR5GMLocationBuilder.setModalFold('astralMage', this.open)">
+          <summary class="swn-hud-fold-sum">
+            <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>On-Call Astral Security Mage (&ldquo;Astral Spider&rdquo;)</span></span>
+            <span class="swn-fold-meta mono">${esc(draft.astralMage?.tradition || 'Hermetic')} &bull; M${draft.astralMage?.rating ?? 4} &bull; ${draft.astralMage?.etaTurns ?? 2}T</span>
+          </summary>
+          <div class="swn-hud-fold-body space-y-2 text-xs">
+            <div style="display: grid; grid-template-columns: 1.6fr 1.1fr 0.65fr 0.65fr; gap: 8px; align-items: end;">
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Mage Name</label>
+                <input type="text" value="${esc(draft.astralMage?.name || 'On-Call Security Mage')}" oninput="SR5GMLocationBuilder.setDraft('astralMage.name', this.value)" placeholder="Mage Name" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Tradition</label>
+                <input type="text" value="${esc(draft.astralMage?.tradition || 'Hermetic')}" oninput="SR5GMLocationBuilder.setDraft('astralMage.tradition', this.value)" placeholder="Tradition" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Magic</label>
+                <input type="number" min="0" max="12" value="${draft.astralMage?.rating ?? 4}" oninput="SR5GMLocationBuilder.setDraft('astralMage.rating', this.value)" title="Magic Rating" class="md-input w-full py-1 px-2 text-xs mono" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">ETA (T)</label>
+                <input type="number" min="0" max="20" value="${draft.astralMage?.etaTurns ?? 2}" oninput="SR5GMLocationBuilder.setDraft('astralMage.etaTurns', this.value)" title="Astral Travel ETA (Turns)" class="md-input w-full py-1 px-2 text-xs mono" />
+              </div>
             </div>
           </div>
-        </div>
+        </details>
 
-        <div class="md-card-inner p-3 space-y-2.5 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="md-overline text-[10px]">Tri-Plane Facility Countermeasures (${(draft.countermeasures || []).length})</span>
-            <span class="md-body-sm text-[10px]">Loads into Security Engine &amp; Host Map</span>
-          </div>
-          <div class="flex flex-wrap gap-1">
-            ${getPresetCountermeasures().map(p => `
-              <button type="button" onclick="SR5GMLocationBuilder.addDraftCountermeasurePreset('${esc(p.id)}')" class="md-chip text-[10px] py-0.5 px-2">+ ${esc(p.label)}</button>
-            `).join("")}
-          </div>
-          ${(draft.countermeasures || []).length ? `
-            <div class="space-y-1 max-h-36 overflow-y-auto pr-1">
-              ${(draft.countermeasures || []).map(cm => `
-                <div class="md-card px-2 py-1 flex items-center justify-between gap-2 mono text-[10px]">
-                  <span class="truncate"><b>[${esc((cm.plane || 'physical').toUpperCase())}]</b> ${esc(cm.label)} ${cm.triggerStage > 0 ? `(S${cm.triggerStage}+)` : ''} ${cm.noiseMod > 0 ? `(+${cm.noiseMod}N)` : ''} ${cm.bgcMod > 0 ? `(+${cm.bgcMod}BGC)` : ''}</span>
-                  <button type="button" aria-label="Remove countermeasure" onclick="SR5GMLocationBuilder.removeDraftCountermeasure('${esc(cm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
-                </div>
+        <details class="swn-hud-fold" ${modalFolds.countermeasures ? 'open' : ''} ontoggle="SR5GMLocationBuilder.setModalFold('countermeasures', this.open)">
+          <summary class="swn-hud-fold-sum">
+            <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Tri-Plane Facility Countermeasures</span></span>
+            <span class="swn-fold-meta mono">${(draft.countermeasures || []).length} configured</span>
+          </summary>
+          <div class="swn-hud-fold-body space-y-2.5 text-xs">
+            <div class="flex flex-wrap gap-1">
+              ${getPresetCountermeasures().map(p => `
+                <button type="button" onclick="SR5GMLocationBuilder.addDraftCountermeasurePreset('${esc(p.id)}')" class="md-chip text-[10px] py-0.5 px-2">+ ${esc(p.label)}</button>
               `).join("")}
             </div>
-          ` : `<div class="md-body-sm text-[11px]">No custom countermeasures yet (defaults to the 6 standard SR5 defenses on load).</div>`}
-          <div class="pt-2 border-t md-divider space-y-2">
-            <div style="display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; align-items: end;">
+            ${(draft.countermeasures || []).length ? `
+              <div class="space-y-1 max-h-36 overflow-y-auto pr-1">
+                ${(draft.countermeasures || []).map(cm => `
+                  <div class="md-card px-2 py-1 flex items-center justify-between gap-2 mono text-[10px]">
+                    <span class="truncate"><b>[${esc((cm.plane || 'physical').toUpperCase())}]</b> ${esc(cm.label)} ${cm.triggerStage > 0 ? `(S${cm.triggerStage}+)` : ''} ${cm.noiseMod > 0 ? `(+${cm.noiseMod}N)` : ''} ${cm.bgcMod > 0 ? `(+${cm.bgcMod}BGC)` : ''}</span>
+                    <button type="button" aria-label="Remove countermeasure" onclick="SR5GMLocationBuilder.removeDraftCountermeasure('${esc(cm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="md-body-sm text-[11px]">No custom countermeasures yet (defaults to the 6 standard SR5 defenses on load).</div>`}
+            <div class="pt-2 border-t md-divider space-y-2">
+              <div style="display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; align-items: end;">
+                <div class="min-w-0">
+                  <label class="md-overline block mb-1 text-[10px]">Custom Defense Name</label>
+                  <input id="swn-loc-cm-label" type="text" placeholder="e.g. Halon Gas Vents" class="md-input w-full py-1 px-2 text-xs" />
+                </div>
+                <div class="min-w-0">
+                  <label class="md-overline block mb-1 text-[10px]">Plane</label>
+                  <select id="swn-loc-cm-plane" class="md-select w-full py-1 px-2 text-xs">
+                    <option value="physical">Physical</option>
+                    <option value="matrix">Matrix</option>
+                    <option value="astral">Astral / Magic</option>
+                  </select>
+                </div>
+                <div class="min-w-0">
+                  <label class="md-overline block mb-1 text-[10px]">Auto-Trigger</label>
+                  <select id="swn-loc-cm-stage" class="md-select w-full py-1 px-2 text-xs">
+                    <option value="0">Manual Only</option>
+                    <option value="1">Stage 1: Passive</option>
+                    <option value="2">Stage 2: Active</option>
+                    <option value="3">Stage 3: Lockdown</option>
+                  </select>
+                </div>
+              </div>
+              <div style="display: grid; grid-template-columns: 2fr 0.6fr 0.6fr auto auto; gap: 8px; align-items: end;">
+                <div class="min-w-0">
+                  <label class="md-overline block mb-1 text-[10px]">Rule Effect / Notes</label>
+                  <input id="swn-loc-cm-detail" type="text" placeholder="Force, Rating, DV, trigger condition..." class="md-input w-full py-1 px-2 text-xs" />
+                </div>
+                <div class="min-w-0">
+                  <label class="md-overline block mb-1 text-[10px]">+Noise</label>
+                  <input id="swn-loc-cm-noise" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+                </div>
+                <div class="min-w-0">
+                  <label class="md-overline block mb-1 text-[10px]">+BGC</label>
+                  <input id="swn-loc-cm-bgc" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+                </div>
+                <label class="flex items-center gap-1 text-[11px] pb-1.5 cursor-pointer whitespace-nowrap"><input id="swn-loc-cm-on" type="checkbox" /><span>Default ON</span></label>
+                <button type="button" onclick="SR5GMLocationBuilder.addDraftCustomCountermeasureFromInputs()" class="md-btn-tonal py-1.5 px-3 text-xs whitespace-nowrap">+ Add</button>
+              </div>
+            </div>
+          </div>
+        </details>
+
+        <details class="swn-hud-fold" ${modalFolds.rooms ? 'open' : ''} ontoggle="SR5GMLocationBuilder.setModalFold('rooms', this.open)">
+          <summary class="swn-hud-fold-sum">
+            <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Rooms &amp; Zones</span></span>
+            <span class="swn-fold-meta mono">${(draft.rooms || []).length} rooms</span>
+          </summary>
+          <div class="swn-hud-fold-body space-y-2 text-xs">
+            ${(draft.rooms || []).length ? `
+              <div class="space-y-1 max-h-32 overflow-y-auto pr-1 mono text-[10px]">
+                ${(draft.rooms || []).map(rm => `
+                  <div class="md-card px-2 py-1 flex items-center justify-between gap-2">
+                    <span class="truncate"><b>${esc(rm.name)}</b> &bull; Sec: ${esc(rm.security)} &bull; Mtx: ${esc(rm.matrixHost)} &bull; Mag: ${esc(rm.magicWard)}</span>
+                    <button type="button" aria-label="Remove room" onclick="SR5GMLocationBuilder.removeDraftRoom('${esc(rm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="md-body-sm text-[11px]">No rooms defined yet. Add rooms here or import them from the Site Map.</div>`}
+            <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap: 6px; align-items: end;">
               <div class="min-w-0">
-                <label class="md-overline block mb-1 text-[10px]">Custom Defense Name</label>
-                <input id="swn-loc-cm-label" type="text" placeholder="e.g. Halon Gas Vents" class="md-input w-full py-1 px-2 text-xs" />
+                <label class="md-overline block mb-1 text-[10px]">Room Name</label>
+                <input id="swn-loc-draft-room-name" type="text" placeholder="e.g. Security Hub" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Physical Sec</label>
+                <input id="swn-loc-draft-room-sec" type="text" placeholder="Maglock R4" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Matrix</label>
+                <input id="swn-loc-draft-room-mtx" type="text" placeholder="Host R${draft.hostRating || 5}" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Magic / Ward</label>
+                <input id="swn-loc-draft-room-mag" type="text" placeholder="Ward F${draft.wardForce || 4}" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <button type="button" onclick="SR5GMLocationBuilder.addDraftRoomFromInputs()" class="md-btn-tonal py-1.5 px-2.5 text-xs whitespace-nowrap">+ Room</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="swn-hud-fold" ${modalFolds.chase ? 'open' : ''} ontoggle="SR5GMLocationBuilder.setModalFold('chase', this.open)">
+          <summary class="swn-hud-fold-sum">
+            <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Exfil Route &amp; Chase Hazards</span></span>
+            <span class="swn-fold-meta mono">${esc(draft.exfilTerrain || 'urban')} &bull; ${(draft.chaseHazards || []).length} hazards</span>
+          </summary>
+          <div class="swn-hud-fold-body space-y-2 text-xs">
+            <div>
+              <label class="md-overline block mb-1 text-[10px]">Default Exfil Terrain</label>
+              <select onchange="SR5GMLocationBuilder.setDraft('exfilTerrain', this.value)" class="md-select w-full py-1 px-2 text-xs">
+                ${EXFIL_TERRAINS.map(t => `<option value="${t.id}" ${(draft.exfilTerrain || 'urban') === t.id ? 'selected' : ''}>${esc(t.label)}</option>`).join("")}
+              </select>
+            </div>
+            <div class="flex flex-wrap gap-1">
+              ${CHASE_HAZARD_PRESETS.map(p => `
+                <button type="button" onclick="SR5GMLocationBuilder.addDraftChaseHazardPreset('${esc(p.id)}')" class="md-chip text-[10px] py-0.5 px-2">+ ${esc(p.label)}</button>
+              `).join("")}
+            </div>
+            ${(draft.chaseHazards || []).length ? `
+              <div class="space-y-1 max-h-28 overflow-y-auto pr-1 mono text-[10px]">
+                ${(draft.chaseHazards || []).map(hz => `
+                  <div class="md-card px-2 py-1 flex items-center justify-between gap-2">
+                    <span class="truncate"><b>[${esc((hz.plane || 'physical').toUpperCase())}]</b> ${esc(hz.label)} ${hz.thresholdMod ? `(+${hz.thresholdMod} Thresh)` : ''} ${hz.hndMod ? `(${hz.hndMod} Hnd)` : ''}</span>
+                    <button type="button" aria-label="Remove chase hazard" onclick="SR5GMLocationBuilder.removeDraftChaseHazard('${esc(hz.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="md-body-sm text-[11px]">No chase hazards yet — add roadblocks, GridGuide traps, shortcuts, or astral tails above.</div>`}
+            <div style="display: grid; grid-template-columns: 1.5fr 0.9fr 0.6fr 0.6fr auto; gap: 6px; align-items: end;">
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Custom Hazard</label>
+                <input id="swn-loc-hz-label" type="text" placeholder="e.g. Flooding Underpass" class="md-input w-full py-1 px-2 text-xs" />
               </div>
               <div class="min-w-0">
                 <label class="md-overline block mb-1 text-[10px]">Plane</label>
-                <select id="swn-loc-cm-plane" class="md-select w-full py-1 px-2 text-xs">
+                <select id="swn-loc-hz-plane" class="md-select w-full py-1 px-1.5 text-xs">
                   <option value="physical">Physical</option>
                   <option value="matrix">Matrix</option>
-                  <option value="astral">Astral / Magic</option>
+                  <option value="astral">Astral</option>
                 </select>
               </div>
               <div class="min-w-0">
-                <label class="md-overline block mb-1 text-[10px]">Auto-Trigger</label>
-                <select id="swn-loc-cm-stage" class="md-select w-full py-1 px-2 text-xs">
-                  <option value="0">Manual Only</option>
-                  <option value="1">Stage 1: Passive</option>
-                  <option value="2">Stage 2: Active</option>
-                  <option value="3">Stage 3: Lockdown</option>
-                </select>
-              </div>
-            </div>
-            <div style="display: grid; grid-template-columns: 2fr 0.6fr 0.6fr auto auto; gap: 8px; align-items: end;">
-              <div class="min-w-0">
-                <label class="md-overline block mb-1 text-[10px]">Rule Effect / Notes</label>
-                <input id="swn-loc-cm-detail" type="text" placeholder="Force, Rating, DV, trigger condition..." class="md-input w-full py-1 px-2 text-xs" />
+                <label class="md-overline block mb-1 text-[10px]">+Thresh</label>
+                <input id="swn-loc-hz-thresh" type="number" min="0" max="6" value="1" class="md-input w-full py-1 px-1.5 text-xs mono" />
               </div>
               <div class="min-w-0">
-                <label class="md-overline block mb-1 text-[10px]">+Noise</label>
-                <input id="swn-loc-cm-noise" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+                <label class="md-overline block mb-1 text-[10px]">Hnd</label>
+                <input id="swn-loc-hz-hnd" type="number" min="-6" max="0" value="-1" class="md-input w-full py-1 px-1.5 text-xs mono" />
               </div>
-              <div class="min-w-0">
-                <label class="md-overline block mb-1 text-[10px]">+BGC</label>
-                <input id="swn-loc-cm-bgc" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
-              </div>
-              <label class="flex items-center gap-1 text-[11px] pb-1.5 cursor-pointer whitespace-nowrap"><input id="swn-loc-cm-on" type="checkbox" /><span>Default ON</span></label>
-              <button type="button" onclick="SR5GMLocationBuilder.addDraftCustomCountermeasureFromInputs()" class="md-btn-tonal py-1.5 px-3 text-xs whitespace-nowrap">+ Add</button>
+              <button type="button" onclick="SR5GMLocationBuilder.addDraftCustomChaseHazardFromInputs()" class="md-btn-tonal py-1.5 px-2.5 text-xs whitespace-nowrap">+ Add</button>
             </div>
+            <input id="swn-loc-hz-detail" type="text" placeholder="Hazard notes / stunt effect / escape condition..." class="md-input w-full py-1 px-2 text-xs" />
           </div>
-        </div>
-
-        <div class="md-card-inner p-3 space-y-2 text-xs">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <span class="md-overline text-[10px]">Rooms &amp; Zones (${(draft.rooms || []).length})</span>
-            <span class="md-body-sm text-[10px]">Syncs with Linked Site Map</span>
-          </div>
-          ${(draft.rooms || []).length ? `
-            <div class="space-y-1 max-h-32 overflow-y-auto pr-1 mono text-[10px]">
-              ${(draft.rooms || []).map(rm => `
-                <div class="md-card px-2 py-1 flex items-center justify-between gap-2">
-                  <span class="truncate"><b>${esc(rm.name)}</b> &bull; Sec: ${esc(rm.security)} &bull; Mtx: ${esc(rm.matrixHost)} &bull; Mag: ${esc(rm.magicWard)}</span>
-                  <button type="button" aria-label="Remove room" onclick="SR5GMLocationBuilder.removeDraftRoom('${esc(rm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
-                </div>
-              `).join("")}
-            </div>
-          ` : `<div class="md-body-sm text-[11px]">No rooms defined yet. Add rooms here or import them from the Site Map.</div>`}
-          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap: 6px; align-items: end;">
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Room Name</label>
-              <input id="swn-loc-draft-room-name" type="text" placeholder="e.g. Security Hub" class="md-input w-full py-1 px-2 text-xs" />
-            </div>
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Physical Sec</label>
-              <input id="swn-loc-draft-room-sec" type="text" placeholder="Maglock R4" class="md-input w-full py-1 px-2 text-xs" />
-            </div>
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Matrix</label>
-              <input id="swn-loc-draft-room-mtx" type="text" placeholder="Host R${draft.hostRating || 5}" class="md-input w-full py-1 px-2 text-xs" />
-            </div>
-            <div class="min-w-0">
-              <label class="md-overline block mb-1 text-[10px]">Magic / Ward</label>
-              <input id="swn-loc-draft-room-mag" type="text" placeholder="Ward F${draft.wardForce || 4}" class="md-input w-full py-1 px-2 text-xs" />
-            </div>
-            <button type="button" onclick="SR5GMLocationBuilder.addDraftRoomFromInputs()" class="md-btn-tonal py-1.5 px-2.5 text-xs whitespace-nowrap">+ Room</button>
-          </div>
-        </div>
+        </details>
 
         <div class="grid grid-cols-2 gap-2.5">
           <div>
@@ -1252,9 +1408,12 @@ window.SR5GMLocationBuilder = (function() {
             <button type="button" onclick="SR5GMLocationBuilder.cloneLocation(${idx})" class="md-btn-outlined py-1 px-2 text-xs">Clone</button>
             <button aria-label="Remove" type="button" onclick="SR5GMLocationBuilder.deleteLocation(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
-          <button type="button" onclick="SR5GMLocationBuilder.loadIntoEncounter(${idx})" class="${isLoaded ? 'md-btn-tonal' : 'md-btn-filled'} py-1.5 px-3 text-xs">
-            ${isLoaded ? '&#10003; Loaded in Encounter' : 'Load into Encounter &rarr;'}
-          </button>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="SR5GMLocationBuilder.launchExfilChase(${idx})" class="md-btn-tonal py-1.5 px-2.5 text-xs" title="Launch Exfil Chase pre-loaded with this Location's terrain, zone pursuers &amp; hazards">Exfil Chase &rarr;</button>
+            <button type="button" onclick="SR5GMLocationBuilder.loadIntoEncounter(${idx})" class="${isLoaded ? 'md-btn-tonal' : 'md-btn-filled'} py-1.5 px-3 text-xs">
+              ${isLoaded ? '&#10003; Loaded in Encounter' : 'Load into Encounter &rarr;'}
+            </button>
+          </div>
         </div>
       </div>
     `;
@@ -1395,6 +1554,7 @@ window.SR5GMLocationBuilder = (function() {
     closePopout,
     openCreateModal,
     closeCreateModal,
+    setModalFold,
     setDraft,
     setFilter,
     setGroupBy,
@@ -1406,6 +1566,11 @@ window.SR5GMLocationBuilder = (function() {
     removeDraftCountermeasure,
     addDraftRoomFromInputs,
     removeDraftRoom,
+    addDraftChaseHazardPreset,
+    addDraftCustomChaseHazardFromInputs,
+    removeDraftChaseHazard,
+    saveChaseHazardsFromTracker,
+    launchExfilChase,
     saveSecurityStateFromEngine,
     getUnlinkedMapDevices,
     createCountermeasureFromMapDevice,

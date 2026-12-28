@@ -629,7 +629,7 @@ window.SR5CampaignRules = (function() {
     if (!pack) return null;
     const payload = {
       format: "SixthWorldNexus.CampaignPack.v1",
-      appVersion: "2.5.0",
+      appVersion: "2.6.0",
       exportedAt: new Date().toISOString(),
       packName: pack.name,
       summary: pack.summary,

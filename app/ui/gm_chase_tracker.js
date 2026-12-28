@@ -18,6 +18,23 @@ window.SR5GMChaseTracker = (function() {
     { id: 4, label: "Extreme / Escape", dist: "500m+",    rangedNote: "Edge of Sight (Ext -6 / Escaping)" }
   ];
 
+  const SYMMETRIC_BANDS = [
+    { pos: -4, shortLabel: "Ext. Behind",  dist: "500m+",    mod: "-6" },
+    { pos: -3, shortLabel: "Long Behind",  dist: "251–500m", mod: "-3" },
+    { pos: -2, shortLabel: "Med Behind",   dist: "51–250m",  mod: "-1" },
+    { pos: -1, shortLabel: "Short Behind", dist: "6–50m",    mod: "0" },
+    { pos:  0, shortLabel: "CLOSE / PLAYER",dist: "0–5m",    mod: "Ram/Board" },
+    { pos:  1, shortLabel: "Short Ahead",  dist: "6–50m",    mod: "0" },
+    { pos:  2, shortLabel: "Med Ahead",    dist: "51–250m",  mod: "-1" },
+    { pos:  3, shortLabel: "Long Ahead",   dist: "251–500m", mod: "-3" },
+    { pos:  4, shortLabel: "Ext. Ahead",   dist: "500m+",    mod: "-6" }
+  ];
+
+  function getSymmetricBandInfo(pos) {
+    const p = Math.max(-4, Math.min(4, Number(pos || 0)));
+    return SYMMETRIC_BANDS.find((b) => b.pos === p) || SYMMETRIC_BANDS[4];
+  }
+
   const TERRAINS = [
     { id: "highway", label: "Open Highway / Clear",        threshold: 1, hndMod: 0,  note: "High speed allowed; minimal obstacles." },
     { id: "urban",   label: "Urban Traffic / City Streets",threshold: 2, hndMod: -1, note: "Crosswalks, traffic lights & civilian cars." },
@@ -30,6 +47,48 @@ window.SR5GMChaseTracker = (function() {
     { id: "leaning", label: "Leaning Out (+2 Partial)" },
     { id: "exposed", label: "Exposed / Bike (0 Cover)" }
   ];
+
+  const HAZARD_PRESETS = [
+    { id: "hz_roadblock", label: "KE Roadblock / Spike Strips", detail: "Police barricade with deployable tire spikes (Ram or Stunt to bypass).", plane: "physical", thresholdMod: 2, hndMod: -1 },
+    { id: "hz_gridguide", label: "GridGuide Speed Limiter",     detail: "Host/GridGuide locks traffic signals & throttles autopilot vehicles (Matrix hack -> G.O.D. OS).", plane: "matrix", thresholdMod: 1, hndMod: -2 },
+    { id: "hz_tunnel",    label: "Smuggler Tunnel Shortcut",    detail: "Tight underground service tunnel; breaks LOS from aerial drones if Stunt succeeds.", plane: "physical", thresholdMod: 1, hndMod: -1 },
+    { id: "hz_bridge",    label: "Drawbridge / Toll Gate",      detail: "Closing security barrier / toll checkpoint across escape artery.", plane: "physical", thresholdMod: 2, hndMod: 0 },
+    { id: "hz_drones",    label: "Pursuit Drone Ambush",        detail: "2x Roto-Drones / Fly-Spies dropping in from rooftop relay.", plane: "physical", thresholdMod: 1, hndMod: -1 },
+    { id: "hz_astral",    label: "Astral Spirit Tail",          detail: "Bound Security Spirit tracking vehicle aura across Astral plane.", plane: "astral", thresholdMod: 0, hndMod: 0 }
+  ];
+
+  const ZONE_PURSUER_SPECS = {
+    AAA: [
+      { name: "HTR Armored Roadmaster", handling: "3/3", speed: 4, accel: 1, body: 18, armor: 18, pilot: 3, sensor: 4, pilotPool: 14, isDrone: false },
+      { name: "KE Pursuit Interceptor", handling: "5/4", speed: 6, accel: 3, body: 11, armor: 10, pilot: 3, sensor: 3, pilotPool: 13, isDrone: false },
+      { name: "MCT-Nissan Roto-Drone",  handling: "4/4", speed: 4, accel: 2, body: 4,  armor: 4,  pilot: 3, sensor: 3, pilotPool: 8,  isDrone: true }
+    ],
+    AA: [
+      { name: "HTR Armored Van",        handling: "3/3", speed: 4, accel: 1, body: 16, armor: 16, pilot: 2, sensor: 3, pilotPool: 13, isDrone: false },
+      { name: "KE Pursuit Cruiser",     handling: "4/3", speed: 5, accel: 2, body: 11, armor: 10, pilot: 2, sensor: 3, pilotPool: 12, isDrone: false }
+    ],
+    A: [
+      { name: "KE Patrol Cruiser",      handling: "4/3", speed: 5, accel: 2, body: 11, armor: 8,  pilot: 2, sensor: 3, pilotPool: 11, isDrone: false },
+      { name: "Security Pursuit Bike",  handling: "5/4", speed: 5, accel: 3, body: 8,  armor: 6,  pilot: 2, sensor: 2, pilotPool: 11, isDrone: false }
+    ],
+    B: [
+      { name: "KE Patrol Cruiser",      handling: "4/3", speed: 4, accel: 2, body: 11, armor: 8,  pilot: 2, sensor: 2, pilotPool: 10, isDrone: false }
+    ],
+    C: [
+      { name: "Local Patrol Sedan",     handling: "4/3", speed: 4, accel: 2, body: 10, armor: 6,  pilot: 1, sensor: 2, pilotPool: 9,  isDrone: false },
+      { name: "Security Street Bike",   handling: "5/3", speed: 5, accel: 2, body: 7,  armor: 4,  pilot: 1, sensor: 2, pilotPool: 9,  isDrone: false }
+    ],
+    D: [
+      { name: "Neighborhood Watch Technical", handling: "3/4", speed: 3, accel: 1, body: 12, armor: 6, pilot: 1, sensor: 2, pilotPool: 8, isDrone: false }
+    ],
+    E: [
+      { name: "Go-Gang Chopper #1",     handling: "4/4", speed: 5, accel: 2, body: 8,  armor: 6,  pilot: 1, sensor: 1, pilotPool: 9,  isDrone: false }
+    ],
+    Z: [
+      { name: "Go-Gang Armored Technical", handling: "3/4", speed: 4, accel: 1, body: 14, armor: 8, pilot: 1, sensor: 1, pilotPool: 9, isDrone: false },
+      { name: "Go-Gang Outrider Bike",  handling: "4/4", speed: 5, accel: 3, body: 8,  armor: 6,  pilot: 1, sensor: 1, pilotPool: 9,  isDrone: false }
+    ]
+  };
 
   const QUICK_STORAGE_KEY = "swn_chase_quick_pursuers_v1";
 
@@ -133,19 +192,33 @@ window.SR5GMChaseTracker = (function() {
   }
 
   let chaseState = {
+    locationId: null,
+    zone: "",
     sceneName: "",
     terrain: "urban",
     chaseTurn: 1,
     dbFilter: "",
+    focusVehicleId: null,
+    env: { light: "", visibility: "", noise: 0, bgCount: 0, bgcAspect: "Unaspected" },
+    hazards: [],
     vehicles: []
   };
+
+  let showAddHazardForm = false;
 
   function load() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const p = JSON.parse(raw);
-        if (p && Array.isArray(p.vehicles)) chaseState = { ...chaseState, ...p };
+        if (p && Array.isArray(p.vehicles)) {
+          chaseState = {
+            ...chaseState,
+            ...p,
+            env: { ...chaseState.env, ...(p.env || {}) },
+            hazards: Array.isArray(p.hazards) ? p.hazards : []
+          };
+        }
       }
     } catch (_) {}
   }
@@ -191,10 +264,49 @@ window.SR5GMChaseTracker = (function() {
     return chaseState.vehicles.find(x => String(x.id) === String(vId));
   }
 
+  function getFocusVehicle() {
+    if (!chaseState.vehicles.length) return null;
+    const exact = chaseState.focusVehicleId ? findVeh(chaseState.focusVehicleId) : null;
+    if (exact) return exact;
+    return chaseState.vehicles.find((v) => v && v.side === "PC") || chaseState.vehicles[0];
+  }
+
+  function setFocusVehicle(vId) {
+    chaseState.focusVehicleId = vId ? String(vId) : null;
+    rerender();
+  }
+
+  function getRelativeRange(fromId, toId) {
+    const a = findVeh(fromId);
+    const b = findVeh(toId);
+    if (!a || !b) return null;
+    const diff = Number(b.rangeBand || 0) - Number(a.rangeBand || 0);
+    const band = Math.min(4, Math.abs(diff));
+    const rb = RANGE_BANDS[band] || RANGE_BANDS[0];
+    const dir = diff === 0 ? "Alongside" : (diff > 0 ? "Ahead" : "Behind");
+    return { band, diff, dir, label: rb.label, dist: rb.dist, rangedNote: rb.rangedNote };
+  }
+
+  function loadLocationById(locId) {
+    if (!locId || !window.SR5GMLocationBuilder?.getLocations) return false;
+    const loc = window.SR5GMLocationBuilder.getLocations().find((l) => l && l.id === locId);
+    if (!loc) return false;
+    return launchFromLocation(loc);
+  }
+
+  function getOrigoVehicle() {
+    return chaseState.vehicles.find((v) => v && v.side === "PC") || null;
+  }
+
+  function isOrigoVehicle(v) {
+    const origo = getOrigoVehicle();
+    return Boolean(origo && v && String(v.id) === String(origo.id));
+  }
+
   function moveRange(vId, delta) {
     const v = findVeh(vId);
-    if (!v) return;
-    v.rangeBand = Math.max(0, Math.min(4, Number(v.rangeBand || 0) + Number(delta || 0)));
+    if (!v || isOrigoVehicle(v)) return;
+    v.rangeBand = Math.max(-4, Math.min(4, Number(v.rangeBand || 0) + Number(delta || 0)));
     rerender();
   }
 
@@ -202,7 +314,251 @@ window.SR5GMChaseTracker = (function() {
     const v = findVeh(vId);
     if (!v) return;
     v.damage = Math.max(0, Number(v.damage || 0) + Number(delta || 0));
+    // Synka fordonsskada till Combat Tracker om fordonet är synkat dit
+    if (v.combatSynced && window.SR5GMOverwatch?.getState) {
+      const st = window.SR5GMOverwatch.getState();
+      const target = (st?.combatants || []).find((c) => c && (c.chaseVehId === String(v.id) || c.name === v.name));
+      if (target) {
+        target.physDmg = v.damage;
+        if (window.SR5GMOverwatch?.save) window.SR5GMOverwatch.save();
+      }
+    }
     rerender();
+  }
+
+  // === v2.6: CONNECTED CHASE & EXFILTRATION ENGINE ===
+  function getEffectiveMods() {
+    const ter = TERRAINS.find(t => t.id === chaseState.terrain) || TERRAINS[1];
+    const activeHz = (chaseState.hazards || []).filter((h) => h && h.active);
+    const threshExtra = activeHz.reduce((s, h) => s + (Number(h.thresholdMod) || 0), 0);
+    const hndExtra = activeHz.reduce((s, h) => s + (Number(h.hndMod) || 0), 0);
+    return {
+      baseThreshold: ter.threshold,
+      baseHndMod: ter.hndMod,
+      threshold: ter.threshold + threshExtra,
+      hndMod: ter.hndMod + hndExtra,
+      activeHazardsCount: activeHz.length
+    };
+  }
+
+  function spawnZonePursuers(zoneCode) {
+    const z = ZONE_PURSUER_SPECS[zoneCode] ? zoneCode : "B";
+    const specs = ZONE_PURSUER_SPECS[z] || [];
+    specs.forEach((sp, i) => {
+      chaseState.vehicles.push({
+        id: `veh_z_${Date.now()}_${i}_${Math.floor(Math.random() * 999)}`,
+        name: sp.name,
+        side: "NPC",
+        plane: "physical",
+        rangeBand: -2,
+        handling: sp.handling,
+        speed: sp.speed,
+        accel: sp.accel,
+        body: sp.body,
+        armor: sp.armor,
+        pilot: sp.pilot,
+        sensor: sp.sensor,
+        damage: 0,
+        maxCM: calcMaxCM(sp.body, sp.isDrone),
+        pilotPool: sp.pilotPool,
+        sensorLocked: false,
+        isDrone: sp.isDrone,
+        passengers: sp.isDrone ? [] : [{ name: `Zone ${z} Driver`, role: "Driver", cover: "inside" }]
+      });
+    });
+    return specs.length;
+  }
+
+  function launchFromLocation(loc) {
+    if (!loc || typeof loc !== "object") return false;
+    const z = String(loc.zone || "B");
+    const defaultTer = loc.exfilTerrain && TERRAINS.some((t) => t.id === loc.exfilTerrain)
+      ? loc.exfilTerrain
+      : (["Z", "D", "E"].includes(z) ? "barrens" : "urban");
+    chaseState.locationId = loc.id || null;
+    chaseState.zone = z;
+    chaseState.sceneName = `Exfil: ${loc.name || "Target Facility"}`;
+    chaseState.terrain = defaultTer;
+    chaseState.chaseTurn = 1;
+    chaseState.env = {
+      light: loc.light || "Partial Light",
+      visibility: loc.visibility || "Clear",
+      noise: Number(loc.noise || 0),
+      bgCount: Number(loc.bgCount || 0),
+      bgcAspect: (loc.bgcAspect === "Tradition-Specific" && loc.bgcCustomTradition)
+        ? `Tradition: ${loc.bgcCustomTradition}`
+        : (loc.bgcAspect || "Unaspected")
+    };
+    chaseState.hazards = Array.isArray(loc.chaseHazards)
+      ? loc.chaseHazards.map((h) => ({ ...h, active: Boolean(h.active) }))
+      : [];
+    // Behåll befintliga PC-fordon, ersätt gamla NPC-förföljare med zonens nya
+    chaseState.vehicles = (chaseState.vehicles || []).filter((v) => v && v.side === "PC");
+    if (!chaseState.vehicles.some((v) => v.side === "PC") && window.AppStore?.state && window.SR5Calculator?.compute) {
+      try { syncPcVehicles(); } catch (_) {}
+    }
+    spawnZonePursuers(z);
+    if (window.SR5Toast) window.SR5Toast.success(`Launched Exfil Chase from "${loc.name}" (Zone ${z}).`);
+    rerender();
+    return true;
+  }
+
+  function launchFromSecurity(secState) {
+    if (!secState || typeof secState !== "object") return false;
+    if (secState.locationId && window.SR5GMLocationBuilder?.getLocations) {
+      const match = window.SR5GMLocationBuilder.getLocations().find((l) => l.id === secState.locationId);
+      if (match) return launchFromLocation(match);
+    }
+    return launchFromLocation({
+      id: secState.locationId || null,
+      name: secState.facilityName || "Security Facility",
+      zone: secState.zone || "AA",
+      noise: window.SR5GMOverwatch?.getState?.()?.env?.noise || 0,
+      bgCount: window.SR5GMOverwatch?.getState?.()?.env?.bgCount || 0,
+      bgcAspect: secState.bgcAspect || "Unaspected",
+      wardForce: secState.wardForce || 4,
+      light: "Partial Light",
+      visibility: "Clear",
+      chaseHazards: []
+    });
+  }
+
+  function toggleHazard(hzId) {
+    const hz = (chaseState.hazards || []).find((h) => h && h.id === hzId);
+    if (!hz) return;
+    hz.active = !hz.active;
+    rerender();
+  }
+
+  function addHazardPreset(presetId) {
+    const p = HAZARD_PRESETS.find((x) => x.id === presetId);
+    if (!p) return null;
+    chaseState.hazards = Array.isArray(chaseState.hazards) ? chaseState.hazards : [];
+    const uid = chaseState.hazards.some((h) => h.id === p.id)
+      ? `${p.id}_${Date.now().toString(36).slice(-4)}`
+      : p.id;
+    const item = { ...p, id: uid, active: true };
+    chaseState.hazards.push(item);
+    showAddHazardForm = false;
+    rerender();
+    return item;
+  }
+
+  function addCustomHazardFromInputs() {
+    if (typeof document === "undefined") return null;
+    const label = String(document.getElementById("swn-ch-hz-label")?.value || "").trim();
+    if (!label) return null;
+    const plane = String(document.getElementById("swn-ch-hz-plane")?.value || "physical");
+    const thresholdMod = Math.max(0, Math.min(6, parseInt(document.getElementById("swn-ch-hz-thresh")?.value, 10) || 0));
+    const hndMod = Math.max(-6, Math.min(0, parseInt(document.getElementById("swn-ch-hz-hnd")?.value, 10) || 0));
+    const detail = String(document.getElementById("swn-ch-hz-detail")?.value || "").trim();
+    chaseState.hazards = Array.isArray(chaseState.hazards) ? chaseState.hazards : [];
+    const item = {
+      id: "hz_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999),
+      label, detail, plane, thresholdMod, hndMod, active: true
+    };
+    chaseState.hazards.push(item);
+    showAddHazardForm = false;
+    rerender();
+    return item;
+  }
+
+  function removeHazard(hzId) {
+    chaseState.hazards = (chaseState.hazards || []).filter((h) => h && h.id !== hzId);
+    rerender();
+  }
+
+  function toggleAddHazardForm(open) {
+    showAddHazardForm = open === undefined ? !showAddHazardForm : Boolean(open);
+    rerender();
+  }
+
+  function saveHazardsToLocation() {
+    if (!chaseState.locationId || !window.SR5GMLocationBuilder?.saveChaseHazardsFromTracker) return false;
+    const ok = window.SR5GMLocationBuilder.saveChaseHazardsFromTracker(chaseState.locationId, {
+      exfilTerrain: chaseState.terrain,
+      chaseHazards: (chaseState.hazards || []).map((h) => ({ ...h }))
+    });
+    if (ok && window.SR5Toast) window.SR5Toast.success("Saved chase hazards & terrain back to Location.");
+    return ok;
+  }
+
+  function syncVehicleToCombat(vId) {
+    const v = findVeh(vId);
+    if (!v || !window.SR5GMOverwatch?.spawnNpcEntry) return false;
+    const isAstral = v.plane === "astral";
+    window.SR5GMOverwatch.spawnNpcEntry({
+      chaseVehId: String(v.id),
+      name: v.name,
+      plane: isAstral ? "astral" : "meatspace",
+      initScore: isAstral ? (Number(v.speed || 4) * 2 + 7) : (Number(v.pilot || 2) * 2 + 10),
+      baseInit: isAstral ? `${Number(v.speed || 4) * 2}+2d6` : `${Number(v.pilot || 2) * 2}+3d6`,
+      pool: Number(v.pilotPool || 10),
+      armor: Number(v.armor || 6),
+      maxPhys: Number(v.maxCM || 10),
+      maxStun: isAstral ? Number(v.maxCM || 10) : 0,
+      physDmg: Number(v.damage || 0),
+      isGrunt: v.side !== "PC",
+      notes: `Chase Sync (${RANGE_BANDS[v.rangeBand]?.label || "Short"}) | Spd ${v.speed} | Bod ${v.body}`
+    });
+    v.combatSynced = true;
+    if (window.SR5Toast) window.SR5Toast.success(`Synced "${v.name}" to Combat Tracker.`);
+    rerender();
+    return true;
+  }
+
+  function logChaseMatrixHack(vId, osDelta, customLabel) {
+    if (!window.SR5GMSecurityEngine?.modGodOs) return { ok: false };
+    const sec = window.SR5GMSecurityEngine;
+    let trackers = sec.getState?.()?.godTrackers || [];
+    if (!trackers.length && sec.syncGodFromRoster) {
+      trackers = sec.syncGodFromRoster() || [];
+    }
+    if (!trackers.length && sec.addGodDecker) {
+      const added = sec.addGodDecker("Active Decker", 40);
+      if (added) trackers = [added];
+    }
+    const target = trackers[0];
+    if (!target) return { ok: false };
+    const v = vId ? findVeh(vId) : null;
+    const delta = Math.max(1, parseInt(osDelta, 10) || 2);
+    const reason = customLabel || `Chase Matrix/GridGuide Hack${v ? ` (${v.name})` : ""}`;
+    const res = sec.modGodOs(target.id, delta, reason);
+    if (window.SR5Toast) window.SR5Toast.info(`G.O.D. +${delta} hidden OS logged for ${target.name} (${reason}).`);
+    rerender();
+    return { ok: true, entry: res };
+  }
+
+  function spawnAstralPursuer(force) {
+    const f = Math.max(1, Math.min(12, parseInt(force, 10) || Number(window.SR5GMSecurityEngine?.getState?.()?.wardForce || 4)));
+    const spirit = {
+      id: `veh_ast_${Date.now()}_${Math.floor(Math.random() * 999)}`,
+      name: `Pursuit Spirit (F${f}, Astral Tail)`,
+      side: "NPC",
+      plane: "astral",
+      rangeBand: -1,
+      handling: "Astral",
+      speed: f * 2,
+      accel: f,
+      body: f,
+      armor: f * 2,
+      pilot: f,
+      sensor: f,
+      damage: 0,
+      maxCM: 8 + Math.ceil(f / 2),
+      pilotPool: f * 2,
+      sensorLocked: false,
+      isDrone: true,
+      combatSynced: false,
+      passengers: []
+    };
+    chaseState.vehicles.push(spirit);
+    if (window.SR5GMOverwatch?.spawnNpcEntry) {
+      syncVehicleToCombat(spirit.id);
+    } else {
+      rerender();
+    }
+    return spirit;
   }
 
   function toggleSensorLock(vId) {
@@ -277,7 +633,7 @@ window.SR5GMChaseTracker = (function() {
         id: Date.now() + Math.random(),
         name: `${cv.name} (${st.name || 'PC'})`,
         side: "PC",
-        rangeBand: 1,
+        rangeBand: 0,
         handling: String(cv.stats.handling || "3"),
         speed: Number(cv.stats.speed || 3),
         accel: Number(cv.stats.accel || 1),
@@ -298,7 +654,7 @@ window.SR5GMChaseTracker = (function() {
       chaseState.vehicles.push({
         id: Date.now() + Math.random(),
         name: `${st.name || 'Runner'}'s Ride`,
-        side: "PC", rangeBand: 1, handling: "4/3", speed: 4, accel: 2, body: 10, armor: 8,
+        side: "PC", rangeBand: 0, handling: "4/3", speed: 4, accel: 2, body: 10, armor: 8,
         pilot: 1, sensor: 2, damage: 0, maxCM: 13, pilotPool: 10, sensorLocked: false, isDrone: false,
         passengers: [{ name: st.name || "Driver", role: "Driver", cover: "inside" }]
       });
@@ -316,7 +672,7 @@ window.SR5GMChaseTracker = (function() {
       id: Date.now() + Math.random(),
       name: vDef.name,
       side: side === "PC" ? "PC" : "NPC",
-      rangeBand: side === "PC" ? 1 : 2,
+      rangeBand: side === "PC" ? 0 : -2,
       handling: String(vDef.handling || "3"),
       speed: Number(vDef.speed || 3),
       accel: Number(vDef.accel || 1),
@@ -341,6 +697,10 @@ window.SR5GMChaseTracker = (function() {
 
   function renderPanel(gmState) {
     const ter = TERRAINS.find(t => t.id === chaseState.terrain) || TERRAINS[1];
+    const effMods = getEffectiveMods();
+    const focusVeh = getFocusVehicle();
+    const savedLocs = window.SR5GMLocationBuilder?.getLocations?.() || [];
+    const godAlerts = window.SR5GMSecurityEngine?.getGodAlerts?.() || { converged: [], ticksDue: [] };
     const allDbVeh = window.SR5Registry ? window.SR5Registry.getCollection("vehicles", "vehicles") : [];
     const q = String(chaseState.dbFilter || "").toLowerCase();
     const filteredDb = allDbVeh.filter(v => !q || `${v.name} ${v.category || ""}`.toLowerCase().includes(q)).slice(0, 60);
@@ -352,16 +712,38 @@ window.SR5GMChaseTracker = (function() {
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b md-divider">
             <div class="flex flex-wrap items-center gap-3">
               <div>
-                <span class="md-overline">Vehicle Chase</span>
-                <h2 class="md-headline">Turn ${chaseState.chaseTurn} // ${esc(chaseState.sceneName)}</h2>
+                <span class="md-overline">Vehicle Chase${chaseState.zone ? ` // Zone ${esc(chaseState.zone)}` : ''}</span>
+                <h2 class="md-headline">Turn ${chaseState.chaseTurn} // ${esc(chaseState.sceneName || "Active Pursuit")}</h2>
               </div>
+              ${(godAlerts.converged.length > 0 || godAlerts.ticksDue.length > 0) ? `
+                <button type="button" onclick="SR5GMOverwatch.setGmSubTab('security')" class="${godAlerts.converged.length > 0 ? 'md-badge-error' : 'md-badge-tertiary'} px-2.5 py-1 mono text-[10px] font-bold border-0 cursor-pointer">
+                  G.O.D.: ${godAlerts.converged.length > 0 ? `${godAlerts.converged.length} CONVERGED` : `${godAlerts.ticksDue.length} 15m Tick Due`}
+                </button>
+              ` : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
+              ${savedLocs.length ? `
+                <select onchange="if(this.value) SR5GMChaseTracker.loadLocationById(this.value)" aria-label="Load Location Exfil" class="md-select py-1.5 px-2 text-xs">
+                  <option value="">Load Location Exfil...</option>
+                  ${savedLocs.map(l => `<option value="${esc(l.id)}" ${chaseState.locationId === l.id ? 'selected' : ''}>${esc(l.name)} (Zone ${esc(l.zone)})</option>`).join("")}
+                </select>
+              ` : ''}
               <button type="button" onclick="SR5GMChaseTracker.syncPcVehicles()" class="md-btn-filled py-1.5 px-3">+ Sync PC Vehicles</button>
+              <button type="button" onclick="SR5GMChaseTracker.spawnAstralPursuer()" class="md-btn-outlined py-1.5 px-3 text-xs">+ Astral Spirit Tail</button>
               <button type="button" onclick="SR5GMChaseTracker.modTurn(1)" class="md-btn-tonal py-1.5 px-3">Next Chase Turn &rarr;</button>
               <button type="button" onclick="SR5GMChaseTracker.clearNpcs()" class="md-btn-error py-1.5 px-3">Clear NPCs</button>
             </div>
           </div>
+
+          ${(chaseState.env?.light || chaseState.env?.visibility || Number(chaseState.env?.noise || 0) > 0 || Number(chaseState.env?.bgCount || 0) > 0) ? `
+            <div class="flex flex-wrap items-center gap-1.5 mono text-[11px]">
+              <span class="md-overline text-[10px] mr-1">Inherited Location Env:</span>
+              ${chaseState.env.light ? `<span class="md-badge-secondary px-2 py-0.5">Light: ${esc(chaseState.env.light)}</span>` : ''}
+              ${chaseState.env.visibility ? `<span class="md-badge-secondary px-2 py-0.5">Vis: ${esc(chaseState.env.visibility)}</span>` : ''}
+              ${Number(chaseState.env.noise || 0) > 0 ? `<span class="md-badge-primary px-2 py-0.5">Noise -${chaseState.env.noise}</span>` : ''}
+              ${Number(chaseState.env.bgCount || 0) > 0 ? `<span class="md-badge-tertiary px-2 py-0.5">BGC -${chaseState.env.bgCount}${chaseState.env.bgcAspect && chaseState.env.bgcAspect !== 'Unaspected' ? ` (${esc(chaseState.env.bgcAspect)})` : ''}</span>` : ''}
+            </div>
+          ` : ''}
 
           <div class="gm-config-3 text-xs">
             <div class="min-w-0">
@@ -375,28 +757,108 @@ window.SR5GMChaseTracker = (function() {
               </select>
             </div>
             <div class="md-card-inner p-2.5 grid grid-cols-2 gap-4 text-center mono">
-              <div><div class="md-overline text-[10px]">Base Thresh</div><b class="text-sm" style="color: var(--md-primary);">${ter.threshold}</b></div>
-              <div><div class="md-overline text-[10px]">Hnd Mod</div><b class="text-sm" style="color: var(--md-tertiary);">${ter.hndMod}</b></div>
+              <div><div class="md-overline text-[10px]">Eff. Thresh</div><b class="text-sm" style="color: var(--md-primary);">${effMods.threshold}</b></div>
+              <div><div class="md-overline text-[10px]">Eff. Hnd Mod</div><b class="text-sm" style="color: var(--md-tertiary);">${effMods.hndMod}</b></div>
             </div>
           </div>
 
-          <!-- 5-BAND RANGE CATEGORY BOARD -->
-          <div class="gm-range-5">
-            ${RANGE_BANDS.map(rb => {
-              const inBand = chaseState.vehicles.filter(v => Number(v.rangeBand || 0) === rb.id);
-              return `
-                <div class="md-card-inner p-3 space-y-2">
-                  <div class="pb-1.5 border-b md-divider">
-                    <div class="text-xs font-bold" style="color: var(--md-primary);">${esc(rb.label)}</div>
-                    <div class="md-body-sm mono text-[11px]">${esc(rb.dist)} | ${esc(rb.rangedNote)}</div>
+          <!-- ACTIVE CHASE HAZARDS & CHECKPOINTS (v2.6) -->
+          <div class="md-card-inner p-3.5 space-y-2.5 text-xs" data-swn-chase-hazards="true">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="md-overline text-[10px]">Route Hazards &amp; Checkpoints (${effMods.activeHazardsCount}/${(chaseState.hazards || []).length} Active)</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-1.5">
+                ${chaseState.locationId ? `<button type="button" onclick="SR5GMChaseTracker.saveHazardsToLocation()" class="md-btn-outlined py-0.5 px-2 text-[11px]">Save &rarr; Location</button>` : ''}
+                <button type="button" onclick="SR5GMChaseTracker.toggleAddHazardForm()" class="md-btn-tonal py-0.5 px-2.5 text-[11px]">${showAddHazardForm ? 'Close' : '+ Add Hazard'}</button>
+              </div>
+            </div>
+
+            ${showAddHazardForm ? `
+              <div class="md-card p-3 space-y-2">
+                <div class="flex flex-wrap gap-1">
+                  ${HAZARD_PRESETS.map(p => `
+                    <button type="button" onclick="SR5GMChaseTracker.addHazardPreset('${esc(p.id)}')" class="md-chip text-[10px] py-0.5 px-2">+ ${esc(p.label)}</button>
+                  `).join("")}
+                </div>
+                <div style="display: grid; grid-template-columns: 1.6fr 0.9fr 0.6fr 0.6fr auto; gap: 6px; align-items: end;">
+                  <div class="min-w-0">
+                    <label class="md-overline block mb-1 text-[10px]">Custom Hazard</label>
+                    <input id="swn-ch-hz-label" type="text" placeholder="e.g. Collapsed Overpass" class="md-input w-full py-1 px-2 text-xs" />
                   </div>
-                  <div class="space-y-1.5">
-                    ${inBand.map(v => `
-                      <div class="${v.side === 'PC' ? 'md-badge-primary' : 'md-badge-error'} px-2.5 py-1.5 text-xs mono flex items-center justify-between gap-1">
-                        <span class="font-bold truncate">${esc(v.name)}</span>
-                        <span class="shrink-0 opacity-90">Spd ${v.speed}</span>
+                  <div class="min-w-0">
+                    <label class="md-overline block mb-1 text-[10px]">Plane</label>
+                    <select id="swn-ch-hz-plane" class="md-select w-full py-1 px-1.5 text-xs">
+                      <option value="physical">Physical</option>
+                      <option value="matrix">Matrix</option>
+                      <option value="astral">Astral</option>
+                    </select>
+                  </div>
+                  <div class="min-w-0">
+                    <label class="md-overline block mb-1 text-[10px]">+Thresh</label>
+                    <input id="swn-ch-hz-thresh" type="number" min="0" max="6" value="1" class="md-input w-full py-1 px-1.5 text-xs mono" />
+                  </div>
+                  <div class="min-w-0">
+                    <label class="md-overline block mb-1 text-[10px]">Hnd</label>
+                    <input id="swn-ch-hz-hnd" type="number" min="-6" max="0" value="-1" class="md-input w-full py-1 px-1.5 text-xs mono" />
+                  </div>
+                  <button type="button" onclick="SR5GMChaseTracker.addCustomHazardFromInputs()" class="md-btn-primary py-1.5 px-2.5 text-xs whitespace-nowrap">+ Add</button>
+                </div>
+                <input id="swn-ch-hz-detail" type="text" placeholder="Rule effect / bypass test / GridGuide notes..." class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+            ` : ''}
+
+            ${(chaseState.hazards || []).length ? `
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px;">
+                ${(chaseState.hazards || []).map(hz => `
+                  <div class="${hz.active ? 'md-card-high' : 'md-card'} p-2.5 flex items-start justify-between gap-2" style="${hz.active ? 'outline: 1px solid var(--md-error);' : ''}">
+                    <button type="button" onclick="SR5GMChaseTracker.toggleHazard('${esc(hz.id)}')" class="text-left bg-transparent border-0 p-0 cursor-pointer flex-1 min-w-0" style="color: inherit;">
+                      <div class="font-semibold text-xs">${hz.active ? '&#10003; ' : ''}${esc(hz.label)}</div>
+                      <div class="md-body-sm text-[11px] mt-0.5">${esc(hz.detail || '')}</div>
+                      <div class="flex flex-wrap gap-1 mt-1 mono text-[10px]">
+                        <span class="${hz.plane === 'astral' ? 'md-badge-tertiary' : (hz.plane === 'matrix' ? 'md-badge-primary' : 'md-badge-secondary')} px-1.5 py-0.5">${esc((hz.plane || 'physical').toUpperCase())}</span>
+                        ${hz.thresholdMod ? `<span class="md-badge-secondary px-1.5 py-0.5">+${hz.thresholdMod} Thresh</span>` : ''}
+                        ${hz.hndMod ? `<span class="md-badge-secondary px-1.5 py-0.5">${hz.hndMod} Hnd</span>` : ''}
                       </div>
-                    `).join("") || '<div class="md-body-sm text-[11px] opacity-60">Empty</div>'}
+                    </button>
+                    <div class="flex flex-col items-end gap-1 shrink-0">
+                      <span class="${hz.active ? 'md-badge-error' : 'md-badge-secondary'} px-1.5 py-0.5 mono text-[9px] font-bold">${hz.active ? 'ACTIVE' : 'OFF'}</span>
+                      ${hz.plane === 'matrix' ? `<button type="button" onclick="SR5GMChaseTracker.logChaseMatrixHack('', 2, 'GridGuide Hack: ${escJs(hz.label)}')" class="md-btn-tonal py-0 px-1.5 text-[9px] mono" title="Log +2 hidden G.O.D. OS for hacking this Matrix hazard">+2 OS</button>` : ''}
+                      <button type="button" aria-label="Remove hazard" onclick="SR5GMChaseTracker.removeHazard('${esc(hz.id)}')" class="md-icon-btn w-5 h-5 text-[10px]">X</button>
+                    </div>
+                  </div>
+                `).join("")}
+              </div>
+            ` : `<div class="md-body-sm text-[11px]">No route hazards active. Launch from a Location or click <b>+ Add Hazard</b> for roadblocks, GridGuide traps, or Astral tails.</div>`}
+          </div>
+
+          <!-- SYMMETRIC 9-BAND RANGE BOARD (PLAYER VEHICLE = ORIGO 0, BEHIND -4..-1 | AHEAD +1..+4) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="md-overline text-[10px]">Chase Track // Centered on Player Vehicle</span>
+            <span class="md-body-sm text-[11px]">&larr; Behind (-4 to -1) &bull; <b>0 = Close / Boarding</b> &bull; Ahead (+1 to +4) &rarr;</span>
+          </div>
+          <div style="display: grid; grid-template-columns: repeat(9, minmax(92px, 1fr)); gap: 6px; overflow-x: auto;" data-swn-chase-range-board="true">
+            ${SYMMETRIC_BANDS.map(sb => {
+              const isCenter = sb.pos === 0;
+              const inBand = chaseState.vehicles.filter(v => {
+                const pos = isOrigoVehicle(v) ? 0 : Math.max(-4, Math.min(4, Number(v.rangeBand || 0)));
+                return pos === sb.pos;
+              });
+              return `
+                <div class="${isCenter ? 'md-card-high' : 'md-card-inner'} p-2 space-y-1.5" style="${isCenter ? 'outline: 2px solid var(--md-primary);' : ''}">
+                  <div class="pb-1 border-b md-divider text-center">
+                    <div class="text-[11px] font-bold" style="color: ${isCenter ? 'var(--md-primary)' : 'inherit'};">${esc(sb.shortLabel)}</div>
+                    <div class="md-body-sm mono text-[10px]">${esc(sb.dist)} (${esc(sb.mod)})</div>
+                  </div>
+                  <div class="space-y-1">
+                    ${inBand.map(v => {
+                      const origo = isOrigoVehicle(v);
+                      return `
+                        <div class="${v.side === 'PC' ? 'md-badge-primary' : 'md-badge-error'} px-1.5 py-1 text-[10px] mono flex items-center justify-between gap-1" title="${esc(v.name)} (Spd ${v.speed})">
+                          <span class="font-bold truncate">${origo ? '&#9673; ' : ''}${esc(v.name)}</span>
+                        </div>
+                      `;
+                    }).join("") || '<div class="md-body-sm text-[10px] text-center opacity-50">&mdash;</div>'}
                   </div>
                 </div>
               `;
@@ -422,18 +884,26 @@ window.SR5GMChaseTracker = (function() {
               const ramMed = Number(v.body || 4);
               const ramHigh = ramMed * 2;
               const safeId = escJs(String(v.id));
+              const origoCard = isOrigoVehicle(v);
+              const symBand = getSymmetricBandInfo(origoCard ? 0 : v.rangeBand);
               return `
-                <div class="md-card p-4 space-y-3 text-xs">
+                <div class="md-card p-4 space-y-3 text-xs" style="${origoCard ? 'outline: 1px solid var(--md-primary);' : ''}">
                   <div class="flex flex-wrap items-start justify-between gap-2 pb-2.5 border-b md-divider">
                     <div class="flex flex-wrap items-center gap-2 min-w-0">
                       <span class="${v.side === 'PC' ? 'md-badge-primary' : 'md-badge-error'} px-2.5 py-0.5 mono font-bold">${esc(v.side)}</span>
                       <span class="text-sm font-bold">${esc(v.name)}</span>
-                      <span class="md-badge-secondary px-2 py-0.5 mono">${esc(rb.label)} (${esc(rb.dist)})</span>
+                      ${origoCard
+                        ? `<span class="md-badge-primary px-2 py-0.5 mono font-bold">PLAYER (0m)</span>`
+                        : `<span class="md-badge-secondary px-2 py-0.5 mono"><b>${esc(symBand.shortLabel)}</b> (${esc(symBand.dist)}, ${esc(symBand.mod)})</span>`}
                       ${v.sensorLocked ? '<span class="md-badge-tertiary px-2 py-0.5 mono font-bold">SENSOR LOCKED</span>' : ''}
                     </div>
-                    <div class="flex items-center gap-1.5 mono shrink-0">
-                      <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', -1)" ${v.rangeBand <= 0 ? 'disabled' : ''} class="md-btn-tonal py-1 px-2.5 disabled:opacity-30">&lt;&lt; Closer</button>
-                      <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', 1)" ${v.rangeBand >= 4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2.5 disabled:opacity-30">Farther &gt;&gt;</button>
+                    <div class="flex flex-wrap items-center gap-1.5 mono shrink-0">
+                      <button type="button" onclick="SR5GMChaseTracker.syncVehicleToCombat('${safeId}')" class="md-btn-outlined py-1 px-2 text-[10px]" title="Sync vehicle/pursuer &amp; damage into Combat Tracker">${v.combatSynced ? '&#10003; Combat' : '&rarr; Combat'}</button>
+                      ${v.side === 'NPC' && v.plane !== 'astral' ? `<button type="button" onclick="SR5GMChaseTracker.logChaseMatrixHack('${safeId}', 2)" class="md-btn-tonal py-1 px-2 text-[10px]" title="Log +2 hidden G.O.D. OS for Spoof/Control Device hack on this vehicle">Hack +2 OS</button>` : ''}
+                      ${!origoCard ? `
+                        <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', -1)" ${v.rangeBand <= -4 ? 'disabled' : ''} class="md-btn-tonal py-1 px-2 disabled:opacity-30">&lt;&lt; Back</button>
+                        <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', 1)" ${v.rangeBand >= 4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2 disabled:opacity-30">Ahead &gt;&gt;</button>
+                      ` : ''}
                       <button aria-label="Remove" type="button" onclick="SR5GMChaseTracker.removeVehicle('${safeId}')" class="md-icon-btn w-7 h-7 text-xs">X</button>
                     </div>
                   </div>
@@ -569,6 +1039,24 @@ window.SR5GMChaseTracker = (function() {
   }
 
   return {
+    getState: () => chaseState,
+    getOrigoVehicle,
+    getFocusVehicle,
+    setFocusVehicle,
+    getRelativeRange,
+    loadLocationById,
+    getEffectiveMods,
+    launchFromLocation,
+    launchFromSecurity,
+    toggleHazard,
+    addHazardPreset,
+    addCustomHazardFromInputs,
+    removeHazard,
+    toggleAddHazardForm,
+    saveHazardsToLocation,
+    syncVehicleToCombat,
+    logChaseMatrixHack,
+    spawnAstralPursuer,
     setSceneField,
     setTerrain,
     modTurn,
