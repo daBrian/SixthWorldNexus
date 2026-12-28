@@ -365,6 +365,7 @@ window.SR5GMOverwatch = (function() {
               <button onclick="SR5GMOverwatch.syncAllRosterPCs()" class="md-btn-tonal">+ Sync All PCs</button>
               <button onclick="SR5GMOverwatch.nextPass()" class="md-btn-filled">Next Pass (-10)</button>
               <button onclick="SR5GMOverwatch.newCombatTurn()" class="md-btn-tonal">Next Turn (#${gmState.combatTurn + 1})</button>
+              <button type="button" onclick="SR5PrintSheet?.openGmEncounterCard?.()" class="md-btn-outlined" title="Print 1-page A4 GM Encounter Card (Location, Map, Host &amp; NPCs)">A4 Encounter Card</button>
               <button onclick="SR5GMOverwatch.resetCombat()" class="md-btn-outlined">Reset Turn #1</button>
               <button onclick="SR5GMOverwatch.clearNPCs()" class="md-btn-outlined">Clear NPCs</button>
               <button onclick="SR5GMOverwatch.clearAllCombatants()" class="md-btn-error">Clear All</button>
@@ -417,6 +418,57 @@ window.SR5GMOverwatch = (function() {
               ${envCombatTotal < 0 ? `<span class="md-badge-error px-2 py-0.5">Env ${envCombatTotal}d6</span>` : ''}
             </div>
           </div>
+
+          <!-- END OF COMBAT TURN TRACKER (v2.3 — 5 standing vertical cards, live-synced to combatants & Security Engine) -->
+          ${(() => {
+            const liveSteps = getEndOfTurnChecklist();
+            const doneCnt = liveSteps.filter((st) => st.checked).length;
+            const alertCnt = liveSteps.filter((st) => st.affected.length > 0 && !st.checked).length;
+            return `
+              <div class="md-card-inner p-3.5 space-y-3 text-xs" data-swn-eot-checklist="true">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b md-divider">
+                  <div class="flex items-center gap-2">
+                    <span class="md-overline text-xs font-bold">End of Turn #${gmState.combatTurn}</span>
+                    ${alertCnt > 0 ? `<span class="md-badge-tertiary px-2 py-0.5 mono text-[11px] font-bold">${alertCnt} Active</span>` : `<span class="md-badge-secondary px-2 py-0.5 mono text-[11px]">All Clear</span>`}
+                    <span class="mono text-[11px] opacity-75">${doneCnt}/${liveSteps.length} Done</span>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    ${doneCnt > 0 ? `<button type="button" onclick="SR5GMOverwatch.resetEotChecklist()" class="md-btn-outlined py-1 px-2.5 text-xs">Reset Checks</button>` : ""}
+                    <button type="button" onclick="SR5GMOverwatch.clearEndOfTurnStates(); SR5GMOverwatch.resetEotChecklist(); SR5GMOverwatch.newCombatTurn();" class="md-btn-filled py-1 px-3 text-xs">Clear States &amp; Start Turn #${gmState.combatTurn + 1} &rarr;</button>
+                  </div>
+                </div>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px;">
+                  ${liveSteps.map((st, idx) => {
+                    const hasFlag = st.affected.length > 0 && !st.checked;
+                    const topBorder = st.checked ? "var(--md-primary)" : (hasFlag ? "var(--md-tertiary)" : "var(--md-outline-variant)");
+                    return `
+                      <div class="p-3 rounded-lg flex flex-col justify-between gap-2.5" title="${(window.escHtml || (v => String(v ?? "")))(st.hint)}" style="min-height:144px; background:var(--md-surface-container-low); border:1px solid var(--md-outline-variant); border-top:3px solid ${topBorder};">
+                        <div class="space-y-1.5">
+                          <div class="flex items-center justify-between gap-2 mono text-[10px] opacity-75">
+                            <span class="whitespace-nowrap shrink-0 font-bold">STEP ${idx + 1}</span>
+                            <span class="whitespace-nowrap truncate">${st.ref}</span>
+                          </div>
+                          <div class="text-[13px] font-bold leading-tight ${st.checked ? "line-through opacity-55" : ""}">${st.label}</div>
+                        </div>
+                        <div class="flex-1 flex flex-col justify-center mono text-[11px] leading-snug">
+                          ${st.affected.length > 0
+                            ? `<div style="color:var(--md-tertiary); font-weight:700;">${(window.escHtml || (v => String(v ?? "")))(st.affected.join(" · "))}</div>`
+                            : `<div class="opacity-50">No active flags</div>`}
+                        </div>
+                        <div class="pt-2 border-t md-divider flex items-center justify-between gap-1.5">
+                          <label class="flex items-center gap-1.5 cursor-pointer text-[11px] font-semibold">
+                            <input type="checkbox" ${st.checked ? "checked" : ""} onchange="SR5GMOverwatch.toggleEotStep('${st.id}')" />
+                            <span>${st.checked ? "Done" : "Check"}</span>
+                          </label>
+                          ${st.actionHtml || ""}
+                        </div>
+                      </div>
+                    `;
+                  }).join("")}
+                </div>
+              </div>
+            `;
+          })()}
 
           <!-- 3-LANE TRI-PLANE OVERVIEW STRIP (MEATSPACE | ASTRAL | MATRIX) -->
           <datalist id="gm-db-weapons-list">
@@ -500,6 +552,10 @@ window.SR5GMOverwatch = (function() {
                     ${c.fullDef ? '<span class="md-badge-tertiary px-2 py-0.5 text-xs font-semibold">FULL DEF (+WIL)</span>' : ''}
                     ${c.acted ? '<span class="md-badge-secondary px-2 py-0.5 text-xs font-semibold">ACTED</span>' : ''}
                     ${wound < 0 ? `<span class="md-badge-error px-2 py-0.5 text-xs font-semibold mono">WOUND ${wound}d6</span>` : ''}
+                    ${(Array.isArray(c.hazards) ? c.hazards : []).map((hid) => {
+                      const hz = COMBATANT_HAZARDS.find((h) => h.id === hid);
+                      return hz ? `<span class="${hz.cls} px-1.5 py-0.5 text-[10px] font-bold mono uppercase">${formatHazardBadge(c, hz)}</span>` : "";
+                    }).join("")}
                   </div>
                   <div class="flex flex-wrap items-center gap-x-3 gap-y-1 md-body-sm mono mt-1.5 text-xs">
                     <span>Pool <b style="color: var(--md-primary);">${effPool}d6</b> <span class="opacity-75">(Base ${c.pool})</span></span>
@@ -556,6 +612,19 @@ window.SR5GMOverwatch = (function() {
               <button onclick="SR5GMOverwatch.interrupt(${c.id}, -5, false)" ${c.initScore < 5 ? 'disabled' : ''} class="md-btn-outlined py-1.5 px-2.5 mono w-full sm:w-auto justify-center disabled:opacity-30">-5 Int</button>
               <button onclick="SR5GMOverwatch.interrupt(${c.id}, -10, true)" ${c.initScore < 10 ? 'disabled' : ''} class="md-btn-tonal py-1.5 px-2.5 mono w-full sm:w-auto justify-center disabled:opacity-30">-10 Full Def</button>
               <button onclick="SR5GMOverwatch.toggleActed(${c.id})" class="${c.acted ? 'md-btn-outlined' : 'md-btn-filled'} py-1.5 px-3 w-full sm:w-auto justify-center">${c.acted ? 'Undo' : 'Acted'}</button>
+            </div>
+
+            <!-- ELEMENTAL & HAZARD STATUS TOGGLES + LIVE VALUES (v2.3 — live-linked to End of Combat Turn Checklist) -->
+            <div class="flex flex-wrap items-center gap-1.5 text-[11px] mono" data-swn-combatant-hazards="true">
+              <span class="md-overline text-[10px] mr-0.5">Hazards:</span>
+              ${COMBATANT_HAZARDS.map((hz) => {
+                const active = Array.isArray(c.hazards) && c.hazards.includes(hz.id);
+                const val = getHazardVal(c, hz);
+                const valInput = active && hz.hasVal
+                  ? `<input type="number" min="1" max="30" value="${val}" onchange="SR5GMOverwatch.setCombatantHazardVal(${c.id}, '${hz.id}', this.value)" title="${hz.valLabel || 'Value'}" class="md-input w-11 py-0 px-1 text-center text-[10px] mono font-bold" style="height:22px;" />`
+                  : "";
+                return `<span class="inline-flex items-center gap-0.5"><button type="button" onclick="SR5GMOverwatch.toggleCombatantHazard(${c.id}, '${hz.id}')" title="${hz.tip}" class="md-chip py-0 px-2 text-[10px] ${active ? "selected" : ""}" style="height:22px;">${active ? "&#10003; " : ""}${hz.label}</button>${valInput}</span>`;
+              }).join("")}
             </div>
 
             <!-- CONDITION MONITORS: SIDE-BY-SIDE COMPACT GRID -->
@@ -1163,5 +1232,219 @@ window.SR5GMOverwatch = (function() {
     return entry;
   }
 
-  return { getState, renderView, setViewTab, setTrackerView, setPlaneFilter, setEnvField, setCritterCat, GM_VIEWS, applyLocationEnv, setGmSubTab, setPlane, spawnNpcEntry, addSyncedCombatant, addCombatantWeapon, removeCombatantWeapon, modCombatantAmmo, reloadCombatantAmmo, render, setCust, addCustom, syncActiveRunner, syncAllRosterPCs, toggleGruntMode, setInit, interrupt, toggleActed, toggleExpand, setNotes, removeCombatant, clearNPCs, clearAllCombatants, modDmg, nextPass, newCombatTurn, resetCombat, setForce, searchCritter, spawnQuickGrunt, spawnHostIC, spawnCritter, saveEncounter, loadEncounterByIdx, deleteEncounterByIdx, modEnv, previewHostRating, setHostRating };
+  const COMBATANT_HAZARDS = [
+    { id: "fire",    label: "Fire",    cls: "md-badge-error",    hasVal: true,  defaultVal: 3, valLabel: "Fire DV (2 + turn = 3P turn 1, +1/turn)", fmt: (v) => `Fire ${v}P`, tip: "On Fire (SR5 p. 171): starts at 3P (2 + burn turn) and increases +1 DV each Combat Turn until extinguished." },
+    { id: "acid",    label: "Acid",    cls: "md-badge-error",    hasVal: true,  defaultVal: 4, valLabel: "Acid DV (-1 DV & -1 Armor/turn)", fmt: (v) => `Acid ${v}P`, tip: "Acid (SR5 p. 170): reduces Armor by -1 and Acid DV drops by -1 each Combat Turn until washed off or DV reaches 0." },
+    { id: "elec",    label: "Elec",    cls: "md-badge-tertiary", hasVal: false, defaultVal: 1, fmt: () => "Elec (-1d6/-5)", tip: "Electricity (SR5 p. 170): -1 dice pool on all actions & -5 Initiative for 1 Combat Turn (electronics take floor(DV/2) Matrix dmg)." },
+    { id: "toxin",   label: "Toxin",   cls: "md-badge-tertiary", hasVal: true,  defaultVal: 6, valLabel: "Toxin Effective Power (+1/extra dose)", fmt: (v) => `Toxin P${v}`, tip: "Toxin / Drug (SR5 p. 409): check Speed/Onset interval against Toxin Power (+1 Power per additional dose)." },
+    { id: "bleed",   label: "Overflow",cls: "md-badge-error",    hasVal: false, defaultVal: 1, fmt: () => "Overflow (1/BOD min)", tip: "Unstabilized Overflow (SR5 p. 208): takes 1 additional Overflow box every (Body) minutes until stabilized." },
+    { id: "sustain", label: "Sustain", cls: "md-badge-primary",  hasVal: true,  defaultVal: 1, valLabel: "Sustained spell count (-2 dice each)", fmt: (v) => `Sustain x${v} (-${v * 2}d6)`, tip: "Sustaining (SR5 p. 282): -2 dice pool per sustained spell; check spirit services and spell durations." }
+  ];
+
+  function getHazardVal(c, hz) {
+    if (!hz || !hz.hasVal) return 0;
+    const raw = c?.hazardMeta?.[hz.id];
+    const n = Number(raw);
+    return Number.isFinite(n) && n > 0 ? n : (hz.defaultVal || 1);
+  }
+
+  function formatHazardBadge(c, hz) {
+    if (!hz) return "";
+    return typeof hz.fmt === "function" ? hz.fmt(getHazardVal(c, hz)) : hz.label;
+  }
+
+  function toggleCombatantHazard(id, hazardId) {
+    const c = (gmState.combatants || []).find((x) => x && String(x.id) === String(id));
+    if (!c) return;
+    if (!Array.isArray(c.hazards)) c.hazards = [];
+    if (!c.hazardMeta || typeof c.hazardMeta !== "object") c.hazardMeta = {};
+    const idx = c.hazards.indexOf(hazardId);
+    if (idx >= 0) {
+      c.hazards.splice(idx, 1);
+    } else {
+      c.hazards.push(hazardId);
+      const hz = COMBATANT_HAZARDS.find((h) => h.id === hazardId);
+      if (hz && hz.hasVal && !c.hazardMeta[hazardId]) c.hazardMeta[hazardId] = hz.defaultVal;
+    }
+    rerender();
+  }
+
+  function setCombatantHazardVal(id, hazardId, val) {
+    const c = (gmState.combatants || []).find((x) => x && String(x.id) === String(id));
+    if (!c) return;
+    if (!c.hazardMeta || typeof c.hazardMeta !== "object") c.hazardMeta = {};
+    const n = Math.max(1, Math.min(30, parseInt(val, 10) || 1));
+    c.hazardMeta[hazardId] = n;
+    rerender();
+  }
+
+  const END_OF_TURN_STEPS = [
+    { id: "bleed",   label: "Ongoing Damage & Hazards",  ref: "SR5 p. 170, 208", hint: "Fire (+1 DV/turn, p. 171), Acid (-1 DV & -1 Armor/turn, p. 170), Toxin speed (p. 409), and Unstabilized Overflow (1 box / Body min, p. 208)." },
+    { id: "sustain", label: "Sustained Spells & Spirits",ref: "SR5 p. 282, 302", hint: "Check spirit services, sustained spell penalties, and expiring durations." },
+    { id: "sec",     label: "Security Alert & HTR ETA",  ref: "SR5 p. 352",      hint: "Tick down HTR arrival timer (-1 turn) and check reinforcements." },
+    { id: "status",  label: "Clear End-of-Turn States",  ref: "SR5 p. 168, 179", hint: "End Full Defense, 1-turn Electricity penalties, and temporary interrupt effects." },
+    { id: "init",    label: "Roll Next Turn Initiative", ref: "SR5 p. 159",      hint: "Advance to Next Turn and re-roll Initiative for all active combatants." }
+  ];
+  let eotChecked = {};
+  let eotOpen = false;
+  function setEotOpen(isOpen) {
+    eotOpen = Boolean(isOpen);
+  }
+  function toggleEotStep(id) {
+    eotOpen = true;
+    eotChecked[id] = !eotChecked[id];
+    rerender();
+  }
+  function resetEotChecklist() {
+    eotOpen = true;
+    eotChecked = {};
+    rerender();
+  }
+  function tickOngoingHazards() {
+    let ticked = 0;
+    (gmState.combatants || []).forEach((c) => {
+      if (!c || !Array.isArray(c.hazards)) return;
+      if (!c.hazardMeta || typeof c.hazardMeta !== "object") c.hazardMeta = {};
+      if (c.hazards.includes("fire")) {
+        const cur = Number(c.hazardMeta.fire || 3);
+        c.hazardMeta.fire = Math.min(30, cur + 1);
+        ticked += 1;
+      }
+      if (c.hazards.includes("acid")) {
+        const cur = Number(c.hazardMeta.acid || 4);
+        c.armor = Math.max(0, Number(c.armor || 0) - 1);
+        if (cur <= 1) {
+          c.hazards = c.hazards.filter((h) => h !== "acid");
+          delete c.hazardMeta.acid;
+        } else {
+          c.hazardMeta.acid = cur - 1;
+        }
+        ticked += 1;
+      }
+    });
+    rerender();
+    return ticked;
+  }
+
+  function clearEndOfTurnStates() {
+    (gmState.combatants || []).forEach((c) => {
+      if (!c) return;
+      c.fullDef = false;
+      if (Array.isArray(c.hazards)) c.hazards = c.hazards.filter((h) => h !== "elec");
+    });
+    eotOpen = true;
+    rerender();
+  }
+  function getEndOfTurnChecklist() {
+    const list = Array.isArray(gmState.combatants) ? gmState.combatants : [];
+    const sec = window.SR5GMSecurityEngine?.getState?.() || null;
+    const activePc = window.AppStore?.state || null;
+
+    const ongoingHazardIds = ["fire", "acid", "toxin", "bleed"];
+    const bleedAffected = [];
+    list.forEach((c) => {
+      if (!c) return;
+      const tags = [];
+      const hz = Array.isArray(c.hazards) ? c.hazards : [];
+      ongoingHazardIds.forEach((hid) => {
+        if (hz.includes(hid)) {
+          const def = COMBATANT_HAZARDS.find((h) => h.id === hid);
+          if (def) tags.push(formatHazardBadge(c, def));
+        }
+      });
+      if (Number(c.physDmg || 0) >= Number(c.maxPhys || 10)) tags.push("OVERFLOW");
+      if (tags.length === 0 && /bleed|fire|burn|acid|toxin|poison|drug|onset/i.test(String(c.notes || ""))) {
+        tags.push("Note Hazard");
+      }
+      if (tags.length > 0) bleedAffected.push(`${c.name} (${tags.join(", ")})`);
+    });
+    // Synka även aktiva Play Sheet-statusar (SR5BiomonitorStatus) så Play & GM aldrig driver isär
+    const pcStatuses = activePc?.combatStatuses || {};
+    const pcHzTags = [];
+    if (pcStatuses.onFire) pcHzTags.push(`Fire ${2 + Math.max(1, Number(pcStatuses.fireTurns || 1))}P`);
+    if (pcStatuses.acid) pcHzTags.push(`Acid T${Math.max(1, Number(pcStatuses.acidTurns || 1))}`);
+    if (pcHzTags.length > 0) {
+      bleedAffected.push(`${activePc.name || "Active PC"} [Play Sheet: ${pcHzTags.join(", ")}]`);
+    }
+
+    const sustainDef = COMBATANT_HAZARDS.find((h) => h.id === "sustain");
+    const sustainAffected = list
+      .filter((c) => c && (c.plane === "astral" || (Array.isArray(c.hazards) && c.hazards.includes("sustain")) || /sustain|spirit|focus/i.test(String(c.notes || ""))))
+      .map((c) => {
+        if (Array.isArray(c.hazards) && c.hazards.includes("sustain") && sustainDef) {
+          return `${c.name} (${formatHazardBadge(c, sustainDef)})`;
+        }
+        return `${c.name} (${c.plane === "astral" ? "Astral" : "Magic"})`;
+      });
+    if (activePc && Number(activePc.sustainedSpells || 0) > 0) {
+      sustainAffected.push(`${activePc.name || "Active PC"} (${activePc.sustainedSpells} sustained)`);
+    }
+
+    const matrixAffected = list
+      .filter((c) => c && c.plane === "matrix")
+      .map((c) => `${c.name} (Matrix)`);
+    if (activePc && Number(activePc.overwatchScore || 0) > 0) {
+      const os = Number(activePc.overwatchScore);
+      matrixAffected.push(`${activePc.name || "Active PC"} (OS ${os}/40${os >= 40 ? " CONVERGENCE!" : ""})`);
+    }
+
+    const secAffected = [];
+    if (sec && (Number(sec.alertStage || 0) > 0 || sec.htrDispatched || sec.htrArrived)) {
+      if (sec.htrArrived) secAffected.push("HTR ON SITE");
+      else if (sec.htrDispatched) secAffected.push(`HTR ETA ${sec.htrTurnsLeft}T`);
+      else secAffected.push(`Alert L${sec.alertStage}`);
+    }
+
+    const fullDefList = list.filter((c) => c && (c.fullDef || (Array.isArray(c.hazards) && c.hazards.includes("elec"))));
+    const statusAffected = fullDefList.map((c) => {
+      const stTags = [];
+      if (c.fullDef) stTags.push("Full Def");
+      if (Array.isArray(c.hazards) && c.hazards.includes("elec")) stTags.push("Elec");
+      return `${c.name} (${stTags.join(", ")})`;
+    });
+    if (pcStatuses.electricity) {
+      statusAffected.push(`${activePc.name || "Active PC"} [Play Sheet: Elec]`);
+    }
+
+    const initAffected = list.length > 0 ? [`${list.length} combatant(s) ready for Turn #${gmState.combatTurn + 1}`] : [];
+
+    const hasTickableFireOrAcid = list.some((c) => c && Array.isArray(c.hazards) && (c.hazards.includes("fire") || c.hazards.includes("acid")));
+    const byId = {
+      bleed: {
+        affected: bleedAffected,
+        actionHtml: hasTickableFireOrAcid
+          ? `<button type="button" onclick="SR5GMOverwatch.tickOngoingHazards()" class="md-btn-outlined py-0 px-1.5 text-[10px]" title="Fire +1 DV, Acid -1 DV &amp; -1 Armor (SR5 p. 170–171)">Tick Fire/Acid</button>`
+          : ""
+      },
+      sustain: { affected: sustainAffected, actionHtml: "" },
+      matrix: { affected: matrixAffected, actionHtml: "" },
+      sec: {
+        affected: secAffected,
+        actionHtml: (sec && sec.htrDispatched && !sec.htrArrived && window.SR5GMSecurityEngine?.tickHtr)
+          ? `<button type="button" onclick="SR5GMSecurityEngine.tickHtr(-1)" class="md-btn-outlined py-0 px-1.5 text-[10px]">Tick HTR (-1T)</button>`
+          : ""
+      },
+      status: {
+        affected: statusAffected,
+        actionHtml: fullDefList.length > 0
+          ? `<button type="button" onclick="SR5GMOverwatch.clearEndOfTurnStates()" class="md-btn-outlined py-0 px-1.5 text-[10px]">Clear Full Def (${fullDefList.length})</button>`
+          : ""
+      },
+      init: {
+        affected: initAffected,
+        actionHtml: list.length > 0
+          ? `<button type="button" onclick="SR5GMOverwatch.newCombatTurn()" class="md-btn-outlined py-0 px-1.5 text-[10px]">Next Turn &rarr;</button>`
+          : ""
+      }
+    };
+
+    return END_OF_TURN_STEPS.map((s) => ({
+      ...s,
+      checked: Boolean(eotChecked[s.id]),
+      affected: byId[s.id]?.affected || [],
+      actionHtml: byId[s.id]?.actionHtml || ""
+    }));
+  }
+
+  return { getState, renderView, setViewTab, setTrackerView, setPlaneFilter, setEnvField, setCritterCat, GM_VIEWS, applyLocationEnv, setGmSubTab, setPlane, spawnNpcEntry, addSyncedCombatant, addCombatantWeapon, removeCombatantWeapon, modCombatantAmmo, reloadCombatantAmmo, render, setCust, addCustom, syncActiveRunner, syncAllRosterPCs, toggleGruntMode, setInit, interrupt, toggleActed, toggleExpand, setNotes, removeCombatant, clearNPCs, clearAllCombatants, modDmg, nextPass, newCombatTurn, resetCombat, setForce, searchCritter, spawnQuickGrunt, spawnHostIC, spawnCritter, saveEncounter, loadEncounterByIdx, deleteEncounterByIdx, modEnv, previewHostRating, setHostRating, toggleCombatantHazard, setCombatantHazardVal, tickOngoingHazards, setEotOpen, toggleEotStep, resetEotChecklist, clearEndOfTurnStates, getEndOfTurnChecklist };
 })();

@@ -1286,16 +1286,156 @@ window.SR5EvidenceBoard = (function() {
                 <button type="button" onclick="SR5EvidenceBoard.submitDraftLink()" class="md-btn-tonal w-full text-xs">+ Connect</button>
               </div>
             </div>
+            <!-- LEGWORK & MATRIX SEARCH QUEUE -> EVIDENCE BOARD (v2.3) -->
+            <div class="p-3 rounded space-y-2.5 text-xs" style="background:var(--md-surface-container-low);" data-swn-legwork-queue="true">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider opacity-80">Legwork &amp; Matrix Search Queue (${legworkQueue.length})</span>
+                <span class="mono text-[10px] opacity-70">Resolve advances Campaign Clock &rarr; 1-click Pin to Evidence Board</span>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-12 gap-1.5">
+                <select onchange="SR5EvidenceBoard.setDraftLegwork('method', this.value)" class="md-select md:col-span-2 text-xs">
+                  <option value="Matrix Search" ${draftLegwork.method === "Matrix Search" ? "selected" : ""}>Matrix Search</option>
+                  <option value="Contact Legwork" ${draftLegwork.method === "Contact Legwork" ? "selected" : ""}>Contact Legwork</option>
+                  <option value="Physical Recon" ${draftLegwork.method === "Physical Recon" ? "selected" : ""}>Physical Recon</option>
+                </select>
+                <input type="text" value="${esc(draftLegwork.target)}" oninput="SR5EvidenceBoard.setDraftLegwork('target', this.value)" placeholder="Target / query (e.g. Renraku Guard Shift Roster)..." class="md-input md:col-span-5 text-xs" />
+                <input type="text" value="${esc(draftLegwork.runnerOrContact)}" oninput="SR5EvidenceBoard.setDraftLegwork('runnerOrContact', this.value)" placeholder="Runner / Contact" class="md-input md:col-span-2 text-xs" />
+                <input type="number" min="0.5" max="72" step="0.5" value="${draftLegwork.hours}" onchange="SR5EvidenceBoard.setDraftLegwork('hours', this.value)" title="Time cost (hours)" class="md-input md:col-span-1 text-xs mono text-center" />
+                <button type="button" onclick="SR5EvidenceBoard.submitLegworkTask()" class="md-btn-tonal md:col-span-2 text-xs">+ Queue</button>
+              </div>
+              ${legworkQueue.length ? `
+                <div class="space-y-1.5 pt-1 border-t md-divider">
+                  ${legworkQueue.map((lw) => `
+                    <div class="md-card-high px-2.5 py-2 rounded flex flex-wrap items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <span class="${lw.status === "pinned" ? "md-badge-primary" : (lw.status === "resolved" ? "md-badge-tertiary" : "md-badge-secondary")} px-1.5 py-0.5 mono text-[10px] font-bold mr-1">${esc(lw.status.toUpperCase())}</span>
+                        <span class="font-bold">${esc(lw.target)}</span>
+                        <span class="mono opacity-75 text-[11px]"> (${esc(lw.method)} &middot; ${esc(lw.runnerOrContact || "Team")} &middot; ${lw.hours}h)</span>
+                      </div>
+                      <div class="flex items-center gap-1 shrink-0">
+                        ${lw.status === "queued" ? `<button type="button" onclick="SR5EvidenceBoard.resolveLegworkTask('${esc(lw.id)}')" class="md-btn-outlined py-0.5 px-2 text-[10px]">Resolve (+${lw.hours}h)</button>` : ""}
+                        ${lw.status !== "pinned" ? `<button type="button" onclick="SR5EvidenceBoard.promoteLegworkToCard('${esc(lw.id)}', ${isPlayerBoard ? "true" : "false"})" class="md-btn-filled py-0.5 px-2 text-[10px]">&rarr; Pin to Board</button>` : ""}
+                        <button type="button" onclick="SR5EvidenceBoard.removeLegworkTask('${esc(lw.id)}')" class="md-icon-btn w-5 h-5 text-[10px]" aria-label="Remove">&times;</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              ` : ""}
+            </div>
           </div>
         </div>
       </div>
     `;
   }
 
+  const LEGWORK_KEY = "swn_legwork_queue_v1";
+  let legworkQueue = [];
+  let draftLegwork = { method: "Matrix Search", target: "", runnerOrContact: "", hours: 1, notes: "" };
+
+  function loadLegwork() {
+    try {
+      const raw = (window.SR5StorageDB && window.SR5StorageDB.getItem(LEGWORK_KEY))
+        || (typeof localStorage !== "undefined" ? localStorage.getItem(LEGWORK_KEY) : null);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (Array.isArray(p)) legworkQueue = p;
+      }
+    } catch (_) {}
+  }
+  function saveLegwork() {
+    try {
+      const json = JSON.stringify(legworkQueue);
+      if (window.SR5StorageDB && typeof window.SR5StorageDB.setItem === "function") window.SR5StorageDB.setItem(LEGWORK_KEY, json);
+      else if (typeof localStorage !== "undefined") localStorage.setItem(LEGWORK_KEY, json);
+    } catch (_) {}
+  }
+  loadLegwork();
+
+  function setDraftLegwork(k, v) {
+    draftLegwork[k] = k === "hours" ? Math.max(0.5, Number(v || 1)) : String(v || "");
+  }
+
+  function addLegworkTask(input) {
+    const src = input || draftLegwork;
+    const target = String(src.target || "").trim();
+    if (!target) return null;
+    const task = {
+      id: "lw_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 5),
+      method: String(src.method || "Matrix Search"),
+      target,
+      runnerOrContact: String(src.runnerOrContact || "").trim(),
+      hours: Math.max(0.5, Number(src.hours ?? 1)),
+      notes: String(src.notes || "").trim(),
+      status: "queued",
+      createdAt: window.SR5Calendar?.getCurrentDate?.() || new Date().toISOString().slice(0, 10)
+    };
+    legworkQueue.unshift(task);
+    saveLegwork();
+    rerender();
+    return task;
+  }
+
+  function submitLegworkTask() {
+    const added = addLegworkTask(draftLegwork);
+    if (added) {
+      draftLegwork.target = "";
+      draftLegwork.notes = "";
+      rerender();
+    }
+    return added;
+  }
+
+  function resolveLegworkTask(id, resultNotes) {
+    const t = legworkQueue.find((x) => x.id === id);
+    if (!t) return null;
+    t.status = "resolved";
+    if (resultNotes) t.notes = String(resultNotes);
+    if (window.SR5Calendar && typeof window.SR5Calendar.advanceHours === "function") {
+      window.SR5Calendar.advanceHours(Number(t.hours ?? 1));
+    }
+    saveLegwork();
+    rerender();
+    return t;
+  }
+
+  function promoteLegworkToCard(id, playerInitiated) {
+    const t = legworkQueue.find((x) => x.id === id);
+    if (!t) return null;
+    const node = addNode({
+      type: t.method === "Matrix Search" ? "paydata" : "clue",
+      title: t.target,
+      notes: t.notes || `${t.method} by ${t.runnerOrContact || "Team"} (${t.hours}h)`,
+      revealed: true,
+      playerCreated: Boolean(playerInitiated)
+    });
+    t.status = "pinned";
+    t.pinnedNodeId = node?.id || "";
+    saveLegwork();
+    rerender();
+    return node;
+  }
+
+  function removeLegworkTask(id) {
+    legworkQueue = legworkQueue.filter((x) => x.id !== id);
+    saveLegwork();
+    rerender();
+  }
+
+  function getLegworkQueue() {
+    return legworkQueue.slice();
+  }
+
   return {
     NODE_TYPES,
     renderPinGlyph,
     addNode,
+    addLegworkTask,
+    submitLegworkTask,
+    resolveLegworkTask,
+    promoteLegworkToCard,
+    removeLegworkTask,
+    getLegworkQueue,
+    setDraftLegwork,
     importFromJournalEntry,
     setFilterType,
     setFilterQuery,

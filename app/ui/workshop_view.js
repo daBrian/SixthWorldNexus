@@ -331,5 +331,15 @@ window.SR5WorkshopView = (function() {
     `;
   }
 
-  return { setTab, getTab: () => activeTab, openBuilderArea, render };
+  function openSafehouse(lifestyleIdx) {
+    if (window.SR5LifestyleSafehouse && typeof window.SR5LifestyleSafehouse.selectSafehouse === "function" && lifestyleIdx !== undefined) {
+      window.SR5LifestyleSafehouse.selectSafehouse(Number(lifestyleIdx));
+    }
+    activeTab = "safehouses";
+    if (window.AppStore && typeof window.AppStore.setView === "function") {
+      window.AppStore.setView("workshop");
+    }
+  }
+
+  return { setTab, getTab: () => activeTab, openBuilderArea, openSafehouse, render };
 })();

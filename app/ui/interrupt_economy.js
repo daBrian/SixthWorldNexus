@@ -7,6 +7,44 @@ window.SR5InterruptEconomy = (function() {
   let isExpanded = false;
   const initByUid = {};
   const noteByUid = {};
+  const budgetByUid = {};
+
+  function ensureBudget(uid) {
+    if (!budgetByUid[uid]) {
+      budgetByUid[uid] = { freeUsed: false, simpleUsed: 0, complexUsed: false, interruptSpent: 0 };
+    }
+    return budgetByUid[uid];
+  }
+
+  function getActionBudget(state) {
+    return { ...ensureBudget(getUid(state)) };
+  }
+
+  function toggleFreeAction() {
+    const b = ensureBudget(getUid());
+    b.freeUsed = !b.freeUsed;
+    rerender();
+  }
+
+  function spendSimpleAction() {
+    const b = ensureBudget(getUid());
+    if (b.complexUsed) return;
+    b.simpleUsed = b.simpleUsed >= 2 ? 0 : b.simpleUsed + 1;
+    rerender();
+  }
+
+  function toggleComplexAction() {
+    const b = ensureBudget(getUid());
+    if (b.simpleUsed > 0 && !b.complexUsed) return;
+    b.complexUsed = !b.complexUsed;
+    rerender();
+  }
+
+  function resetActionBudget() {
+    const uid = getUid();
+    budgetByUid[uid] = { freeUsed: false, simpleUsed: 0, complexUsed: false, interruptSpent: 0 };
+    rerender();
+  }
 
   const INTERRUPTS = [
     { id: "dodge_block", label: "Block / Parry / Dodge", cost: -5, title: "Interrupt (-5 Init): Add Unarmed (Block), Melee skill (Parry), or Gymnastics (Dodge) to Defense against one attack." },
@@ -70,6 +108,7 @@ window.SR5InterruptEconomy = (function() {
     const d = Number(delta) || 0;
     const next = Math.max(0, current + d);
     initByUid[uid] = next;
+    if (d < 0) ensureBudget(uid).interruptSpent += Math.abs(d);
     const sign = d >= 0 ? `+${d}` : `${d}`;
     noteByUid[uid] = note ? `${note} (${sign} Init -> ${next})` : `Initiative ${sign} -> ${next} (Base ${base})`;
     rerender();
@@ -96,7 +135,8 @@ window.SR5InterruptEconomy = (function() {
 
   function renderDefenseInitInterruptCard(state, sheet) {
     const d = (sheet && sheet.derived) || {};
-    const { base, current, note } = ensureInit(state, sheet || {});
+    const { uid, base, current, note } = ensureInit(state, sheet || {});
+    const budget = ensureBudget(uid);
     const passesLeft = Math.max(0, Math.ceil(current / 10));
     const initDisplay = d.initiative?.display || `${base} + 1d6`;
 
@@ -122,6 +162,20 @@ window.SR5InterruptEconomy = (function() {
             <button type="button" onclick="SR5InterruptEconomy.adjustInit(-10, '-10 Pass / Full Def')" data-tip="Deduct 10 Initiative (Next Initiative Pass or Full Defense)." class="md-btn-tonal py-0.5 px-2 text-xs mono font-bold">-10</button>
             <button type="button" onclick="SR5InterruptEconomy.adjustInit(5, '+5 Bonus')" data-tip="Add +5 Initiative." class="md-btn-outlined py-0.5 px-2 text-xs mono">+5</button>
             <button type="button" onclick="SR5InterruptEconomy.resetInit()" data-tip="Reset active Initiative back to base score (${base})." class="md-btn-outlined py-0.5 px-2 text-xs mono">Reset</button>
+          </div>
+        </div>
+
+        <!-- ACTION BUDGET TRACKER (v2.3: 1 Free + 2 Simple OR 1 Complex + Interrupt Spent) -->
+        <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t md-divider text-[11px]" data-swn-action-budget="true">
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="md-overline text-[10px] mr-0.5">Pass Budget:</span>
+            <button type="button" onclick="SR5InterruptEconomy.toggleFreeAction()" class="md-chip py-0 px-2 text-[11px] ${budget.freeUsed ? 'selected' : ''}" style="height:22px;" title="1 Free Action per Initiative Pass (SR5 p. 163)">Free ${budget.freeUsed ? '0/1' : '1/1'}</button>
+            <button type="button" onclick="SR5InterruptEconomy.spendSimpleAction()" ${budget.complexUsed ? 'disabled' : ''} class="md-chip py-0 px-2 text-[11px] ${budget.simpleUsed > 0 ? 'selected' : ''} disabled:opacity-35" style="height:22px;" title="Up to 2 Simple Actions per pass (or 1 Complex) — click to cycle 0/1/2">Simple ${2 - budget.simpleUsed}/2</button>
+            <button type="button" onclick="SR5InterruptEconomy.toggleComplexAction()" ${budget.simpleUsed > 0 && !budget.complexUsed ? 'disabled' : ''} class="md-chip py-0 px-2 text-[11px] ${budget.complexUsed ? 'selected' : ''} disabled:opacity-35" style="height:22px;" title="1 Complex Action uses both Simple slots (SR5 p. 165)">Complex ${budget.complexUsed ? '0/1' : '1/1'}</button>
+          </div>
+          <div class="flex items-center gap-1.5">
+            ${budget.interruptSpent > 0 ? `<span class="md-badge-tertiary px-1.5 py-0.5 text-[10px]">Int -${budget.interruptSpent}</span>` : ""}
+            <button type="button" onclick="SR5InterruptEconomy.resetActionBudget()" class="md-btn-outlined py-0 px-1.5 text-[10px]" style="height:22px;" title="Reset Action Budget for next Initiative Pass">New Pass</button>
           </div>
         </div>
 
@@ -152,6 +206,11 @@ window.SR5InterruptEconomy = (function() {
   return {
     renderPanel: renderDefenseInitInterruptCard,
     renderDefenseInitInterruptCard,
+    getActionBudget,
+    toggleFreeAction,
+    spendSimpleAction,
+    toggleComplexAction,
+    resetActionBudget,
     togglePanel,
     adjustInit,
     setExactInit,

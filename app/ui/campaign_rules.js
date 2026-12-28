@@ -550,6 +550,176 @@ window.SR5CampaignRules = (function() {
     return n;
   }
 
+  /**
+   * 4 färdiga clean-room regelpaket (v2.3): enbart numeriska/toggle-inställningar och originalbeskrivningar.
+   */
+  const READY_MADE_RULE_PACKS = [
+    {
+      id: "street_level",
+      name: "Street Level Grit",
+      summary: "Low-budget street crews (75k¥ cap, Avail 10, Core + Big 6, no Betaware at chargen).",
+      campaignRules: {
+        campaignName: "Street Level Campaign",
+        defaultPlayLevel: "Street Level",
+        availCapOverride: 10,
+        k2nCapOverride: 0,
+        bookPreset: "big6",
+        houseRules: { allowBetaChargen: false, allowGroupBreakChargen: false, ignoreGridPenalties: false, extraKnowledgeMult: false },
+        conflictSelections: {},
+        notes: "Low-resources street campaign. Scarcity and local turf heat matter."
+      }
+    },
+    {
+      id: "prime_runner",
+      name: "Prime Runner Ops",
+      summary: "High-tier corporate wetwork & extraction pros (500k¥, Avail 15, Betaware at chargen, Kill Code grids).",
+      campaignRules: {
+        campaignName: "Prime Runner Campaign",
+        defaultPlayLevel: "Prime Runner",
+        availCapOverride: 15,
+        k2nCapOverride: 25,
+        bookPreset: "all",
+        houseRules: { allowBetaChargen: true, allowGroupBreakChargen: true, ignoreGridPenalties: true, extraKnowledgeMult: true },
+        conflictSelections: {},
+        notes: "Experienced veteran runners tackling AAA megacorp targets."
+      }
+    },
+    {
+      id: "pink_mohawk",
+      name: "Pink Mohawk Action",
+      summary: "Fast, loud, cinematic action (Avail 14, generous Karma-to-Nuyen, streamlined Matrix grids).",
+      campaignRules: {
+        campaignName: "Pink Mohawk Campaign",
+        defaultPlayLevel: "Standard",
+        availCapOverride: 14,
+        k2nCapOverride: 20,
+        bookPreset: "all",
+        houseRules: { allowBetaChargen: false, allowGroupBreakChargen: true, ignoreGridPenalties: true, extraKnowledgeMult: true },
+        conflictSelections: {},
+        notes: "High-octane action tone: rule-of-cool stunts rewarded, streamlined Matrix overhead."
+      }
+    },
+    {
+      id: "black_trenchcoat",
+      name: "Black Trenchcoat Noir",
+      summary: "Strict tactical heist realism (Standard SR5 caps, strict grids, high stealth & legwork stakes).",
+      campaignRules: {
+        campaignName: "Black Trenchcoat Campaign",
+        defaultPlayLevel: "Standard",
+        availCapOverride: "auto",
+        k2nCapOverride: 0,
+        bookPreset: "big6",
+        houseRules: { allowBetaChargen: false, allowGroupBreakChargen: false, ignoreGridPenalties: false, extraKnowledgeMult: false },
+        conflictSelections: {},
+        notes: "Methodical espionage tone: forensics, SIN checks, and HTR response timers strictly enforced."
+      }
+    }
+  ];
+
+  function applyReadyMadePack(packId) {
+    const pack = READY_MADE_RULE_PACKS.find((p) => p.id === packId);
+    if (!pack) return false;
+    applyRulesData(pack.campaignRules);
+    if (window.SR5Toast) window.SR5Toast.success(`Applied Rule Pack: ${pack.name}`);
+    return true;
+  }
+
+  function downloadReadyMadePack(packId) {
+    const pack = READY_MADE_RULE_PACKS.find((p) => p.id === packId);
+    if (!pack) return null;
+    const payload = {
+      format: "SixthWorldNexus.CampaignPack.v1",
+      appVersion: "2.3.0",
+      exportedAt: new Date().toISOString(),
+      packName: pack.name,
+      summary: pack.summary,
+      payload: {
+        campaignRules: JSON.parse(JSON.stringify(pack.campaignRules)),
+        customItems: [],
+        dossiers: []
+      }
+    };
+    const json = JSON.stringify(payload, null, 2);
+    if (typeof document !== "undefined" && typeof Blob !== "undefined") {
+      const blob = new Blob([json], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `swn_rulepack_${pack.id}.swn-pack.json`;
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+    return payload;
+  }
+
+  /**
+   * Table Rules Diff (v2.3): jämför aktiva husregler och konfliktval mot ren SR5 Core-standard.
+   */
+  function buildTableRulesDiff() {
+    const diffs = [];
+    if (rules.defaultPlayLevel && rules.defaultPlayLevel !== "Standard") {
+      diffs.push({ category: "Play Level", rule: "Starting Play Level", sr5Default: "Standard", tableValue: rules.defaultPlayLevel });
+    }
+    if (rules.availCapOverride && rules.availCapOverride !== "auto") {
+      diffs.push({ category: "Chargen Cap", rule: "Availability Cap", sr5Default: "Auto (10/12/15)", tableValue: String(rules.availCapOverride) });
+    }
+    if (Number(rules.k2nCapOverride || 0) > 0) {
+      diffs.push({ category: "Chargen Cap", rule: "Karma-to-Nuyen Cap", sr5Default: "10K (40K Born Rich)", tableValue: `${rules.k2nCapOverride}K` });
+    }
+    const hrLabels = {
+      allowBetaChargen: "Betaware at Chargen",
+      allowGroupBreakChargen: "Break Skill Groups in Chargen",
+      ignoreGridPenalties: "Ignore Cross-Grid (-2) Penalty",
+      extraKnowledgeMult: "Expanded Knowledge Pool ((INT+LOG) x 3)"
+    };
+    for (const [k, label] of Object.entries(hrLabels)) {
+      if (rules.houseRules?.[k]) {
+        diffs.push({ category: "House Rule", rule: label, sr5Default: "OFF", tableValue: "ON" });
+      }
+    }
+    for (const [cid, sel] of Object.entries(rules.conflictSelections || {})) {
+      const optId = getOptionIdFromSelection(sel);
+      const en = CONFLICT_EN[cid];
+      diffs.push({
+        category: "Conflict Ruling",
+        rule: en?.title || cid,
+        sr5Default: "Unresolved (Dual Range)",
+        tableValue: en?.opts?.[optId] || optId || "Custom"
+      });
+    }
+    return {
+      campaignName: rules.campaignName || "Sixth World Campaign",
+      bookPreset: rules.bookPreset || "all",
+      notes: rules.notes || "",
+      diffs
+    };
+  }
+
+  function openRulesDiffPrintout() {
+    const d = buildTableRulesDiff();
+    const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Table Rules Diff — ${esc(d.campaignName)}</title>
+<style>body{font-family:system-ui,sans-serif;max-width:780px;margin:20px auto;padding:16px;color:#111;background:#fff;font-size:12px}
+h1{margin:0 0 4px 0;font-size:18px} table{width:100%;border-collapse:collapse;margin-top:12px}
+th,td{border:1px solid #bbb;padding:6px 8px;text-align:left} th{background:#f2f2f2}</style></head><body>
+<div style="font-family:monospace;font-size:10px;color:#555;">SIXTH WORLD NEXUS // SESSION ZERO TABLE RULES DIFF</div>
+<h1>${esc(d.campaignName)}</h1>
+<div><b>Sourcebook Preset:</b> ${esc(d.bookPreset)} &middot; <b>Active Deviations from SR5 Core:</b> ${d.diffs.length}</div>
+${d.diffs.length ? `<table><thead><tr><th>Category</th><th>Rule</th><th>SR5 Default</th><th>Table Ruling</th></tr></thead><tbody>
+${d.diffs.map((r) => `<tr><td>${esc(r.category)}</td><td><b>${esc(r.rule)}</b></td><td>${esc(r.sr5Default)}</td><td><b>${esc(r.tableValue)}</b></td></tr>`).join("")}
+</tbody></table>` : `<p><b>Pure SR5 Core Rules:</b> No active house-rule deviations or conflict overrides.</p>`}
+${d.notes ? `<div style="margin-top:14px;padding:10px;border:1px solid #bbb;border-radius:6px;"><b>GM Table Notes:</b><br>${esc(d.notes)}</div>` : ""}
+</body></html>`;
+    try {
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        setTimeout(() => { try { win.print(); } catch (_) {} }, 200);
+      }
+    } catch (_) {}
+    return html;
+  }
+
   function renderPanel() {
     const hr = rules.houseRules || {};
     const activeCount = countActiveOverrides();
@@ -571,12 +741,32 @@ window.SR5CampaignRules = (function() {
               ${activeCount > 0 ? `${activeCount} House Rule(s) Active` : 'Pure SR5 Core Rules'}
             </span>
             <button type="button" onclick="SR5SessionZeroWizard.open()" class="md-btn-tonal py-1.5 px-3" title="Guided 4-step campaign setup wizard">Session Zero Wizard</button>
+            <button type="button" onclick="SR5CampaignRules.openRulesDiffPrintout()" class="md-btn-outlined py-1.5 px-3" title="Print 1-page Session Zero Table Rules Diff handout">Print Rules Diff</button>
             <button type="button" onclick="SR5SharePacks.exportCampaignPack()" class="md-btn-filled py-1.5 px-3" title="Export house rules, conflict rulings, custom items, and custom factions as a Campaign Pack">Export Pack (.swn-pack.json)</button>
             <label class="md-btn-tonal py-1.5 px-3 cursor-pointer" title="Import a Campaign Pack (.swn-pack.json) or legacy campaign_rules.json">
               <span>Import Pack (.swn-pack.json)</span>
               <input type="file" accept=".json,.swn-pack.json" onchange="SR5SharePacks.importCampaignPackFile(this)" class="hidden" />
             </label>
             <button type="button" onclick="SR5CampaignRules.resetDefaults()" class="md-btn-outlined py-1.5 px-3">Reset SR5 Default</button>
+          </div>
+        </div>
+
+        <!-- READY-MADE RULE PACKS (v2.3) -->
+        <div class="space-y-2" data-swn-rule-packs="true">
+          <span class="md-overline block">Ready-Made Rule Packs (.swn-pack.json)</span>
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+            ${READY_MADE_RULE_PACKS.map((pk) => `
+              <div class="md-card-inner p-3 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="font-bold">${esc(pk.name)}</div>
+                  <div class="md-body-sm mt-0.5">${esc(pk.summary)}</div>
+                </div>
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" onclick="SR5CampaignRules.applyReadyMadePack('${pk.id}')" class="md-btn-tonal py-1 px-2 text-[11px] flex-1">Apply</button>
+                  <button type="button" onclick="SR5CampaignRules.downloadReadyMadePack('${pk.id}')" class="md-btn-outlined py-1 px-2 text-[11px]" title="Download .swn-pack.json">.pack</button>
+                </div>
+              </div>
+            `).join("")}
           </div>
         </div>
 
@@ -782,6 +972,11 @@ window.SR5CampaignRules = (function() {
 
   return {
     getRules,
+    READY_MADE_RULE_PACKS,
+    applyReadyMadePack,
+    downloadReadyMadePack,
+    buildTableRulesDiff,
+    openRulesDiffPrintout,
     applyRulesData,
     setField,
     toggleHouseRule,

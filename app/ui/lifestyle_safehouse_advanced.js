@@ -135,7 +135,53 @@ window.SR5LifestyleAdvanced = (function() {
     return entry;
   }
 
-  function getSafehouses() { return safehouses.slice(); }
+  function getRosterSafehouses() {
+    const out = [];
+    const rosterObj = window.AppStore?.roster;
+    const runners = rosterObj && typeof rosterObj === "object"
+      ? Object.values(rosterObj)
+      : (window.AppStore?.state ? [window.AppStore.state] : []);
+    for (const r of runners) {
+      if (!r || typeof r !== "object") continue;
+      const list = Array.isArray(r.lifestyles) ? r.lifestyles : [];
+      const metaMap = r.safehouseMeta && typeof r.safehouseMeta === "object" ? r.safehouseMeta : {};
+      list.forEach((lf, idx) => {
+        if (!lf) return;
+        const meta = metaMap[idx] || {};
+        const tier = String(lf.name || "Low");
+        const alias = String(meta.alias || "").trim();
+        const calc = evaluateSafehouse({
+          name: alias || `${r.name || "Runner"}'s ${tier} Safehouse`,
+          tier,
+          securityRating: Number(lf.tiers?.security || 2),
+          partySplitCount: Math.max(1, Number(meta.splitCount || 1))
+        });
+        out.push({
+          id: `runner_${r.uid || "active"}_${idx}`,
+          source: "runner",
+          runnerUid: r.uid || "",
+          runnerName: r.name || "Unnamed Runner",
+          lifestyleIdx: idx,
+          name: alias || `${tier} Safehouse`,
+          tier,
+          lodgeForce: Number(meta.lodgeForce || 0),
+          ...calc
+        });
+      });
+    }
+    return out;
+  }
+
+  function getSafehouses() {
+    return [...safehouses.slice(), ...getRosterSafehouses()];
+  }
+
+  function openRunnerSafehouse(runnerUid, lifestyleIdx) {
+    if (runnerUid && window.AppStore?.loadFromRoster && window.AppStore?.state?.uid !== runnerUid) {
+      window.AppStore.loadFromRoster(runnerUid);
+    }
+    window.SR5WorkshopView?.openSafehouse?.(lifestyleIdx);
+  }
 
   function removeSafehouse(idx) {
     if (idx >= 0 && idx < safehouses.length) {
@@ -219,6 +265,26 @@ window.SR5LifestyleAdvanced = (function() {
             `).join("")}
           </div>
         ` : ""}
+        ${(() => {
+          const synced = getRosterSafehouses();
+          if (!synced.length) return "";
+          return `
+            <div class="pt-2 border-t md-divider space-y-2">
+              <div class="md-overline text-[10px]">Synced Runner Safehouses (Builder &amp; Workshop &middot; ${synced.length})</div>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                ${synced.map((rs) => `
+                  <div class="p-2.5 rounded text-xs flex items-start justify-between gap-2" style="background:var(--md-surface-container-low);">
+                    <div class="min-w-0">
+                      <div class="font-bold truncate">${esc(rs.name)} <span class="mono opacity-75">(${esc(rs.tier)})</span></div>
+                      <div class="mono text-[11px] opacity-80">Owner: ${esc(rs.runnerName)} | ${Number(rs.monthlyTotal).toLocaleString()}&yen;/mo${rs.lodgeForce > 0 ? ` | Lodge F${rs.lodgeForce}` : ""}</div>
+                    </div>
+                    <button type="button" onclick="SR5LifestyleAdvanced.openRunnerSafehouse('${esc(rs.runnerUid)}', ${rs.lifestyleIdx})" class="md-btn-outlined py-0.5 px-2 text-[10px] shrink-0">Workshop &rarr;</button>
+                  </div>
+                `).join("")}
+              </div>
+            </div>
+          `;
+        })()}
       </div>
     `;
   }
@@ -229,6 +295,8 @@ window.SR5LifestyleAdvanced = (function() {
     evaluateSafehouse,
     saveSafehouse,
     removeSafehouse,
+    getRosterSafehouses,
+    openRunnerSafehouse,
     getSafehouses,
     setDraft,
     toggleWorkArea,

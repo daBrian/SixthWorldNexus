@@ -440,7 +440,10 @@ window.SR5BuilderTabs.gear = function renderArmoryGearTab(state, sheet) {
                       </span>
                     `).join("") || '<span class="md-body-sm">No lifestyle qualities</span>'}
                   </div>
-                  <button onclick="SR5OmniBuilder.openLifestyleQualityCatalogAt(${lIdx})" class="md-btn-tonal py-1 px-2.5 text-xs">+ Quality</button>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button type="button" onclick="SR5WorkshopView?.openSafehouse?.(${lIdx})" class="md-btn-outlined py-1 px-2.5 text-xs" title="Configure safehouse alias, facilities, lodge &amp; upkeep in Workshop">Configure Safehouse &rarr;</button>
+                    <button onclick="SR5OmniBuilder.openLifestyleQualityCatalogAt(${lIdx})" class="md-btn-tonal py-1 px-2.5 text-xs">+ Quality</button>
+                  </div>
                 </div>
               </div>
             `).join("")}

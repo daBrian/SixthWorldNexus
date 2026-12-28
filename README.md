@@ -1,4 +1,4 @@
-# Sixth World Nexus (v2.2.0)
+# Sixth World Nexus (v2.3.0)
 
 An offline character builder, live play sheet, Runner Workshop, tactical Site Map CAD studio, and GM toolkit for **Shadowrun 5th Edition (SR5)**.
 
@@ -18,13 +18,14 @@ To run completely offline, download `SixthWorldNexus.html` (~3.6 MB) from the la
 
 Native browser `DecompressionStream("gzip")` support is required to unpack the offline single-file bundle on startup (older browsers display a clear diagnostic message instead of booting partially).
 
-## What's New in v2.2.0
+## What's New in v2.3.0
 
-- **Live Tokens & Custom Portrait Uploads (`PNG / JPG / WebP / SVG`):** 1-click Combat Tracker sync with HP/Stun rings, Initiative badges, active-turn halo, drag-and-drop movement, custom portrait upload (auto-resized to `128×128`), and player-safe Table Mode fog filtering.
-- **1-Click Fog-of-War & Line-of-Sight Clipping:** Toggle per-room Fog-of-War and Door Open/Closed in 1 click (`Fog / Door` tool `[G]`); camera, guard, and sensor vision cones raycast-clip against walls and closed doors.
-- **GM-Only Alarm & Security Wiring Layer:** Toggleable orthogonal wiring links between cameras/sensors/checkpoints and Hosts/alarm panels (automatically stripped from Table Mode & Player Handouts).
-- **4 Multi-Floor Presets & Reusable Map Templates:** Built-in 2-floor presets (*Stuffer Shack*, *Corp Lobby + Vault*, *Dock Warehouse*, *Nightclub*) plus *Save as Template* / *Load Template* for your own maps.
-- **Mission Pre-Flight & Run Snapshot Export:** Readiness audit flagging missing maps/hosts, deleted/KIA NPC links, and hidden/isolated clues, plus one-shot `.json` / `.html` session snapshot export.
+- **Unified Safehouses:** Direct `Configure Safehouse →` links from Builder Lifestyles into Workshop, and automatic syncing of party runner safehouses into Group Overview (`Safehouses & Heat`) & GM Secret Roll Matrix.
+- **Play Sheet Action Budget:** Per-pass `Free (1/1)`, `Simple (2/2)`, and `Complex (1/1)` action tracker with mutual exclusion and Interrupt Initiative tracking.
+- **Live End of Combat Turn Bar & Per-Combatant Hazard Chips:** 5-column standing-card End of Turn tracker synced live with per-combatant `Fire DV`, `Acid DV`, `Elec`, `Toxin Power`, `Overflow (1/BOD min)`, and `Sustain` chips, Play Sheet `SR5BiomonitorStatus`, and `SR5GMSecurityEngine` (with 1-click `Tick Fire/Acid`, `Tick HTR (-1T)`, and `Clear States & Start Next Turn`).
+- **GM Threat Guideline & Run Reward Calculator:** Live `Easy / Even / Hard / Deadly` opposition guideline in Team Power Audit (with explicit caveats) and additive `SR5 p. 375–376` Run Reward Calculator in Post-Run Debrief.
+- **Legwork & Matrix Search Queue → Evidence Board:** Queue legwork leads, advance the Campaign Calendar on resolution, and pin completed intel straight to the Evidence Board.
+- **1-Page A4 GM Encounter Card, Table Rules Diff & 4 Ready-Made Rule Packs:** Printable 1-page A4 GM Encounter Card, Session Zero Table Rules Diff handout, and 4 ready-made `.swn-pack.json` campaign presets (*Street Level Grit*, *Prime Runner Ops*, *Pink Mohawk Action*, *Black Trenchcoat Noir*).
 
 ## What's Included in v2.x
 

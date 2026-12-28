@@ -332,6 +332,43 @@ window.SR5GMPro = (function() {
     return Math.max(1, Math.min(99, pct));
   }
 
+  /**
+   * GM-only Threat Guideline (v2.3): jämför aktivt motstånd mot gruppen och anger uttryckligen
+   * vad heuristiken INTE tar hänsyn till (skydd, magi, Matrix, taktik).
+   */
+  function computeThreatGuideline(opts) {
+    const o = opts || {};
+    const partyAtk = Number(o.partyAvgAtk || 10);
+    const partyDef = Number(o.partyAvgDef || 8);
+    const partyCount = Math.max(1, Number(o.partyCount || 1));
+    const oppPool = Number(o.oppPool || 10);
+    const oppCount = Math.max(1, Number(o.oppCount || partyCount));
+
+    const poolDelta = oppPool - partyAtk;
+    const defPressure = oppPool - partyDef;
+    const ratio = oppCount / partyCount;
+    const score = poolDelta * 1.4 + defPressure * 0.6 + (ratio - 1) * 4;
+
+    let rating = "Even";
+    let badgeCls = "md-badge-primary";
+    if (score <= -4) { rating = "Easy"; badgeCls = "md-badge-secondary"; }
+    else if (score >= 7) { rating = "Deadly"; badgeCls = "md-badge-error"; }
+    else if (score >= 2.5) { rating = "Hard"; badgeCls = "md-badge-tertiary"; }
+
+    const reasons = [
+      `Opposition avg pool (${oppPool}d6) vs Party avg attack (${partyAtk}d6): ${poolDelta >= 0 ? "+" : ""}${poolDelta}d6`,
+      `Opposition attack (${oppPool}d6) vs Party avg defense (${partyDef}d6): ${defPressure >= 0 ? "+" : ""}${defPressure}d6`,
+      `Headcount ratio: ${oppCount} hostile(s) vs ${partyCount} runner(s) (${ratio.toFixed(2)}x)`
+    ];
+    const ignores = [
+      "Cover, visibility & environmental modifiers",
+      "Magic, spirits, wards & astral overwatch",
+      "Matrix hacking, bricked gear & noise",
+      "Surprise, ambushes, grenades & tactics"
+    ];
+    return { rating, badgeCls, score: Number(score.toFixed(1)), reasons, ignores };
+  }
+
   function renderTeamAudit() {
     const rosterList = Object.values(window.AppStore?.roster || {}).filter(c => c && c.metatype);
     const rows = rosterList.map(c => {
@@ -429,6 +466,44 @@ window.SR5GMPro = (function() {
             </div>
             <span class="md-badge-secondary px-2.5 py-1">Target Perception vs Party Low Sneak (${rSneak.min}d6) / Peak (${rSneak.max}d6)</span>
           </div>
+
+          <!-- GM-ONLY THREAT GUIDELINE (v2.3) -->
+          ${(() => {
+            const gmCombatants = window.SR5GMOverwatch?.getState?.()?.combatants || [];
+            const activeNpcs = gmCombatants.filter((c) => c && c.type !== "PC");
+            const oppCount = activeNpcs.length || Math.max(1, rows.length);
+            const oppPool = activeNpcs.length
+              ? Math.round(activeNpcs.reduce((s, n) => s + Number(n.pool || 10), 0) / activeNpcs.length)
+              : Math.max(9, rAtk.avg);
+            const guide = computeThreatGuideline({
+              partyAvgAtk: rAtk.avg,
+              partyAvgDef: rDef.avg,
+              partyCount: Math.max(1, rows.length),
+              oppPool,
+              oppCount
+            });
+            return `
+              <div class="md-card-inner p-4 space-y-3 text-sm" data-swn-threat-guideline="true">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b md-divider">
+                  <div class="flex items-center gap-2.5">
+                    <span class="text-sm font-bold uppercase tracking-wider">Threat Guideline (GM Only)</span>
+                    <span class="${guide.badgeCls} px-3 py-1 mono text-sm font-bold uppercase">${esc(guide.rating)}</span>
+                  </div>
+                  <span class="mono text-xs opacity-80">${activeNpcs.length ? `Based on ${activeNpcs.length} active Combat Tracker NPC(s)` : "Baseline matched-squad estimate (add NPCs to Combat Tracker for live comparison)"}</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-80 mb-1.5">Why ${esc(guide.rating)}</div>
+                    <ul class="list-disc pl-5 space-y-1 mono text-xs leading-relaxed">${guide.reasons.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+                  </div>
+                  <div>
+                    <div class="text-xs font-bold uppercase tracking-wider opacity-80 mb-1.5">Explicitly Ignored by Heuristic</div>
+                    <ul class="list-disc pl-5 space-y-1 text-xs leading-relaxed opacity-85">${guide.ignores.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+                  </div>
+                </div>
+              </div>
+            `;
+          })()}
 
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             ${rows.map(r => `
@@ -1361,6 +1436,7 @@ window.SR5GMPro = (function() {
 
   return {
     inferPlane,
+    computeThreatGuideline,
     renderTriPlane,
     renderTeamAudit,
     renderNpcLibrary,

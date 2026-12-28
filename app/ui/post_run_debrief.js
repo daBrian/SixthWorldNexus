@@ -23,6 +23,66 @@ window.SR5PostRunDebrief = (function() {
     bonusNuyen: 0
   };
 
+  let rewardDraft = {
+    baseFeePerRunner: 3000,
+    negotiationNetHits: 0,
+    highestOppositionPool: 12,
+    outnumbered: false,
+    outnumbered3to1: false,
+    crittersOrSpirits: false,
+    highRiskEnv: false,
+    speedStealthBonus: false,
+    wetworkOrCorpTarget: false
+  };
+
+  /**
+   * Clean-room Run Reward Calculator (v2.3, SR5 p. 375–376):
+   * Base Cash = 3,000 + (100 * Negotiation Net Hits)
+   * Total Multiplier = floor(Highest Opp Pool / 4) + ALL additive situational bonuses.
+   */
+  function calculateRunRewardEstimate(input) {
+    const r = { ...rewardDraft, ...(input || {}) };
+    const negHits = Math.max(0, Number(r.negotiationNetHits || 0));
+    const baseFee = Math.max(500, Number(r.baseFeePerRunner || 3000)) + negHits * 100;
+    const oppPool = Math.max(0, Number(r.highestOppositionPool || 0));
+    const oppMult = Math.max(1, Math.floor(oppPool / 4));
+    let bonusMult = 0;
+    if (r.outnumbered3to1) bonusMult += 2;
+    else if (r.outnumbered) bonusMult += 1;
+    if (r.crittersOrSpirits) bonusMult += 1;
+    if (r.highRiskEnv) bonusMult += 1;
+    if (r.speedStealthBonus) bonusMult += 1;
+    if (r.wetworkOrCorpTarget) bonusMult += 1;
+    const totalMultiplier = oppMult + bonusMult;
+    const recommendedNuyen = baseFee * totalMultiplier;
+    const recommendedKarma = 2 + 1 + Math.floor(oppPool / 6) + (r.highRiskEnv ? 1 : 0);
+    return {
+      baseFee,
+      negHits,
+      oppPool,
+      oppMult,
+      bonusMult,
+      totalMultiplier,
+      recommendedNuyen,
+      recommendedKarma
+    };
+  }
+
+  function setRewardDraft(k, v) {
+    if (typeof rewardDraft[k] === "boolean") rewardDraft[k] = Boolean(v);
+    else rewardDraft[k] = Number(v || 0);
+    rerender();
+  }
+
+  function applyRewardEstimate() {
+    const est = calculateRunRewardEstimate(rewardDraft);
+    draft.baseNuyen = est.recommendedNuyen;
+    draft.highestOppositionPool = est.oppPool;
+    if (window.SR5Toast) window.SR5Toast.success(`Applied Run Reward estimate (${est.recommendedNuyen.toLocaleString()}¥, Opp ${est.oppPool}d6).`);
+    rerender();
+    return est;
+  }
+
   function load() {
     try {
       const raw = (window.SR5StorageDB && window.SR5StorageDB.getItem(STORAGE_KEY))
@@ -185,6 +245,43 @@ window.SR5PostRunDebrief = (function() {
             </div>
           </div>
 
+          <div class="pt-3 border-t md-divider space-y-2.5 text-xs" data-swn-reward-calc="true">
+            ${(() => {
+              const est = calculateRunRewardEstimate(rewardDraft);
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span class="md-overline">Run Reward Calculator (SR5 p. 375 — Multipliers Stack Additively)</span>
+                    <div class="font-bold">Recommended Payout: <span class="mono" style="color:var(--md-tertiary);">${est.recommendedNuyen.toLocaleString()}&yen;/runner</span> &middot; Est. Karma: <span class="mono">+${est.recommendedKarma} K</span> <span class="mono opacity-80">(Base ${est.baseFee.toLocaleString()}&yen; &times; [Opp ${est.oppMult} + Sit +${est.bonusMult} = x${est.totalMultiplier}])</span></div>
+                  </div>
+                  <button type="button" onclick="SR5PostRunDebrief.applyRewardEstimate()" class="md-btn-tonal py-1 px-2.5 text-xs">Apply to Debrief &uarr;</button>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 items-end">
+                  <div>
+                    <label class="text-[11px] opacity-75 block">Base Fee (&yen;)</label>
+                    <input type="number" min="500" step="500" value="${rewardDraft.baseFeePerRunner}" onchange="SR5PostRunDebrief.setRewardDraft('baseFeePerRunner', this.value)" class="md-input w-full mono text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] opacity-75 block">Neg. Net Hits (+100&yen;/hit)</label>
+                    <input type="number" min="0" max="20" value="${rewardDraft.negotiationNetHits}" onchange="SR5PostRunDebrief.setRewardDraft('negotiationNetHits', this.value)" class="md-input w-full mono text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] opacity-75 block">Top Opp Pool (/4 = x${est.oppMult})</label>
+                    <input type="number" min="0" max="40" value="${rewardDraft.highestOppositionPool}" onchange="SR5PostRunDebrief.setRewardDraft('highestOppositionPool', this.value)" class="md-input w-full mono text-xs" />
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-2 pt-1">
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${rewardDraft.outnumbered ? "checked" : ""} onchange="SR5PostRunDebrief.setRewardDraft('outnumbered', this.checked)" /> Outnumbered 2:1 (+1x)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${rewardDraft.outnumbered3to1 ? "checked" : ""} onchange="SR5PostRunDebrief.setRewardDraft('outnumbered3to1', this.checked)" /> Outnumbered 3:1 (+2x)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${rewardDraft.crittersOrSpirits ? "checked" : ""} onchange="SR5PostRunDebrief.setRewardDraft('crittersOrSpirits', this.checked)" /> Critters / Spirits (+1x)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${rewardDraft.highRiskEnv ? "checked" : ""} onchange="SR5PostRunDebrief.setRewardDraft('highRiskEnv', this.checked)" /> High-Risk / Exposure (+1x)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${rewardDraft.speedStealthBonus ? "checked" : ""} onchange="SR5PostRunDebrief.setRewardDraft('speedStealthBonus', this.checked)" /> Tight Deadline / Speed (+1x)</label>
+                  <label class="flex items-center gap-1.5"><input type="checkbox" ${rewardDraft.wetworkOrCorpTarget ? "checked" : ""} onchange="SR5PostRunDebrief.setRewardDraft('wetworkOrCorpTarget', this.checked)" /> Cold-Hearted / High Heat (+1x)</label>
+                </div>
+              `;
+            })()}
+          </div>
+
           ${history.length ? `
             <div class="pt-3 border-t md-divider space-y-1.5">
               <div class="text-xs font-bold uppercase tracking-wider opacity-75">Logged Debriefs (${history.length})</div>
@@ -201,5 +298,5 @@ window.SR5PostRunDebrief = (function() {
     `;
   }
 
-  return { calculateDebrief, postDebriefToCampaign, getHistory, setDraft, renderPanel };
+  return { calculateDebrief, calculateRunRewardEstimate, setRewardDraft, applyRewardEstimate, postDebriefToCampaign, getHistory, setDraft, renderPanel };
 })();

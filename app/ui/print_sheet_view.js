@@ -432,5 +432,78 @@ window.SR5PrintSheet = (function() {
     });
   }
 
-  return { printDocument, printMissionFile, printTeamPowerAudit, printGroupLedger, buildA4Html, openPreview, closePreview, printA4, printCurrentScreen };
+  /**
+   * 1-page A4 GM Encounter Card (v2.3): samlar aktiv plats, kartminiatyr, länkad Matrix Host och NPC-statblock.
+   */
+  function buildGmEncounterCardHtml() {
+    const gmState = window.SR5GMOverwatch?.getState?.() || {};
+    const mission = window.SR5GMMissionBriefing?.getActiveMission?.() || null;
+    const locs = window.SR5GMLocationBuilder?.getLocations?.() || [];
+    const loc = (mission?.linkedLocationId && locs.find((l) => l.id === mission.linkedLocationId)) || locs[0] || null;
+    const hosts = window.SR5GMHostBuilder?.getHosts?.() || [];
+    const host = (mission?.linkedHostId && hosts.find((h) => h.id === mission.linkedHostId)) || hosts[0] || null;
+    const npcs = (gmState.combatants || []).filter((c) => c && c.type !== "PC");
+    const mapSvg = mission && window.SR5MissionVectorStudio?.renderMapSvg
+      ? window.SR5MissionVectorStudio.renderMapSvg(mission, { interactive: false, standalone: true, hideGmOnly: false })
+      : "";
+
+    const escLocal = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>GM Encounter Card — ${escLocal(mission?.title || loc?.name || "Scene")}</title>
+<style>
+  @page { size: A4 portrait; margin: 10mm; }
+  body { font-family: system-ui, -apple-system, sans-serif; color: #111; background: #fff; margin: 0; padding: 12px; font-size: 11px; line-height: 1.35; }
+  .hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #111; padding-bottom: 6px; margin-bottom: 8px; }
+  .hdr h1 { margin: 0; font-size: 16px; }
+  .mono { font-family: ui-monospace, Consolas, monospace; font-size: 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+  .box { border: 1px solid #888; border-radius: 6px; padding: 8px; break-inside: avoid; }
+  .box h2 { margin: 0 0 4px 0; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid #ccc; padding-bottom: 2px; }
+  .map-wrap svg { width: 100%; height: auto; max-height: 220px; border: 1px solid #444; }
+  table { width: 100%; border-collapse: collapse; font-size: 10px; }
+  th, td { border: 1px solid #bbb; padding: 3px 5px; text-align: left; }
+  th { background: #f0f0f0; }
+</style></head><body>
+  <div class="hdr">
+    <div><div class="mono">SIXTH WORLD NEXUS // 1-PAGE A4 GM ENCOUNTER CARD</div><h1>${escLocal(mission?.title || "Active Encounter")}</h1></div>
+    <div class="mono">Turn ${gmState.combatTurn || 1} &middot; Pass ${gmState.currentPass || 1} &middot; ${escLocal(window.SR5Calendar?.getCurrentDate?.() || "2075-03-10")}</div>
+  </div>
+  <div class="grid">
+    <div class="box">
+      <h2>Location &amp; Environment</h2>
+      ${loc ? `<div><b>${escLocal(loc.name)}</b> (${escLocal(loc.district || "")}, Zone ${escLocal(loc.zone || "C")})</div>
+      <div class="mono">Noise: ${loc.noise ?? gmState.env?.noise ?? 0} | BGC: ${loc.bgCount ?? gmState.env?.bgCount ?? 0} | Ward: F${loc.wardForce ?? 0}</div>
+      <div>${escLocal(loc.notes || "")}</div>` : `<div class="mono">Noise: ${gmState.env?.noise || 0} | BGC: ${gmState.env?.bgCount || 0}</div>`}
+    </div>
+    <div class="box">
+      <h2>Linked Matrix Host</h2>
+      ${host ? `<div><b>${escLocal(host.name)}</b> (Rating ${host.rating || "?"})</div>
+      <div class="mono">ASDF: A${host.asdf?.attack ?? "?"} / S${host.asdf?.sleaze ?? "?"} / D${host.asdf?.dataProcessing ?? "?"} / F${host.asdf?.firewall ?? "?"}</div>
+      <div class="mono">IC Queue: ${(host.icQueue || []).join(", ") || "None"}</div>` : `<div>No Matrix Host linked.</div>`}
+    </div>
+  </div>
+  ${mapSvg ? `<div class="box map-wrap" style="margin-bottom:8px;"><h2>Tactical Site Map</h2>${mapSvg}</div>` : ""}
+  <div class="box">
+    <h2>Active Opposition Stat Blocks (${npcs.length})</h2>
+    ${npcs.length ? `<table><thead><tr><th>Name</th><th>Plane</th><th>Init</th><th>Pool</th><th>Armor</th><th>Monitors</th><th>Notes / Weapons</th></tr></thead><tbody>
+      ${npcs.map((n) => `<tr><td><b>${escLocal(n.name)}</b></td><td class="mono">${escLocal(n.plane || "meat")}</td><td class="mono">${n.initScore ?? "?"}</td><td class="mono">${n.pool ?? "?"}d6</td><td class="mono">${n.armor ?? 0}</td><td class="mono">P:${n.physDmg || 0}/${n.maxPhys || 10} S:${n.stunDmg || 0}/${n.maxStun || 10}</td><td>${escLocal((n.weapons || []).map((w) => w.name).join(", ") || n.notes || "")}</td></tr>`).join("")}
+    </tbody></table>` : `<div>No NPCs currently in Combat Tracker.</div>`}
+  </div>
+</body></html>`;
+  }
+
+  function openGmEncounterCard() {
+    const html = buildGmEncounterCardHtml();
+    try {
+      const win = window.open("", "_blank");
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        setTimeout(() => { try { win.print(); } catch (_) {} }, 250);
+      }
+    } catch (_) {}
+    return html;
+  }
+
+  return { printDocument, printMissionFile, printTeamPowerAudit, printGroupLedger, buildGmEncounterCardHtml, openGmEncounterCard, buildA4Html, openPreview, closePreview, printA4, printCurrentScreen };
 })();
