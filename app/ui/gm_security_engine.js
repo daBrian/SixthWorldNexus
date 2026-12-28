@@ -419,10 +419,11 @@ window.SR5GMSecurityEngine = (function() {
 
   function resetHtr() {
     const z = ZONES[secState.zone] || ZONES.AA;
+    secState.stage = 0;
     secState.htrDispatched = false;
     secState.htrArrived = false;
     secState.htrTurnsLeft = z.htrMins > 0 ? z.htrMins * 20 : 0;
-    addLog(`HTR Countdown reset to standby (${z.htrMins > 0 ? formatCountdown(secState.htrTurnsLeft) : "Zone Z"}).`);
+    addLog(`Alert Stage & HTR Countdown reset to Green / Standby (${z.htrMins > 0 ? formatCountdown(secState.htrTurnsLeft) : "Zone Z"}).`);
     rerender();
   }
 
@@ -814,7 +815,14 @@ window.SR5GMSecurityEngine = (function() {
         <section class="md-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b md-divider">
             <div>
-              <span class="md-overline">Facility Security &amp; Escalation Engine</span>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="md-overline">Facility Security &amp; Escalation Engine</span>
+                ${secState.locationId ? `
+                  <button type="button" data-swn-loaded-site-breadcrumb="true" onclick="SR5GMLocationBuilder.openLocationEditById('${esc(secState.locationId)}')" class="md-badge-primary px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer" title="Jump to Run Planner Locations and edit this site">
+                    Loaded Site: ${esc(secState.facilityName)} (Edit &rarr;)
+                  </button>
+                ` : ''}
+              </div>
               <h2 class="md-headline">${esc(secState.facilityName)}</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -876,7 +884,7 @@ window.SR5GMSecurityEngine = (function() {
                   <h3 class="md-title">HTR Arrival Countdown</h3>
                 </div>
                 <div class="flex items-center gap-1.5">
-                  <button type="button" onclick="SR5GMSecurityEngine.resetHtr()" class="md-btn-outlined py-1 px-2.5 text-xs" title="Reset HTR dispatch and restore base zone ETA">Reset</button>
+                  <button type="button" onclick="SR5GMSecurityEngine.resetHtr()" class="md-btn-outlined py-1 px-2.5 text-xs" title="Reset Alert Stage to 0 (Green) and restore base HTR ETA">Reset</button>
                   <button type="button" onclick="SR5GMSecurityEngine.toggleHtrDispatch()" ${secState.zone === 'Z' ? 'disabled' : ''} class="${secState.htrDispatched ? 'md-btn-error' : 'md-btn-tonal'} py-1 px-3 text-xs disabled:opacity-40">
                     ${secState.zone === 'Z' ? 'No HTR (Zone Z)' : (secState.htrDispatched ? 'Stand Down' : 'Dispatch HTR')}
                   </button>

@@ -1350,6 +1350,7 @@ window.SR5GMLocationBuilder = (function() {
             ${loc.linkedHostId ? `<span class="md-badge-primary px-2 py-0.5">Host Linked</span>` : ''}
             ${loc.linkedMissionId ? `<span class="md-badge-secondary px-2 py-0.5">Map Linked</span>` : ''}
             ${(loc.countermeasures || []).length ? `<span class="md-badge-secondary px-2 py-0.5">${loc.countermeasures.length} Defenses</span>` : ''}
+            ${(loc.chaseHazards || []).length ? `<span class="md-badge-secondary px-2 py-0.5">${loc.chaseHazards.length} Chase Hazards</span>` : ''}
           </div>
 
           ${(() => {
@@ -1461,7 +1462,7 @@ window.SR5GMLocationBuilder = (function() {
     const listBodyHtml = !visible.length
       ? '<div class="md-body-sm p-2">No locations match filter. Click + New Location above to create one!</div>'
       : (groupBy === "none"
-        ? `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${visible.map(renderLocationCard).join("")}</div>`
+        ? `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${visible.map(renderLocationCard).join("")}</div>`
         : `<div class="space-y-4">
             ${buildGroupedBuckets(visible).map(([groupKey, items]) => {
               const collapsed = !!collapsedGroups[groupKey];
@@ -1475,7 +1476,7 @@ window.SR5GMLocationBuilder = (function() {
                     </span>
                     <span class="md-badge-secondary px-2 py-0.5 mono text-[10px]">${items.length}</span>
                   </button>
-                  ${collapsed ? "" : `<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">${items.map(renderLocationCard).join("")}</div>`}
+                  ${collapsed ? "" : `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${items.map(renderLocationCard).join("")}</div>`}
                 </div>
               `;
             }).join("")}
@@ -1543,8 +1544,20 @@ window.SR5GMLocationBuilder = (function() {
     `;
   }
 
+  function openLocationEditById(locId) {
+    if (!locId) return false;
+    const idx = locations.findIndex(l => l && l.id === locId);
+    if (idx < 0) return false;
+    if (window.SR5GMOverwatch?.setViewTab) {
+      window.SR5GMOverwatch.setViewTab("run_planner", "locations");
+    }
+    editLocation(idx);
+    return true;
+  }
+
   return {
     getLocations,
+    openLocationEditById,
     addRoom,
     removeRoom,
     addRoomFromPrompt,

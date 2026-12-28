@@ -18,7 +18,7 @@ window.SR5GMOverwatch = (function() {
       tabs: [
         { id: "tracker",       label: "Combat Tracker" },
         { id: "secret_matrix", label: "Secret Roll Matrix" },
-        { id: "security",      label: "Security & HTR" },
+        { id: "security",      label: "Alert, HTR & G.O.D." },
         { id: "chase",         label: "Chase & Vehicles" },
         { id: "npcs",          label: "NPC Library" }
       ]
@@ -26,15 +26,20 @@ window.SR5GMOverwatch = (function() {
     run_planner: {
       title: "Run Planner",
       kicker: "MISSION PREP & BLUEPRINTS",
+      tabGroups: [
+        { label: "Prep",    ids: ["missions", "locations", "site_map", "hosts"] },
+        { label: "Tools",   ids: ["evidence", "security_audit", "audit", "run_gen"] },
+        { label: "Wrap-Up", ids: ["debrief"] }
+      ],
       tabs: [
         { id: "missions",       label: "Mission Files" },
         { id: "site_map",       label: "Site Map" },
-        { id: "security_audit", label: "Security & B&E" },
-        { id: "evidence",       label: "Evidence Board" },
         { id: "locations",      label: "Locations" },
         { id: "hosts",          label: "Matrix Hosts" },
-        { id: "run_gen",        label: "Run Generator" },
+        { id: "evidence",       label: "Evidence Board" },
+        { id: "security_audit", label: "B&E & Locks Ref" },
         { id: "audit",          label: "Team Power Audit" },
+        { id: "run_gen",        label: "Run Generator" },
         { id: "debrief",        label: "Post-Run Debrief" }
       ]
     },
@@ -70,21 +75,134 @@ window.SR5GMOverwatch = (function() {
     return "gm";
   }
 
+  function renderGmCommandStrip(activeTab) {
+    const esc = window.escHtml || (v => String(v ?? ""));
+    const sec = window.SR5GMSecurityEngine?.getState?.() || null;
+    const godAlerts = window.SR5GMSecurityEngine?.getGodAlerts?.() || { converged: [], ticksDue: [] };
+    const stageNames = ["0: Green", "1: Suspicious", "2: Active Alert", "3: Lockdown"];
+    const stageIdx = Math.max(0, Math.min(3, Number(sec?.stage || 0)));
+    const stageBadge = stageIdx >= 2 ? "md-badge-error" : (stageIdx === 1 ? "md-badge-tertiary" : "md-badge-secondary");
+    const siteName = sec?.facilityName || "No Site Loaded";
+    const siteZone = sec?.zone || "AA";
+    const locId = sec?.locationId || "";
+
+    // HTR-status
+    let htrLabel = siteZone === "Z" ? "HTR: None (Zone Z)" : "HTR: Standby";
+    let htrClass = "md-badge-secondary";
+    if (sec?.htrArrived) {
+      htrLabel = "HTR: ON SITE";
+      htrClass = "md-badge-error";
+    } else if (sec?.htrDispatched && siteZone !== "Z") {
+      const turns = Math.max(0, Number(sec.htrTurnsLeft || 0));
+      const secs = turns * 3;
+      const mins = Math.floor(secs / 60);
+      const rem = secs % 60;
+      htrLabel = `HTR ETA ${mins}m ${String(rem).padStart(2, "0")}s`;
+      htrClass = "md-badge-error";
+    }
+
+    // G.O.D.-status (högsta dolda OS, 15m tick eller Convergence)
+    const deckers = Array.isArray(sec?.godTrackers) ? sec.godTrackers : [];
+    const maxOs = deckers.reduce((m, d) => Math.max(m, Number(d?.realOs || 0)), 0);
+    const maxCap = deckers.length ? Math.min(...deckers.map(d => Number(d?.threshold || 40))) : 40;
+    let godLabel = deckers.length ? `G.O.D. Max OS ${maxOs}/${maxCap}` : "G.O.D.: Idle";
+    let godClass = deckers.length && maxOs >= 25 ? "md-badge-tertiary" : "md-badge-secondary";
+    if (godAlerts.converged.length > 0) {
+      godLabel = `G.O.D. CONVERGED (${godAlerts.converged.length})`;
+      godClass = "md-badge-error";
+    } else if (godAlerts.ticksDue.length > 0) {
+      godLabel = `G.O.D. 15m Tick Due (${godAlerts.ticksDue.length})`;
+      godClass = "md-badge-tertiary";
+    }
+
+    const siteClick = locId
+      ? `SR5GMLocationBuilder.openLocationEditById('${esc(locId)}')`
+      : `SR5GMOverwatch.setViewTab('run_planner', 'locations')`;
+
+    return `
+      <div class="md-card-inner px-3 py-2 mb-4 flex flex-wrap items-center justify-between gap-2 mono text-xs" data-swn-gm-command-strip="true" style="border-left: 3px solid var(--md-primary);">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="md-overline text-[10px]">LIVE CMD</span>
+          <button type="button" onclick="${siteClick}" class="md-badge-primary px-2 py-0.5 font-bold border-0 cursor-pointer truncate" style="max-width: 240px;" title="${locId ? 'Edit loaded Location in Run Planner' : 'Open Locations in Run Planner'}">
+            ${esc(siteName)} (${esc(siteZone)})
+          </button>
+          <span class="${stageBadge} px-2 py-0.5 font-bold">Alert ${esc(stageNames[stageIdx])}</span>
+          ${window.SR5GMSecurityEngine ? `
+            <button type="button" onclick="SR5GMSecurityEngine.escalate()" ${stageIdx >= 3 ? 'disabled' : ''} class="md-btn-error py-0.5 px-2 text-[10px] disabled:opacity-40" title="Escalate facility alert stage by +1">Escalate &rarr;</button>
+            ${(stageIdx > 0 || sec?.htrDispatched || sec?.htrArrived) ? `<button type="button" onclick="SR5GMSecurityEngine.resetHtr()" class="md-btn-outlined py-0.5 px-2 text-[10px]" title="Reset Alert Stage to 0 (Green) and stand down HTR">Reset</button>` : ""}
+          ` : ""}
+          <button type="button" onclick="SR5GMOverwatch.setViewTab('gm', 'security')" class="${htrClass} px-2 py-0.5 font-bold border-0 cursor-pointer" title="Jump to Alert, HTR &amp; G.O.D.">${esc(htrLabel)}</button>
+          <button type="button" onclick="SR5GMOverwatch.setViewTab('gm', 'security')" class="${godClass} px-2 py-0.5 font-bold border-0 cursor-pointer" title="Jump to GM Hidden G.O.D. Tracker">${esc(godLabel)}</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+          ${activeTab !== "security" ? `<button type="button" onclick="SR5GMOverwatch.setViewTab('gm', 'security')" class="md-btn-outlined py-0.5 px-2 text-[10px]">Alert / HTR</button>` : ""}
+          <button type="button" onclick="SR5GMOverwatch.setViewTab('run_planner', 'site_map')" class="md-btn-tonal py-0.5 px-2.5 text-[10px] font-bold">Site Map &rarr;</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderRunPlannerContextBar() {
+    const esc = window.escHtml || (v => String(v ?? ""));
+    const sec = window.SR5GMSecurityEngine?.getState?.() || null;
+    const siteName = sec?.facilityName || "None";
+    const siteZone = sec?.zone || "";
+    const locId = sec?.locationId || "";
+    const activeMission = window.SR5GMMissionBriefing?.getActiveMission?.()
+      || (window.SR5GMMissionBriefing?.getMissions?.() || [])[0]
+      || null;
+    const missionTitle = activeMission?.title || activeMission?.name || "No Active Mission";
+    return `
+      <div class="md-card-inner px-3 py-1.5 mb-4 flex flex-wrap items-center justify-between gap-2 mono text-[11px]" data-swn-run-planner-context="true">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="md-overline text-[10px]">ACTIVE RUN</span>
+          <button type="button" onclick="SR5GMOverwatch.setViewTab('run_planner', 'missions')" class="md-badge-secondary px-2 py-0.5 border-0 cursor-pointer truncate" style="max-width: 240px;" title="Open Mission Files">
+            Mission: <b>${esc(missionTitle)}</b>
+          </button>
+          <button type="button" onclick="${locId ? `SR5GMLocationBuilder.openLocationEditById('${esc(locId)}')` : `SR5GMOverwatch.setViewTab('run_planner', 'locations')`}" class="md-badge-primary px-2 py-0.5 border-0 cursor-pointer truncate" style="max-width: 260px;" title="${locId ? 'Edit active Location' : 'Select or create a Location'}">
+            Site: <b>${esc(siteName)}</b>${siteZone ? ` (${esc(siteZone)})` : ""}
+          </button>
+        </div>
+        <button type="button" onclick="SR5GMOverwatch.setViewTab('gm', 'tracker')" class="md-btn-outlined py-0.5 px-2 text-[10px]">Live GM Mode &rarr;</button>
+      </div>
+    `;
+  }
+
   function renderScopedSubNav(viewId, activeTab) {
     const cfg = GM_VIEWS[viewId] || GM_VIEWS.gm;
-    return `
-      <div class="md-card p-2.5 mb-4 flex flex-wrap items-center justify-between gap-2">
+    const tabMap = new Map(cfg.tabs.map(t => [t.id, t]));
+    const renderTabBtn = (t) => `
+      <button type="button" role="tab" aria-selected="${activeTab === t.id ? 'true' : 'false'}"
+        onclick="SR5GMOverwatch.setViewTab('${viewId}', '${t.id}')"
+        class="md-chip ${activeTab === t.id ? 'selected' : ''}">
+        ${activeTab === t.id ? '<span>&#10003;</span>' : ''}<span>${t.label}</span>
+      </button>
+    `;
+    const groupAccents = [
+      { fg: "var(--md-primary, #7AD4E6)", bg: "rgba(122, 212, 230, 0.14)", border: "rgba(122, 212, 230, 0.45)" },
+      { fg: "var(--md-tertiary, #C5B3FF)", bg: "rgba(197, 179, 255, 0.14)", border: "rgba(197, 179, 255, 0.45)" },
+      { fg: "#6EE7B7", bg: "rgba(110, 231, 183, 0.14)", border: "rgba(110, 231, 183, 0.45)" }
+    ];
+    const tabsHtml = Array.isArray(cfg.tabGroups) && cfg.tabGroups.length
+      ? cfg.tabGroups.map((grp, gIdx) => {
+          const items = grp.ids.map(id => tabMap.get(id)).filter(Boolean);
+          const acc = groupAccents[gIdx % groupAccents.length];
+          return `
+            <span class="flex flex-wrap items-center gap-1.5" data-swn-tab-group="${grp.label.toLowerCase()}" style="padding: 3px 6px; border-radius: 8px; background: rgba(255, 255, 255, 0.025); border: 1px solid var(--md-outline-variant);">
+              <span class="mono font-bold uppercase text-[10px]" style="color: ${acc.fg}; background: ${acc.bg}; border: 1px solid ${acc.border}; border-left: 3px solid ${acc.fg}; padding: 2px 7px; border-radius: 5px; letter-spacing: 0.08em;">${grp.label}</span>
+              ${items.map(renderTabBtn).join("")}
+            </span>
+          `;
+        }).join("")
+      : cfg.tabs.map(renderTabBtn).join("");
+
+    const navCard = `
+      <div class="md-card p-2.5 ${viewId === "gm" || viewId === "run_planner" ? "mb-2" : "mb-4"} flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <span class="text-sm font-bold truncate">${cfg.title}</span>
         </div>
         <div class="swn-subtabs flex flex-wrap items-center gap-1.5" role="tablist" aria-label="${cfg.title} Sections">
-          ${cfg.tabs.map(t => `
-            <button type="button" role="tab" aria-selected="${activeTab === t.id ? 'true' : 'false'}"
-              onclick="SR5GMOverwatch.setViewTab('${viewId}', '${t.id}')"
-              class="md-chip ${activeTab === t.id ? 'selected' : ''}">
-              ${activeTab === t.id ? '<span>&#10003;</span>' : ''}<span>${t.label}</span>
-            </button>
-          `).join("")}
+          ${tabsHtml}
           ${viewId === "gm" ? `
             <button type="button" onclick="SR5TableSync.openModal()" class="md-btn-outlined py-1 px-2.5 text-xs">Table Sync</button>
             <button type="button" onclick="SR5TableSync.openTableModeWindow()" class="md-btn-tonal py-1 px-2.5 text-xs">Player TV HUD</button>
@@ -92,6 +210,9 @@ window.SR5GMOverwatch = (function() {
         </div>
       </div>
     `;
+    if (viewId === "gm") return navCard + renderGmCommandStrip(activeTab);
+    if (viewId === "run_planner") return navCard + renderRunPlannerContextBar();
+    return navCard;
   }
 
   function renderWorldRefPanel() {

@@ -251,7 +251,7 @@ window.SR5GMSecretMatrix = (function() {
               <div class="md-body-sm">
                 <b>Demolitions + LOG [Mental] (30 min)</b> Extended Test | Threshold: <b>${curThresh}</b> (${improvDraft.workspace === "facility" ? "Facility" : "Shop"}) | 0 hits on an interval shifts Rating <b>&plusmn;1</b> secretly; Critical Glitch triggers blast (<b>AP -2</b>).
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-2">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px;">
                 <label class="space-y-1">
                   <span class="md-overline block text-[10px]">Runner (Demo + LOG)</span>
                   <select onchange="SR5GMSecretMatrix.setImprovField('runnerUid', this.value)" class="md-select w-full py-1 text-xs">

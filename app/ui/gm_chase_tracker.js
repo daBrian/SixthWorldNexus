@@ -303,11 +303,59 @@ window.SR5GMChaseTracker = (function() {
     return Boolean(origo && v && String(v.id) === String(origo.id));
   }
 
+  let draggingVehId = null;
+
   function moveRange(vId, delta) {
     const v = findVeh(vId);
     if (!v || isOrigoVehicle(v)) return;
     v.rangeBand = Math.max(-4, Math.min(4, Number(v.rangeBand || 0) + Number(delta || 0)));
     rerender();
+  }
+
+  function setVehicleRange(vId, targetBand) {
+    const v = findVeh(vId);
+    if (!v || isOrigoVehicle(v)) return false;
+    const clamped = Math.max(-4, Math.min(4, parseInt(targetBand, 10) || 0));
+    v.rangeBand = clamped;
+    rerender();
+    return true;
+  }
+
+  function onDragStart(ev, vId) {
+    draggingVehId = String(vId || "");
+    if (ev?.dataTransfer) {
+      try {
+        ev.dataTransfer.effectAllowed = "move";
+        ev.dataTransfer.setData("text/plain", draggingVehId);
+      } catch (_) {}
+    }
+  }
+
+  function onDragEnd() {
+    draggingVehId = null;
+  }
+
+  function onDragOverBand(ev) {
+    if (ev?.preventDefault) ev.preventDefault();
+    if (ev?.dataTransfer) ev.dataTransfer.dropEffect = "move";
+    const el = ev?.currentTarget;
+    if (el && el.style) el.style.boxShadow = "inset 0 0 0 2px var(--md-primary)";
+  }
+
+  function onDragLeaveBand(ev) {
+    const el = ev?.currentTarget;
+    if (el && el.style) el.style.boxShadow = "";
+  }
+
+  function onDropBand(ev, targetBand) {
+    if (ev?.preventDefault) ev.preventDefault();
+    const el = ev?.currentTarget;
+    if (el && el.style) el.style.boxShadow = "";
+    const fromTransfer = ev?.dataTransfer?.getData ? ev.dataTransfer.getData("text/plain") : "";
+    const vId = fromTransfer || draggingVehId;
+    draggingVehId = null;
+    if (!vId) return false;
+    return setVehicleRange(vId, targetBand);
   }
 
   function modDamage(vId, delta) {
@@ -712,7 +760,18 @@ window.SR5GMChaseTracker = (function() {
           <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b md-divider">
             <div class="flex flex-wrap items-center gap-3">
               <div>
-                <span class="md-overline">Vehicle Chase${chaseState.zone ? ` // Zone ${esc(chaseState.zone)}` : ''}</span>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="md-overline">Vehicle Chase${chaseState.zone ? ` // Zone ${esc(chaseState.zone)}` : ''}</span>
+                  ${chaseState.locationId ? (() => {
+                    const loadedLoc = savedLocs.find(l => l && l.id === chaseState.locationId);
+                    const locLabel = loadedLoc ? loadedLoc.name : (chaseState.sceneName || "Loaded Site");
+                    return `
+                      <button type="button" data-swn-loaded-site-breadcrumb="true" onclick="SR5GMLocationBuilder.openLocationEditById('${esc(chaseState.locationId)}')" class="md-badge-primary px-2 py-0.5 mono text-[10px] font-bold border-0 cursor-pointer" title="Jump to Run Planner Locations and edit this site">
+                        Loaded Site: ${esc(locLabel)} (Edit &rarr;)
+                      </button>
+                    `;
+                  })() : ''}
+                </div>
                 <h2 class="md-headline">Turn ${chaseState.chaseTurn} // ${esc(chaseState.sceneName || "Active Pursuit")}</h2>
               </div>
               ${(godAlerts.converged.length > 0 || godAlerts.ticksDue.length > 0) ? `
@@ -832,9 +891,9 @@ window.SR5GMChaseTracker = (function() {
             ` : `<div class="md-body-sm text-[11px]">No route hazards active. Launch from a Location or click <b>+ Add Hazard</b> for roadblocks, GridGuide traps, or Astral tails.</div>`}
           </div>
 
-          <!-- SYMMETRIC 9-BAND RANGE BOARD (PLAYER VEHICLE = ORIGO 0, BEHIND -4..-1 | AHEAD +1..+4) -->
+          <!-- SYMMETRIC 9-BAND RANGE BOARD (PLAYER VEHICLE = CENTER 0, BEHIND -4..-1 | AHEAD +1..+4) -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="md-overline text-[10px]">Chase Track // Centered on Player Vehicle</span>
+            <span class="md-overline text-[10px]">Chase Track // Centered on Player Vehicle (Drag Enemy Vehicles Across Bands)</span>
             <span class="md-body-sm text-[11px]">&larr; Behind (-4 to -1) &bull; <b>0 = Close / Boarding</b> &bull; Ahead (+1 to +4) &rarr;</span>
           </div>
           <div style="display: grid; grid-template-columns: repeat(9, minmax(92px, 1fr)); gap: 6px; overflow-x: auto;" data-swn-chase-range-board="true">
@@ -845,7 +904,11 @@ window.SR5GMChaseTracker = (function() {
                 return pos === sb.pos;
               });
               return `
-                <div class="${isCenter ? 'md-card-high' : 'md-card-inner'} p-2 space-y-1.5" style="${isCenter ? 'outline: 2px solid var(--md-primary);' : ''}">
+                <div class="${isCenter ? 'md-card-high' : 'md-card-inner'} p-2 space-y-1.5" data-swn-chase-band="${sb.pos}"
+                  ondragover="SR5GMChaseTracker.onDragOverBand(event)"
+                  ondragleave="SR5GMChaseTracker.onDragLeaveBand(event)"
+                  ondrop="SR5GMChaseTracker.onDropBand(event, ${sb.pos})"
+                  style="${isCenter ? 'outline: 2px solid var(--md-primary);' : ''} min-height: 74px;">
                   <div class="pb-1 border-b md-divider text-center">
                     <div class="text-[11px] font-bold" style="color: ${isCenter ? 'var(--md-primary)' : 'inherit'};">${esc(sb.shortLabel)}</div>
                     <div class="md-body-sm mono text-[10px]">${esc(sb.dist)} (${esc(sb.mod)})</div>
@@ -853,9 +916,25 @@ window.SR5GMChaseTracker = (function() {
                   <div class="space-y-1">
                     ${inBand.map(v => {
                       const origo = isOrigoVehicle(v);
+                      const vSafeId = escJs(String(v.id));
+                      const vPos = Math.max(-4, Math.min(4, Number(v.rangeBand || 0)));
+                      if (origo) {
+                        return `
+                          <div class="md-badge-primary px-1.5 py-1 text-[10px] mono flex items-center justify-between gap-1" title="${esc(v.name)} (Player Vehicle, 0m)">
+                            <span class="font-bold truncate">&#9673; ${esc(v.name)}</span>
+                          </div>
+                        `;
+                      }
                       return `
-                        <div class="${v.side === 'PC' ? 'md-badge-primary' : 'md-badge-error'} px-1.5 py-1 text-[10px] mono flex items-center justify-between gap-1" title="${esc(v.name)} (Spd ${v.speed})">
-                          <span class="font-bold truncate">${origo ? '&#9673; ' : ''}${esc(v.name)}</span>
+                        <div draggable="true"
+                          ondragstart="SR5GMChaseTracker.onDragStart(event, '${vSafeId}')"
+                          ondragend="SR5GMChaseTracker.onDragEnd(event)"
+                          class="${v.side === 'PC' ? 'md-badge-primary' : 'md-badge-error'} px-1 py-1 text-[10px] mono flex items-center justify-between gap-0.5"
+                          style="cursor: grab;"
+                          title="Drag to move ${esc(v.name)} (Spd ${v.speed}) to any band, or use arrows">
+                          <button type="button" aria-label="Move ${esc(v.name)} back 1 band" title="Move back 1 band" onclick="event.stopPropagation(); SR5GMChaseTracker.moveRange('${vSafeId}', -1)" ${vPos <= -4 ? 'disabled' : ''} class="bg-transparent border-0 p-0 px-0.5 cursor-pointer font-bold disabled:opacity-30" style="color: inherit;">&lsaquo;</button>
+                          <span class="font-bold truncate flex-1 text-center">${esc(v.name)}</span>
+                          <button type="button" aria-label="Move ${esc(v.name)} ahead 1 band" title="Move ahead 1 band" onclick="event.stopPropagation(); SR5GMChaseTracker.moveRange('${vSafeId}', 1)" ${vPos >= 4 ? 'disabled' : ''} class="bg-transparent border-0 p-0 px-0.5 cursor-pointer font-bold disabled:opacity-30" style="color: inherit;">&rsaquo;</button>
                         </div>
                       `;
                     }).join("") || '<div class="md-body-sm text-[10px] text-center opacity-50">&mdash;</div>'}
@@ -900,10 +979,13 @@ window.SR5GMChaseTracker = (function() {
                     <div class="flex flex-wrap items-center gap-1.5 mono shrink-0">
                       <button type="button" onclick="SR5GMChaseTracker.syncVehicleToCombat('${safeId}')" class="md-btn-outlined py-1 px-2 text-[10px]" title="Sync vehicle/pursuer &amp; damage into Combat Tracker">${v.combatSynced ? '&#10003; Combat' : '&rarr; Combat'}</button>
                       ${v.side === 'NPC' && v.plane !== 'astral' ? `<button type="button" onclick="SR5GMChaseTracker.logChaseMatrixHack('${safeId}', 2)" class="md-btn-tonal py-1 px-2 text-[10px]" title="Log +2 hidden G.O.D. OS for Spoof/Control Device hack on this vehicle">Hack +2 OS</button>` : ''}
-                      ${!origoCard ? `
-                        <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', -1)" ${v.rangeBand <= -4 ? 'disabled' : ''} class="md-btn-tonal py-1 px-2 disabled:opacity-30">&lt;&lt; Back</button>
-                        <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', 1)" ${v.rangeBand >= 4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2 disabled:opacity-30">Ahead &gt;&gt;</button>
-                      ` : ''}
+                      ${!origoCard ? (() => {
+                        const bandNum = Math.max(-4, Math.min(4, Number(v.rangeBand || 0)));
+                        return `
+                          <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', -1)" ${bandNum <= -4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2 disabled:opacity-30">&larr; Back</button>
+                          <button type="button" onclick="SR5GMChaseTracker.moveRange('${safeId}', 1)" ${bandNum >= 4 ? 'disabled' : ''} class="md-btn-outlined py-1 px-2 disabled:opacity-30">Ahead &rarr;</button>
+                        `;
+                      })() : ''}
                       <button aria-label="Remove" type="button" onclick="SR5GMChaseTracker.removeVehicle('${safeId}')" class="md-icon-btn w-7 h-7 text-xs">X</button>
                     </div>
                   </div>
@@ -1061,6 +1143,12 @@ window.SR5GMChaseTracker = (function() {
     setTerrain,
     modTurn,
     moveRange,
+    setVehicleRange,
+    onDragStart,
+    onDragEnd,
+    onDragOverBand,
+    onDragLeaveBand,
+    onDropBand,
     modDamage,
     toggleSensorLock,
     setVehicleField,

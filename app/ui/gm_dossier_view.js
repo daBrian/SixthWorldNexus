@@ -483,7 +483,7 @@ window.SR5GMDossiers = (function() {
           <input id="swn-dossier-search-input" type="text" value="${esc(searchQuery)}" placeholder="Search faction, NPC, territory, agenda or secret..."
             oninput="SR5GMDossiers.setSearch(this.value)" class="md-search-bar w-full" style="height:40px;" />
 
-          <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
             ${visible.map(({ d, idx }) => {
               const rm = getRepMeta(d.reputation);
               const repNum = Number(d.reputation || 0);
