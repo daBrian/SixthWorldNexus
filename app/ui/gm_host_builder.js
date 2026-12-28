@@ -1137,6 +1137,7 @@ window.SR5GMHostBuilder = (function() {
     navBack,
     selectNode,
     clearSelectedNode,
+    getActiveHost,
     createNewHost,
     deleteHost,
     cloneHost,

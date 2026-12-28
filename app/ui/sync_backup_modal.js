@@ -72,7 +72,7 @@ window.SR5SyncBackup = (function() {
     const report = {
       format: "SixthWorldNexus.Diagnostics.v1",
       generatedAt: new Date().toISOString(),
-      appVersion: "3.0.0",
+      appVersion: "3.0.1",
       browser: {
         userAgent: String(nav.userAgent || "unknown"),
         language: String(nav.language || ""),

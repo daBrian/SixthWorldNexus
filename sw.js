@@ -10,7 +10,7 @@
  */
 "use strict";
 
-const RAW_CACHE_VERSION = "swn-offline-v3.0.0";
+const RAW_CACHE_VERSION = "swn-offline-v3.0.1";
 const CACHE_NAME = RAW_CACHE_VERSION.indexOf("__SWN_CACHE") === 0
   ? "swn-offline-v1.0.0"
   : RAW_CACHE_VERSION;
