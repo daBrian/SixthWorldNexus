@@ -3686,9 +3686,43 @@ export function createV2CalculatorBridge(engine, catalogs, database, activeProfi
       metahumanName: metaInfo.metatypeName || "Human"
     };
     const burnedOut = (prioBaseMag > 0 && attrs.MAG.total <= 0) || (prioBaseRes > 0 && attrs.RES.total <= 0);
+    // Slå upp Run Faster-metatyper (Metasapients som Pixie, Metavariants, Shapeshifters) i database/clean/priorities.json
+    const dbHeritage = (() => {
+      const reg = typeof globalThis !== "undefined" ? globalThis.SR5Registry : null;
+      const rawDbPrios = typeof globalThis !== "undefined" ? globalThis.SR5_MASTER_DB?.domains?.priorities?.priorities : null;
+      const prioRows = (Array.isArray(rawDbPrios) && rawDbPrios.length > 0)
+        ? rawDbPrios
+        : reg?.getCollection?.("priorities", "priorities", true);
+      if (!Array.isArray(prioRows) || prioRows.length === 0) return { foundInDb: false, allowed: false, specialAttributePoints: null, karmaCost: 0 };
+      const pLetter = String(v2Priorities.metatype || "").trim().toUpperCase();
+      const row = prioRows.find((r) => String(r?.category || "").toLowerCase() === "heritage" && String(r?.value || "").toUpperCase() === pLetter);
+      if (!row) return { foundInDb: false, allowed: false, specialAttributePoints: null, karmaCost: 0 };
+      const rawMetas = row.metatypes?.metatype;
+      const metaList = Array.isArray(rawMetas) ? rawMetas : (rawMetas ? [rawMetas] : []);
+      const baseLow = String(metaInfo.baseMetatypeName || "").trim().toLowerCase();
+      const fullLow = String(metaInfo.metatypeName || "").trim().toLowerCase();
+      for (const m of metaList) {
+        const mNameLow = String(m?.name || "").trim().toLowerCase();
+        if (mNameLow === fullLow) {
+          return { foundInDb: true, allowed: true, specialAttributePoints: Number(m.value ?? 0), karmaCost: Number(m.karma ?? 0) };
+        }
+        if (mNameLow === baseLow) {
+          const rawVars = m.metavariants?.metavariant;
+          const varList = Array.isArray(rawVars) ? rawVars : (rawVars ? [rawVars] : []);
+          if (fullLow && fullLow !== baseLow) {
+            const vm = varList.find((v) => String(v?.name || "").trim().toLowerCase() === fullLow);
+            if (vm) {
+              return { foundInDb: true, allowed: true, specialAttributePoints: Number(vm.value ?? 0), karmaCost: Number(vm.karma ?? 0) };
+            }
+          }
+          return { foundInDb: true, allowed: true, specialAttributePoints: Number(m.value ?? 0), karmaCost: Number(m.karma ?? 0) };
+        }
+      }
+      return { foundInDb: true, allowed: false, specialAttributePoints: null, karmaCost: 0 };
+    })();
     const heritageMetatypeAllowed = isAI
       ? true
-      : !prioAlloc.issues.some((i) => i.code === "PRIORITY_METATYPE_DISALLOWED");
+      : (dbHeritage.foundInDb ? dbHeritage.allowed : !prioAlloc.issues.some((i) => i.code === "PRIORITY_METATYPE_DISALLOWED"));
 
     const edgePushBonus = c.edgePushActive ? Number(attrs.EDG?.total || 0) : 0;
     if (edgePushBonus > 0) {
@@ -3773,7 +3807,9 @@ export function createV2CalculatorBridge(engine, catalogs, database, activeProfi
 
     const alloc = prioAlloc.allocations || {};
     const attrAvail = alloc.attributePoints ?? (PRIORITY_TABLE.attributes[v2Priorities.attributes] || 0);
-    const specAvail = alloc.specialAttributePoints ?? 0;
+    const specAvail = (dbHeritage.foundInDb && dbHeritage.allowed && dbHeritage.specialAttributePoints !== null)
+      ? dbHeritage.specialAttributePoints
+      : (alloc.specialAttributePoints ?? 0);
     const skillAvail = alloc.skillPoints ?? (PRIORITY_TABLE.skills[v2Priorities.skills]?.skillPoints || 0);
     const skillGrpAvail = alloc.skillGroupPoints ?? (PRIORITY_TABLE.skills[v2Priorities.skills]?.skillGroupPoints || 0);
     const hasExtraKnowledgeHr = Array.isArray(activeProfile?.houseRules) && activeProfile.houseRules.some(
@@ -3944,7 +3980,10 @@ export function createV2CalculatorBridge(engine, catalogs, database, activeProfi
       },
       reputation: careerData.reputation,
       legality: (() => {
-        const errors = budgetCheck.issues.filter((i) => i.severity === "error").map((i) => `[${i.code}] ${formatLegalityIssueEn(i)}`);
+        const errors = budgetCheck.issues
+          .filter((i) => i.severity === "error")
+          .filter((i) => !(i.code === "PRIORITY_METATYPE_DISALLOWED" && heritageMetatypeAllowed))
+          .map((i) => `[${i.code}] ${formatLegalityIssueEn(i)}`);
         if (missingMetatype) {
           errors.unshift("[MISSING_CREATION_FACT] Missing required character fact: metatype.");
         }

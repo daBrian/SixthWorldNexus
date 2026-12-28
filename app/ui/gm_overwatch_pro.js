@@ -930,6 +930,7 @@ window.SR5GMPro = (function() {
     const npc = getBuiltinNpcs()[idx];
     if (npc && window.SR5GMOverwatch?.spawnNpcEntry) {
       window.SR5GMOverwatch.spawnNpcEntry({ ...npc, weapons: resolveNpcWeapons(npc) });
+      if (window.SR5Toast) window.SR5Toast.success(`Spawned "${npc.name}" into GM Combat Tracker.`);
     }
   }
 
@@ -939,6 +940,7 @@ window.SR5GMPro = (function() {
       const gearSuffix = Array.isArray(npc.gear) && npc.gear.length > 0 ? `Gear: ${npc.gear.join(", ")}` : "";
       const mergedNotes = [npc.notes || "", gearSuffix].filter(Boolean).join(" | ");
       window.SR5GMOverwatch.spawnNpcEntry({ ...npc, notes: mergedNotes, weapons: resolveNpcWeapons(npc) });
+      if (window.SR5Toast) window.SR5Toast.success(`Spawned "${npc.name}" into GM Combat Tracker.`);
     }
   }
 

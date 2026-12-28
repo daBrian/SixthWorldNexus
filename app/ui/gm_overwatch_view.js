@@ -1134,8 +1134,8 @@ window.SR5GMOverwatch = (function() {
     if (c) { c.plane = plane; rerender(); }
   }
   function spawnNpcEntry(npc) {
-    if (!npc) return;
-    gmState.combatants.push({
+    if (!npc) return null;
+    const entry = {
       id: Date.now() + Math.random(),
       name: npc.name || "NPC",
       type: "NPC",
@@ -1157,8 +1157,10 @@ window.SR5GMOverwatch = (function() {
       stats: null,
       powers: [],
       weapons: Array.isArray(npc.weapons) && npc.weapons.length > 0 ? npc.weapons : inferNpcDefaultWeapons(npc.name, npc.pool)
-    });
+    };
+    gmState.combatants.push(entry);
     rerender();
+    return entry;
   }
 
   return { getState, renderView, setViewTab, setTrackerView, setPlaneFilter, setEnvField, setCritterCat, GM_VIEWS, applyLocationEnv, setGmSubTab, setPlane, spawnNpcEntry, addSyncedCombatant, addCombatantWeapon, removeCombatantWeapon, modCombatantAmmo, reloadCombatantAmmo, render, setCust, addCustom, syncActiveRunner, syncAllRosterPCs, toggleGruntMode, setInit, interrupt, toggleActed, toggleExpand, setNotes, removeCombatant, clearNPCs, clearAllCombatants, modDmg, nextPass, newCombatTurn, resetCombat, setForce, searchCritter, spawnQuickGrunt, spawnHostIC, spawnCritter, saveEncounter, loadEncounterByIdx, deleteEncounterByIdx, modEnv, previewHostRating, setHostRating };

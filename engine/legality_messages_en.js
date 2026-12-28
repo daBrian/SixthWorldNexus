@@ -45,9 +45,9 @@ export const LEGALITY_MESSAGES_EN = Object.freeze({
   AP_WOUND_IGNORE_LOCKED_AFTER_FAIL:
     "After a failed Willpower test, all wound modifiers apply and Deus Vult! / My Country cannot be used again until the next combat (Assassin's Primer p. 22-23).",
   ATTRIBUTE_BELOW_METATYPE_MIN: (d) =>
-    `Attribute "${d.attribute ?? d.attr ?? "?"}" (${d.natural ?? "?"}) is below the metatype minimum (${d.min ?? d.minNatural ?? "?"}).`,
+    `Attribute "${d.attribute ?? d.attr ?? "?"}" (${d.natural ?? "?"}) is below the metatype minimum (${d.minNat ?? d.min ?? d.minNatural ?? "?"}).`,
   ATTRIBUTE_EXCEEDS_NATURAL_MAX: (d) =>
-    `Attribute "${d.attribute ?? d.attr ?? "?"}" (${d.natural ?? "?"}) exceeds the natural maximum (${d.max ?? d.maxNatural ?? "?"}).`,
+    `Attribute "${d.attribute ?? d.attr ?? "?"}" (${d.natural ?? "?"}) exceeds the natural maximum (${d.maxNat ?? d.max ?? d.maxNatural ?? "?"}).`,
   AUGMENTATION_BONUS_CAP_EXCEEDED: (d) =>
     `Augmentation bonus on "${d.attribute ?? d.attr ?? "?"}" (+${d.augBonus ?? "?"}) exceeds the SR5 +4 maximum.`,
   BB_AGED_CHARGEN_AND_MAX_DECADES:

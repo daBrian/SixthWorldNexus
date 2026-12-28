@@ -232,6 +232,7 @@ window.SR5GMDossiers = (function() {
   function addNpcToActiveContacts(idx) {
     const d = dossiers[idx];
     if (!d || !window.AppStore) return;
+    let added = false;
     window.AppStore.update(c => {
       c.contacts = c.contacts || [];
       if (!c.contacts.some(x => x.name === d.name)) {
@@ -241,8 +242,31 @@ window.SR5GMDossiers = (function() {
           connection: 4,
           loyalty: Math.max(1, Math.min(6, 2 + Math.max(0, Number(d.reputation || 0))))
         });
+        added = true;
       }
     });
+    if (window.SR5Toast) {
+      if (added) window.SR5Toast.success(`Added "${d.name}" to active runner's Contacts.`);
+      else window.SR5Toast.info(`"${d.name}" is already in active runner's Contacts.`);
+    }
+  }
+
+  function spawnNpcDossier(idx) {
+    const d = dossiers[idx];
+    if (!d || !window.SR5GMOverwatch?.spawnNpcEntry) return;
+    const notes = [d.territory ? `Turf: ${d.territory}` : "", d.agenda || "", d.assets ? `Assets: ${d.assets}` : ""].filter(Boolean).join(" | ");
+    window.SR5GMOverwatch.spawnNpcEntry({
+      name: d.name || "Key NPC",
+      plane: "meatspace",
+      initScore: 12,
+      pool: 11,
+      armor: 12,
+      maxPhys: 10,
+      maxStun: 10,
+      isGrunt: false,
+      notes
+    });
+    if (window.SR5Toast) window.SR5Toast.success(`Spawned "${d.name}" into GM Combat Tracker.`);
   }
 
 
@@ -497,7 +521,7 @@ window.SR5GMDossiers = (function() {
                       <button aria-label="Increase" type="button" onclick="SR5GMDossiers.modReputation(${idx}, 1)" class="md-icon-btn w-6 h-6 text-xs">+</button>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                      ${d.category === "Key NPC" ? `<button type="button" onclick="SR5GMDossiers.addNpcToActiveContacts(${idx})" class="md-btn-tonal py-1 px-2 text-[11px]">+ Runner Contact</button>` : ''}
+                      ${d.category === "Key NPC" ? `<button type="button" onclick="SR5GMDossiers.spawnNpcDossier(${idx})" class="md-btn-filled py-1 px-2.5 text-[11px]">+ Spawn</button><button type="button" onclick="SR5GMDossiers.addNpcToActiveContacts(${idx})" class="md-btn-tonal py-1 px-2 text-[11px]">+ Runner Contact</button>` : ''}
                       <button type="button" onclick="SR5GMDossiers.editDossier(${idx})" class="md-btn-outlined py-1 px-2.5 text-xs">Edit</button>
                       <button type="button" onclick="SR5GMDossiers.cloneDossier(${idx})" class="md-btn-outlined py-1 px-2 text-xs">Clone</button>
                       <button aria-label="Remove" type="button" onclick="SR5GMDossiers.deleteDossier(${idx})" class="md-icon-btn w-7 h-7 text-xs">X</button>
@@ -526,6 +550,7 @@ window.SR5GMDossiers = (function() {
     cloneDossier,
     deleteDossier,
     addNpcToActiveContacts,
+    spawnNpcDossier,
     exportPlayerSafeHtml,
     exportPlayerSafeJson,
     exportJson,
