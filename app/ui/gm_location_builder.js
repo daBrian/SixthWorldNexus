@@ -10,6 +10,8 @@ window.SR5GMLocationBuilder = (function() {
   const LIGHT_OPTS = ["Full Light", "Partial Light", "Dim Light", "Total Darkness"];
   const VIS_OPTS = ["Clear", "Light Rain / Fog / Smoke", "Mod Rain / Fog / Smoke", "Heavy Rain / Fog / Smoke"];
   const ZONE_CODES = ["AAA", "AA", "A", "B", "C", "D", "E", "Z"];
+  const BGC_ASPECTS = ["Unaspected", "Hermetic", "Shamanic", "Blood", "Toxic", "Tradition-Specific"];
+  const MAP_DEFENSE_PIN_TYPES = new Set(["camera", "turret", "maglock", "sensor", "alarm", "ward", "bgc", "lodge", "spirit", "fab", "jammer", "server", "guard"]);
   const BORDER_COLOR_SWATCHES = [
     { value: "", label: "None" },
     { value: "#7AD4E6", label: "Cyan" },
@@ -91,7 +93,12 @@ window.SR5GMLocationBuilder = (function() {
   function emptyDraft() {
     return {
       name: "", district: "Seattle // Corporate", group: "", borderColor: "", zone: "A",
-      hostRating: 5, noise: 1, bgCount: 0, wardForce: 4,
+      hostRating: 5, noise: 1, bgCount: 0, bgcAspect: "Unaspected", bgcCustomTradition: "", wardForce: 4,
+      linkedHostId: "",
+      linkedMissionId: "",
+      astralMage: { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2 },
+      countermeasures: [],
+      rooms: [],
       light: "Partial Light", visibility: "Clear", notes: "", secrets: ""
     };
   }
@@ -138,12 +145,89 @@ window.SR5GMLocationBuilder = (function() {
   function setDraft(field, val) {
     if (["hostRating", "noise", "bgCount", "wardForce"].includes(field)) {
       draft[field] = Math.max(0, Math.min(12, parseInt(val, 10) || 0));
+    } else if (field.startsWith("astralMage.")) {
+      const sub = field.slice("astralMage.".length);
+      draft.astralMage = { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2, ...(draft.astralMage || {}) };
+      if (sub === "rating" || sub === "etaTurns") {
+        draft.astralMage[sub] = Math.max(0, Math.min(12, parseInt(val, 10) || 0));
+      } else {
+        draft.astralMage[sub] = String(val ?? "");
+      }
     } else {
       draft[field] = String(val ?? "");
     }
-    if (field === "borderColor") {
+    if (field === "borderColor" || field === "bgcAspect") {
       renderCreateModal();
     }
+  }
+
+  function getPresetCountermeasures() {
+    return window.SR5GMSecurityEngine?.getPresets?.() || [
+      { id: "maglocks", label: "Maglock & Blast Door Lockdown", detail: "Seals exits; Maglock bypass or Barrier breach.", plane: "physical", triggerStage: 3, noiseMod: 0, bgcMod: 0, defaultOn: false },
+      { id: "turrets", label: "Automated Turrets / Drones", detail: "Ceiling turrets & drones armed.", plane: "physical", triggerStage: 3, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "drones" },
+      { id: "hostIC", label: "Host Combat IC Active", detail: "Killer / Tar Baby / Black IC queued.", plane: "matrix", triggerStage: 2, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "matrix" },
+      { id: "astralWard", label: "Astral Ward & Spirit Patrol", detail: "Mana Barrier active; creator alerted on breach.", plane: "astral", triggerStage: 0, noiseMod: 0, bgcMod: 0, defaultOn: true, spawnKind: "astral" },
+      { id: "gasVents", label: "Neuro-Stun / Tear Gas Vents", detail: "Neuro-Stun VIII (10S, Speed 1 Turn).", plane: "physical", triggerStage: 0, noiseMod: 0, bgcMod: 0, defaultOn: false },
+      { id: "jammer", label: "Area Signal Jammer (+4 Noise)", detail: "+4 Matrix Noise to Scene Modifiers.", plane: "matrix", triggerStage: 0, noiseMod: 4, bgcMod: 0, defaultOn: false }
+    ];
+  }
+
+  function addDraftCountermeasurePreset(presetId) {
+    const p = getPresetCountermeasures().find((x) => x.id === presetId);
+    if (!p) return;
+    draft.countermeasures = Array.isArray(draft.countermeasures) ? draft.countermeasures : [];
+    const uid = draft.countermeasures.some((c) => c.id === p.id)
+      ? `${p.id}_${Date.now().toString(36).slice(-4)}`
+      : p.id;
+    draft.countermeasures.push({ ...p, id: uid, linkedRoomId: "", linkedMapRef: "", linkedHostId: draft.linkedHostId || "", linkedSubId: "" });
+    renderCreateModal();
+  }
+
+  function addDraftCustomCountermeasureFromInputs() {
+    if (typeof document === "undefined") return;
+    const label = String(document.getElementById("swn-loc-cm-label")?.value || "").trim();
+    if (!label) return;
+    const detail = String(document.getElementById("swn-loc-cm-detail")?.value || "").trim();
+    const plane = String(document.getElementById("swn-loc-cm-plane")?.value || "physical");
+    const triggerStage = parseInt(document.getElementById("swn-loc-cm-stage")?.value, 10) || 0;
+    const noiseMod = parseInt(document.getElementById("swn-loc-cm-noise")?.value, 10) || 0;
+    const bgcMod = parseInt(document.getElementById("swn-loc-cm-bgc")?.value, 10) || 0;
+    const defaultOn = Boolean(document.getElementById("swn-loc-cm-on")?.checked);
+    draft.countermeasures = Array.isArray(draft.countermeasures) ? draft.countermeasures : [];
+    draft.countermeasures.push({
+      id: "cm_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999),
+      label, detail, plane, triggerStage, noiseMod, bgcMod, defaultOn,
+      linkedRoomId: "", linkedMapRef: "", linkedHostId: draft.linkedHostId || "", linkedSubId: "", spawnKind: ""
+    });
+    renderCreateModal();
+  }
+
+  function removeDraftCountermeasure(cmId) {
+    draft.countermeasures = (Array.isArray(draft.countermeasures) ? draft.countermeasures : []).filter((c) => c.id !== cmId);
+    renderCreateModal();
+  }
+
+  function addDraftRoomFromInputs() {
+    if (typeof document === "undefined") return;
+    const nm = String(document.getElementById("swn-loc-draft-room-name")?.value || "").trim();
+    if (!nm) return;
+    const sec = String(document.getElementById("swn-loc-draft-room-sec")?.value || "").trim() || "Maglock R3";
+    const mtx = String(document.getElementById("swn-loc-draft-room-mtx")?.value || "").trim() || (draft.hostRating ? `Host R${draft.hostRating}` : "None");
+    const mag = String(document.getElementById("swn-loc-draft-room-mag")?.value || "").trim() || (draft.wardForce ? `Ward F${draft.wardForce}` : "None");
+    draft.rooms = Array.isArray(draft.rooms) ? draft.rooms : [];
+    draft.rooms.push({
+      id: "rm_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999),
+      name: nm,
+      security: sec,
+      matrixHost: mtx,
+      magicWard: mag
+    });
+    renderCreateModal();
+  }
+
+  function removeDraftRoom(roomId) {
+    draft.rooms = (Array.isArray(draft.rooms) ? draft.rooms : []).filter((r) => r.id !== roomId);
+    renderCreateModal();
   }
 
   function setFilter(q) {
@@ -185,12 +269,30 @@ window.SR5GMLocationBuilder = (function() {
       hostRating: Math.max(0, Math.min(12, Number(draft.hostRating || 0))),
       noise: Math.max(0, Math.min(12, Number(draft.noise || 0))),
       bgCount: Math.max(0, Math.min(12, Number(draft.bgCount || 0))),
+      bgcAspect: BGC_ASPECTS.includes(draft.bgcAspect) ? draft.bgcAspect : "Unaspected",
+      bgcCustomTradition: String(draft.bgcCustomTradition || "").trim(),
       wardForce: Math.max(0, Math.min(12, Number(draft.wardForce || 0))),
+      linkedHostId: String(draft.linkedHostId || "").trim(),
+      linkedMissionId: String(draft.linkedMissionId || "").trim(),
+      astralMage: draft.astralMage && typeof draft.astralMage === "object"
+        ? {
+            name: String(draft.astralMage.name || "On-Call Security Mage").trim() || "On-Call Security Mage",
+            tradition: String(draft.astralMage.tradition || "Hermetic").trim() || "Hermetic",
+            rating: Math.max(0, Math.min(12, Number(draft.astralMage.rating || 4))),
+            etaTurns: Math.max(0, Math.min(20, Number(draft.astralMage.etaTurns || 2)))
+          }
+        : { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2 },
+      countermeasures: Array.isArray(draft.countermeasures)
+        ? draft.countermeasures.map((c) => ({ ...c }))
+        : (Array.isArray(existing?.countermeasures) ? existing.countermeasures : []),
+      dismissedMapRefs: Array.isArray(existing?.dismissedMapRefs) ? existing.dismissedMapRefs : [],
       light: draft.light || "Partial Light",
       visibility: draft.visibility || "Clear",
       notes: (draft.notes || "").trim(),
       secrets: (draft.secrets || "").trim(),
-      rooms: Array.isArray(existing?.rooms) ? existing.rooms : (Array.isArray(draft.rooms) ? draft.rooms : [])
+      rooms: Array.isArray(draft.rooms)
+        ? draft.rooms.map((r) => ({ ...r }))
+        : (Array.isArray(existing?.rooms) ? existing.rooms : [])
     };
 
     if (editingId) {
@@ -213,7 +315,12 @@ window.SR5GMLocationBuilder = (function() {
       : (locations.find(l => l.id === idxOrId) || locations[Number(idxOrId)]);
     if (!loc) return;
     editingId = loc.id;
-    draft = { ...emptyDraft(), ...loc };
+    draft = {
+      ...emptyDraft(),
+      ...loc,
+      countermeasures: Array.isArray(loc.countermeasures) ? loc.countermeasures.map((c) => ({ ...c })) : [],
+      rooms: Array.isArray(loc.rooms) ? loc.rooms.map((r) => ({ ...r })) : []
+    };
     renderCreateModal();
     rerender();
   }
@@ -294,8 +401,7 @@ window.SR5GMLocationBuilder = (function() {
     const loc = locations.find(l => l.id === locId);
     if (!loc) return 0;
     const rooms = Array.isArray(loc.rooms) ? loc.rooms : [];
-    const missions = window.SR5GMMissionBriefing?.getMissions?.() || [];
-    const active = window.SR5GMMissionBriefing?.getActiveMission?.() || missions[0];
+    const active = resolveTargetMissionForLocation(loc);
     if (!active) {
       if (window.SR5Toast) window.SR5Toast.info("Open Run Planner to initialize a Site Map first.");
       return 0;
@@ -395,8 +501,7 @@ window.SR5GMLocationBuilder = (function() {
   function importRoomsFromSiteMap(locId) {
     const loc = locations.find(l => l.id === locId);
     if (!loc) return 0;
-    const missions = window.SR5GMMissionBriefing?.getMissions?.() || [];
-    const active = window.SR5GMMissionBriefing?.getActiveMission?.() || missions[0];
+    const active = resolveTargetMissionForLocation(loc);
     const shapes = Array.isArray(active?.drawShapes) ? active.drawShapes : [];
     const pins = Array.isArray(active?.mapPins) ? active.mapPins : [];
     loc.rooms = Array.isArray(loc.rooms) ? loc.rooms : [];
@@ -499,16 +604,198 @@ window.SR5GMLocationBuilder = (function() {
     if (window.SR5GMOverwatch?.applyLocationEnv) {
       window.SR5GMOverwatch.applyLocationEnv(loc.noise, loc.bgCount, Math.max(1, loc.hostRating || 1));
     }
-    // 2. Sync Facility Profile into Security & Alert Escalation Engine
+    // 2. Sync Facility Profile + Countermeasures + Astral Magic into Security & Alert Escalation Engine
+    const effectiveBgcAspect = (loc.bgcAspect === "Tradition-Specific" && loc.bgcCustomTradition)
+      ? `Tradition: ${loc.bgcCustomTradition}`
+      : (loc.bgcAspect || "Unaspected");
     if (window.SR5GMSecurityEngine?.loadFacilityProfile) {
       window.SR5GMSecurityEngine.loadFacilityProfile({
+        id: loc.id,
         name: loc.name,
         zone: loc.zone,
         hostRating: loc.hostRating,
-        wardForce: loc.wardForce
+        wardForce: loc.wardForce,
+        bgcAspect: effectiveBgcAspect,
+        linkedHostId: loc.linkedHostId || "",
+        astralMage: loc.astralMage || null,
+        countermeasures: Array.isArray(loc.countermeasures) ? loc.countermeasures : []
       });
     }
+    // 3. Om Location har länkad Matrix Host eller Site Map/Mission, aktivera dem
+    if (loc.linkedHostId && window.SR5GMHostBuilder?.selectHost) {
+      try { window.SR5GMHostBuilder.selectHost(loc.linkedHostId); } catch (_) {}
+    }
+    if (loc.linkedMissionId && window.SR5GMMissionBriefing?.selectMission) {
+      try { window.SR5GMMissionBriefing.selectMission(loc.linkedMissionId); } catch (_) {}
+    }
     rerender();
+  }
+
+  function saveSecurityStateFromEngine(locId, payload) {
+    const loc = locations.find((l) => l.id === locId);
+    if (!loc || !payload) return false;
+    if (Array.isArray(payload.countermeasures)) {
+      loc.countermeasures = payload.countermeasures.map((c) => ({ ...c }));
+    }
+    if (payload.bgcAspect !== undefined) loc.bgcAspect = String(payload.bgcAspect || "Unaspected");
+    if (payload.linkedHostId !== undefined) loc.linkedHostId = String(payload.linkedHostId || "");
+    if (payload.astralMage && typeof payload.astralMage === "object") {
+      loc.astralMage = { ...payload.astralMage };
+    }
+    rerender();
+    return true;
+  }
+
+  // === v2.5: SITE MAP REVERSE SYNC INBOX (Unlinked Map Defenses) ===
+  function inferPlaneFromMapItem(typeOrLayer) {
+    const s = String(typeOrLayer || "").toLowerCase();
+    if (/ward|bgc|lodge|spirit|fab|astral|magic/.test(s)) return "astral";
+    if (/host|server|jammer|matrix|node|alarm/.test(s)) return "matrix";
+    return "physical";
+  }
+
+  function resolveTargetMissionForLocation(loc) {
+    const missions = window.SR5GMMissionBriefing?.getMissions?.() || [];
+    if (loc?.linkedMissionId) {
+      const exact = missions.find((m) => m && m.id === loc.linkedMissionId);
+      if (exact) return exact;
+    }
+    return window.SR5GMMissionBriefing?.getActiveMission?.() || missions[0] || null;
+  }
+
+  function buildSpecDetailSummary(item) {
+    const sp = (item && typeof item.spec === "object" && item.spec) ? item.spec : ((item && typeof item.secProps === "object" && item.secProps) ? item.secProps : {});
+    const parts = [];
+    if (sp.barrier) parts.push(`Barrier: ${sp.barrier}`);
+    if (sp.cover) parts.push(`Cover: ${sp.cover}`);
+    if (sp.lockType || sp.lockRating) {
+      const lr = sp.lockRating ? ` R${sp.lockRating}` : "";
+      const at = sp.antiTamper ? ` (Anti-Tamper R${sp.antiTamper})` : "";
+      parts.push(`Lock: ${sp.lockType || "Maglock"}${lr}${at}`);
+    }
+    if (sp.sensorType || sp.deviceRating) {
+      const dr = sp.deviceRating ? ` R${sp.deviceRating}` : "";
+      parts.push(`Sensor/Device: ${sp.sensorType || "Rated"}${dr}`);
+    }
+    if (sp.wifiPaint) parts.push("Wi-Fi Inhibiting Paint (+4 Noise)");
+    if (sp.astralBarrier) parts.push("Astral Mana Barrier / Ward");
+    if (sp.slaved) parts.push("Slaved to Host (WAN)");
+    if (item?.details) parts.push(String(item.details).trim());
+    else if (item?.notes) parts.push(String(item.notes).trim());
+    return { sp, summary: parts.filter(Boolean).join(" | ") };
+  }
+
+  function getUnlinkedMapDevices(locId) {
+    const loc = locations.find((l) => l.id === locId);
+    if (!loc) return [];
+    const active = resolveTargetMissionForLocation(loc);
+    if (!active) return [];
+    const linkedRefs = new Set((Array.isArray(loc.countermeasures) ? loc.countermeasures : [])
+      .map((c) => String(c.linkedMapRef || "")).filter(Boolean));
+    const dismissed = new Set(Array.isArray(loc.dismissedMapRefs) ? loc.dismissedMapRefs : []);
+    const out = [];
+
+    const pins = Array.isArray(active.mapPins) ? active.mapPins : [];
+    pins.forEach((p, idx) => {
+      if (!p) return;
+      const pType = String(p.type || "").toLowerCase();
+      const { sp, summary } = buildSpecDetailSummary(p);
+      const hasSpecObstacle = Boolean(sp.barrier || sp.lockType || sp.lockRating || sp.sensorType || sp.wifiPaint || sp.astralBarrier || sp.cover);
+      if (!MAP_DEFENSE_PIN_TYPES.has(pType) && !p.isSecurityDevice && !hasSpecObstacle) return;
+      const ref = String(p.id || `pin:${pType}:${p.label || idx}`);
+      if (linkedRefs.has(ref) || dismissed.has(ref)) return;
+      out.push({
+        mapRef: ref,
+        kind: "pin",
+        type: pType || "device",
+        label: String(p.label || p.name || pType || "Map Device").trim(),
+        detail: summary || `Site Map ${pType} device`,
+        plane: inferPlaneFromMapItem(sp.astralBarrier ? "astral" : (sp.wifiPaint ? "matrix" : (p.layer || pType))),
+        noiseMod: (sp.wifiPaint || /jammer/i.test(`${pType} ${p.label || ""}`)) ? 4 : 0,
+        bgcMod: /bgc|fab/i.test(`${pType} ${p.label || ""}`) ? 2 : 0
+      });
+    });
+
+    const shapes = Array.isArray(active.drawShapes) ? active.drawShapes : [];
+    shapes.forEach((sh, idx) => {
+      if (!sh) return;
+      const { sp, summary } = buildSpecDetailSummary(sh);
+      const isSecDoor = sh.t === "door" && (sh.doorStyle === "maglock" || sh.doorStyle === "vault" || sh.doorStyle === "window_armored");
+      const isSecShape = Boolean(
+        sp.astralBarrier || sp.barrier || sp.cover || sp.lockType || sp.lockRating || sp.sensorType || sp.wifiPaint || sp.maglock || sp.alarm ||
+        isSecDoor || sh.t === "camera" || sh.t === "turret" || sh.t === "ward" || sh.t === "alarm_wire"
+      );
+      if (!isSecShape) return;
+      const ref = String(sh.id || `shape:${sh.t || "sec"}:${sh.name || idx}`);
+      if (linkedRefs.has(ref) || dismissed.has(ref)) return;
+      const fallbackName = isSecDoor ? `${sh.doorStyle} door` : (sp.barrier ? `Barrier (${sp.barrier})` : (sh.t || "Map Obstacle"));
+      out.push({
+        mapRef: ref,
+        kind: "shape",
+        type: String(sh.t || "security"),
+        label: String(sh.name || fallbackName).trim(),
+        detail: summary || `Site Map ${sh.t || "security"} obstacle`,
+        plane: inferPlaneFromMapItem(sp.astralBarrier ? "astral" : (sp.wifiPaint ? "matrix" : (sh.layer || sh.t))),
+        noiseMod: (sp.wifiPaint || /jammer/i.test(`${sh.t || ""} ${sh.name || ""}`)) ? 4 : 0,
+        bgcMod: /bgc|fab/i.test(`${sh.t || ""} ${sh.name || ""}`) ? 2 : 0
+      });
+    });
+
+    return out;
+  }
+
+  function createCountermeasureFromMapDevice(locId, mapRef) {
+    const loc = locations.find((l) => l.id === locId);
+    if (!loc) return null;
+    const dev = getUnlinkedMapDevices(locId).find((d) => d.mapRef === mapRef);
+    if (!dev) return null;
+    loc.countermeasures = Array.isArray(loc.countermeasures) ? loc.countermeasures : [];
+    const cm = {
+      id: "cm_map_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999),
+      label: dev.label,
+      detail: dev.detail,
+      plane: dev.plane,
+      triggerStage: dev.plane === "physical" ? 2 : 0,
+      noiseMod: Number(dev.noiseMod || 0),
+      bgcMod: Number(dev.bgcMod || 0),
+      defaultOn: dev.plane === "astral" || Number(dev.noiseMod || 0) > 0,
+      linkedRoomId: "",
+      linkedMapRef: dev.mapRef,
+      linkedHostId: loc.linkedHostId || "",
+      linkedSubId: "",
+      spawnKind: /turret|drone/i.test(dev.type) ? "drones" : (/spirit|ward/i.test(dev.type) ? "astral" : "")
+    };
+    loc.countermeasures.push(cm);
+    // Om den här platsen är aktiv i Security Engine, lägg till direkt där också
+    if (window.SR5GMSecurityEngine?.getState?.()?.locationId === loc.id) {
+      window.SR5GMSecurityEngine.addCountermeasure(cm);
+    }
+    if (window.SR5Toast) window.SR5Toast.success(`Created countermeasure "${cm.label}" from Site Map.`);
+    rerender();
+    return cm;
+  }
+
+  function linkMapDeviceToCountermeasure(locId, mapRef, cmId) {
+    const loc = locations.find((l) => l.id === locId);
+    if (!loc || !Array.isArray(loc.countermeasures)) return false;
+    const cm = loc.countermeasures.find((c) => c.id === cmId);
+    if (!cm) return false;
+    cm.linkedMapRef = String(mapRef || "");
+    if (window.SR5GMSecurityEngine?.getState?.()?.locationId === loc.id) {
+      window.SR5GMSecurityEngine.updateCountermeasure(cm.id, { linkedMapRef: cm.linkedMapRef });
+    }
+    if (window.SR5Toast) window.SR5Toast.success(`Linked Site Map device to "${cm.label}".`);
+    rerender();
+    return true;
+  }
+
+  function dismissMapDevice(locId, mapRef) {
+    const loc = locations.find((l) => l.id === locId);
+    if (!loc) return false;
+    loc.dismissedMapRefs = Array.isArray(loc.dismissedMapRefs) ? loc.dismissedMapRefs : [];
+    if (!loc.dismissedMapRefs.includes(mapRef)) loc.dismissedMapRefs.push(mapRef);
+    rerender();
+    return true;
   }
 
 
@@ -632,28 +919,180 @@ window.SR5GMLocationBuilder = (function() {
           </div>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-          <div class="col-span-2 sm:col-span-1">
+        <div style="display: grid; grid-template-columns: 1.35fr repeat(4, minmax(0, 1fr)); gap: 8px;">
+          <div class="min-w-0">
             <label class="md-overline block mb-1">Security Zone</label>
             <select onchange="SR5GMLocationBuilder.setDraft('zone', this.value)" class="md-select w-full py-1.5 text-xs mono">
               ${ZONE_CODES.map(z => `<option value="${z}" ${draft.zone === z ? 'selected' : ''}>Zone ${z}</option>`).join("")}
             </select>
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="md-overline block mb-1">Host (0-12)</label>
             <input type="number" min="0" max="12" value="${draft.hostRating}" oninput="SR5GMLocationBuilder.setDraft('hostRating', this.value)" class="md-input w-full py-1.5 px-2 mono font-bold" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="md-overline block mb-1">Noise</label>
             <input type="number" min="0" max="12" value="${draft.noise}" oninput="SR5GMLocationBuilder.setDraft('noise', this.value)" class="md-input w-full py-1.5 px-2 mono font-bold" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="md-overline block mb-1">BG Count</label>
             <input type="number" min="0" max="12" value="${draft.bgCount}" oninput="SR5GMLocationBuilder.setDraft('bgCount', this.value)" class="md-input w-full py-1.5 px-2 mono font-bold" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="md-overline block mb-1">Ward Force</label>
             <input type="number" min="0" max="12" value="${draft.wardForce}" oninput="SR5GMLocationBuilder.setDraft('wardForce', this.value)" class="md-input w-full py-1.5 px-2 mono font-bold" />
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px;">
+          <div class="min-w-0 space-y-1.5">
+            <div>
+              <label class="md-overline block mb-1">Background Count Aspect (SG p. 30)</label>
+              <select onchange="SR5GMLocationBuilder.setDraft('bgcAspect', this.value)" class="md-select w-full py-1.5 text-xs">
+                ${BGC_ASPECTS.map(a => `<option value="${esc(a)}" ${(draft.bgcAspect || 'Unaspected') === a ? 'selected' : ''}>${esc(a)}</option>`).join("")}
+              </select>
+            </div>
+            ${(draft.bgcAspect === 'Tradition-Specific') ? `
+              <div>
+                <label class="md-overline block mb-1 text-[10px]">Specify Tradition</label>
+                <input type="text" value="${esc(draft.bgcCustomTradition || '')}" oninput="SR5GMLocationBuilder.setDraft('bgcCustomTradition', this.value)" placeholder="e.g. Aztec, Norse, Chaos Magic, Wicca..." class="md-input w-full py-1.5 px-2 text-xs" />
+              </div>
+            ` : ''}
+          </div>
+          <div class="min-w-0">
+            <label class="md-overline block mb-1">Linked Matrix Host (SR5 p. 233 WAN)</label>
+            <select onchange="SR5GMLocationBuilder.setDraft('linkedHostId', this.value)" class="md-select w-full py-1.5 text-xs">
+              <option value="">None (Standalone)</option>
+              ${(window.SR5GMHostBuilder?.getHosts?.() || []).map(h => `<option value="${esc(h.id)}" ${draft.linkedHostId === h.id ? 'selected' : ''}>${esc(h.name)} (R${h.rating})</option>`).join("")}
+            </select>
+          </div>
+          <div class="min-w-0">
+            <label class="md-overline block mb-1">Linked Site Map / Mission</label>
+            <select onchange="SR5GMLocationBuilder.setDraft('linkedMissionId', this.value)" class="md-select w-full py-1.5 text-xs">
+              <option value="">Auto (Active Mission Site Map)</option>
+              ${(window.SR5GMMissionBriefing?.getMissions?.() || []).map(m => `<option value="${esc(m.id)}" ${draft.linkedMissionId === m.id ? 'selected' : ''}>${esc(m.title || m.name || m.id)} (${(m.mapPins || []).length} pins)</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        <div class="md-card-inner p-3 space-y-2 text-xs">
+          <div class="md-overline text-[10px]">On-Call Astral Security Mage ("Astral Spider")</div>
+          <div style="display: grid; grid-template-columns: 1.6fr 1.1fr 0.65fr 0.65fr; gap: 8px; align-items: end;">
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Mage Name</label>
+              <input type="text" value="${esc(draft.astralMage?.name || 'On-Call Security Mage')}" oninput="SR5GMLocationBuilder.setDraft('astralMage.name', this.value)" placeholder="Mage Name" class="md-input w-full py-1 px-2 text-xs" />
+            </div>
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Tradition</label>
+              <input type="text" value="${esc(draft.astralMage?.tradition || 'Hermetic')}" oninput="SR5GMLocationBuilder.setDraft('astralMage.tradition', this.value)" placeholder="Tradition" class="md-input w-full py-1 px-2 text-xs" />
+            </div>
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Magic</label>
+              <input type="number" min="0" max="12" value="${draft.astralMage?.rating ?? 4}" oninput="SR5GMLocationBuilder.setDraft('astralMage.rating', this.value)" title="Magic Rating" class="md-input w-full py-1 px-2 text-xs mono" />
+            </div>
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">ETA (T)</label>
+              <input type="number" min="0" max="20" value="${draft.astralMage?.etaTurns ?? 2}" oninput="SR5GMLocationBuilder.setDraft('astralMage.etaTurns', this.value)" title="Astral Travel ETA (Turns)" class="md-input w-full py-1 px-2 text-xs mono" />
+            </div>
+          </div>
+        </div>
+
+        <div class="md-card-inner p-3 space-y-2.5 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="md-overline text-[10px]">Tri-Plane Facility Countermeasures (${(draft.countermeasures || []).length})</span>
+            <span class="md-body-sm text-[10px]">Loads into Security Engine &amp; Host Map</span>
+          </div>
+          <div class="flex flex-wrap gap-1">
+            ${getPresetCountermeasures().map(p => `
+              <button type="button" onclick="SR5GMLocationBuilder.addDraftCountermeasurePreset('${esc(p.id)}')" class="md-chip text-[10px] py-0.5 px-2">+ ${esc(p.label)}</button>
+            `).join("")}
+          </div>
+          ${(draft.countermeasures || []).length ? `
+            <div class="space-y-1 max-h-36 overflow-y-auto pr-1">
+              ${(draft.countermeasures || []).map(cm => `
+                <div class="md-card px-2 py-1 flex items-center justify-between gap-2 mono text-[10px]">
+                  <span class="truncate"><b>[${esc((cm.plane || 'physical').toUpperCase())}]</b> ${esc(cm.label)} ${cm.triggerStage > 0 ? `(S${cm.triggerStage}+)` : ''} ${cm.noiseMod > 0 ? `(+${cm.noiseMod}N)` : ''} ${cm.bgcMod > 0 ? `(+${cm.bgcMod}BGC)` : ''}</span>
+                  <button type="button" aria-label="Remove countermeasure" onclick="SR5GMLocationBuilder.removeDraftCountermeasure('${esc(cm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="md-body-sm text-[11px]">No custom countermeasures yet (defaults to the 6 standard SR5 defenses on load).</div>`}
+          <div class="pt-2 border-t md-divider space-y-2">
+            <div style="display: grid; grid-template-columns: 1.7fr 1fr 1fr; gap: 8px; align-items: end;">
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Custom Defense Name</label>
+                <input id="swn-loc-cm-label" type="text" placeholder="e.g. Halon Gas Vents" class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Plane</label>
+                <select id="swn-loc-cm-plane" class="md-select w-full py-1 px-2 text-xs">
+                  <option value="physical">Physical</option>
+                  <option value="matrix">Matrix</option>
+                  <option value="astral">Astral / Magic</option>
+                </select>
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Auto-Trigger</label>
+                <select id="swn-loc-cm-stage" class="md-select w-full py-1 px-2 text-xs">
+                  <option value="0">Manual Only</option>
+                  <option value="1">Stage 1: Passive</option>
+                  <option value="2">Stage 2: Active</option>
+                  <option value="3">Stage 3: Lockdown</option>
+                </select>
+              </div>
+            </div>
+            <div style="display: grid; grid-template-columns: 2fr 0.6fr 0.6fr auto auto; gap: 8px; align-items: end;">
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">Rule Effect / Notes</label>
+                <input id="swn-loc-cm-detail" type="text" placeholder="Force, Rating, DV, trigger condition..." class="md-input w-full py-1 px-2 text-xs" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">+Noise</label>
+                <input id="swn-loc-cm-noise" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+              </div>
+              <div class="min-w-0">
+                <label class="md-overline block mb-1 text-[10px]">+BGC</label>
+                <input id="swn-loc-cm-bgc" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+              </div>
+              <label class="flex items-center gap-1 text-[11px] pb-1.5 cursor-pointer whitespace-nowrap"><input id="swn-loc-cm-on" type="checkbox" /><span>Default ON</span></label>
+              <button type="button" onclick="SR5GMLocationBuilder.addDraftCustomCountermeasureFromInputs()" class="md-btn-tonal py-1.5 px-3 text-xs whitespace-nowrap">+ Add</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="md-card-inner p-3 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="md-overline text-[10px]">Rooms &amp; Zones (${(draft.rooms || []).length})</span>
+            <span class="md-body-sm text-[10px]">Syncs with Linked Site Map</span>
+          </div>
+          ${(draft.rooms || []).length ? `
+            <div class="space-y-1 max-h-32 overflow-y-auto pr-1 mono text-[10px]">
+              ${(draft.rooms || []).map(rm => `
+                <div class="md-card px-2 py-1 flex items-center justify-between gap-2">
+                  <span class="truncate"><b>${esc(rm.name)}</b> &bull; Sec: ${esc(rm.security)} &bull; Mtx: ${esc(rm.matrixHost)} &bull; Mag: ${esc(rm.magicWard)}</span>
+                  <button type="button" aria-label="Remove room" onclick="SR5GMLocationBuilder.removeDraftRoom('${esc(rm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0">X</button>
+                </div>
+              `).join("")}
+            </div>
+          ` : `<div class="md-body-sm text-[11px]">No rooms defined yet. Add rooms here or import them from the Site Map.</div>`}
+          <div style="display: grid; grid-template-columns: 1.3fr 1fr 1fr 1fr auto; gap: 6px; align-items: end;">
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Room Name</label>
+              <input id="swn-loc-draft-room-name" type="text" placeholder="e.g. Security Hub" class="md-input w-full py-1 px-2 text-xs" />
+            </div>
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Physical Sec</label>
+              <input id="swn-loc-draft-room-sec" type="text" placeholder="Maglock R4" class="md-input w-full py-1 px-2 text-xs" />
+            </div>
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Matrix</label>
+              <input id="swn-loc-draft-room-mtx" type="text" placeholder="Host R${draft.hostRating || 5}" class="md-input w-full py-1 px-2 text-xs" />
+            </div>
+            <div class="min-w-0">
+              <label class="md-overline block mb-1 text-[10px]">Magic / Ward</label>
+              <input id="swn-loc-draft-room-mag" type="text" placeholder="Ward F${draft.wardForce || 4}" class="md-input w-full py-1 px-2 text-xs" />
+            </div>
+            <button type="button" onclick="SR5GMLocationBuilder.addDraftRoomFromInputs()" class="md-btn-tonal py-1.5 px-2.5 text-xs whitespace-nowrap">+ Room</button>
           </div>
         </div>
 
@@ -751,7 +1190,37 @@ window.SR5GMLocationBuilder = (function() {
           <div class="flex flex-wrap gap-1.5 mono text-[11px]">
             <span class="md-badge-secondary px-2 py-0.5">Light: ${esc(loc.light)}</span>
             <span class="md-badge-secondary px-2 py-0.5">Vis: ${esc(loc.visibility)}</span>
+            ${loc.bgcAspect && loc.bgcAspect !== 'Unaspected' ? `<span class="md-badge-tertiary px-2 py-0.5">BGC: ${esc(loc.bgcAspect === 'Tradition-Specific' && loc.bgcCustomTradition ? loc.bgcCustomTradition : loc.bgcAspect)}</span>` : ''}
+            ${loc.linkedHostId ? `<span class="md-badge-primary px-2 py-0.5">Host Linked</span>` : ''}
+            ${loc.linkedMissionId ? `<span class="md-badge-secondary px-2 py-0.5">Map Linked</span>` : ''}
+            ${(loc.countermeasures || []).length ? `<span class="md-badge-secondary px-2 py-0.5">${loc.countermeasures.length} Defenses</span>` : ''}
           </div>
+
+          ${(() => {
+            const unlinked = !playerSafeLocations ? getUnlinkedMapDevices(loc.id) : [];
+            if (!unlinked.length) return "";
+            const cms = Array.isArray(loc.countermeasures) ? loc.countermeasures : [];
+            return `
+              <div class="md-card p-2.5 space-y-1.5" data-swn-unlinked-map-inbox="${esc(loc.id)}" style="border-left: 3px solid var(--md-primary);">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="md-overline text-[10px]" style="color: var(--md-primary);">Unlinked Site Map Defenses (${unlinked.length})</span>
+                  <span class="md-body-sm text-[10px]">Needs connection</span>
+                </div>
+                <div class="space-y-1">
+                  ${unlinked.slice(0, 4).map(dev => `
+                    <div class="flex flex-wrap items-center justify-between gap-1 text-[10px] mono">
+                      <span class="truncate"><b>[${esc(dev.plane.toUpperCase())}]</b> ${esc(dev.label)}</span>
+                      <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="SR5GMLocationBuilder.createCountermeasureFromMapDevice('${esc(loc.id)}','${esc(dev.mapRef)}')" class="md-btn-tonal py-0 px-1.5 text-[10px]">+ Create</button>
+                        ${cms.length ? `<select onchange="if(this.value) SR5GMLocationBuilder.linkMapDeviceToCountermeasure('${esc(loc.id)}','${esc(dev.mapRef)}',this.value)" class="md-select py-0 px-1 text-[10px]"><option value="">Link...</option>${cms.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join("")}</select>` : ''}
+                        <button type="button" onclick="SR5GMLocationBuilder.dismissMapDevice('${esc(loc.id)}','${esc(dev.mapRef)}')" class="md-icon-btn w-4 h-4 text-[9px]" title="Dismiss">X</button>
+                      </div>
+                    </div>
+                  `).join("")}
+                </div>
+              </div>
+            `;
+          })()}
 
           ${!playerSafeLocations && loc.notes ? `<div class="md-body-sm leading-relaxed">${esc(loc.notes)}</div>` : ''}
           ${!playerSafeLocations && loc.secrets ? `<div class="md-card p-2 rounded-lg" style="border-left: 3px solid var(--md-error);"><span class="md-overline block text-[10px]" style="color: var(--md-error);">GM Secrets / Twist</span><div class="mt-0.5">${esc(loc.secrets)}</div></div>` : ''}
@@ -770,15 +1239,10 @@ window.SR5GMLocationBuilder = (function() {
                 ${loc.rooms.map(rm => `
                   <div class="md-card px-2 py-1 flex items-center justify-between gap-1 min-w-0" style="min-width: 0; max-width: 100%;">
                     <span class="truncate min-w-0 flex-1" style="min-width: 0; flex: 1 1 0%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;"><b>${esc(rm.name)}</b> &bull; Sec: ${esc(rm.security)} &bull; Mtx: ${esc(rm.matrixHost)} &bull; Mag: ${esc(rm.magicWard)}</span>
-                    <button type="button" onclick="SR5GMLocationBuilder.removeRoom('${esc(loc.id)}','${esc(rm.id)}')" class="md-icon-btn w-5 h-5 text-[10px] shrink-0" aria-label="Remove room">X</button>
                   </div>
                 `).join("")}
               </div>
-            ` : ""}
-            <div class="flex gap-1 min-w-0" style="min-width: 0; max-width: 100%;">
-              <input id="swn-loc-room-inp-${esc(loc.id)}" type="text" placeholder="Add room (e.g. Security Hub)..." class="md-input flex-1 min-w-0 py-0.5 px-2 text-[11px]" style="min-width: 0;" />
-              <button type="button" onclick="SR5GMLocationBuilder.addRoomFromPrompt('${esc(loc.id)}')" class="md-btn-tonal py-0.5 px-2 text-[10px] shrink-0">+ Room</button>
-            </div>
+            ` : `<div class="md-body-sm text-[10px]">No rooms yet — use <b>Edit</b> or <b>&larr; Site Map</b>.</div>`}
           </div>
         </div>
 
@@ -937,6 +1401,16 @@ window.SR5GMLocationBuilder = (function() {
     setBorderColorMode,
     toggleGroupCollapse,
     saveDraftLocation,
+    addDraftCountermeasurePreset,
+    addDraftCustomCountermeasureFromInputs,
+    removeDraftCountermeasure,
+    addDraftRoomFromInputs,
+    removeDraftRoom,
+    saveSecurityStateFromEngine,
+    getUnlinkedMapDevices,
+    createCountermeasureFromMapDevice,
+    linkMapDeviceToCountermeasure,
+    dismissMapDevice,
     editLocation,
     cancelEdit,
     cloneLocation,

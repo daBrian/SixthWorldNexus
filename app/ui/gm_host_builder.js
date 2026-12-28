@@ -21,7 +21,7 @@ window.SR5GMHostBuilder = (function() {
     fortress: { label: "Fortress",     offsets: { attack: 2, sleaze: 0, dataProc: 1, firewall: 3 } }
   };
 
-  const SEC_LINKS = [
+  const DEFAULT_SEC_LINKS = [
     { id: "",          label: "None (Standalone)" },
     { id: "maglocks",  label: "Security: Maglock Lockdown" },
     { id: "turrets",   label: "Security: Automated Turrets / Drones" },
@@ -29,6 +29,20 @@ window.SR5GMHostBuilder = (function() {
     { id: "gasVents",  label: "Security: Neuro-Stun / Gas Vents" },
     { id: "jammer",    label: "Security: Area Signal Jammer (+4 Noise)" }
   ];
+
+  function getSecLinks() {
+    const live = window.SR5GMSecurityEngine?.getCountermeasures?.();
+    if (Array.isArray(live) && live.length > 0) {
+      return [
+        { id: "", label: "None (Standalone)" },
+        ...live.map((cm) => ({
+          id: cm.id,
+          label: `[${String(cm.plane || "physical").slice(0, 3).toUpperCase()}] ${cm.label}${cm.active ? " (ACTIVE)" : ""}`
+        }))
+      ];
+    }
+    return DEFAULT_SEC_LINKS;
+  }
 
   const DEFAULT_HOSTS = [
     {
@@ -356,8 +370,28 @@ window.SR5GMHostBuilder = (function() {
     window.SR5GMSecurityEngine.setCountermeasureState(
       sub.linkedSec,
       !isOffline,
-      `Matrix Link (${sub.name}): ${isOffline ? "DISABLED via Host Override" : "Restored Online"}`
+      `Matrix Link (${sub.name}): ${isOffline ? "DISABLED via Host Override" : "Restored Online"}`,
+      { fromHost: true }
     );
+  }
+
+  function syncFromSecurity(cmId, enabled) {
+    const id = String(cmId || "");
+    if (!id) return 0;
+    let updated = 0;
+    hosts.forEach((h) => {
+      (h.subsystems || []).forEach((s) => {
+        if (s.linkedSec === id) {
+          const nextStatus = enabled ? "Online" : "Spoofed / Off";
+          if (s.status !== nextStatus) {
+            s.status = nextStatus;
+            updated += 1;
+          }
+        }
+      });
+    });
+    if (updated > 0) save();
+    return updated;
   }
 
   function cycleSubsystemStatus(idx) {
@@ -374,7 +408,14 @@ window.SR5GMHostBuilder = (function() {
     const h = getActiveHost();
     const s = h?.subsystems?.[idx];
     if (!s) return;
+    const prevId = s.linkedSec;
     s.linkedSec = String(secId || "");
+    if (prevId && prevId !== s.linkedSec && window.SR5GMSecurityEngine?.updateCountermeasure) {
+      window.SR5GMSecurityEngine.updateCountermeasure(prevId, { linkedHostId: "", linkedSubId: "" });
+    }
+    if (s.linkedSec && window.SR5GMSecurityEngine?.updateCountermeasure) {
+      window.SR5GMSecurityEngine.updateCountermeasure(s.linkedSec, { linkedHostId: h.id, linkedSubId: s.id });
+    }
     rerender();
   }
 
@@ -817,7 +858,7 @@ window.SR5GMHostBuilder = (function() {
               <div class="flex flex-wrap gap-1.5">
                 <input type="text" value="${esc(draftSub.name)}" oninput="SR5GMHostBuilder.setDraft('sub', 'name', this.value)" placeholder="New subsystem (e.g. Life Support, Drone Bay)..." class="md-input flex-1 min-w-[160px] py-1" />
                 <select onchange="SR5GMHostBuilder.setDraft('sub', 'linkedSec', this.value)" class="md-select py-1 text-xs">
-                  ${SEC_LINKS.map(sl => `<option value="${esc(sl.id)}" ${draftSub.linkedSec === sl.id ? 'selected' : ''}>${esc(sl.label)}</option>`).join("")}
+                  ${getSecLinks().map(sl => `<option value="${esc(sl.id)}" ${draftSub.linkedSec === sl.id ? 'selected' : ''}>${esc(sl.label)}</option>`).join("")}
                 </select>
                 <button type="button" onclick="SR5GMHostBuilder.addSubsystem()" class="md-btn-filled py-1 px-3">+ Add Subsystem</button>
               </div>
@@ -840,7 +881,7 @@ window.SR5GMHostBuilder = (function() {
                       </div>
                       <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t md-divider">
                         <select onchange="SR5GMHostBuilder.setSubsystemSecLink(${idx}, this.value)" class="md-select py-0.5 px-1.5 text-[11px] flex-1 min-w-[140px]">
-                          ${SEC_LINKS.map(sl => `<option value="${esc(sl.id)}" ${s.linkedSec === sl.id ? 'selected' : ''}>${esc(sl.label)}</option>`).join("")}
+                          ${getSecLinks().map(sl => `<option value="${esc(sl.id)}" ${s.linkedSec === sl.id ? 'selected' : ''}>${esc(sl.label)}</option>`).join("")}
                         </select>
                         <div class="flex items-center gap-1 mono">
                           <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('sub', ${idx}, 2)" class="md-btn-error py-0.5 px-1.5 text-[10px]">+2D</button>
@@ -1089,6 +1130,8 @@ window.SR5GMHostBuilder = (function() {
 
   return {
     getHosts: () => hosts.slice(),
+    getSecLinks,
+    syncFromSecurity,
     selectHost,
     jumpToLinkedHost,
     navBack,

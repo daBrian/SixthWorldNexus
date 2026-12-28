@@ -3025,6 +3025,54 @@ window.SR5GMMissionBriefing = (function() {
     rerender();
   }
 
+  // === v2.5: SITE MAP <-> SECURITY ENGINE DEFENSE STATE SYNC ===
+  function syncMapDefenseState(mapRef, enabled) {
+    const m = getActive();
+    const ref = String(mapRef || "").trim();
+    if (!m || !ref) return false;
+    let hit = false;
+    const next = Boolean(enabled);
+    (m.mapPins || []).forEach((p, idx) => {
+      if (!p) return;
+      const pRef = String(p.id || `pin:${String(p.type || "").toLowerCase()}:${p.label || idx}`);
+      if (pRef === ref) { p.secActive = next; hit = true; }
+    });
+    (m.drawShapes || []).forEach((sh, idx) => {
+      if (!sh) return;
+      const sRef = String(sh.id || `shape:${sh.t || "sec"}:${sh.name || idx}`);
+      if (sRef === ref) { sh.secActive = next; hit = true; }
+    });
+    if (hit) {
+      syncMissionToActiveFloor(m);
+      save();
+    }
+    return hit;
+  }
+
+  function tripMapDefense(mapRef, enabled, reason) {
+    const ref = String(mapRef || "").trim();
+    if (!ref) return 0;
+    const next = enabled === undefined ? true : Boolean(enabled);
+    syncMapDefenseState(ref, next);
+    let triggered = 0;
+    if (window.SR5GMSecurityEngine?.triggerByMapRef) {
+      triggered += window.SR5GMSecurityEngine.triggerByMapRef(ref, next, reason);
+    }
+    // Följ eventuella utgående alarm-kablar (wiringLinks) från denna enhet
+    const m = getActive();
+    const wires = Array.isArray(m?.wiringLinks) ? m.wiringLinks : [];
+    wires.forEach((w) => {
+      if (w && w.from === ref && w.to && w.to !== ref) {
+        syncMapDefenseState(w.to, next);
+        if (window.SR5GMSecurityEngine?.triggerByMapRef) {
+          triggered += window.SR5GMSecurityEngine.triggerByMapRef(w.to, next, reason || `Wired Alarm (${w.label || w.type}) triggered`);
+        }
+      }
+    });
+    rerender();
+    return triggered;
+  }
+
   function applyMultiFloorPreset(presetId) {
     const m = getActive();
     const preset = MULTI_FLOOR_PRESETS?.[presetId];
@@ -4469,6 +4517,8 @@ ${snap.mission.revealedClues.length ? `<ul>${snap.mission.revealedClues.map((c) 
     toggleWiringLayer,
     addWiringLink,
     removeWiringLink,
+    syncMapDefenseState,
+    tripMapDefense,
     applyMultiFloorPreset,
     saveCurrentMapAsTemplate,
     loadMapTemplate,

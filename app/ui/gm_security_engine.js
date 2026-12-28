@@ -24,29 +24,74 @@ window.SR5GMSecurityEngine = (function() {
     { id: 3, name: "Lockdown / HTR",    badge: "md-badge-error",     desc: "Full facility lockdown, blast doors sealed, lethal IC & HTR breach inbound!" }
   ];
 
-  const COUNTERMEASURES = [
-    { id: "maglocks",  label: "Maglock & Blast Door Lockdown", detail: "Seals all sector exits; doors require Maglock bypass or Barrier breach." },
-    { id: "turrets",   label: "Automated Turrets / Drones",    detail: "Pop-up ceiling turrets & security drones armed on active corridors." },
-    { id: "hostIC",    label: "Host Combat IC Active",         detail: "Killer / Tar Baby / Black IC queued in facility Host." },
-    { id: "astralWard",label: "Astral Ward & Spirit Patrol",   detail: "Mana Barrier active around sensitive vaults; security spirit summoned." },
-    { id: "gasVents",  label: "Neuro-Stun / Tear Gas Vents",   detail: "Inhalation hazard active in sealed rooms (Neuro-Stun VIII: 10S, Speed 1 Turn)." },
-    { id: "jammer",    label: "Area Signal Jammer (+4 Noise)", detail: "Adds +4 Matrix Noise directly to GM Overwatch Scene Modifiers." }
+  const COUNTERMEASURE_PRESETS = [
+    { id: "maglocks",     label: "Maglock & Blast Door Lockdown", detail: "Seals all sector exits; doors require Maglock bypass or Barrier breach.", plane: "physical", triggerStage: 3, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "" },
+    { id: "turrets",      label: "Automated Turrets / Drones",    detail: "Pop-up ceiling turrets & security drones armed on active corridors.", plane: "physical", triggerStage: 3, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "drones" },
+    { id: "hostIC",       label: "Host Combat IC Active",         detail: "Killer / Tar Baby / Black IC queued in facility Host.", plane: "matrix",   triggerStage: 2, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "matrix" },
+    { id: "astralWard",   label: "Astral Ward & Spirit Patrol",   detail: "Mana Barrier active around sensitive vaults; creator mage alerted on breach (SR5 p. 315).", plane: "astral",   triggerStage: 0, noiseMod: 0, bgcMod: 0, defaultOn: true,  spawnKind: "astral" },
+    { id: "gasVents",     label: "Neuro-Stun / Tear Gas Vents",   detail: "Inhalation hazard active in sealed rooms (Neuro-Stun VIII: 10S, Speed 1 Turn).", plane: "physical", triggerStage: 0, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "" },
+    { id: "jammer",       label: "Area Signal Jammer (+4 Noise)", detail: "Adds +4 Matrix Noise directly to GM Overwatch Scene Modifiers.", plane: "matrix",   triggerStage: 0, noiseMod: 4, bgcMod: 0, defaultOn: false, spawnKind: "" },
+    // v2.5: Utökade Tri-Plane & Astral/Magic starter-presets (SR5 pp. 315-317, SG pp. 30-32, 211)
+    { id: "watcher",      label: "Watcher Spirit Tripwire",       detail: "Astral alarm spirit watching entryways; reports unauthorized auras/foci to on-call mage.", plane: "astral",   triggerStage: 0, noiseMod: 0, bgcMod: 0, defaultOn: true,  spawnKind: "watcher" },
+    { id: "patrolSpirit", label: "Bound Patrol Spirit",           detail: "Bound spirit patrolling astral perimeter; engages intruders on Alert Stage 1+.", plane: "astral",   triggerStage: 1, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "astral" },
+    { id: "fabCloud",     label: "FAB I / II / III Cloud",        detail: "Fluorescing Astral Bacteria: glows on astral forms (I), forms mana barrier (II), or drains foci/spells (III).", plane: "astral",   triggerStage: 2, noiseMod: 0, bgcMod: 1, defaultOn: false, spawnKind: "" },
+    { id: "critters",     label: "Dual-Natured Critter Patrol",   detail: "Hellhounds / Barghests guarding physical corridors & Astral plane simultaneously.", plane: "physical", triggerStage: 2, noiseMod: 0, bgcMod: 0, defaultOn: false, spawnKind: "critter" },
+    { id: "anchoredTrap", label: "Anchored / Alchemical Trap",    detail: "Prepared spell ward (e.g. Mana Static or Stunball) triggered on unauthorized vault entry.", plane: "astral",   triggerStage: 0, noiseMod: 0, bgcMod: 2, defaultOn: false, spawnKind: "" },
+    { id: "magicLodge",   label: "Security Magical Lodge",        detail: "Ritual lodge acting as a Mana Barrier (Force F) for facility mages.", plane: "astral",   triggerStage: 0, noiseMod: 0, bgcMod: 0, defaultOn: true,  spawnKind: "" }
   ];
 
+  const DEFAULT_COUNTERMEASURE_IDS = ["maglocks", "turrets", "hostIC", "astralWard", "gasVents", "jammer"];
+
+  function cloneDefaultCountermeasures() {
+    return COUNTERMEASURE_PRESETS
+      .filter((p) => DEFAULT_COUNTERMEASURE_IDS.includes(p.id))
+      .map((p) => ({ ...p, linkedRoomId: "", linkedMapRef: "", linkedHostId: "", linkedSubId: "" }));
+  }
+
+  function normalizeCountermeasure(cm) {
+    const id = String(cm?.id || ("cm_" + Date.now().toString(36) + "_" + Math.floor(Math.random() * 999))).trim();
+    const plane = ["physical", "matrix", "astral"].includes(cm?.plane) ? cm.plane : "physical";
+    return {
+      id,
+      label: String(cm?.label || "Custom Countermeasure").trim() || "Custom Countermeasure",
+      detail: String(cm?.detail || "").trim(),
+      plane,
+      triggerStage: Math.max(0, Math.min(3, parseInt(cm?.triggerStage, 10) || 0)),
+      noiseMod: Math.max(0, Math.min(12, parseInt(cm?.noiseMod, 10) || (id === "jammer" ? 4 : 0))),
+      bgcMod: Math.max(0, Math.min(12, parseInt(cm?.bgcMod, 10) || 0)),
+      defaultOn: Boolean(cm?.defaultOn),
+      linkedRoomId: String(cm?.linkedRoomId || "").trim(),
+      linkedMapRef: String(cm?.linkedMapRef || "").trim(),
+      linkedHostId: String(cm?.linkedHostId || "").trim(),
+      linkedSubId: String(cm?.linkedSubId || "").trim(),
+      spawnKind: String(cm?.spawnKind || "").trim()
+    };
+  }
+
+  const BGC_ASPECTS = ["Unaspected", "Hermetic", "Shamanic", "Blood", "Toxic", "Tradition-Specific"];
+
   let secState = {
+    locationId: null,
     facilityName: "Renraku Regional R&D Annex",
     zone: "AA",
     stage: 0,
     hostRating: 6,
     wardForce: 5,
+    bgcAspect: "Unaspected",
+    linkedHostId: "",
+    astralMage: { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2 },
     htrDispatched: false,
     htrTurnsLeft: 100, // 5 min * 20 turns/min (1 turn = 3 sec)
     htrArrived: false,
+    countermeasuresList: cloneDefaultCountermeasures(),
     countermeasures: { maglocks: false, turrets: false, hostIC: false, astralWard: true, gasVents: false, jammer: false },
     godTrackers: [],
     lastCalMs: null,
     log: []
   };
+
+  let showAddCmForm = false;
+  let editingCmId = null;
 
   function load() {
     try {
@@ -54,10 +99,21 @@ window.SR5GMSecurityEngine = (function() {
       if (raw) {
         const p = JSON.parse(raw);
         if (p && typeof p === "object") {
+          const list = Array.isArray(p.countermeasuresList) && p.countermeasuresList.length > 0
+            ? p.countermeasuresList.map(normalizeCountermeasure)
+            : cloneDefaultCountermeasures();
+          const cmMap = { ...secState.countermeasures, ...(p.countermeasures || {}) };
+          list.forEach((cm) => {
+            if (!(cm.id in cmMap)) cmMap[cm.id] = Boolean(cm.defaultOn);
+          });
           secState = {
             ...secState,
             ...p,
-            countermeasures: { ...secState.countermeasures, ...(p.countermeasures || {}) },
+            countermeasuresList: list,
+            countermeasures: cmMap,
+            astralMage: p.astralMage && typeof p.astralMage === "object"
+              ? { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2, ...p.astralMage }
+              : secState.astralMage,
             godTrackers: Array.isArray(p.godTrackers) ? p.godTrackers : []
           };
         }
@@ -118,6 +174,39 @@ window.SR5GMSecurityEngine = (function() {
     rerender();
   }
 
+  function ensureCountermeasuresList() {
+    if (!Array.isArray(secState.countermeasuresList) || secState.countermeasuresList.length === 0) {
+      secState.countermeasuresList = cloneDefaultCountermeasures();
+    }
+    return secState.countermeasuresList;
+  }
+
+  function applyCmEnvDelta(cm, becameActive) {
+    if (!cm || !window.SR5GMOverwatch?.modEnv) return false;
+    let changed = false;
+    const nm = Number(cm.noiseMod || 0);
+    const bm = Number(cm.bgcMod || 0);
+    if (nm > 0) {
+      window.SR5GMOverwatch.modEnv("noise", becameActive ? nm : -nm);
+      changed = true;
+    }
+    if (bm > 0) {
+      window.SR5GMOverwatch.modEnv("bgCount", becameActive ? bm : -bm);
+      changed = true;
+    }
+    return changed;
+  }
+
+  function notifyExternalSync(cm, nextState, fromHost) {
+    if (!cm) return;
+    if (!fromHost && window.SR5GMHostBuilder?.syncFromSecurity) {
+      try { window.SR5GMHostBuilder.syncFromSecurity(cm.id, nextState); } catch (_) {}
+    }
+    if (cm.linkedMapRef && window.SR5GMMissionBriefing?.syncMapDefenseState) {
+      try { window.SR5GMMissionBriefing.syncMapDefenseState(cm.linkedMapRef, nextState); } catch (_) {}
+    }
+  }
+
   function setStage(stageIdx) {
     const next = Math.max(0, Math.min(3, parseInt(stageIdx, 10) || 0));
     const prev = secState.stage;
@@ -125,21 +214,31 @@ window.SR5GMSecurityEngine = (function() {
     const stObj = STAGES[next];
     addLog(`Alert Stage -> ${stObj.name}`);
 
-    // Auto-trigger escalation protocols
+    // Auto-trigger escalation protocols baserat på varje motåtgärds triggerStage
+    const list = ensureCountermeasuresList();
+    if (next > prev) {
+      const triggeredNames = [];
+      list.forEach((cm) => {
+        if (cm.triggerStage > 0 && cm.triggerStage <= next && prev < cm.triggerStage) {
+          if (!secState.countermeasures[cm.id]) {
+            secState.countermeasures[cm.id] = true;
+            applyCmEnvDelta(cm, true);
+            notifyExternalSync(cm, true, false);
+            triggeredNames.push(cm.label);
+          }
+        }
+      });
+      if (triggeredNames.length > 0) {
+        addLog(`Auto-Triggered (Stage ${next}): ${triggeredNames.join(", ")}`);
+      }
+    }
     if (next >= 2 && prev < 2) {
-      secState.countermeasures.hostIC = true;
       if (ZONES[secState.zone]?.htrMins > 0 && !secState.htrDispatched) {
         secState.htrDispatched = true;
         secState.htrTurnsLeft = ZONES[secState.zone].htrMins * 20;
         secState.htrArrived = false;
         addLog(`HTR Dispatched for Zone ${secState.zone} (${formatCountdown(secState.htrTurnsLeft)})`);
       }
-    }
-    if (next >= 3 && prev < 3) {
-      secState.countermeasures.maglocks = true;
-      secState.countermeasures.turrets = true;
-      secState.countermeasures.hostIC = true;
-      addLog("LOCKDOWN ENGAGED: Maglocks sealed, turrets armed, lethal IC active.");
     }
     if (next === 0) {
       secState.htrDispatched = false;
@@ -155,33 +254,156 @@ window.SR5GMSecurityEngine = (function() {
 
   function toggleCountermeasure(cmId) {
     const cur = Boolean(secState.countermeasures[cmId]);
-    secState.countermeasures[cmId] = !cur;
-    const cm = COUNTERMEASURES.find(x => x.id === cmId);
-    addLog(`${cm ? cm.label : cmId}: ${!cur ? "ACTIVATED" : "Deactivated"}`);
-
-    // Live sync Area Signal Jammer (+4 / -4 Noise) with GM Overwatch Scene Modifiers
-    if (cmId === "jammer" && window.SR5GMOverwatch?.modEnv) {
-      window.SR5GMOverwatch.modEnv("noise", !cur ? 4 : -4);
+    const next = !cur;
+    secState.countermeasures[cmId] = next;
+    const cm = ensureCountermeasuresList().find(x => x.id === cmId);
+    addLog(`${cm ? cm.label : cmId}: ${next ? "ACTIVATED" : "Deactivated"}`);
+    notifyExternalSync(cm, next, false);
+    if (applyCmEnvDelta(cm, next)) {
       save();
       return;
     }
     rerender();
   }
 
-  function setCountermeasureState(cmId, enabled, customReason) {
-    if (!(cmId in secState.countermeasures)) return;
+  function setCountermeasureState(cmId, enabled, customReason, opts) {
+    const list = ensureCountermeasuresList();
+    const cm = list.find(x => x.id === cmId);
+    if (!cm && !(cmId in secState.countermeasures)) return;
     const prev = Boolean(secState.countermeasures[cmId]);
     const next = Boolean(enabled);
     if (prev === next) return;
     secState.countermeasures[cmId] = next;
-    const cm = COUNTERMEASURES.find(x => x.id === cmId);
     addLog(customReason || `${cm ? cm.label : cmId}: ${next ? "ACTIVATED" : "Deactivated"}`);
-    if (cmId === "jammer" && window.SR5GMOverwatch?.modEnv) {
-      window.SR5GMOverwatch.modEnv("noise", next ? 4 : -4);
+    notifyExternalSync(cm, next, Boolean(opts?.fromHost));
+    if (applyCmEnvDelta(cm, next)) {
       save();
       return;
     }
     save();
+  }
+
+  function getCountermeasures() {
+    return ensureCountermeasuresList().map((cm) => ({
+      ...cm,
+      active: Boolean(secState.countermeasures[cm.id])
+    }));
+  }
+
+  function addCountermeasure(cmInput) {
+    const cm = normalizeCountermeasure(cmInput);
+    const list = ensureCountermeasuresList();
+    // Undvik dubblett-ID
+    if (list.some((x) => x.id === cm.id)) {
+      cm.id = `${cm.id}_${Date.now().toString(36).slice(-4)}`;
+    }
+    list.push(cm);
+    secState.countermeasures[cm.id] = Boolean(cm.defaultOn);
+    if (cm.defaultOn) applyCmEnvDelta(cm, true);
+    addLog(`Added Countermeasure: ${cm.label} (${cm.plane.toUpperCase()})`);
+    showAddCmForm = false;
+    rerender();
+    return cm;
+  }
+
+  function addCountermeasurePreset(presetId) {
+    const p = COUNTERMEASURE_PRESETS.find((x) => x.id === presetId);
+    if (!p) return null;
+    return addCountermeasure({ ...p });
+  }
+
+  function addCustomCountermeasureFromInputs() {
+    if (typeof document === "undefined") return null;
+    const label = String(document.getElementById("swn-sec-cm-label")?.value || "").trim();
+    if (!label) return null;
+    const detail = String(document.getElementById("swn-sec-cm-detail")?.value || "").trim();
+    const plane = String(document.getElementById("swn-sec-cm-plane")?.value || "physical");
+    const triggerStage = parseInt(document.getElementById("swn-sec-cm-stage")?.value, 10) || 0;
+    const noiseMod = parseInt(document.getElementById("swn-sec-cm-noise")?.value, 10) || 0;
+    const bgcMod = parseInt(document.getElementById("swn-sec-cm-bgc")?.value, 10) || 0;
+    const defaultOn = Boolean(document.getElementById("swn-sec-cm-on")?.checked);
+    return addCountermeasure({ label, detail, plane, triggerStage, noiseMod, bgcMod, defaultOn });
+  }
+
+  function updateCountermeasure(cmId, patch) {
+    const list = ensureCountermeasuresList();
+    const idx = list.findIndex((x) => x.id === cmId);
+    if (idx === -1) return null;
+    const prev = list[idx];
+    const wasActive = Boolean(secState.countermeasures[cmId]);
+    if (wasActive) applyCmEnvDelta(prev, false);
+    const next = normalizeCountermeasure({ ...prev, ...(patch || {}), id: prev.id });
+    list[idx] = next;
+    if (wasActive) applyCmEnvDelta(next, true);
+    editingCmId = null;
+    addLog(`Updated Countermeasure: ${next.label}`);
+    rerender();
+    return next;
+  }
+
+  function saveInlineEditFromInputs(cmId) {
+    if (typeof document === "undefined") return null;
+    const label = String(document.getElementById(`swn-sec-edit-label-${cmId}`)?.value || "").trim();
+    if (!label) return null;
+    const detail = String(document.getElementById(`swn-sec-edit-detail-${cmId}`)?.value || "").trim();
+    const plane = String(document.getElementById(`swn-sec-edit-plane-${cmId}`)?.value || "physical");
+    const triggerStage = parseInt(document.getElementById(`swn-sec-edit-stage-${cmId}`)?.value, 10) || 0;
+    const noiseMod = parseInt(document.getElementById(`swn-sec-edit-noise-${cmId}`)?.value, 10) || 0;
+    const bgcMod = parseInt(document.getElementById(`swn-sec-edit-bgc-${cmId}`)?.value, 10) || 0;
+    return updateCountermeasure(cmId, { label, detail, plane, triggerStage, noiseMod, bgcMod });
+  }
+
+  function removeCountermeasure(cmId) {
+    const list = ensureCountermeasuresList();
+    const idx = list.findIndex((x) => x.id === cmId);
+    if (idx === -1) return false;
+    const removed = list.splice(idx, 1)[0];
+    if (secState.countermeasures[cmId]) applyCmEnvDelta(removed, false);
+    delete secState.countermeasures[cmId];
+    if (editingCmId === cmId) editingCmId = null;
+    addLog(`Removed Countermeasure: ${removed.label}`);
+    rerender();
+    return true;
+  }
+
+  function triggerByMapRef(mapRef, enabled, reason) {
+    const ref = String(mapRef || "").trim();
+    if (!ref) return 0;
+    const next = enabled === undefined ? true : Boolean(enabled);
+    const matches = ensureCountermeasuresList().filter((cm) => cm.linkedMapRef === ref);
+    matches.forEach((cm) => {
+      setCountermeasureState(cm.id, next, reason || `Site Map Alarm (${ref}) -> ${cm.label}: ${next ? "ACTIVATED" : "Deactivated"}`);
+    });
+    if (matches.length > 0) rerender();
+    return matches.length;
+  }
+
+  function saveCountermeasuresToLocation() {
+    if (!secState.locationId || !window.SR5GMLocationBuilder?.saveSecurityStateFromEngine) return false;
+    const ok = window.SR5GMLocationBuilder.saveSecurityStateFromEngine(secState.locationId, {
+      countermeasures: ensureCountermeasuresList().map((c) => ({ ...c })),
+      bgcAspect: secState.bgcAspect,
+      linkedHostId: secState.linkedHostId,
+      astralMage: secState.astralMage ? { ...secState.astralMage } : null
+    });
+    if (ok) {
+      addLog(`Saved ${secState.countermeasuresList.length} countermeasure(s) back to Location "${secState.facilityName}".`);
+      if (window.SR5Toast) window.SR5Toast.success(`Saved countermeasures to Location "${secState.facilityName}".`);
+      rerender();
+    }
+    return ok;
+  }
+
+  function toggleAddCmForm(open) {
+    showAddCmForm = open === undefined ? !showAddCmForm : Boolean(open);
+    editingCmId = null;
+    rerender();
+  }
+
+  function setEditingCmId(cmId) {
+    editingCmId = editingCmId === cmId ? null : (cmId || null);
+    showAddCmForm = false;
+    rerender();
   }
 
   function toggleHtrDispatch() {
@@ -279,6 +501,34 @@ window.SR5GMSecurityEngine = (function() {
         notes: `Astral Patrol / Ward Guardian (Force ${wf})`
       });
       addLog(`Spawned Wave: Security Spirit (F${wf}) in Astral Space.`);
+    } else if (waveType === "watcher") {
+      window.SR5GMOverwatch.spawnNpcEntry({
+        name: `Watcher Spirit Tripwire (F2)`,
+        plane: "astral", initScore: 11, baseInit: "4+2d6",
+        pool: 4, armor: 0, maxPhys: 9, maxStun: 9, isGrunt: true,
+        notes: "Astral Tripwire: alerts On-Call Security Mage immediately on intruder sighting."
+      });
+      addLog("Spawned Wave: Watcher Spirit Tripwire (F2) in Astral Space.");
+    } else if (waveType === "astral_mage") {
+      const am = secState.astralMage || { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2 };
+      const r = Math.max(2, Number(am.rating || 4));
+      window.SR5GMOverwatch.spawnNpcEntry({
+        name: `${am.name || "Security Mage"} (Astral Proj, ${am.tradition || "Hermetic"})`,
+        plane: "astral", initScore: (r * 2) + 11, baseInit: `${r * 2 + 2}+3d6`,
+        pool: r * 2 + 4, armor: r, maxPhys: 10, maxStun: 10, isGrunt: false,
+        notes: `Astral Spider (${am.tradition || "Hermetic"}, Magic ${r}, ETA ${am.etaTurns || 2}T) | Ward F${wf}`
+      });
+      addLog(`Spawned Astral Security Mage: ${am.name} (${am.tradition}, Magic ${r}) in Astral Space.`);
+    } else if (waveType === "critter") {
+      for (let i = 1; i <= 2; i++) {
+        window.SR5GMOverwatch.spawnNpcEntry({
+          name: `Security Hellhound / Barghest #${i} (Dual-Natured)`,
+          plane: "meatspace", initScore: 13, baseInit: "8+1d6",
+          pool: 10, armor: 6, maxPhys: 10, maxStun: 10, isGrunt: true,
+          notes: "Dual-Natured Awakened Guard Critter (perceives & engages both Meatspace and Astral)."
+        });
+      }
+      addLog("Spawned Wave: 2x Dual-Natured Security Critters in Meatspace/Astral.");
     } else if (waveType === "htr") {
       const htrPR = Math.min(6, Math.max(4, pr + 1));
       window.SR5GMOverwatch.spawnNpcEntry({
@@ -307,11 +557,27 @@ window.SR5GMSecurityEngine = (function() {
 
   function loadFacilityProfile(profile) {
     if (!profile || typeof profile !== "object") return;
+    secState.locationId = profile.id || null;
     secState.facilityName = profile.name || secState.facilityName;
     if (profile.zone && ZONES[profile.zone]) setZone(profile.zone);
     if (profile.hostRating !== undefined) secState.hostRating = Number(profile.hostRating);
     if (profile.wardForce !== undefined) secState.wardForce = Number(profile.wardForce);
-    addLog(`Loaded Location Profile: ${secState.facilityName} (Zone ${secState.zone})`);
+    if (profile.bgcAspect !== undefined) secState.bgcAspect = String(profile.bgcAspect || "Unaspected");
+    if (profile.linkedHostId !== undefined) secState.linkedHostId = String(profile.linkedHostId || "");
+    if (profile.astralMage && typeof profile.astralMage === "object") {
+      secState.astralMage = { name: "On-Call Security Mage", tradition: "Hermetic", rating: 4, etaTurns: 2, ...profile.astralMage };
+    }
+    const nextList = Array.isArray(profile.countermeasures) && profile.countermeasures.length > 0
+      ? profile.countermeasures.map(normalizeCountermeasure)
+      : cloneDefaultCountermeasures();
+    secState.countermeasuresList = nextList;
+    secState.countermeasures = {};
+    nextList.forEach((cm) => {
+      secState.countermeasures[cm.id] = Boolean(cm.defaultOn);
+    });
+    showAddCmForm = false;
+    editingCmId = null;
+    addLog(`Loaded Location Profile: ${secState.facilityName} (Zone ${secState.zone}, ${nextList.length} countermeasures, BGC Aspect: ${secState.bgcAspect})`);
     rerender();
   }
 
@@ -644,6 +910,17 @@ window.SR5GMSecurityEngine = (function() {
                 <button type="button" onclick="SR5GMSecurityEngine.spawnWave('astral')" class="md-btn-outlined w-full justify-between py-2 px-3.5">
                   <span>+ Facility Security Spirit (Force ${Math.max(2, secState.wardForce)})</span><span class="mono text-[11px]">ASTRAL</span>
                 </button>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" onclick="SR5GMSecurityEngine.spawnWave('astral_mage')" class="md-btn-tonal py-1.5 px-2.5 text-xs justify-between" title="Spawn On-Call Astral Security Mage (ETA ${secState.astralMage?.etaTurns || 2}T)">
+                    <span class="truncate">+ Astral Mage (M${secState.astralMage?.rating || 4})</span><span class="mono text-[10px]">${esc(secState.astralMage?.tradition || "Hermetic").slice(0, 4).toUpperCase()}</span>
+                  </button>
+                  <button type="button" onclick="SR5GMSecurityEngine.spawnWave('watcher')" class="md-btn-outlined py-1.5 px-2.5 text-xs justify-between">
+                    <span>+ Watcher (F2)</span><span class="mono text-[10px]">TRIPWIRE</span>
+                  </button>
+                </div>
+                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('critter')" class="md-btn-outlined w-full justify-between py-1.5 px-3.5 text-xs">
+                  <span>+ Dual-Natured Critters (2x Hellhound/Barghest)</span><span class="mono text-[10px]">DUAL</span>
+                </button>
                 <button type="button" onclick="SR5GMSecurityEngine.spawnWave('htr')" class="md-btn-error w-full justify-between py-2.5 px-3.5">
                   <span>+ DEPLOY HTR BREACH TEAM (Lead + 2x)</span><span class="mono text-[11px]">HTR BREACH</span>
                 </button>
@@ -651,29 +928,134 @@ window.SR5GMSecurityEngine = (function() {
             </section>
           </div>
 
-          <!-- RIGHT (7 COLS): FACILITY COUNTERMEASURES + EVENT LOG -->
+          <!-- RIGHT (7 COLS): FACILITY COUNTERMEASURES + G.O.D. + EVENT LOG -->
           <div class="lg:col-span-7 space-y-5">
-            <section class="md-card p-5 space-y-3">
-              <div class="flex items-center justify-between">
+            <section class="md-card p-5 space-y-3" data-swn-sec-countermeasures="true">
+              <div class="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <span class="md-overline">Automated Defenses</span>
+                  <span class="md-overline">Tri-Plane Automated Defenses${secState.bgcAspect && secState.bgcAspect !== 'Unaspected' ? ` // BGC: ${esc(secState.bgcAspect)}` : ''}</span>
                   <h3 class="md-title">Facility Countermeasures</h3>
                 </div>
-                <span class="md-body-sm mono">Synced with GM Scene Modifiers</span>
+                <div class="flex flex-wrap items-center gap-1.5 text-xs">
+                  ${secState.locationId ? `<button type="button" onclick="SR5GMSecurityEngine.saveCountermeasuresToLocation()" class="md-btn-outlined py-1 px-2.5" title="Write these countermeasures back to the active Location">Save &rarr; Location</button>` : ''}
+                  <button type="button" onclick="SR5GMSecurityEngine.toggleAddCmForm()" class="md-btn-tonal py-1 px-2.5">${showAddCmForm ? 'Close' : '+ Add / Preset'}</button>
+                </div>
               </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                ${COUNTERMEASURES.map(cm => {
-                  const on = Boolean(secState.countermeasures[cm.id]);
-                  return `
-                    <button type="button" onclick="SR5GMSecurityEngine.toggleCountermeasure('${cm.id}')"
-                      class="${on ? 'md-card-high' : 'md-card-inner'} p-3.5 text-left border-0 cursor-pointer flex items-start justify-between gap-2.5"
-                      style="${on ? 'outline: 1px solid var(--md-error);' : ''}">
+
+              ${showAddCmForm ? `
+                <div class="md-card-inner p-3.5 space-y-2.5 text-xs">
+                  <div>
+                    <div class="md-overline mb-1.5">1-Click SR5 Starter Presets (Physical / Matrix / Astral)</div>
+                    <div class="flex flex-wrap gap-1.5">
+                      ${COUNTERMEASURE_PRESETS.map(p => `
+                        <button type="button" onclick="SR5GMSecurityEngine.addCountermeasurePreset('${p.id}')" class="md-chip text-[11px] py-0.5 px-2">+ ${esc(p.label)} <span class="opacity-70">(${p.plane.slice(0,3).toUpperCase()})</span></button>
+                      `).join("")}
+                    </div>
+                  </div>
+                  <div class="pt-2 border-t md-divider space-y-2">
+                    <div style="display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 8px; align-items: end;">
                       <div class="min-w-0">
-                        <div class="text-sm font-semibold">${on ? '&#10003; ' : ''}${esc(cm.label)}</div>
-                        <div class="md-body-sm mt-0.5">${esc(cm.detail)}</div>
+                        <label class="md-overline block text-[10px] mb-1">Custom Name</label>
+                        <input id="swn-sec-cm-label" type="text" placeholder="e.g. Halon Fire Suppression" class="md-input w-full py-1 px-2 text-xs" />
                       </div>
-                      <span class="${on ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 mono text-[10px] font-bold shrink-0">${on ? 'ACTIVE' : 'OFF'}</span>
-                    </button>
+                      <div class="min-w-0">
+                        <label class="md-overline block text-[10px] mb-1">Plane</label>
+                        <select id="swn-sec-cm-plane" class="md-select w-full py-1 px-2 text-xs">
+                          <option value="physical">Physical</option>
+                          <option value="matrix">Matrix</option>
+                          <option value="astral">Astral / Magic</option>
+                        </select>
+                      </div>
+                      <div class="min-w-0">
+                        <label class="md-overline block text-[10px] mb-1">Auto-Trigger</label>
+                        <select id="swn-sec-cm-stage" class="md-select w-full py-1 px-2 text-xs">
+                          <option value="0">Manual Only</option>
+                          <option value="1">Stage 1: Passive</option>
+                          <option value="2">Stage 2: Active</option>
+                          <option value="3">Stage 3: Lockdown</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 2fr 0.6fr 0.6fr auto auto; gap: 8px; align-items: end;">
+                      <div class="min-w-0">
+                        <label class="md-overline block text-[10px] mb-1">Effect / GM Notes</label>
+                        <input id="swn-sec-cm-detail" type="text" placeholder="Rule effect, Force/Rating, DV..." class="md-input w-full py-1 px-2 text-xs" />
+                      </div>
+                      <div class="min-w-0">
+                        <label class="md-overline block text-[10px] mb-1">+Noise</label>
+                        <input id="swn-sec-cm-noise" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+                      </div>
+                      <div class="min-w-0">
+                        <label class="md-overline block text-[10px] mb-1">+BGC</label>
+                        <input id="swn-sec-cm-bgc" type="number" min="0" max="12" value="0" class="md-input w-full py-1 px-2 text-xs mono" />
+                      </div>
+                      <label class="flex items-center gap-1 pb-1.5 cursor-pointer whitespace-nowrap"><input id="swn-sec-cm-on" type="checkbox" /><span>ON</span></label>
+                      <button type="button" onclick="SR5GMSecurityEngine.addCustomCountermeasureFromInputs()" class="md-btn-primary py-1.5 px-3 text-xs whitespace-nowrap">+ Add</button>
+                    </div>
+                  </div>
+                </div>
+              ` : ''}
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                ${ensureCountermeasuresList().map(cm => {
+                  const on = Boolean(secState.countermeasures[cm.id]);
+                  const isEdit = editingCmId === cm.id;
+                  const planeBadge = cm.plane === "astral" ? "md-badge-tertiary" : (cm.plane === "matrix" ? "md-badge-primary" : "md-badge-secondary");
+                  if (isEdit) {
+                    return `
+                      <div class="md-card-high p-3 space-y-2 text-xs" style="outline: 1px solid var(--md-primary);">
+                        <div class="flex items-center justify-between gap-2">
+                          <span class="md-overline">Edit Countermeasure</span>
+                          <button type="button" onclick="SR5GMSecurityEngine.setEditingCmId(null)" class="md-btn-outlined py-0.5 px-2 text-[10px]">Cancel</button>
+                        </div>
+                        <input id="swn-sec-edit-label-${esc(cm.id)}" type="text" value="${esc(cm.label)}" class="md-input w-full py-1 px-2 text-xs" />
+                        <input id="swn-sec-edit-detail-${esc(cm.id)}" type="text" value="${esc(cm.detail)}" placeholder="Effect / notes..." class="md-input w-full py-1 px-2 text-xs" />
+                        <div class="grid grid-cols-4 gap-1.5">
+                          <select id="swn-sec-edit-plane-${esc(cm.id)}" class="md-select py-1 px-1.5 text-[11px]">
+                            <option value="physical" ${cm.plane === 'physical' ? 'selected' : ''}>Physical</option>
+                            <option value="matrix" ${cm.plane === 'matrix' ? 'selected' : ''}>Matrix</option>
+                            <option value="astral" ${cm.plane === 'astral' ? 'selected' : ''}>Astral</option>
+                          </select>
+                          <select id="swn-sec-edit-stage-${esc(cm.id)}" class="md-select py-1 px-1.5 text-[11px]">
+                            <option value="0" ${cm.triggerStage === 0 ? 'selected' : ''}>Manual</option>
+                            <option value="1" ${cm.triggerStage === 1 ? 'selected' : ''}>Stage 1</option>
+                            <option value="2" ${cm.triggerStage === 2 ? 'selected' : ''}>Stage 2</option>
+                            <option value="3" ${cm.triggerStage === 3 ? 'selected' : ''}>Stage 3</option>
+                          </select>
+                          <input id="swn-sec-edit-noise-${esc(cm.id)}" type="number" min="0" max="12" value="${cm.noiseMod || 0}" title="+Matrix Noise" class="md-input py-1 px-1.5 text-[11px] mono" />
+                          <input id="swn-sec-edit-bgc-${esc(cm.id)}" type="number" min="0" max="12" value="${cm.bgcMod || 0}" title="+Background Count" class="md-input py-1 px-1.5 text-[11px] mono" />
+                        </div>
+                        <div class="flex justify-end gap-1.5">
+                          <button type="button" onclick="SR5GMSecurityEngine.removeCountermeasure('${esc(cm.id)}')" class="md-btn-error py-0.5 px-2 text-[11px]">Delete</button>
+                          <button type="button" onclick="SR5GMSecurityEngine.saveInlineEditFromInputs('${esc(cm.id)}')" class="md-btn-primary py-0.5 px-2.5 text-[11px]">Save</button>
+                        </div>
+                      </div>
+                    `;
+                  }
+                  return `
+                    <div class="${on ? 'md-card-high' : 'md-card-inner'} p-3.5 flex flex-col justify-between gap-2" style="${on ? 'outline: 1px solid var(--md-error);' : ''}">
+                      <button type="button" onclick="SR5GMSecurityEngine.toggleCountermeasure('${esc(cm.id)}')" class="text-left border-0 bg-transparent p-0 cursor-pointer flex items-start justify-between gap-2.5 w-full" style="color: inherit;">
+                        <div class="min-w-0">
+                          <div class="text-sm font-semibold">${on ? '&#10003; ' : ''}${esc(cm.label)}</div>
+                          <div class="md-body-sm mt-0.5">${esc(cm.detail)}</div>
+                        </div>
+                        <span class="${on ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 mono text-[10px] font-bold shrink-0">${on ? 'ACTIVE' : 'OFF'}</span>
+                      </button>
+                      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t md-divider text-[10px] mono">
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span class="${planeBadge} px-1.5 py-0.5 font-bold">${cm.plane.toUpperCase()}</span>
+                          ${cm.triggerStage > 0 ? `<span class="md-badge-secondary px-1.5 py-0.5">S${cm.triggerStage}+</span>` : ''}
+                          ${cm.noiseMod > 0 ? `<span class="md-badge-primary px-1.5 py-0.5">+${cm.noiseMod} Noise</span>` : ''}
+                          ${cm.bgcMod > 0 ? `<span class="md-badge-tertiary px-1.5 py-0.5">+${cm.bgcMod} BGC</span>` : ''}
+                          ${cm.linkedMapRef ? `<span class="md-badge-secondary px-1.5 py-0.5" title="Linked to Site Map device">MAP</span>` : ''}
+                          ${cm.linkedHostId || cm.linkedSubId ? `<span class="md-badge-primary px-1.5 py-0.5" title="Linked to Matrix Host">HOST</span>` : ''}
+                        </div>
+                        <div class="flex items-center gap-1">
+                          ${cm.spawnKind ? `<button type="button" onclick="SR5GMSecurityEngine.spawnWave('${esc(cm.spawnKind)}')" class="md-btn-tonal py-0 px-1.5 text-[10px]">+Spawn</button>` : ''}
+                          <button type="button" onclick="SR5GMSecurityEngine.setEditingCmId('${esc(cm.id)}')" class="md-btn-outlined py-0 px-1.5 text-[10px]" title="Edit countermeasure">Edit</button>
+                        </div>
+                      </div>
+                    </div>
                   `;
                 }).join("")}
               </div>
@@ -777,7 +1159,21 @@ window.SR5GMSecurityEngine = (function() {
 
   return {
     ZONES,
+    BGC_ASPECTS,
+    COUNTERMEASURE_PRESETS,
     getState: () => secState,
+    getPresets: () => COUNTERMEASURE_PRESETS.slice(),
+    getCountermeasures,
+    addCountermeasure,
+    addCountermeasurePreset,
+    addCustomCountermeasureFromInputs,
+    updateCountermeasure,
+    saveInlineEditFromInputs,
+    removeCountermeasure,
+    triggerByMapRef,
+    saveCountermeasuresToLocation,
+    toggleAddCmForm,
+    setEditingCmId,
     setFacilityName,
     setZone,
     setStage,
