@@ -87,9 +87,12 @@ window.SR5AdaptivePlaySheet = (function() {
             <!-- NIVA2A_PLAY_TOP_BAR -->
             <div class="flex flex-wrap items-center gap-2 mono text-xs">
               <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('init')" class="md-badge-primary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Initiative: ${d.initiative.display} (REA + INT + augmentations)" title="Click to inspect Initiative formula &amp; SR5 source">INIT ${d.initiative.display} &#9432;</button>
-              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('armor')" class="md-badge-tertiary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Armor ${d.armor.total} (Soak ${d.soakPool}d6)" title="Click to inspect Armor &amp; Soak formula &amp; SR5 source">ARMOR ${d.armor.total} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('defense')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Defense ${d.defensePool}d6 (Full Defense ${d.fullDefensePool}d6)" title="Click to inspect Defense &amp; Full Defense formula &amp; SR5 source">DEF ${d.defensePool}d6 &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('armor')" class="md-badge-tertiary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Armor ${d.armor.total} (Soak ${d.soakPool}d6)" title="Click to inspect Armor &amp; Soak formula &amp; SR5 source">ARMOR ${d.armor.total} (${d.soakPool}d6) &#9432;</button>
               <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('move')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Movement (Walk / Run / Sprint)" title="Click to inspect Movement formula &amp; SR5 source">MOVE ${d.movement?.display || '--'} &#9432;</button>
               <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('limits')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Inherent Limits P:${d.limits.Physical} M:${d.limits.Mental} S:${d.limits.Social} A:${d.limits.Astral}" title="Click to inspect Inherent Limits formula &amp; SR5 source">LIMITS P:${d.limits.Physical} M:${d.limits.Mental} S:${d.limits.Social} A:${d.limits.Astral} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('essence')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect Essence &amp; ANC.ESS.* rule trace" title="Click to inspect Essence formula &amp; SR5 source">ESS ${window.fmtEssence ? window.fmtEssence(sheet) : (typeof sheet.essence === 'number' ? sheet.essence.toFixed(2) : '?')} &#9432;</button>
+              <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('social')" class="md-badge-secondary swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect Composure (${d.composure}d6), Judge Intentions (${d.judgeIntentions}d6) &amp; Memory (${d.memory}d6)" title="Click to inspect Derived Social/Mental pools &amp; SR5 source">COMP ${d.composure} / JDG ${d.judgeIntentions} / MEM ${d.memory} &#9432;</button>
               <button type="button" onclick="SR5AdaptivePlaySheet.showTrace('wound')" class="${d.woundPenalty < 0 ? 'md-badge-error' : (d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? 'md-badge-tertiary' : 'md-badge-secondary')} swn-trace-badge px-3 py-1.5 font-semibold border-0" data-tip="Click to inspect formula &amp; rule trace — Wound Modifier: ${d.woundPenalty} dice" title="Click to inspect Wound Modifier formula &amp; SR5 source">
                 WOUND MOD: ${d.woundPenalty} DICE${d.biomonitor?.painEditorActive && d.biomonitor?.rawWoundPenalty < 0 ? ' (Pain Ed.)' : ''} &#9432;
               </button>
@@ -631,38 +634,69 @@ window.SR5AdaptivePlaySheet = (function() {
     });
   }
 
-  function showTrace(kind) {
-    const st = window.AppStore?.state || {};
-    const sh = window.AppStore?.sheet || (window.SR5Calculator ? window.SR5Calculator.compute(st) : null);
-    if (!sh) return;
+  function formatAnchorTraceEntry(anchorId, env) {
+    if (!env) return null;
+    const rules = Array.isArray(env.trace)
+      ? env.trace.map((t) => {
+          const rid = t.ruleId || t.id || "";
+          const cite = t.source && t.page ? ` (${t.source} p.${t.page})` : "";
+          return rid ? `${rid}${cite}` : "";
+        }).filter(Boolean)
+      : [];
+    const valStr = env.status === "ok"
+      ? String(env.value)
+      : (env.status === "unresolved" && env.provisionalRange
+        ? `unresolved [${env.provisionalRange.min}..${env.provisionalRange.max}]`
+        : env.status || "unknown");
+    return `${valStr}${rules.length ? ` ← ${rules.join(", ")}` : ""}`;
+  }
+
+  function buildTraceReport(kind, stOverride, shOverride) {
+    const st = stOverride || window.AppStore?.state || {};
+    const sh = shOverride || window.AppStore?.sheet || (window.SR5Calculator ? window.SR5Calculator.compute(st) : null);
+    if (!sh) return null;
     const d = sh.derived || {};
     const a = sh.attrs || {};
-    const v2 = sh.v2Sheet?.anchors || {};
+    const v2 = sh.anchors || sh.v2Sheet?.anchors || {};
     const rows = [];
+    const anchorIds = [];
     let title = "Rule Trace Inspector";
     let ref = "SR5 Core";
+
+    const addAnchors = (ids) => {
+      for (const id of ids) {
+        if (!v2[id]) continue;
+        anchorIds.push(id);
+        const formatted = formatAnchorTraceEntry(id, v2[id]);
+        if (formatted) rows.push([id, formatted]);
+      }
+    };
 
     if (kind === "init") {
       title = `Initiative (${d.initiative?.display || "--"})`;
       ref = "SR5 Core p. 159";
-      rows.push(["Formula", `REA (${a.REA?.total || 0}) + INT (${a.INT?.total || 0}) + Augmentations`]);
-      rows.push(["Base Score / Dice", `${d.initiative?.base ?? "--"} + ${d.initiative?.dice ?? 1}d6`]);
-      if (v2["ANC.INIT.PHYSICAL.SCORE"]?.trace?.length) {
-        rows.push(["V2 Anchor Trace", v2["ANC.INIT.PHYSICAL.SCORE"].trace.map(t => t.ruleId || t.id).filter(Boolean).join(", ")]);
-      }
+      rows.push(["Formula", `REA (${a.REA?.total || 0}) + INT (${a.INT?.total || 0}) + Augmentations / Powers`]);
+      rows.push(["Physical / Astral / Matrix", `PHY ${d.initiatives?.physical || d.initiative?.display || "--"} | AST ${d.initiatives?.astral || "--"} | AR ${d.initiatives?.matrixAR || "--"} | Hot VR ${d.initiatives?.matrixHot || "--"}`]);
+      addAnchors(["ANC.DERIVED.INIT.PHYSICAL.BASE", "ANC.DERIVED.INIT.PHYSICAL.DICE", "ANC.DERIVED.INIT.ASTRAL.BASE", "ANC.DERIVED.INIT.MATRIX_AR.BASE", "ANC.DERIVED.INIT.MATRIX_VR_HOT.BASE"]);
+    } else if (kind === "defense") {
+      title = `Defense (${d.defensePool ?? 0}d6) & Full Defense (${d.fullDefensePool ?? 0}d6)`;
+      ref = "SR5 Core p. 168, 188";
+      rows.push(["Defense Formula", `REA (${a.REA?.total || 0}) + INT (${a.INT?.total || 0}) + Dodge Mods + Wound (${d.woundPenalty ?? 0})`]);
+      rows.push(["Full Defense (-10 Init)", `Defense (${d.defensePool ?? 0}) + WIL (${a.WIL?.total || 0}) = ${d.fullDefensePool ?? 0}d6`]);
+      addAnchors(["ANC.COMBAT.DEFENSE.BASE", "ANC.VITALITY.WOUND.PENALTY"]);
     } else if (kind === "armor") {
       title = `Armor (${d.armor?.total ?? 0}) & Soak (${d.soakPool ?? 0}d6)`;
       ref = "SR5 Core p. 169";
       rows.push(["Formula", `BOD (${a.BOD?.total || 0}) + Effective Armor (${d.armor?.total ?? 0}) + Damage Resist Mods`]);
+      rows.push(["Armor Breakdown", `Base ${d.armor?.base ?? 0} + Accessory ${d.armor?.accessory ?? 0} (Encumbrance ${d.armor?.encumbrancePenalty ?? 0})`]);
       rows.push(["Soak Pool", `${d.soakPool ?? 0}d6`]);
-      if (v2["ANC.ARMOR.EFFECTIVE"]?.trace?.length) {
-        rows.push(["V2 Anchor Trace", v2["ANC.ARMOR.EFFECTIVE"].trace.map(t => t.ruleId || t.id).filter(Boolean).join(", ")]);
-      }
+      addAnchors(["ANC.ARMOR.EFFECTIVE", "ANC.ARMOR.STACKED_EFFECTIVE", "ANC.ARMOR.ENCUMBRANCE.PENALTY", "ANC.TEST.DAMAGE_RESIST"]);
     } else if (kind === "move") {
       title = `Movement (${d.movement?.display || "--"})`;
       ref = "SR5 Core p. 161";
-      rows.push(["Walk / Run", `Walk = AGI (${a.AGI?.total || 0}) × 2m | Run = AGI × 4m`]);
+      rows.push(["Walk / Run", `Walk = AGI (${a.AGI?.total || 0}) × 2m | Run = AGI × 4m | Lift/Carry ${d.liftCarry?.liftKg ?? "--"} / ${d.liftCarry?.carryKg ?? "--"} kg`]);
       rows.push(["Active Display", d.movement?.display || "--"]);
+      addAnchors(["ANC.DERIVED.MOVEMENT.WALK", "ANC.DERIVED.MOVEMENT.RUN", "ANC.DERIVED.LIFT_WEIGHT_KG", "ANC.DERIVED.CARRY_WEIGHT_KG"]);
     } else if (kind === "limits") {
       title = "Inherent Limits";
       ref = "SR5 Core p. 47";
@@ -670,13 +704,47 @@ window.SR5AdaptivePlaySheet = (function() {
       rows.push(["Mental", `ceil((LOG×2 + INT + WIL) / 3) = ${d.limits?.Mental ?? "--"}`]);
       rows.push(["Social", `ceil((CHA×2 + WIL + ceil(ESS)) / 3) = ${d.limits?.Social ?? "--"}`]);
       rows.push(["Astral", `max(Mental, Social) = ${d.limits?.Astral ?? "--"}`]);
-    } else if (kind === "wound") {
-      title = `Wound Modifier (${d.woundPenalty ?? 0} dice)`;
+      addAnchors(["ANC.DERIVED.LIMIT.PHYSICAL", "ANC.DERIVED.LIMIT.MENTAL", "ANC.DERIVED.LIMIT.SOCIAL", "ANC.ESS.ROUNDED_UP_FOR_SOCIAL"]);
+    } else if (kind === "essence") {
+      const essDisp = window.fmtEssence ? window.fmtEssence(sh) : (typeof sh.essence === "number" ? sh.essence.toFixed(2) : "?");
+      title = `Essence (${essDisp})`;
+      ref = "SR5 Core p. 51, 451";
+      rows.push(["Status", `${d.essenceStatus || "ok"} | Lost: ${typeof sh.essenceLost === "number" ? sh.essenceLost.toFixed(2) : "?"}`]);
+      if (d.essenceRange) rows.push(["Provisional Range", `${d.essenceRange.min.toFixed(2)} – ${d.essenceRange.max.toFixed(2)}`]);
+      addAnchors(["ANC.ESS.REMAINING", "ANC.ESS.TOTAL_LOSS", "ANC.ESS.WHOLE_POINTS_LOST"]);
+    } else if (kind === "social") {
+      title = `Derived Social & Mental Pools`;
+      ref = "SR5 Core p. 152";
+      rows.push(["Composure", `CHA (${a.CHA?.total || 0}) + WIL (${a.WIL?.total || 0}) = ${d.composure ?? 0}d6`]);
+      rows.push(["Judge Intentions", `CHA (${a.CHA?.total || 0}) + INT (${a.INT?.total || 0}) = ${d.judgeIntentions ?? 0}d6`]);
+      rows.push(["Memory", `LOG (${a.LOG?.total || 0}) + WIL (${a.WIL?.total || 0}) = ${d.memory ?? 0}d6`]);
+      addAnchors(["ANC.DERIVED.COMPOSURE", "ANC.DERIVED.JUDGE_INTENTIONS", "ANC.DERIVED.MEMORY"]);
+    } else if (kind === "drain") {
+      title = `Drain Resistance (${sh.magic?.drainResistancePool ?? 0}d6)`;
+      ref = "SR5 Core p. 282";
+      rows.push(["Tradition", `${sh.magic?.tradition || "Hermetic"} | Pool ${sh.magic?.drainResistancePool ?? 0}d6`]);
+      addAnchors(["ANC.MAGIC.DRAIN.RESIST_POOL"]);
+    } else if (kind === "fading") {
+      title = `Fading Resistance`;
+      ref = "SR5 Core p. 251";
+      rows.push(["Formula", `WIL (${a.WIL?.total || 0}) + RES (${a.RES?.total || 0})`]);
+      addAnchors(["ANC.MATRIX.FADING.RESIST_POOL"]);
+    } else if (kind === "wound" || kind === "monitors") {
+      title = `Wound Modifier (${d.woundPenalty ?? 0} dice) & Condition Monitors`;
       ref = "SR5 Core p. 169";
-      rows.push(["Damage Taken", `Physical ${st.damage?.physical || 0}/${d.monitors?.maxPhysical ?? "?"} | Stun ${st.damage?.stun || 0}/${d.monitors?.maxStun ?? "?"}`]);
+      rows.push(["Damage Taken", `Physical ${st.damage?.physical || 0}/${d.monitors?.maxPhysical ?? "?"} | Stun ${st.damage?.stun || 0}/${d.monitors?.maxStun ?? "?"} | Overflow ${d.monitors?.overflow ?? "?"}`]);
       rows.push(["Threshold", `-1 dice per 3 boxes${(d.monitors?.painToleranceOffset || 0) > 0 ? ` (+${d.monitors.painToleranceOffset} High Pain Tolerance ignored)` : ""}`]);
       if (d.biomonitor?.painEditorActive) rows.push(["Pain Editor", `Active (suppressing raw ${d.biomonitor.rawWoundPenalty}d6 penalty)`]);
+      addAnchors(["ANC.VITALITY.WOUND.PENALTY", "ANC.VITALITY.WOUND.STEP", "ANC.VITALITY.WOUND.IGNORED_BOXES", "ANC.VITALITY.PHYSICAL.MAX", "ANC.VITALITY.STUN.MAX", "ANC.VITALITY.OVERFLOW.MAX"]);
     }
+
+    return { kind, title, ref, anchorIds, rows };
+  }
+
+  function showTrace(kind) {
+    const report = buildTraceReport(kind);
+    if (!report) return;
+    const { title, ref, rows } = report;
 
     const existing = document.getElementById("swn-trace-popover");
     if (existing) existing.remove();
@@ -695,7 +763,7 @@ window.SR5AdaptivePlaySheet = (function() {
           </div>
           <button type="button" onclick="document.getElementById('swn-trace-popover')?.remove()" class="md-btn-outlined py-0.5 px-2.5 text-xs">Close</button>
         </div>
-        <div class="space-y-2">
+        <div class="space-y-2 max-h-[70vh] overflow-y-auto pr-1">
           ${rows.map(([k, v]) => `
             <div class="md-card-inner p-2.5 flex flex-col gap-0.5">
               <span class="md-overline text-[10px]">${esc(k)}</span>
@@ -708,5 +776,5 @@ window.SR5AdaptivePlaySheet = (function() {
     document.body.appendChild(overlay);
   }
 
-  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, toggleAdeptPowerActive, setAdeptPowerBoostHits, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, showTrace };
+  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, toggleAdeptPowerActive, setAdeptPowerBoostHits, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, buildTraceReport, showTrace };
 })();

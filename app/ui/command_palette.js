@@ -85,7 +85,9 @@ window.SR5CommandPalette = (function() {
           hay: `${it.name} ${spec.tag} ${it.category || ""} ${src} ${sub}`.toLowerCase(),
           run: () => {
             close();
-            if (window.SR5QuickRules) {
+            if (spec.domain === "references" && window.SR5RulesModal?.open) {
+              window.SR5RulesModal.open();
+            } else if (window.SR5QuickRules) {
               window.SR5QuickRules.onSearch(String(it.name));
               window.SR5QuickRules.open("search");
             }
@@ -315,39 +317,191 @@ window.SR5CommandPalette = (function() {
       });
     }
 
-    // Scan saved campaign/GM lists in localStorage safely
-    const lsSources = [
-      { key: "chummernext_gm_missions_v1",  badge: "MISSION",  view: "run_planner",    tab: "missions",  label: "Run Planner" },
-      { key: "chummernext_gm_locations_v1", badge: "LOCATION", view: "run_planner",    tab: "locations", label: "Locations" },
-      { key: "chummernext_gm_hosts_v1",     badge: "HOST",     view: "run_planner",    tab: "hosts",     label: "Matrix Hosts" },
-      { key: "chummernext_gm_dossiers_v1",  badge: "DOSSIER",  view: "world_overview", tab: "dossiers",  label: "Dossiers" },
-      { key: "chummernext_gm_npcs_v1",      badge: "NPC LIB",  view: "gm",             tab: "npcs",      label: "NPC Library" }
-    ];
-
-    for (const src of lsSources) {
-      const parsed = safeParseLS(src.key);
-      if (!parsed) continue;
-      const arr = Array.isArray(parsed)
-        ? parsed
-        : (Array.isArray(parsed.items) ? parsed.items : (Array.isArray(parsed.missions) ? parsed.missions : (Array.isArray(parsed.locations) ? parsed.locations : (Array.isArray(parsed.hosts) ? parsed.hosts : (Array.isArray(parsed.dossiers) ? parsed.dossiers : Object.values(parsed))))));
-      if (!Array.isArray(arr)) continue;
-      arr.forEach(entry => {
-        if (!entry || typeof entry !== "object") return;
-        const nm = entry.title || entry.name || entry.codename || entry.faction || "";
-        if (!nm) return;
-        const desc = entry.employer || entry.district || entry.zone || entry.role || entry.type || (entry.rating ? `Rating ${entry.rating}` : "");
-        items.push({
-          scope: "gm",
-          group: "Campaign & GM Data",
-          badge: src.badge,
-          badgeCls: "md-badge-tertiary",
-          title: String(nm),
-          subtitle: String(desc || src.label),
-          meta: src.label,
-          hay: `${nm} ${desc} ${src.badge} ${src.label}`.toLowerCase(),
-          run: () => { close(); window.SR5GMOverwatch?.setViewTab(src.view, src.tab); }
-        });
+    // 1. Live Missions (Run Planner -> select exact mission)
+    const missions = window.SR5GMMissionBriefing?.getMissions?.() || [];
+    missions.forEach((m, idx) => {
+      if (!m || !m.title) return;
+      const desc = [m.employer, m.status, m.meetLocation].filter(Boolean).join(" | ") || "Mission File";
+      items.push({
+        scope: "gm",
+        group: "Campaign & GM Data",
+        badge: "MISSION",
+        badgeCls: "md-badge-tertiary",
+        title: String(m.title),
+        subtitle: desc,
+        meta: "Run Planner",
+        hay: `${m.title} ${desc} ${m.summary || ""} mission contract run`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5GMMissionBriefing?.selectMission?.(idx);
+          window.SR5GMOverwatch?.setViewTab?.("run_planner", "missions");
+        }
       });
+    });
+
+    // 2. Live Locations (Run Planner -> Locations)
+    const locations = window.SR5GMLocationBuilder?.getLocations?.() || [];
+    locations.forEach((loc) => {
+      if (!loc || !loc.name) return;
+      const desc = [loc.district, loc.zone ? `Zone ${loc.zone}` : "", loc.hostRating ? `Host R${loc.hostRating}` : ""].filter(Boolean).join(" | ") || "Location";
+      items.push({
+        scope: "gm",
+        group: "Campaign & GM Data",
+        badge: "LOCATION",
+        badgeCls: "md-badge-tertiary",
+        title: String(loc.name),
+        subtitle: desc,
+        meta: "Locations",
+        hay: `${loc.name} ${desc} ${loc.notes || ""} location site`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5GMLocationBuilder?.setSearch?.(String(loc.name));
+          window.SR5GMOverwatch?.setViewTab?.("run_planner", "locations");
+        }
+      });
+    });
+
+    // 3. Live Matrix Hosts (Run Planner -> Matrix Hosts -> select exact host)
+    const hosts = window.SR5GMHostBuilder?.getHosts?.() || [];
+    hosts.forEach((h, idx) => {
+      if (!h || !h.name) return;
+      const desc = `Rating ${h.rating || "?"} | ${h.owner || h.type || "Matrix Host"}`;
+      items.push({
+        scope: "gm",
+        group: "Campaign & GM Data",
+        badge: "HOST",
+        badgeCls: "md-badge-secondary",
+        title: String(h.name),
+        subtitle: desc,
+        meta: "Matrix Hosts",
+        hay: `${h.name} ${desc} ${h.notes || ""} matrix host`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5GMHostBuilder?.selectHost?.(idx);
+          window.SR5GMOverwatch?.setViewTab?.("run_planner", "hosts");
+        }
+      });
+    });
+
+    // 4. Live Faction & Key NPC Dossiers (World Overview -> Dossiers)
+    const dossiers = window.SR5GMDossiers?.getDossiers?.() || [];
+    dossiers.forEach((d) => {
+      if (!d || !d.name) return;
+      const desc = [d.category, d.threat ? `Threat ${d.threat}` : "", d.territory].filter(Boolean).join(" | ") || "Dossier";
+      items.push({
+        scope: "gm",
+        group: "Campaign & GM Data",
+        badge: "DOSSIER",
+        badgeCls: "md-badge-tertiary",
+        title: String(d.name),
+        subtitle: desc,
+        meta: "Dossiers",
+        hay: `${d.name} ${desc} ${d.agenda || ""} dossier faction`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5GMDossiers?.setSearch?.(String(d.name));
+          window.SR5GMOverwatch?.setViewTab?.("world_overview", "dossiers");
+        }
+      });
+    });
+
+    // 5. Canonical NPC Library (Built-in + Custom NPCs)
+    const npcOpts = window.SR5GMPro?.getAllNpcLinkOptions?.() || [];
+    npcOpts.forEach((n) => {
+      if (!n || !n.name) return;
+      const desc = [n.category, n.source === "custom" ? "Custom NPC" : "Built-in NPC", n.alive === false ? "KIA" : ""].filter(Boolean).join(" | ");
+      items.push({
+        scope: "gm",
+        group: "Campaign & GM Data",
+        badge: "NPC",
+        badgeCls: n.alive === false ? "md-badge-error" : "md-badge-secondary",
+        title: String(n.name),
+        subtitle: desc || "NPC Library",
+        meta: "NPC Library",
+        hay: `${n.name} ${desc} npc library`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5GMPro?.setNpcSearch?.(String(n.name));
+          window.SR5GMOverwatch?.setViewTab?.("gm", "npcs");
+        }
+      });
+    });
+
+    // 6. Shadow Wiki Pages (World Overview -> Shadow Wiki -> select exact page)
+    const wikiNodes = window.SR5CampaignWiki?.getNodes?.() || [];
+    wikiNodes.forEach((w) => {
+      if (!w || !w.title) return;
+      const desc = [w.level || "Note", Array.isArray(w.tags) ? w.tags.join(", ") : ""].filter(Boolean).join(" | ");
+      items.push({
+        scope: "gm",
+        group: "Shadow Wiki & Lore",
+        badge: "WIKI",
+        badgeCls: "md-badge-primary",
+        title: String(w.title),
+        subtitle: desc || "Shadow Wiki Page",
+        meta: "Shadow Wiki",
+        hay: `${w.title} ${desc} ${w.body || ""} wiki lore note`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5CampaignWiki?.selectNode?.(w.id);
+          window.SR5GMOverwatch?.setViewTab?.("world_overview", "wiki");
+        }
+      });
+    });
+
+    // 7. Evidence Board Cards (Run Planner -> Evidence Board)
+    const evSnap = window.SR5EvidenceBoard?.getPlayerSafeSnapshot?.();
+    const evNodes = Array.isArray(evSnap?.nodes) ? evSnap.nodes : [];
+    evNodes.forEach((ev) => {
+      if (!ev || !ev.title) return;
+      items.push({
+        scope: "gm",
+        group: "Campaign & GM Data",
+        badge: "EVIDENCE",
+        badgeCls: "md-badge-secondary",
+        title: String(ev.title),
+        subtitle: `${ev.type || "Clue"} | ${ev.summary || "Evidence Board"}`,
+        meta: "Evidence Board",
+        hay: `${ev.title} ${ev.type || ""} ${ev.summary || ""} evidence clue poi`.toLowerCase(),
+        run: () => {
+          close();
+          window.SR5EvidenceBoard?.setFilterQuery?.(String(ev.title));
+          window.SR5GMOverwatch?.setViewTab?.("run_planner", "evidence");
+        }
+      });
+    });
+
+    // Fallback för sparade poster i localStorage om modulerna inte är laddade i isolerade tester
+    if (missions.length === 0 && locations.length === 0 && hosts.length === 0 && dossiers.length === 0) {
+      const lsSources = [
+        { key: "chummernext_gm_missions_v1",  badge: "MISSION",  view: "run_planner",    tab: "missions",  label: "Run Planner" },
+        { key: "chummernext_gm_locations_v1", badge: "LOCATION", view: "run_planner",    tab: "locations", label: "Locations" },
+        { key: "chummernext_gm_hosts_v1",     badge: "HOST",     view: "run_planner",    tab: "hosts",     label: "Matrix Hosts" },
+        { key: "chummernext_gm_dossiers_v1",  badge: "DOSSIER",  view: "world_overview", tab: "dossiers",  label: "Dossiers" },
+        { key: "chummernext_gm_npcs_v1",      badge: "NPC LIB",  view: "gm",             tab: "npcs",      label: "NPC Library" }
+      ];
+      for (const src of lsSources) {
+        const parsed = safeParseLS(src.key);
+        if (!parsed) continue;
+        const arr = Array.isArray(parsed) ? parsed : Object.values(parsed);
+        arr.forEach((entry) => {
+          if (!entry || typeof entry !== "object") return;
+          const nm = entry.title || entry.name || entry.codename || entry.faction || "";
+          if (!nm) return;
+          const desc = entry.employer || entry.district || entry.zone || entry.role || entry.type || "";
+          items.push({
+            scope: "gm",
+            group: "Campaign & GM Data",
+            badge: src.badge,
+            badgeCls: "md-badge-tertiary",
+            title: String(nm),
+            subtitle: String(desc || src.label),
+            meta: src.label,
+            hay: `${nm} ${desc} ${src.badge} ${src.label}`.toLowerCase(),
+            run: () => { close(); window.SR5GMOverwatch?.setViewTab?.(src.view, src.tab); }
+          });
+        });
+      }
     }
 
     return items;
@@ -567,5 +721,30 @@ window.SR5CommandPalette = (function() {
     }
   });
 
-  return { open, close, setScope, onInput, runIndex, invalidateDbCache };
+  function search(queryStr, scopeId) {
+    const sc = scopeId || "ALL";
+    const q = String(queryStr || "").trim().toLowerCase();
+    const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+    const matchesTerms = (it) => terms.length === 0 || terms.every((t) => it.hay.includes(t));
+    const pool = [];
+    if (sc === "ALL" || sc === "nav")    pool.push(...collectNavigationAndActions());
+    if (sc === "ALL" || sc === "runner") pool.push(...collectRosterAndRunner());
+    if (sc === "ALL" || sc === "gm")     pool.push(...collectGmAndCampaign());
+    if (sc === "ALL" || sc === "calcs")  pool.push(...collectCalculators());
+    const matchedCore = pool.filter(matchesTerms);
+    const matchedDb = [];
+    if (sc === "db" || (sc === "ALL" && q.length >= 2)) {
+      const dbAll = buildDbCache();
+      const limit = sc === "db" ? 60 : 18;
+      for (let i = 0; i < dbAll.length; i++) {
+        if (matchesTerms(dbAll[i])) {
+          matchedDb.push(dbAll[i]);
+          if (matchedDb.length >= limit) break;
+        }
+      }
+    }
+    return [...matchedCore.slice(0, 45), ...matchedDb];
+  }
+
+  return { open, close, setScope, onInput, runIndex, search, invalidateDbCache };
 })();

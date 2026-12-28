@@ -1,7 +1,8 @@
 /**
- * SIXTH WORLD NEXUS UI - SKIVA 4.12: CAMPAIGN CHRONICLE & MEMORIAL
- * Aggregerar slutförda Session Journal-loggar, Post-Run Debriefs (4.6) och minneslista
- * för pensionerade/KIA runners till en filtrerbar 2075-2080 tidslinje med .html/.md-export.
+ * SIXTH WORLD NEXUS UI - SKIVA 4.12 / v2.1.x: CAMPAIGN CHRONICLE & MEMORIAL
+ * Aggregerar slutförda Session Journal-loggar, Post-Run Debriefs (4.6), egna
+ * kalenderhändelser (SR5Calendar), Faction Reputation-skiften (SR5GMDossiers) och
+ * minneslista för pensionerade/KIA runners till en filtrerbar 2040-2090 tidslinje.
  */
 window.SR5CampaignChronicle = (function() {
   const STORAGE_KEY = "swn_campaign_chronicle_v1";
@@ -47,8 +48,21 @@ window.SR5CampaignChronicle = (function() {
   }
 
   function extractYear(dateStr) {
-    const m = String(dateStr || "").match(/(20[78]\d)/);
-    return m ? m[1] : "2075";
+    const m = String(dateStr || "").match(/(20(?:[4-8]\d|90))/);
+    if (m) return m[1];
+    const calDate = window.SR5Calendar?.getCurrentDate?.();
+    const cm = String(calDate || "").match(/(20(?:[4-8]\d|90))/);
+    return cm ? cm[1] : "2075";
+  }
+
+  function repAttitudeLabel(rep) {
+    const r = Number(rep || 0);
+    if (r <= -4) return "Kill-on-Sight";
+    if (r <= -2) return "Hostile";
+    if (r === -1) return "Suspicious";
+    if (r === 0) return "Neutral";
+    if (r <= 2) return "Favorable";
+    return "Allied";
   }
 
   function addMemorial(input) {
@@ -105,6 +119,41 @@ window.SR5CampaignChronicle = (function() {
           year: extractYear(dateStr),
           title: `Debrief: ${d.runName}`,
           summary: `Karma +${d.karmaAward}, Payout ${Number(d.totalNuyen || 0).toLocaleString()}¥, Cred ${d.streetCredDelta >= 0 ? "+" : ""}${d.streetCredDelta}, Notoriety ${d.notorietyDelta >= 0 ? "+" : ""}${d.notorietyDelta}`
+        });
+      });
+    }
+
+    if (window.SR5Calendar && typeof window.SR5Calendar.getCustomEvents === "function") {
+      const calEvents = window.SR5Calendar.getCustomEvents() || [];
+      calEvents.forEach((ev) => {
+        if (!ev || !ev.isoDate || !ev.title) return;
+        items.push({
+          id: "cal_" + (ev.id || ev.isoDate + "_" + ev.title),
+          kind: "Calendar",
+          date: ev.isoDate,
+          year: extractYear(ev.isoDate),
+          title: String(ev.title),
+          summary: "Custom campaign calendar event"
+        });
+      });
+    }
+
+    if (window.SR5GMDossiers && typeof window.SR5GMDossiers.getDossiers === "function") {
+      const dossiers = window.SR5GMDossiers.getDossiers() || [];
+      const fallbackDate = window.SR5Calendar?.getCurrentDate?.() || "2075-03-10";
+      dossiers.forEach((d) => {
+        if (!d || !d.name) return;
+        const rep = Number(d.reputation || 0);
+        if (rep === 0 && !d.lastRepDate) return;
+        const dateStr = d.lastRepDate || fallbackDate;
+        const sign = rep >= 0 ? "+" : "";
+        items.push({
+          id: "fac_" + (d.id || d.name),
+          kind: "Faction",
+          date: dateStr,
+          year: extractYear(dateStr),
+          title: `${d.name} (${sign}${rep} Rep · ${repAttitudeLabel(rep)})`,
+          summary: [d.category, d.territory, d.agenda].filter(Boolean).join(" — ")
         });
       });
     }
@@ -176,16 +225,24 @@ ${timeline.map((it) => `<div class="ev"><div class="meta">${esc(it.date)} // ${e
   }
 
   function renderPanel() {
+    const allEntries = buildTimeline({ yearFilter: "ALL", kindFilter: "ALL" });
     const timeline = buildTimeline();
-    const years = ["ALL", "2075", "2076", "2077", "2078", "2079", "2080"];
-    const kinds = ["ALL", "Journal", "Debrief", "Memorial"];
+    const activeYearsSet = new Set(["2075", "2076", "2077", "2078", "2079", "2080"]);
+    const currentCalYear = extractYear(window.SR5Calendar?.getCurrentDate?.());
+    if (currentCalYear) activeYearsSet.add(currentCalYear);
+    allEntries.forEach((it) => { if (it.year) activeYearsSet.add(it.year); });
+    if (yearFilter !== "ALL") activeYearsSet.add(yearFilter);
+    const quickYears = ["ALL", ...Array.from(activeYearsSet).sort()];
+    const allSpanYears = [];
+    for (let y = 2040; y <= 2090; y++) allSpanYears.push(String(y));
+    const kinds = ["ALL", "Journal", "Debrief", "Calendar", "Faction", "Memorial"];
 
     return `
       <div class="space-y-4">
         <div class="md-card p-5 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <span class="md-overline">2075&ndash;2080 Campaign Timeline</span>
+              <span class="md-overline">2040&ndash;2090 Campaign Timeline</span>
               <h2 class="md-headline">Campaign Chronicle &amp; Runner Memorial</h2>
             </div>
             <div class="flex flex-wrap items-center gap-2">
@@ -195,7 +252,11 @@ ${timeline.map((it) => `<div class="ev"><div class="meta">${esc(it.date)} // ${e
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            ${years.map((y) => `<button type="button" onclick="SR5CampaignChronicle.setYearFilter('${y}')" class="md-chip text-xs ${yearFilter === y ? "selected" : ""}">${y}</button>`).join("")}
+            <select aria-label="Filter year 2040 to 2090" onchange="SR5CampaignChronicle.setYearFilter(this.value)" class="md-select text-xs mono py-1">
+              <option value="ALL" ${yearFilter === "ALL" ? "selected" : ""}>All Years (2040&ndash;2090)</option>
+              ${allSpanYears.map((y) => `<option value="${y}" ${yearFilter === y ? "selected" : ""}>${y}</option>`).join("")}
+            </select>
+            ${quickYears.slice(0, 10).map((y) => `<button type="button" onclick="SR5CampaignChronicle.setYearFilter('${y}')" class="md-chip text-xs ${yearFilter === y ? "selected" : ""}">${y}</button>`).join("")}
             <span class="hidden sm:inline opacity-40">|</span>
             ${kinds.map((k) => `<button type="button" onclick="SR5CampaignChronicle.setKindFilter('${k}')" class="md-chip text-xs ${kindFilter === k ? "selected" : ""}">${k}</button>`).join("")}
           </div>

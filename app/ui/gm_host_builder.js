@@ -1088,6 +1088,7 @@ window.SR5GMHostBuilder = (function() {
   }
 
   return {
+    getHosts: () => hosts.slice(),
     selectHost,
     jumpToLinkedHost,
     navBack,

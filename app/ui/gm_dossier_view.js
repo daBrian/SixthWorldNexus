@@ -151,6 +151,7 @@ window.SR5GMDossiers = (function() {
     const d = dossiers[idx];
     if (!d) return;
     d.reputation = Math.max(-5, Math.min(5, Number(d.reputation || 0) + Number(delta || 0)));
+    d.lastRepDate = window.SR5Calendar?.getCurrentDate?.() || "2075-03-10";
     rerender();
   }
 
@@ -537,6 +538,7 @@ window.SR5GMDossiers = (function() {
   }
 
   return {
+    getDossiers: () => dossiers.slice(),
     openCreateModal,
     closeCreateModal,
     setCatFilter,

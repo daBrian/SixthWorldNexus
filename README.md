@@ -1,16 +1,31 @@
-# Sixth World Nexus (v2.1.0)
+# Sixth World Nexus (v2.1.1)
 
 An offline character builder, live play sheet, Runner Workshop, tactical Site Map CAD studio, and GM toolkit for **Shadowrun 5th Edition (SR5)**.
 
 ## Use the App
 
 - **Open in Browser:** https://sakara4.github.io/SixthWorldNexus/
-- **Download Offline Single-File App:** [Latest Release (`SixthWorldNexus.html`)](https://github.com/sakara4/SixthWorldNexus/releases/latest)
+- **Download Offline Single-File App:** [Latest Release (`SixthWorldNexus.html`, ~3.6 MB)](https://github.com/sakara4/SixthWorldNexus/releases/latest)
 - **Engineering Log:** [How We Built It](docs/HOW_WE_BUILT_IT.md)
 
-To run completely offline, download `SixthWorldNexus.html` from the latest release and open it in any modern browser (or install it as a PWA). All fonts, styles, rules, and clean-room catalog data are bundled inside that single file. No install, no account, and no internet connection required.
+To run completely offline, download `SixthWorldNexus.html` (~3.6 MB) from the latest release and open it in any supported modern browser (or install it as a PWA). All fonts, styles, rules, and clean-room catalog data are gzip-compressed and SHA-256 verified inside that single file. No install, no account, and no internet connection required.
 
-## What's Included in v2.0.0
+### Browser Requirements
+
+- **Chrome / Edge:** 80+ (Desktop & Android)
+- **Firefox:** 113+ (Desktop & Android)
+- **Safari:** 16.4+ (macOS, iOS & iPadOS)
+
+Native browser `DecompressionStream("gzip")` support is required to unpack the offline single-file bundle on startup (older browsers display a clear diagnostic message instead of booting partially).
+
+## What's New in v2.1.1
+
+- **Compact Gzip Offline Bundle (`14.08 MB → 3.59 MB`, `-74.5%`):** Faster mobile cold starts with native `DecompressionStream("gzip")`, SHA-256 integrity verification (including `file:///` fallback), and fail-closed startup checks.
+- **Upgraded Global `Ctrl+K` Command Palette:** Search and jump directly to Missions, Locations, Matrix Hosts, Dossiers, NPC Library entries, Shadow Wiki pages, Evidence Board cards, gear, and rules.
+- **Campaign Chronicle `2040–2090` & Calendar/Faction Sync:** Full 2040–2090 timeline filter synced with custom Calendar events and Faction Reputation standings.
+- **Deeper Play Sheet Trace Inspector:** 25+ rule-graph `ANC.*` anchors wired across 10 Trace Inspector panels, plus clickable `DEF`, `ESS`, and `COMP / JDG / MEM` badges in the Play Sheet top bar.
+
+## What's Included in v2.x
 
 - **Character Builder:** Priority, Sum-to-Ten, Point Buy, and 5-stage Life Modules creation with live Essence, Nuyen, Karma, Availability, What-If character branching, and fail-closed rule validation.
 - **Adaptive Play Sheet:** Condition monitors (Physical, Stun, Overflow), clickable formula Trace Inspector, Environment Modifiers (with GM auto-sync & local override), Equipped Weapons (including auto-populated natural/cyber weapons), Unified Paper Doll, PI-TAC L1–L3 network HUD, Magic/Astral, Matrix/Technomancer, and Rigger/Drone panels.
