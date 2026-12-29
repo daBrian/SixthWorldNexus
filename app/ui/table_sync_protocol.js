@@ -227,6 +227,11 @@ window.SR5TableSyncProtocol = (function () {
         base.handouts = snap.handouts || base.handouts;
         base.missionTitle = snap.missionTitle ?? base.missionTitle;
         base.missionSummary = snap.missionSummary ?? base.missionSummary;
+        if (snap.evidenceBoard && typeof snap.evidenceBoard === "object") base.evidenceBoard = snap.evidenceBoard;
+        if (snap.siteMap && typeof snap.siteMap === "object") base.siteMap = snap.siteMap;
+        if (snap.matrixMesh && typeof snap.matrixMesh === "object" && snap.matrixMesh.projection === "player_safe") {
+          base.matrixMesh = snap.matrixMesh;
+        }
         base.projection = "player_safe";
         return { applied: true, reason: "snapshot_applied", state: base };
       }

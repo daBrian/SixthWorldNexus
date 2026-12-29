@@ -281,8 +281,8 @@ window.SR5AugLinks = (function() {
               </button>
             `;
           }).join("")}
-          <button type="button" onclick="SR5AugLinks.jumpToPlayDomain('body')" title="Inspect Cyberware &amp; Armor on Paper Doll Silhouette"
-            class="md-btn-outlined py-1 px-2.5 text-xs">Paper Doll &rarr;</button>
+          <button type="button" onclick="SR5AugLinks.jumpToPlayDomain('body')" title="Inspect Cyberware &amp; Armor on the 3D Character Rig (Play -> Body)"
+            class="md-btn-outlined py-1 px-2.5 text-xs">3D Rig / Body &rarr;</button>
         </div>
       </div>
     `;
@@ -367,8 +367,306 @@ window.SR5AugLinks = (function() {
     `;
   }
 
+  // =========================================================================
+  // SR5 CYBER IMPLANT & CYBERLIMB AUDIT (3.1.1 PHASE 2 COMPLETION)
+  // Kontrollerar lemkonflikter per sida (Full vs Lower vs Hand/Foot), kapacitet [used/max],
+  // Chargen-grad/Avail-tak samt Essence Hole & Magic/Resonance-förlust (SR5 p. 94, 278, 456).
+  // =========================================================================
+  function getPairedLimbInfo(aug) {
+    const nm = String(aug?.name || "");
+    const isArm = /cyberarm|full arm|lower arm|upper arm|partial arm/i.test(nm);
+    const isHand = !isArm && /cyberhand|obvious hand|synthetic hand|modular.*hand/i.test(nm);
+    const isLeg = /cyberleg|full leg|lower leg|partial leg/i.test(nm);
+    const isFoot = !isLeg && /cyberfoot|obvious foot|synthetic foot/i.test(nm);
+    if (!isArm && !isHand && !isLeg && !isFoot) return null;
+
+    const group = (isArm || isHand) ? "arm" : "leg";
+    let tier = "full";
+    if (isHand) tier = "hand";
+    else if (isFoot) tier = "foot";
+    else if (/lower|partial/i.test(nm)) tier = "lower";
+    const explicitSide = String(aug?.side || "").toLowerCase();
+    const side = (explicitSide === "left" || explicitSide === "right")
+      ? explicitSide
+      : (/left/i.test(nm) ? "left" : (/right/i.test(nm) ? "right" : ""));
+    return { group, tier, side };
+  }
+
+  function resolveChargenAvailCap(state) {
+    const lvl = String(state?.gameplayLevel || "standard").toLowerCase();
+    if (lvl.includes("street")) return 10;
+    if (lvl.includes("prime")) return 15;
+    return 12;
+  }
+
+  function auditAugmentations(state, sheet) {
+    const augs = Array.isArray(state?.augmentations) ? state.augmentations : [];
+    const reg = window.SR5Registry || null;
+    const ess = typeof sheet?.essence === "number" ? sheet.essence : 6.0;
+    const essenceHole = Math.max(0, Number(state?.essenceHole || 0));
+    const magicResLoss = Math.ceil(Math.max(0, 6 - ess));
+    const isChargen = !state?.careerMode;
+    const availCap = resolveChargenAvailCap(state);
+
+    const conflicts = [];
+    const capacityIssues = [];
+    const chargenWarnings = [];
+    const byIdx = {};
+
+    const sideSlots = {
+      arm_right: [], arm_left: [],
+      leg_right: [], leg_left: [],
+      torso: [], skull: []
+    };
+    let autoArmIdx = 0;
+    let autoLegIdx = 0;
+
+    augs.forEach((aug, idx) => {
+      if (!aug || typeof aug !== "object") return;
+      const domain = aug.type === "bioware" ? "bioware" : "cyberware";
+      const col = aug.type === "bioware" ? "biowares" : "cyberwares";
+      const def = reg?.getByName ? reg.getByName(domain, col, aug.name || aug.id) : null;
+      const gradeName = String(aug.grade || "Standard");
+      const gradeObj = reg?.getGrade ? reg.getGrade(aug.type || "cyberware", gradeName) : { avail: 0 };
+      const isLimb = def?.category === "Cyberlimb" || isLimbAug(aug);
+
+      // Kapacitetskontroll [used/max]
+      const rawCapStr = String(def?.capacity || "");
+      const hasContainerCap = isLimb || (parseInt(rawCapStr, 10) > 0 && !rawCapStr.includes("["));
+      let maxCap = 0;
+      let usedCap = 0;
+      if (hasContainerCap) {
+        maxCap = def?._capacity
+          ? (def._capacity.per_rating ? def._capacity.value * (Number(aug.rating || 1)) : def._capacity.value)
+          : (parseInt(rawCapStr, 10) || 0);
+        const childCap = (Array.isArray(aug.children) ? aug.children : []).reduce((s, ch) => s + Number(ch?.capacityCost ?? 0), 0);
+        const limbEnhCap = isLimb
+          ? (Number(aug.enhancedAgi || 0) + Number(aug.enhancedStr || 0) + Number(aug.enhancedArmor || 0))
+          : 0;
+        usedCap = limbEnhCap + childCap;
+        if (maxCap > 0 && usedCap > maxCap) {
+          const msg = `${aug.name}: Capacity exceeded [${usedCap}/${maxCap}]`;
+          capacityIssues.push({ idx, name: aug.name, usedCap, maxCap, message: msg });
+        }
+      }
+
+      // Chargen-kontroll (SR5 Core p. 94: ingen Betaware/Deltaware, Avail <= cap)
+      if (isChargen) {
+        if (/betaware|deltaware/i.test(gradeName)) {
+          chargenWarnings.push({ idx, name: aug.name, message: `${aug.name}: ${gradeName} is not allowed at standard Chargen (SR5 p. 94)` });
+        }
+        const baseAvailNum = parseInt(String(def?.avail || "0"), 10) || 0;
+        const adjAvail = Math.max(0, baseAvailNum + Number(gradeObj?.avail || 0));
+        if (adjAvail > availCap) {
+          chargenWarnings.push({ idx, name: aug.name, message: `${aug.name}: Avail ${adjAvail} exceeds Chargen cap (${availCap})` });
+        }
+      }
+
+      // Lem-konfliktinsamling
+      const paired = getPairedLimbInfo(aug);
+      if (paired) {
+        let side = paired.side;
+        if (!side) {
+          if (paired.group === "arm") side = (autoArmIdx++ % 2 === 0) ? "right" : "left";
+          else side = (autoLegIdx++ % 2 === 0) ? "right" : "left";
+        }
+        sideSlots[`${paired.group}_${side}`].push({ idx, name: aug.name, tier: paired.tier, side });
+      } else if (/cybertorso|obvious torso|synthetic torso/i.test(String(aug.name || ""))) {
+        sideSlots.torso.push({ idx, name: aug.name, tier: "torso", side: "center" });
+      } else if (/cyberskull|obvious skull|synthetic skull/i.test(String(aug.name || ""))) {
+        sideSlots.skull.push({ idx, name: aug.name, tier: "skull", side: "center" });
+      }
+
+      byIdx[idx] = { usedCap, maxCap, hasContainerCap, paired, flags: [] };
+    });
+
+    // --- SR5 ÖMSESIDIG UTESLUTNING ("IF THIS THEN NOT THIS") ---
+    const matchAugs = (re) => augs
+      .map((a, idx) => ({ idx, name: String(a?.name || ""), wireless: a?.wireless !== false }))
+      .filter((x) => re.test(x.name));
+
+    const addExclusivityConflict = (list, msg) => {
+      if (list.length < 2) return;
+      conflicts.push({
+        indices: list.map(x => x.idx),
+        message: `${msg} (${list.map(x => x.name).join(" + ")})`
+      });
+    };
+
+    // 1. Initiativ-förstärkare (SR5 p. 455, 460): Wired Reflexes / Synaptic Booster / Move-by-Wire / Boosted Reflexes
+    const initBoosters = matchAugs(/wired reflexes|synaptic booster|synaptic accelerator|move-by-wire|boosted reflexes/i);
+    addExclusivityConflict(initBoosters, "Initiative boosters are mutually exclusive (SR5 p. 455, 460)");
+
+    // 2. Benförstärkning (SR5 p. 454, 459): Bone Lacing (Plastic/Aluminum/Titanium) <-> Bone Density Augmentation
+    const boneAugs = matchAugs(/bone lacing|bone density/i);
+    addExclusivityConflict(boneAugs, "Bone Lacing and Bone Density Augmentation are mutually exclusive (SR5 p. 454, 459)");
+
+    // 3. Muskelförstärkning (SR5 p. 455, 460): Muscle Replacement (Cyber) <-> Muscle Augmentation / Muscle Toner (Bio)
+    const muscleRepl = matchAugs(/muscle replacement/i);
+    const muscleBio = matchAugs(/muscle augmentation|muscle toner/i);
+    if (muscleRepl.length > 0 && muscleBio.length > 0) {
+      addExclusivityConflict([...muscleRepl, ...muscleBio], "Muscle Replacement cannot be combined with Muscle Augmentation or Muscle Toner (SR5 p. 455, 460)");
+    }
+    if (muscleRepl.length > 1) addExclusivityConflict(muscleRepl, "Duplicate Muscle Replacement installed");
+
+    // 4. Hudpansar (SR5 p. 454, 460): Dermal Plating <-> Orthoskin
+    const dermalAugs = matchAugs(/dermal plating|orthoskin/i);
+    addExclusivityConflict(dermalAugs, "Dermal Plating and Orthoskin are mutually exclusive (SR5 p. 454, 460)");
+
+    // 5. Cyberögon <-> Naturliga ögon-bioware/geneware (SR5 p. 453, 459)
+    const cyberEyes = matchAugs(/cybereye/i);
+    const bioEyes = matchAugs(/cat's eyes|troll eyes|nictitating membranes|tetrachromacy/i);
+    if (cyberEyes.length > 0 && bioEyes.length > 0) {
+      addExclusivityConflict([...cyberEyes, ...bioEyes], "Cybereyes replace natural eyes and conflict with natural-eye bioware/geneware (SR5 p. 453)");
+    }
+
+    // 6. Cyberöron <-> Naturliga öron-bioware/geneware (SR5 p. 453)
+    const cyberEars = matchAugs(/cyberear/i);
+    const bioEars = matchAugs(/hearing enhancement|hearing expansion|selective hearing/i);
+    if (cyberEars.length > 0 && bioEars.length > 0) {
+      addExclusivityConflict([...cyberEars, ...bioEars], "Cyberears replace natural ears and conflict with natural-ear bioware/geneware (SR5 p. 453)");
+    }
+
+    // 7. Liminal Body <-> Cyberlegs / Cyberfeet (Chrome Flesh)
+    const liminals = matchAugs(/liminal body/i);
+    const legItems = [...sideSlots.leg_right, ...sideSlots.leg_left];
+    if (liminals.length > 0 && legItems.length > 0) {
+      addExclusivityConflict([...liminals, ...legItems], "Liminal Body replaces lower body and conflicts with Cyberlegs/Cyberfeet");
+    }
+
+    // 8. Reaction Enhancers + Wired Reflexes trådlöst krav (SR5 p. 455)
+    const reacEnh = matchAugs(/reaction enhancers/i);
+    const wiredRef = matchAugs(/wired reflexes/i);
+    if (reacEnh.length > 0 && wiredRef.length > 0) {
+      const anyOff = [...reacEnh, ...wiredRef].some(x => !x.wireless);
+      if (anyOff) {
+        chargenWarnings.push({
+          idx: reacEnh[0].idx,
+          name: reacEnh[0].name,
+          message: "Reaction Enhancers + Wired Reflexes only stack while both have Wireless ON (SR5 p. 455)"
+        });
+      }
+    }
+
+    // 9. Unika enkel-organ & system (får ej dupliceras)
+    const UNIQUE_SYSTEMS = [
+      { label: "Synthacardium", re: /synthacardium/i },
+      { label: "Adrenaline Pump", re: /adrenaline pump/i },
+      { label: "Suprathyroid Gland", re: /suprathyroid gland/i },
+      { label: "Cerebral Booster", re: /cerebral booster/i },
+      { label: "Cerebellum Booster", re: /cerebellum booster/i },
+      { label: "Pain Editor", re: /pain editor/i },
+      { label: "Trauma Damper", re: /trauma damper/i },
+      { label: "Sleep Regulator", re: /sleep regulator/i },
+      { label: "Toxin Extractor", re: /toxin extractor/i },
+      { label: "Tracheal Filter", re: /tracheal filter/i },
+      { label: "Platelet Factories", re: /platelet factories/i },
+      { label: "Nephritic Screen", re: /nephritic screen/i },
+      { label: "Control Rig", re: /\bcontrol rig\b(?!.*(booster|optimization))/i },
+      { label: "Skillwires", re: /skillwires/i },
+      { label: "Reaction Enhancers", re: /reaction enhancers/i },
+      { label: "Tailored Pheromones", re: /tailored pheromones/i },
+      { label: "Damage Compensators", re: /damage compensators/i },
+      { label: "Mnemonic Enhancer", re: /mnemonic enhancer/i },
+      { label: "Muscle Augmentation", re: /muscle augmentation/i },
+      { label: "Muscle Toner", re: /muscle toner/i }
+    ];
+    for (const u of UNIQUE_SYSTEMS) {
+      const hits = matchAugs(u.re);
+      if (hits.length > 1) {
+        addExclusivityConflict(hits, `Duplicate ${u.label} installed (cannot stack)`);
+      }
+    }
+
+    const checkPairConflicts = (list, label) => {
+      if (list.length < 2) return;
+      const tiers = list.map(x => x.tier);
+      const hasFull = tiers.includes("full");
+      const hasLower = tiers.includes("lower");
+      const hasEnd = tiers.includes("hand") || tiers.includes("foot");
+      if (hasFull && (hasLower || hasEnd)) {
+        conflicts.push({
+          indices: list.map(x => x.idx),
+          message: `${label}: Full cyberlimb already replaces Lower/Hand/Foot on the same side (SR5 p. 456)`
+        });
+      } else if (hasLower && hasEnd) {
+        conflicts.push({
+          indices: list.map(x => x.idx),
+          message: `${label}: Lower cyberlimb already includes Hand/Foot on the same side (SR5 p. 456)`
+        });
+      } else {
+        conflicts.push({
+          indices: list.map(x => x.idx),
+          message: `${label}: Duplicate cyberlimb installed on the same side (${list.map(x => x.name).join(" + ")})`
+        });
+      }
+    };
+
+    checkPairConflicts(sideSlots.arm_right, "Right Arm");
+    checkPairConflicts(sideSlots.arm_left, "Left Arm");
+    checkPairConflicts(sideSlots.leg_right, "Right Leg");
+    checkPairConflicts(sideSlots.leg_left, "Left Leg");
+    if (sideSlots.torso.length > 1) conflicts.push({ indices: sideSlots.torso.map(x => x.idx), message: "Duplicate Cybertorso installed" });
+    if (sideSlots.skull.length > 1) conflicts.push({ indices: sideSlots.skull.map(x => x.idx), message: "Duplicate Cyberskull installed" });
+
+    for (const c of conflicts) {
+      for (const i of c.indices) { if (byIdx[i]) byIdx[i].flags.push(c.message); }
+    }
+    for (const cap of capacityIssues) {
+      if (byIdx[cap.idx]) byIdx[cap.idx].flags.push(cap.message);
+    }
+    for (const cw of chargenWarnings) {
+      if (byIdx[cw.idx]) byIdx[cw.idx].flags.push(cw.message);
+    }
+
+    return {
+      essenceTotal: ess,
+      essenceHole,
+      magicResLoss,
+      availCap,
+      conflicts,
+      capacityIssues,
+      chargenWarnings,
+      byIdx,
+      issueCount: conflicts.length + capacityIssues.length + chargenWarnings.length
+    };
+  }
+
+  function renderAuditBanner(state, sheet) {
+    const rep = auditAugmentations(state, sheet);
+    const isAwakenedOrEmerged = !/mundane/i.test(String(sheet?.talentName || state?.selectedTalent || "Mundane"));
+    const allIssues = [
+      ...rep.conflicts.map(c => ({ cls: "md-badge-error", text: c.message })),
+      ...rep.capacityIssues.map(c => ({ cls: "md-badge-error", text: c.message })),
+      ...rep.chargenWarnings.map(w => ({ cls: "md-badge-tertiary", text: w.message }))
+    ];
+
+    return `
+      <div class="md-card-inner p-3 space-y-2 text-xs mono" data-swn-aug-audit="1">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="md-overline text-[10px]">SR5 AUGMENTATION AUDIT</span>
+            <span class="${rep.essenceTotal <= 1 ? 'md-badge-error' : 'md-badge-primary'} px-2 py-0.5 font-bold">ESS ${rep.essenceTotal.toFixed(2)} / 6.00</span>
+            ${rep.essenceHole > 0 ? `<span class="md-badge-secondary px-2 py-0.5">Hole: ${rep.essenceHole.toFixed(2)}</span>` : ""}
+            ${isAwakenedOrEmerged && rep.magicResLoss > 0 ? `<span class="md-badge-error px-2 py-0.5 font-bold">MAG/RES Loss: -${rep.magicResLoss} (SR5 p. 278)</span>` : ""}
+            ${allIssues.length === 0 ? `<span class="md-badge-secondary px-2 py-0.5" style="color: #6EE7B7;">All Slots &amp; Caps OK</span>` : `<span class="md-badge-error px-2 py-0.5 font-bold">${allIssues.length} Issue(s)</span>`}
+          </div>
+          <button type="button" onclick="AppStore.setView('rig')" class="md-btn-tonal py-0.5 px-2.5 text-[11px]">Inspect in 3D Rig &rarr;</button>
+        </div>
+        ${allIssues.length > 0 ? `
+          <div class="flex flex-wrap gap-1.5 pt-1 border-t md-divider">
+            ${allIssues.map(i => `<span class="${i.cls} px-2 py-0.5 text-[11px]">${esc(i.text)}</span>`).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   return {
     analyzeCharacter,
+    auditAugmentations,
+    getPairedLimbInfo,
+    renderAuditBanner,
     detectVisionFlags,
     isHighlighted,
     jumpToBuilderAugs,

@@ -683,6 +683,10 @@ window.SR5PaperDollSilhouette = (function() {
   }
 
   function renderPanel(state, sheet) {
+    // Synka direkt med den riktiga 3D Character Rig-vyn i Play -> Gear/Stash -> Body
+    if (window.SR5CharacterRigOverview && typeof window.SR5CharacterRigOverview.render === "function") {
+      return window.SR5CharacterRigOverview.render(state, sheet);
+    }
     const uid = getUid(state);
     const selectedZone = zoneByUid[uid] || "torso";
     const previewMode = previewByUid[uid] || "auto";

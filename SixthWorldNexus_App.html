@@ -47,6 +47,10 @@
   <script src="app/ui/schematic_mod_layers.js"></script>
   <script src="app/ui/schematic_heroes.js"></script>
   <script src="app/ui/schematic_modular_weapons.js"></script>
+  <script src="app/ui/schematic_modular_vehicles.js"></script>
+  <script src="app/ui/schematic_modular_melee.js"></script>
+  <script src="app/ui/schematic_modular_armor_cyber.js"></script>
+  <script src="app/ui/schematic_modular_electronics.js"></script>
   <script src="app/ui/schematic_placeholders.js"></script>
   <script src="app/ui/mod_workbench.js"></script>
   <script src="app/ui/builder_modals.js"></script>
@@ -100,10 +104,13 @@
   <script src="app/ui/gm_security_engine.js"></script>
   <script src="app/ui/gm_chase_tracker.js"></script>
   <script src="app/ui/gm_location_builder.js"></script>
+  <script src="app/ui/gm_matrix_mesh.js"></script>
   <script src="app/ui/gm_host_mindmap.js"></script>
   <script src="app/ui/gm_host_builder.js"></script>
   <script src="app/ui/gm_dossier_view.js"></script>
   <script src="app/ui/gm_mission_vector_studio.js"></script>
+  <script src="app/ui/holo_3d_engine.js"></script>
+  <script src="app/ui/gm_sitemap_3d_holo.js"></script>
   <script src="app/ui/gm_mission_briefing.js"></script>
   <script src="app/ui/campaign_contacts_map.js"></script>
   <script src="app/ui/campaign_downtime.js"></script>
@@ -156,6 +163,10 @@
   <script src="app/ui/chem_drug_workshop.js"></script>
   <script src="app/ui/general_crafting_workshop.js"></script>
   <script src="app/ui/workshop_view.js"></script>
+  <script src="app/ui/holo_human_mesh.js"></script>
+  <script src="app/ui/holo_metatype_morphs.js"></script>
+  <script src="app/ui/holo_rig_anatomy.js"></script>
+  <script src="app/ui/character_rig_overview.js"></script>
   <script src="app/ui/dashboard_view.js"></script>
   <script src="app/ui/workspace_manager.js"></script>
   <script src="app/ui/svg_canvas_engine.js"></script>
@@ -202,6 +213,13 @@
               <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
             </div>
             <span>Play</span>
+          </button>
+
+          <button type="button" id="rail-rig" onclick="AppStore.setView('rig')" class="md-rail-item" title="Character Rig (3D Holo Cyberware &amp; Tactical Gear)">
+            <div class="md-rail-pill">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm-6 7h12v2h-3.5v11h-2v-6h-1v6h-2V11H6V9z"/></svg>
+            </div>
+            <span>Rig</span>
           </button>
 
           <button type="button" id="rail-workshop" onclick="AppStore.setView('workshop')" class="md-rail-item swn-rail-desktop-only" title="Workshop (Mods, Crafting, Safehouses &amp; Homebrew)">
@@ -458,7 +476,7 @@
       return { toggleToolsMenu, closeToolsMenu, toggleSubnav, renderSubnavSidebar };
     })();
 
-    const ALL_PRIMARY_VIEWS = ["dashboard", "builder", "play", "workshop", "gm", "run_planner", "group_overview", "world_overview"];
+    const ALL_PRIMARY_VIEWS = ["dashboard", "builder", "play", "rig", "workshop", "gm", "run_planner", "group_overview", "world_overview"];
     const GM_VIEW_META = {
       gm:             { label: "GM MODE",        title: "GM Mode",        badge: "COMBAT & SCENE" },
       run_planner:    { label: "RUN PLANNER",    title: "Run Planner",    badge: "MISSION PREP" },
@@ -477,7 +495,7 @@
 
       const bcEl = document.getElementById("topbar-breadcrumb");
       if (bcEl) {
-        bcEl.textContent = isGM ? gmMeta.label : (view === "dashboard" ? "DASHBOARD" : (view === "play" ? "PLAY SHEET" : (view === "workshop" ? "WORKSHOP" : "BUILDER")));
+        bcEl.textContent = isGM ? gmMeta.label : (view === "dashboard" ? "DASHBOARD" : (view === "play" ? "PLAY SHEET" : (view === "rig" ? "CHARACTER RIG" : (view === "workshop" ? "WORKSHOP" : "BUILDER"))));
       }
 
       const nameEl = document.getElementById("topbar-char-name");
@@ -559,6 +577,7 @@
       if (view === "dashboard" && window.SR5Dashboard) root.innerHTML = window.SR5Dashboard.render(state, sheet);
       else if (view === "builder") root.innerHTML = window.SR5OmniBuilder.render(state, sheet, tab);
       else if (view === "play") root.innerHTML = window.SR5AdaptivePlaySheet.render(state, sheet);
+      else if (view === "rig" && window.SR5CharacterRigOverview) root.innerHTML = window.SR5CharacterRigOverview.render(state, sheet);
       else if (view === "workshop" && window.SR5WorkshopView) root.innerHTML = window.SR5WorkshopView.render(state, sheet);
       else if (isGM) root.innerHTML = window.SR5GMOverwatch.renderView(view, state, sheet);
       if (root && openFolds.size > 0) {

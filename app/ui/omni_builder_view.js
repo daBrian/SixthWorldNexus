@@ -487,6 +487,12 @@ window.SR5OmniBuilder = (function() {
         maxR = Math.max(1, Number(gDef?.rating) || Number(gDef?.maxrating) || 12);
       }
       entry.rating = Math.max(1, Math.min(maxR, Number(entry.rating || 1) + delta));
+      // SR5 Core s. 443: En Fake License får aldrig överstiga sin Fake SIN:s Rating
+      if (listKey === "gear" && Array.isArray(entry.licenses)) {
+        for (const lic of entry.licenses) {
+          if (lic && Number(lic.rating || 1) > entry.rating) lic.rating = entry.rating;
+        }
+      }
     });
   }
 
@@ -664,6 +670,12 @@ window.SR5OmniBuilder = (function() {
   }
   function setContactStat(idx, field, val) { AppStore.update(c => { if (c.contacts?.[idx]) c.contacts[idx][field] = Math.max(1, Math.min(12, parseInt(val, 10) || 1)); }); }
   function toggleAugWireless(idx) { AppStore.update(c => { if (c.augmentations?.[idx]) c.augmentations[idx].wireless = !c.augmentations[idx].wireless; }); }
+  function setAugSide(idx, side) {
+    const nextSide = (side === "left" || side === "right") ? side : "";
+    AppStore.update(c => {
+      if (c.augmentations?.[idx]) c.augmentations[idx].side = nextSide;
+    });
+  }
   function setWeaponAmmo(idx, ammo) { AppStore.update(c => { if (c.weapons?.[idx]) c.weapons[idx].ammoType = ammo; }); }
   function setWeaponLimb(idx, limbVal) { AppStore.update(c => { if (c.weapons?.[idx]) c.weapons[idx].useCyberlimbIndex = limbVal === "" ? "" : parseInt(limbVal, 10); }); }
   function modGearQty(idx, delta) { AppStore.update(c => { if (c.gear?.[idx]) c.gear[idx].qty = Math.max(1, Number(c.gear[idx].qty || 1) + delta); }); }
@@ -771,13 +783,26 @@ window.SR5OmniBuilder = (function() {
   function setSinIdentity(gIdx, idName) {
     AppStore.update(c => { if (c.gear?.[gIdx]) c.gear[gIdx].identityName = idName; });
   }
-  function addSinLicense(gIdx, licName) {
+  function addSinLicense(gIdx, licName, ratingVal) {
     if (!licName) return;
     AppStore.update(c => {
       const g = c.gear?.[gIdx];
       if (!g) return;
       g.licenses = g.licenses || [];
-      g.licenses.push({ name: licName, rating: Number(g.rating || 1) });
+      const sinR = Math.max(1, Number(g.rating || 1));
+      const reqR = ratingVal != null && ratingVal !== "" ? parseInt(ratingVal, 10) : sinR;
+      const clampedR = Math.max(1, Math.min(sinR, Number.isFinite(reqR) ? reqR : sinR));
+      g.licenses.push({ name: licName, rating: clampedR });
+    });
+  }
+  function modSinLicenseRating(gIdx, lIdx, delta) {
+    AppStore.update(c => {
+      const g = c.gear?.[gIdx];
+      const lic = g?.licenses?.[lIdx];
+      if (!g || !lic) return;
+      const sinR = Math.max(1, Number(g.rating || 1));
+      const curR = Math.max(1, Number(lic.rating || sinR));
+      lic.rating = Math.max(1, Math.min(sinR, curR + Number(delta || 0)));
     });
   }
   function removeSinLicense(gIdx, lIdx) {
@@ -786,7 +811,25 @@ window.SR5OmniBuilder = (function() {
   function removeListIndex(listKey, idx) { AppStore.update(c => { if (Array.isArray(c[listKey])) c[listKey].splice(idx, 1); }); }
   function openQualityCatalog() { window.SR5CatalogModal.open({ domain: "qualities", collection: "qualities", title: "Qualities", onSelect: (item, opts) => AppStore.update(c => { (c.qualities = c.qualities || []).push({ id: item.id, name: item.name, rating: opts.rating || 1 }); }) }); }
   // NIVA1_POLISH_FORCE_GENEWARE_STD: Geneware & fixed-grade ware always added as Standard Grade
-  function openAugCatalog(type) { window.SR5CatalogModal.open({ domain: type, collection: type === "bioware" ? "biowares" : "cyberwares", title: `Browse ${type}`, onSelect: (item, opts) => AppStore.update(c => { const g = (item.isgeneware || item.forcegrade === "Standard") ? "Standard" : (opts.grade || "Standard"); (c.augmentations = c.augmentations || []).push({ id: item.id, name: item.name, type, rating: opts.rating || 1, grade: g, wireless: true, career: Boolean(c.careerMode) }); }) }); }
+  function openAugCatalog(type) { window.SR5CatalogModal.open({ domain: type, collection: type === "bioware" ? "biowares" : "cyberwares", title: `Browse ${type}`, onSelect: (item, opts) => AppStore.update(c => {
+    const g = (item.isgeneware || item.forcegrade === "Standard") ? "Standard" : (opts.grade || "Standard");
+    const list = (c.augmentations = c.augmentations || []);
+    const maxOrder = list.reduce((m, a) => {
+      const v = parseInt(String(a?.installOrder ?? ""), 10);
+      return Number.isFinite(v) && v > m ? v : m;
+    }, 0);
+    const isOrganic = type === "bioware" || Boolean(item.isgeneware) || /geneware|genetic|bioware|cultured/i.test(String(item.category || ""));
+    const entry = { id: item.id, name: item.name, type, rating: opts.rating || 1, grade: g, wireless: !isOrganic, career: Boolean(c.careerMode), installOrder: maxOrder + 1 };
+    const paired = window.SR5AugLinks?.getPairedLimbInfo?.(entry);
+    if (paired && !paired.side) {
+      const hasRight = list.some(a => {
+        const p = window.SR5AugLinks?.getPairedLimbInfo?.(a);
+        return p && p.group === paired.group && (p.side === "right" || !p.side);
+      });
+      entry.side = hasRight ? "left" : "right";
+    }
+    list.push(entry);
+  }) }); }
   function openCatalog(domain, collection, title) {
     const map = { weapons: "weapons", armor: "armors", gear: "gear", spells: "spells", powers: "powers", vehicles: "vehicles" };
     const key = map[domain] || "gear";
@@ -825,5 +868,5 @@ window.SR5OmniBuilder = (function() {
     });
   }
 
-  return { render, renderSelectableControl, setName, setBuildMethod, setGameplayLevel, toggleCareerMode, setPriority, setMetatype, setTalent, setTradition, addLifestyle, removeLifestyleAt, setLifestyleAt, modLifestyleTier, modLifestyleMonthsAt, openLifestyleQualityCatalogAt, removeLifestyleQualityAt, setEssenceHole, cycleSpellForm, modKarmaToNuyen, modAttr, modSkill, setSkillSpec, modSkillGroup, addCustomKnowledge, openKnowledgeCatalog, modKnowledge, openLifeModuleCatalog, setLifeModuleVersion, openMartialArtsCatalog, addContact, setContactStat, toggleAugWireless, setWeaponAmmo, setWeaponLimb, modGearQty, toggleNativeKnowledge, openDrugCatalog, openPackCatalog, openCustomDrugModal, closeCustomDrugModal, toggleDrugComp, toggleDrugCompByIdx, setCustomDrugName, saveCustomDrug, modAmmoStock, removeAmmoStock, toggleDrugActive, modDrugQty, addMartialTech, removeMartialTech, setSinIdentity, addSinLicense, removeSinLicense, removeListIndex, openQualityCatalog, openAugCatalog, openCatalog, openMentorCatalog, openParagonCatalog, clearParagon, toggleArmorStacked, clearMentor, modInitiateGrade, openMetamagicCatalog, toggleBool, toggleSpellFetish, togglePowerWay, openArtCatalog, addTraditionSpirit, openCritterPowerCatalog, setBio, addFocus, addSpirit, selectDeck, addRcc, openProgramCatalog, toggleProgramRunning, openComplexFormCatalog, modSubmersionGrade, openEchoCatalog, addSprite, lockIntoCareerMode, unlockCreateMode, addLedgerEntry, modReputation, setTalentFreeSkill, setTalentFreeGroup, modAttrKarma, modSkillKarma, toggleSkillSpecKarma, modSkillGroupKarma, modMysticPP, openBooksModal, closeBooksModal, onBookSearch, setBookPreset, toggleBookCode, setEntryTarget, modEntryRating };
+  return { render, renderSelectableControl, setName, setBuildMethod, setGameplayLevel, toggleCareerMode, setPriority, setMetatype, setTalent, setTradition, addLifestyle, removeLifestyleAt, setLifestyleAt, modLifestyleTier, modLifestyleMonthsAt, openLifestyleQualityCatalogAt, removeLifestyleQualityAt, setEssenceHole, cycleSpellForm, modKarmaToNuyen, modAttr, modSkill, setSkillSpec, modSkillGroup, addCustomKnowledge, openKnowledgeCatalog, modKnowledge, openLifeModuleCatalog, setLifeModuleVersion, openMartialArtsCatalog, addContact, setContactStat, toggleAugWireless, setAugSide, setWeaponAmmo, setWeaponLimb, modGearQty, toggleNativeKnowledge, openDrugCatalog, openPackCatalog, openCustomDrugModal, closeCustomDrugModal, toggleDrugComp, toggleDrugCompByIdx, setCustomDrugName, saveCustomDrug, modAmmoStock, removeAmmoStock, toggleDrugActive, modDrugQty, addMartialTech, removeMartialTech, setSinIdentity, addSinLicense, modSinLicenseRating, removeSinLicense, removeListIndex, openQualityCatalog, openAugCatalog, openCatalog, openMentorCatalog, openParagonCatalog, clearParagon, toggleArmorStacked, clearMentor, modInitiateGrade, openMetamagicCatalog, toggleBool, toggleSpellFetish, togglePowerWay, openArtCatalog, addTraditionSpirit, openCritterPowerCatalog, setBio, addFocus, addSpirit, selectDeck, addRcc, openProgramCatalog, toggleProgramRunning, openComplexFormCatalog, modSubmersionGrade, openEchoCatalog, addSprite, lockIntoCareerMode, unlockCreateMode, addLedgerEntry, modReputation, setTalentFreeSkill, setTalentFreeGroup, modAttrKarma, modSkillKarma, toggleSkillSpecKarma, modSkillGroupKarma, modMysticPP, openBooksModal, closeBooksModal, onBookSearch, setBookPreset, toggleBookCode, setEntryTarget, modEntryRating };
 })();

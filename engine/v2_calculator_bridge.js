@@ -2878,7 +2878,10 @@ export function createV2CalculatorBridge(engine, catalogs, database, activeProfi
       0
     );
 
-    const levelKey = String(c.gameplayLevel || "standard").trim().toLowerCase();
+    const rawLevel = String(c.gameplayLevel || "standard").trim().toLowerCase();
+    const levelKey = rawLevel.startsWith("prime")
+      ? "prime"
+      : (rawLevel.startsWith("street") ? "street" : "standard");
     const gameplayCaps = GAMEPLAY_LEVELS[levelKey] || GAMEPLAY_LEVELS.standard;
     const creationMethod = mapBuildMethod(c.buildMethod);
     const karmaToNuyenSpent = Number(c.karmaToNuyen || 0);

@@ -626,10 +626,17 @@ window.SR5Workbench = (function() {
     }
 
     if (window.SR5Schematics && typeof window.SR5Schematics.renderCompositeSvg === "function") {
+      const styleCfg = meta.schematicStyle || {};
+      const curFinish = styleCfg.finish || "default";
+      const curCallsign = styleCfg.callsign || "";
+      const curGrid = styleCfg.showGrid !== false;
+      const curCallouts = styleCfg.showCallouts !== false;
       const comp = window.SR5Schematics.renderCompositeSvg(ctx.type, meta, {
         installedMods: allInstalledMods,
         zones,
-        showCallouts: true,
+        showCallouts: curCallouts,
+        showGrid: curGrid,
+        schematicStyle: styleCfg,
         compact: false,
         printMode: false,
         uid: `wb_${ctx.type}_${ctx.index}`
@@ -641,17 +648,33 @@ window.SR5Workbench = (function() {
       const modCountBadge = comp.renderedMods.length > 0
         ? `<span class="md-badge-tertiary px-2 py-0.5 text-[10px] mono font-bold">${comp.renderedMods.length} Live Mod Layer${comp.renderedMods.length === 1 ? "" : "s"}</span>`
         : "";
+      const finishOpts = [
+        ["default", "Finish: Default HUD"],
+        ["stealth", "Finish: Stealth Matte"],
+        ["chrome", "Finish: Chrome Alloy"],
+        ["desert", "Finish: Desert Tan"],
+        ["crimson", "Finish: Crimson Ops"],
+        ["corp", "Finish: Corp Emerald"]
+      ];
       return `
         <div class="w-full rounded overflow-hidden" style="${comp.backgroundStyle}">
-          ${(mfrBtn || modCountBadge || comp.hero) ? `
-            <div class="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color: rgba(122,212,230,0.18); background: rgba(10,13,20,0.65);">
-              <div class="flex flex-wrap items-center gap-1.5">
-                ${comp.hero ? `<span class="md-badge-primary px-2 py-0.5 text-[10px] mono font-bold">HERO CLASSIC</span>` : ""}
-                ${modCountBadge}
-              </div>
-              <div>${mfrBtn}</div>
+          <div class="px-3 py-1.5 flex flex-wrap items-center justify-between gap-2 border-b" style="border-color: rgba(122,212,230,0.18); background: rgba(10,13,20,0.68);">
+            <div class="flex flex-wrap items-center gap-1.5">
+              ${comp.hero ? `<span class="md-badge-primary px-2 py-0.5 text-[10px] mono font-bold">HERO CLASSIC</span>` : ""}
+              ${modCountBadge}
+              <select aria-label="CAD Finish" onchange="SR5Workbench.setSchematicStyle('${ctx.type}', ${ctx.index}, 'finish', this.value)" class="md-select text-[10px] mono py-0.5 px-1.5" style="min-height: 24px;">
+                ${finishOpts.map(([val, lbl]) => `<option value="${val}" ${curFinish === val ? "selected" : ""}>${lbl}</option>`).join("")}
+              </select>
+              <input type="text" maxlength="18" value="${escAttr(curCallsign)}" placeholder="Callsign..."
+                onchange="SR5Workbench.setSchematicStyle('${ctx.type}', ${ctx.index}, 'callsign', this.value)"
+                class="md-input text-[10px] mono py-0.5 px-2 w-32" style="min-height: 24px;" title="Custom CAD stencil callsign (max 18 chars)" />
+              <button type="button" onclick="SR5Workbench.setSchematicStyle('${ctx.type}', ${ctx.index}, 'showGrid', ${!curGrid})"
+                class="px-1.5 py-0.5 rounded text-[10px] mono border ${curGrid ? "md-badge-secondary" : "opacity-50"}" style="border-color: rgba(122,212,230,0.28);" title="Toggle CAD Grid">GRID</button>
+              <button type="button" onclick="SR5Workbench.setSchematicStyle('${ctx.type}', ${ctx.index}, 'showCallouts', ${!curCallouts})"
+                class="px-1.5 py-0.5 rounded text-[10px] mono border ${curCallouts ? "md-badge-secondary" : "opacity-50"}" style="border-color: rgba(122,212,230,0.28);" title="Toggle Mod Callouts">LABELS</button>
             </div>
-          ` : ""}
+            <div>${mfrBtn}</div>
+          </div>
           ${comp.svg}
         </div>
       `;
@@ -1017,7 +1040,7 @@ window.SR5Workbench = (function() {
       subtitle = "WEAPON MODS // SLOT CUSTOMIZATION";
       title = `${wEntry.name} (Acc ${compW.accuracy ?? "-"} | RC ${compW.rc ?? 0} | Pool ${compW.dicePool ?? "-"}d6)`;
       hudFooter = `${(wDef?.category || "Weapon").toUpperCase()} | DV ${compW.dv || wDef?.damage || "-"} | AP ${compW.ap ?? wDef?.ap ?? 0}`;
-      meta = { name: wEntry.name, category: wDef?.category || "", ammo: wDef?.ammo || "", isMelee: wDef?.type === "Melee", hudFooter };
+      meta = { name: wEntry.name, category: wDef?.category || "", ammo: wDef?.ammo || "", isMelee: wDef?.type === "Melee", hudFooter, schematicStyle: wEntry.schematicStyle || {} };
     } else if (ctx.type === "armor") {
       const arEntry = state.armors?.[ctx.index]; if (!arEntry) return "";
       const arDef = window.SR5Registry.getByName("armor", "armors", arEntry.name || arEntry.id);
@@ -1027,7 +1050,7 @@ window.SR5Workbench = (function() {
       subtitle = "ARMOR MODS // BODY-PART & CAPACITY CUSTOMIZATION";
       title = `${arEntry.name} — Capacity [${usedCap} / ${maxCap}]`;
       hudFooter = `ARMOR ${arDef?.armor || 0} | CAPACITY REMAINING [${Math.max(0, maxCap - usedCap)}/${maxCap}]`;
-      meta = { name: arEntry.name, category: arDef?.category || "", isMelee: false, hudFooter, coveredZones };
+      meta = { name: arEntry.name, category: arDef?.category || "", isMelee: false, hudFooter, coveredZones, schematicStyle: arEntry.schematicStyle || {} };
     } else if (ctx.type === "vehicle") {
       const vEntry = state.vehicles?.[ctx.index]; if (!vEntry) return "";
       const vDef = window.SR5Registry.getByName("vehicles", "vehicles", vEntry.name || vEntry.id);
@@ -1035,7 +1058,7 @@ window.SR5Workbench = (function() {
       subtitle = "VEHICLE & DRONE MODS // SLOT CUSTOMIZATION";
       title = `${vEntry.name} (Body ${compV.stats?.body ?? "-"} | Armor ${compV.stats?.armor ?? "-"} | Pilot ${compV.stats?.pilot ?? "-"})`;
       hudFooter = `${compV.isDrone ? "DRONE CHASSIS" : "VEHICLE CHASSIS"} | HANDLING ${compV.stats?.handling ?? "-"} | SPEED ${compV.stats?.speed ?? "-"} | SENSOR ${compV.stats?.sensor ?? "-"}`;
-      meta = { name: vEntry.name, category: vDef?.category || compV.category || "", isMelee: false, hudFooter };
+      meta = { name: vEntry.name, category: vDef?.category || compV.category || "", isMelee: false, hudFooter, schematicStyle: vEntry.schematicStyle || {} };
       topExtraHtml = `
         <!-- NIVA2D_WB_DRONE_WEAPON_PICKER -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs mono">
@@ -1068,7 +1091,7 @@ window.SR5Workbench = (function() {
       subtitle = "GEAR MODS // CAPACITY PLUGINS";
       title = `${gEntry.name} (R${curGearRating}) — Capacity [${usedCap} / ${maxCap}]`;
       hudFooter = `${(gDef?.category || "Gear").toUpperCase()} | CAPACITY REMAINING [${Math.max(0, maxCap - usedCap)}/${maxCap}]`;
-      meta = { name: gEntry.name, category: gDef?.category || "", isMelee: false, hudFooter };
+      meta = { name: gEntry.name, category: gDef?.category || "", isMelee: false, hudFooter, schematicStyle: gEntry.schematicStyle || {} };
       if (maxGearRating > 1) {
         topExtraHtml = `
           <div class="md-card-inner px-3 py-2 flex items-center justify-between text-xs mono">
@@ -1089,7 +1112,7 @@ window.SR5Workbench = (function() {
       subtitle = "AUGMENTATION MODS // CAPACITY PLUGINS";
       title = `${aug.name} [${aug.grade || "Standard"}] — Capacity [${usedCap} / ${baseCap}]`;
       hudFooter = `CAPACITY REMAINING [${Math.max(0, baseCap - usedCap)}/${baseCap}] | 0.00 ESSENCE COST`;
-      meta = { name: aug.name, category: augDef?.category || "", isMelee: false, hudFooter };
+      meta = { name: aug.name, category: augDef?.category || "", isMelee: false, hudFooter, schematicStyle: aug.schematicStyle || {} };
       if (isLimb) {
         topExtraHtml = `
           <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs mono">
@@ -1166,12 +1189,10 @@ window.SR5Workbench = (function() {
         ` : ``}
 
         ${ctx.type === "armor" ? `
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-            <div class="lg:col-span-5 xl:col-span-4">
-              ${renderArmorPortraitSvg(ctx, meta, zones)}
-            </div>
-            <div class="lg:col-span-7 xl:col-span-8 space-y-3">
-              ${topExtraHtml}
+          <div class="space-y-4">
+            ${renderLandscapeBlueprintSvg(ctx, meta, zones)}
+            ${topExtraHtml}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
               ${zones.map((z, zIdx) => {
                 const selId = `${prefix}-sel-${ctx.type}-${ctx.index}-${zIdx}`;
                 const safeMount = z.forcedMount ? escAttr(z.forcedMount) : "";
@@ -1383,7 +1404,38 @@ window.SR5Workbench = (function() {
   function setLimbStat(field, val, idxOverride) {
     const idx = idxOverride != null ? idxOverride : activeCtx?.index;
     if (idx == null) return;
-    window.AppStore.update(c => { if (c.augmentations?.[idx]) c.augmentations[idx][field] = parseInt(val, 10) || 0; });
+    window.AppStore.update(c => {
+      const aug = c.augmentations?.[idx];
+      if (!aug) return;
+      const raw = parseInt(String(val), 10);
+      const num = Number.isFinite(raw) ? raw : 0;
+      const sheet = window.SR5Calculator?.compute ? window.SR5Calculator.compute(c) : null;
+
+      if (field === "customAgi" || field === "customStr") {
+        const attrKey = field === "customAgi" ? "AGI" : "STR";
+        const natMax = Math.max(3, Number(sheet?.attrs?.[attrKey]?.max || 6));
+        aug[field] = Math.max(3, Math.min(natMax, num));
+      } else if (field === "enhancedAgi" || field === "enhancedStr" || field === "enhancedArmor") {
+        const augDef = window.SR5Registry?.getByName
+          ? window.SR5Registry.getByName(aug.type === "bioware" ? "bioware" : "cyberware", aug.type === "bioware" ? "biowares" : "cyberwares", aug.name || aug.id)
+          : null;
+        const maxCap = augDef?._capacity
+          ? (augDef._capacity.per_rating ? augDef._capacity.value * (aug.rating || 1) : augDef._capacity.value)
+          : (parseInt(String(augDef?.capacity || 15), 10) || 15);
+        const childCap = (Array.isArray(aug.children) ? aug.children : []).reduce((s, ch) => s + Number(ch?.capacityCost ?? 0), 0);
+        const otherEnh = (field === "enhancedAgi" ? 0 : Number(aug.enhancedAgi || 0))
+          + (field === "enhancedStr" ? 0 : Number(aug.enhancedStr || 0))
+          + (field === "enhancedArmor" ? 0 : Number(aug.enhancedArmor || 0));
+        const remCap = Math.max(0, maxCap - childCap - otherEnh);
+        const clamped = Math.max(0, Math.min(3, remCap, num));
+        if (clamped < Math.min(3, Math.max(0, num)) && window.SR5Toast) {
+          window.SR5Toast.warn(`Capped ${field} to ${clamped} (Cyberlimb capacity [${maxCap - remCap + clamped}/${maxCap}]).`);
+        }
+        aug[field] = clamped;
+      } else {
+        aug[field] = num;
+      }
+    });
     if (activeCtx) renderWorkbench();
   }
   function setGearRating(val, idxOverride) {
@@ -1506,10 +1558,28 @@ window.SR5Workbench = (function() {
     }
   }
 
+  function setSchematicStyle(type, index, key, value) {
+    if (!window.AppStore) return;
+    window.AppStore.update(c => {
+      const target = type === "weapon" ? c.weapons?.[index]
+        : type === "armor" ? c.armors?.[index]
+        : type === "aug" ? c.augmentations?.[index]
+        : type === "vehicle" ? c.vehicles?.[index]
+        : c.gear?.[index];
+      if (!target) return;
+      target.schematicStyle = Object.assign({}, target.schematicStyle || {}, { [key]: value });
+    });
+    const modalEl = document.getElementById("sr5-workbench-modal");
+    const isModalOpen = modalEl && (typeof modalEl.classList?.contains === "function" ? !modalEl.classList.contains("hidden") : true);
+    if (document.getElementById("wb-body") && isModalOpen) {
+      renderWorkbench();
+    }
+  }
+
   return {
     open, close, onSearch, onRating, onToggleLocked,
     installMod, removeChild, installFromSlot, removeFromSlot, setInstalledModRating,
     renderInline, setLimbStat, setGearRating, setVehicleAutosoft, setVehicleWeapon,
-    evaluateWeaponAccessoryRules, validateModCandidate
+    setSchematicStyle, evaluateWeaponAccessoryRules, validateModCandidate
   };
 })();

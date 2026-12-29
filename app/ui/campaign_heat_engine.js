@@ -20,8 +20,18 @@
     "Council Island"
   ];
 
+  /** @type {Record<string, string[]>} */
+  const CITY_PRESETS = {
+    "Seattle Metroplex": DEFAULT_DISTRICTS,
+    "Neo-Tokyo": ["Chiyoda", "Shinjuku", "Shibuya", "Minato", "Ginza", "Shinagawa", "Akihabara", "Chiba", "Yokohama"],
+    "Berlin (AGS)": ["Mitte", "Kreuzberg", "Charlottenburg", "Neukölln", "Spandau", "Friedrichshain", "Pankow", "Potsdam"],
+    "Hong Kong FEZ": ["Central", "Kowloon", "Walled City", "Mong Kok", "Wan Chai", "Aberdeen", "Lantau", "New Territories"],
+    "Denver (FRFZ)": ["UCAS Sector", "CAS Sector", "Aztlan Sector", "Pueblo Sector", "Sioux Sector", "Ute Sector", "Aurora", "Boulder"]
+  };
+
   /**
    * @typedef {{
+   *   cityName: string,
    *   districts: Record<string, number>,
    *   factions: Record<string, number>,
    *   activeDistrict: string,
@@ -36,6 +46,7 @@
     const districts = {};
     for (const d of DEFAULT_DISTRICTS) districts[d] = 0;
     return {
+      cityName: "Seattle Metroplex",
       districts,
       factions: {},
       activeDistrict: "Downtown",
@@ -62,10 +73,18 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === "object") {
           const base = emptyState();
+          const savedDistricts = parsed.districts && typeof parsed.districts === "object" && Object.keys(parsed.districts).length > 0
+            ? { ...parsed.districts }
+            : { ...base.districts };
+          const dKeys = Object.keys(savedDistricts);
+          const activeD = parsed.activeDistrict && savedDistricts[parsed.activeDistrict] !== undefined
+            ? String(parsed.activeDistrict)
+            : (dKeys[0] || "Downtown");
           state = {
-            districts: { ...base.districts, ...(parsed.districts || {}) },
+            cityName: String(parsed.cityName || base.cityName).trim() || base.cityName,
+            districts: savedDistricts,
             factions: { ...(parsed.factions || {}) },
-            activeDistrict: String(parsed.activeDistrict || "Downtown"),
+            activeDistrict: activeD,
             activeFactionId: String(parsed.activeFactionId || ""),
             log: Array.isArray(parsed.log) ? parsed.log.slice(0, 60) : []
           };
@@ -330,8 +349,134 @@
     return changed;
   }
 
+  function getCityName() {
+    return state.cityName || "Seattle Metroplex";
+  }
+
+  function setCityName(newName) {
+    const clean = String(newName || "").trim().slice(0, 48);
+    if (!clean) return false;
+    state.cityName = clean;
+    rerender();
+    return true;
+  }
+
+  function setCityPreset(presetName) {
+    const list = CITY_PRESETS[presetName];
+    if (!Array.isArray(list) || !list.length) return false;
+    /** @type {Record<string, number>} */
+    const nextDistricts = {};
+    for (const d of list) nextDistricts[d] = clampHeat(state.districts[d] || 0);
+    state.cityName = presetName;
+    state.districts = nextDistricts;
+    state.activeDistrict = list[0];
+    state.log.unshift({
+      id: "heat_" + Date.now().toString(36),
+      date: getDateStamp(),
+      source: "City Switch",
+      delta: 0,
+      reason: `Switched Campaign Heat city to ${presetName} (${list.length} districts)`
+    });
+    state.log = state.log.slice(0, 60);
+    rerender();
+    return true;
+  }
+
+  function addDistrict(name, initialHeat) {
+    const clean = String(name || "").trim().slice(0, 36);
+    if (!clean) return false;
+    if (Object.keys(state.districts).some((k) => k.toLowerCase() === clean.toLowerCase())) return false;
+    state.districts[clean] = clampHeat(initialHeat || 0);
+    if (!state.activeDistrict) state.activeDistrict = clean;
+    rerender();
+    return true;
+  }
+
+  function renameDistrict(oldName, newName) {
+    const oldKey = String(oldName || "").trim();
+    const clean = String(newName || "").trim().slice(0, 36);
+    if (!oldKey || !clean || state.districts[oldKey] === undefined) return false;
+    if (oldKey.toLowerCase() !== clean.toLowerCase() && Object.keys(state.districts).some((k) => k.toLowerCase() === clean.toLowerCase())) {
+      return false;
+    }
+    /** @type {Record<string, number>} */
+    const rebuilt = {};
+    for (const [k, v] of Object.entries(state.districts)) {
+      rebuilt[k === oldKey ? clean : k] = v;
+    }
+    state.districts = rebuilt;
+    if (state.activeDistrict === oldKey) state.activeDistrict = clean;
+    rerender();
+    return true;
+  }
+
+  function removeDistrict(name) {
+    const key = String(name || "").trim();
+    const keys = Object.keys(state.districts);
+    if (!key || state.districts[key] === undefined || keys.length <= 1) return false;
+    delete state.districts[key];
+    if (state.activeDistrict === key) {
+      state.activeDistrict = Object.keys(state.districts)[0] || "";
+    }
+    rerender();
+    return true;
+  }
+
+  /**
+   * Exporterar / importerar stad + distrikt för samspel med externa atlas- eller kampanjpaket.
+   */
+  function exportCityConfig() {
+    return {
+      cityName: getCityName(),
+      districts: Object.keys(state.districts).map((name) => ({ name, heat: clampHeat(state.districts[name]) }))
+    };
+  }
+
+  /** @param {{ cityName?: string, districts?: Array<string | { name?: string, heat?: number }> }} cfg */
+  function importCityConfig(cfg) {
+    if (!cfg || typeof cfg !== "object") return false;
+    const rawList = Array.isArray(cfg.districts) ? cfg.districts : [];
+    /** @type {Record<string, number>} */
+    const next = {};
+    for (const entry of rawList) {
+      const nm = typeof entry === "string" ? entry.trim() : String(entry?.name || "").trim();
+      if (!nm) continue;
+      const h = typeof entry === "object" && entry ? clampHeat(entry.heat || 0) : 0;
+      next[nm.slice(0, 36)] = h;
+    }
+    const keys = Object.keys(next);
+    if (keys.length === 0) return false;
+    state.cityName = String(cfg.cityName || state.cityName || "Custom Sprawl").trim().slice(0, 48) || "Custom Sprawl";
+    state.districts = next;
+    state.activeDistrict = keys[0];
+    rerender();
+    return true;
+  }
+
+  function addDistrictFromInput(inputId) {
+    if (typeof document === "undefined") return false;
+    const el = /** @type {HTMLInputElement | null} */ (document.getElementById(inputId));
+    if (!el || !el.value.trim()) return false;
+    const ok = addDistrict(el.value.trim());
+    if (ok) el.value = "";
+    return ok;
+  }
+
+  function promptRenameCity() {
+    if (typeof prompt !== "function") return false;
+    const next = prompt("Rename Campaign City / Sprawl:", getCityName());
+    return next ? setCityName(next) : false;
+  }
+
+  function promptRenameDistrict(oldName) {
+    if (typeof prompt !== "function") return false;
+    const next = prompt(`Rename district "${oldName}":`, oldName);
+    return next ? renameDistrict(oldName, next) : false;
+  }
+
   function getState() {
     return {
+      cityName: getCityName(),
       districts: { ...state.districts },
       factions: { ...state.factions },
       activeDistrict: state.activeDistrict,
@@ -346,19 +491,27 @@
   }
 
   /**
-   * Renderar kompakt Metroplex District Heat-översikt för Faction Dossiers / GM-vyer.
+   * Renderar kompakt Metroplex District Heat-översikt för Faction Dossiers / GM-vyer
+   * med stöd för egna städer, förvalda städer & anpassade distrikt.
    */
   function renderDistrictHeatStrip() {
     const enabled = isConsequenceLoopEnabled();
     const list = getDistricts();
+    const city = getCityName();
+    const presetNames = Object.keys(CITY_PRESETS);
     return `
       <div class="md-card-inner p-3.5 space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
-            <span class="md-overline">Metroplex District Heat (0–10)</span>
+            <span class="md-overline">${esc(city)} District Heat (0–10)</span>
             <span class="${enabled ? "md-badge-tertiary" : "md-badge-secondary"} px-2 py-0 text-[10px] mono font-bold">${enabled ? "HEAT LOOP ACTIVE" : "HEAT MODS PAUSED"}</span>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select aria-label="City Preset" onchange="if(this.value) SR5CampaignHeat.setCityPreset(this.value)" class="md-select py-0.5 px-2 text-[11px] mono" style="min-height:26px;">
+              <option value="">City Preset…</option>
+              ${presetNames.map((pn) => `<option value="${esc(pn)}" ${pn === city ? "selected" : ""}>${esc(pn)}</option>`).join("")}
+            </select>
+            <button type="button" onclick="SR5CampaignHeat.promptRenameCity()" class="md-btn-outlined py-0.5 px-2 text-[11px] mono" title="Rename active city or sprawl">Rename City</button>
             <button type="button" onclick="SR5CampaignHeat.coolDownAll(1)" class="md-btn-outlined py-0.5 px-2.5 text-[11px] mono" title="Cool all active districts & factions by -1 Heat (Downtime week)">Cool Down All (-1)</button>
           </div>
         </div>
@@ -367,19 +520,27 @@
             const h = getDistrictHeat(d);
             const meta = getTierMeta(h);
             const isSel = state.activeDistrict === d;
+            const safeD = esc(d).replace(/'/g, "\\'");
             return `
               <div class="p-2 rounded flex flex-col justify-between gap-1" style="background:var(--md-surface-container-low); ${isSel ? "outline:1px solid var(--md-primary);" : ""}">
-                <button type="button" onclick="SR5CampaignHeat.setActiveContext('${esc(d)}')" class="text-left font-bold truncate border-0 bg-transparent p-0 cursor-pointer" style="color:var(--md-on-surface);" title="${esc(d)}: ${esc(meta.label)} (${esc(meta.summary)})">${esc(d)}</button>
+                <div class="flex items-center justify-between gap-1 min-w-0">
+                  <button type="button" onclick="SR5CampaignHeat.setActiveContext('${safeD}')" ondblclick="SR5CampaignHeat.promptRenameDistrict('${safeD}')" class="text-left font-bold truncate border-0 bg-transparent p-0 cursor-pointer flex-1 min-w-0" style="color:var(--md-on-surface);" title="${esc(d)}: ${esc(meta.label)} (${esc(meta.summary)}) — double-click to rename">${esc(d)}</button>
+                  ${list.length > 1 ? `<button type="button" aria-label="Remove ${esc(d)}" onclick="SR5CampaignHeat.removeDistrict('${safeD}')" class="border-0 bg-transparent p-0 text-[10px] opacity-45 hover:opacity-100 cursor-pointer shrink-0" style="color:var(--md-on-surface);" title="Remove district">&times;</button>` : ""}
+                </div>
                 <div class="flex items-center justify-between gap-1">
                   <span class="${meta.badge} px-1.5 py-0 text-[10px] mono font-bold">${h}</span>
                   <div class="flex items-center gap-0.5">
-                    <button type="button" aria-label="Decrease ${esc(d)} heat" onclick="SR5CampaignHeat.adjustDistrictHeat('${esc(d)}', -1)" class="md-btn-outlined px-1 py-0 text-[10px] mono">-</button>
-                    <button type="button" aria-label="Increase ${esc(d)} heat" onclick="SR5CampaignHeat.adjustDistrictHeat('${esc(d)}', 1)" class="md-btn-outlined px-1 py-0 text-[10px] mono">+</button>
+                    <button type="button" aria-label="Decrease ${esc(d)} heat" onclick="SR5CampaignHeat.adjustDistrictHeat('${safeD}', -1)" class="md-btn-outlined px-1 py-0 text-[10px] mono">-</button>
+                    <button type="button" aria-label="Increase ${esc(d)} heat" onclick="SR5CampaignHeat.adjustDistrictHeat('${safeD}', 1)" class="md-btn-outlined px-1 py-0 text-[10px] mono">+</button>
                   </div>
                 </div>
               </div>
             `;
           }).join("")}
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 pt-1">
+          <input id="swn-heat-new-district" type="text" maxlength="36" placeholder="Add custom district (e.g. Shinjuku, Kreuzberg)..." class="md-input py-0.5 px-2 text-[11px] mono flex-1 min-w-[180px]" style="min-height:26px;" onkeydown="if(event.key==='Enter'){event.preventDefault();SR5CampaignHeat.addDistrictFromInput('swn-heat-new-district');}" />
+          <button type="button" onclick="SR5CampaignHeat.addDistrictFromInput('swn-heat-new-district')" class="md-btn-tonal py-0.5 px-2.5 text-[11px] mono shrink-0">+ Add District</button>
         </div>
       </div>
     `;
@@ -387,8 +548,20 @@
 
   return {
     DEFAULT_DISTRICTS,
+    CITY_PRESETS,
     getState,
+    getCityName,
+    setCityName,
+    setCityPreset,
     getDistricts,
+    addDistrict,
+    addDistrictFromInput,
+    renameDistrict,
+    removeDistrict,
+    promptRenameCity,
+    promptRenameDistrict,
+    exportCityConfig,
+    importCityConfig,
     getDistrictHeat,
     getFactionHeat,
     getTierMeta,

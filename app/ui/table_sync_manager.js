@@ -229,6 +229,9 @@ window.SR5TableSync = (function () {
       if (extraPatch.evidenceBoard && typeof extraPatch.evidenceBoard === "object") {
         projected.evidenceBoard = extraPatch.evidenceBoard;
       }
+      if (extraPatch.matrixMesh && typeof extraPatch.matrixMesh === "object" && extraPatch.matrixMesh.projection === "player_safe") {
+        projected.matrixMesh = extraPatch.matrixMesh;
+      }
     }
     return send(proto.MESSAGE_TYPES.FULL_STATE_SNAPSHOT, projected);
   }

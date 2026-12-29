@@ -1129,10 +1129,11 @@
   }
 
   /**
-   * Skapar färgpalett för mörk Tonal Tactical CAD eller bläcksnål A4-utskrift (printMode).
+   * Skapar färgpalett för mörk Tonal Tactical CAD (med valbar Finish) eller bläcksnål A4-utskrift (printMode).
    * @param {boolean} printMode
+   * @param {string} [finishKey]
    */
-  function getPalette(printMode) {
+  function getPalette(printMode, finishKey) {
     if (printMode) {
       return {
         bg: "#ffffff",
@@ -1150,6 +1151,86 @@
         bracket: "#64748b"
       };
     }
+    const f = String(finishKey || "default").toLowerCase();
+    /** @type {Record<string, any>} */
+    const FINISHES = {
+      stealth: {
+        bg: "radial-gradient(circle at 50% 45%, rgba(16,19,26,0.98), rgba(7,9,13,0.99))",
+        gridStroke: "rgba(148,163,184,0.045)",
+        fill1: "#11151d",
+        fill2: "#191f2a",
+        outer: "#94a3b8",
+        panel: "rgba(148,163,184,0.42)",
+        accent: "#38bdf8",
+        teal: "#2dd4bf",
+        modStroke: "#38bdf8",
+        modFill: "rgba(56,189,248,0.16)",
+        activeStroke: "#2dd4bf",
+        footer: "#7c8899",
+        bracket: "#525c6b"
+      },
+      chrome: {
+        bg: "radial-gradient(circle at 50% 45%, rgba(30,36,48,0.96), rgba(14,17,24,0.99))",
+        gridStroke: "rgba(226,232,240,0.06)",
+        fill1: "#232a36",
+        fill2: "#333d4f",
+        outer: "#e2e8f0",
+        panel: "rgba(226,232,240,0.5)",
+        accent: "#7dd3fc",
+        teal: "#99f6e4",
+        modStroke: "#7dd3fc",
+        modFill: "rgba(125,211,252,0.18)",
+        activeStroke: "#99f6e4",
+        footer: "#94a3b8",
+        bracket: "#cbd5e1"
+      },
+      desert: {
+        bg: "radial-gradient(circle at 50% 45%, rgba(34,29,22,0.96), rgba(15,12,9,0.99))",
+        gridStroke: "rgba(217,185,130,0.06)",
+        fill1: "#262018",
+        fill2: "#332a1e",
+        outer: "#d6b888",
+        panel: "rgba(214,184,136,0.48)",
+        accent: "#f59e0b",
+        teal: "#a3e635",
+        modStroke: "#f59e0b",
+        modFill: "rgba(245,158,11,0.18)",
+        activeStroke: "#a3e635",
+        footer: "#a8977c",
+        bracket: "#786953"
+      },
+      crimson: {
+        bg: "radial-gradient(circle at 50% 45%, rgba(34,18,22,0.96), rgba(14,8,10,0.99))",
+        gridStroke: "rgba(248,113,113,0.055)",
+        fill1: "#241418",
+        fill2: "#331a20",
+        outer: "#fca5a5",
+        panel: "rgba(252,165,165,0.45)",
+        accent: "#fb923c",
+        teal: "#f43f5e",
+        modStroke: "#fb923c",
+        modFill: "rgba(251,146,60,0.18)",
+        activeStroke: "#f43f5e",
+        footer: "#b58b92",
+        bracket: "#7a535a"
+      },
+      corp: {
+        bg: "radial-gradient(circle at 50% 45%, rgba(16,28,36,0.96), rgba(8,14,20,0.99))",
+        gridStroke: "rgba(52,211,153,0.06)",
+        fill1: "#13222b",
+        fill2: "#1b303d",
+        outer: "#6ee7b7",
+        panel: "rgba(110,231,183,0.45)",
+        accent: "#fbbf24",
+        teal: "#34d399",
+        modStroke: "#fbbf24",
+        modFill: "rgba(251,191,36,0.18)",
+        activeStroke: "#34d399",
+        footer: "#7fa89b",
+        bracket: "#4d786b"
+      }
+    };
+    if (FINISHES[f]) return FINISHES[f];
     return {
       bg: "radial-gradient(circle at 50% 45%, rgba(24,32,44,0.96), rgba(10,13,20,0.99))",
       gridStroke: "rgba(122,212,230,0.055)",
@@ -1169,13 +1250,15 @@
 
   /**
    * Bygger en komplett komposit-SVG (Base Chassis / Hero Classic + Tillverkar-designspråk +
-   * Live Mod-lager + CAD-hörnstämpel + valfria Mod Workbench-callouts).
+   * Live Mod-lager + CAD-hörnstämpel + valfria Mod Workbench-callouts & per-item Finish/Callsign).
    * @param {string} type
-   * @param {{ name?: string, category?: string, isMelee?: boolean, hudFooter?: string, manufacturerKey?: string }} [meta]
+   * @param {{ name?: string, category?: string, isMelee?: boolean, hudFooter?: string, manufacturerKey?: string, schematicStyle?: { finish?: string, callsign?: string, showGrid?: boolean, showCallouts?: boolean } }} [meta]
    * @param {{
    *   installedMods?: Array<{ name?: string, mount?: string } | string>,
    *   zones?: Array<any>,
    *   showCallouts?: boolean,
+   *   showGrid?: boolean,
+   *   schematicStyle?: { finish?: string, callsign?: string, showGrid?: boolean, showCallouts?: boolean },
    *   compact?: boolean,
    *   printMode?: boolean,
    *   uid?: string
@@ -1184,9 +1267,14 @@
   function renderCompositeSvg(type, meta, opts) {
     const m = meta || {};
     const o = opts || {};
+    const styleCfg = o.schematicStyle || m.schematicStyle || {};
     const printMode = Boolean(o.printMode);
     const compact = Boolean(o.compact);
-    const pal = getPalette(printMode);
+    const showGrid = styleCfg.showGrid !== undefined ? Boolean(styleCfg.showGrid) : (o.showGrid !== undefined ? Boolean(o.showGrid) : true);
+    const showCallouts = styleCfg.showCallouts !== undefined ? (Boolean(o.showCallouts) && Boolean(styleCfg.showCallouts)) : Boolean(o.showCallouts);
+    const finishKey = String(styleCfg.finish || "default");
+    const callsign = String(styleCfg.callsign || "").trim().slice(0, 18).toUpperCase();
+    const pal = getPalette(printMode, finishKey);
     const esc = (/** @type {unknown} */ s) => (/** @type {any} */ (window).escHtml || ((v) => String(v ?? "")))(s);
     const W = 920;
     const H = 220;
@@ -1196,15 +1284,35 @@
     const mfrMod = (/** @type {any} */ (window)).SR5SchematicManufacturers;
     const modLayers = (/** @type {any} */ (window)).SR5SchematicModLayers;
     const modularWeapons = (/** @type {any} */ (window)).SR5SchematicModularWeapons;
+    const modularMelee = (/** @type {any} */ (window)).SR5SchematicModularMelee;
+    const modularVehicles = (/** @type {any} */ (window)).SR5SchematicModularVehicles;
+    const modularArmorCyber = (/** @type {any} */ (window)).SR5SchematicModularArmorCyber;
+    const modularElectronics = (/** @type {any} */ (window)).SR5SchematicModularElectronics;
 
     const hero = heroMod?.matchHero ? heroMod.matchHero(m.name) : null;
     const mfr = mfrMod?.detectManufacturer
       ? mfrMod.detectManufacturer(m.name, m.manufacturerKey || hero?.mfrKey)
       : { key: "generic", name: "Sixth World Standard", code: "SWN", aesthetic: "SPEC-CAD", dossierQuery: "", glyph: "" };
 
-    const modularRes = (!hero && type === "weapon" && modularWeapons?.renderModularWeapon)
-      ? modularWeapons.renderModularWeapon(m.name || ph.label, ph.key, mfr.key, pal, { ammo: /** @type {any} */ (m).ammo })
-      : null;
+    let modularRes = null;
+    if (!hero) {
+      if (type === "weapon") {
+        if (modularMelee?.renderModularMelee) {
+          modularRes = modularMelee.renderModularMelee(m.name || ph.label, ph.key, mfr.key, pal, m);
+        }
+        if (!modularRes && modularWeapons?.renderModularWeapon) {
+          modularRes = modularWeapons.renderModularWeapon(m.name || ph.label, ph.key, mfr.key, pal, { ammo: /** @type {any} */ (m).ammo, category: m.category || "" });
+        }
+      } else if (type === "vehicle" && modularVehicles?.renderModularVehicle) {
+        modularRes = modularVehicles.renderModularVehicle(m.name || ph.label, ph.key, mfr.key, pal, m);
+      } else if (type === "armor" && modularArmorCyber?.renderModularArmor) {
+        modularRes = modularArmorCyber.renderModularArmor(m.name || ph.label, ph.key, mfr.key, pal, m);
+      } else if (type === "aug" && modularArmorCyber?.renderModularCyberware) {
+        modularRes = modularArmorCyber.renderModularCyberware(m.name || ph.label, ph.key, mfr.key, pal, m);
+      } else if (type === "gear" && modularElectronics?.renderModularElectronics) {
+        modularRes = modularElectronics.renderModularElectronics(m.name || ph.label, ph.key, mfr.key, pal, m);
+      }
+    }
 
     let baseSvg = hero ? hero.render(pal) : (modularRes ? modularRes.svg : ph.silhouette);
     // I printMode: byt mörka platshållarfärger mot bläcksnåla mörka konturer på vitt papper
@@ -1246,7 +1354,7 @@
     // Valfria Mod Workbench-callouts med bounding-box-medveten ruttning (noll korsningar över siluett/moddar)
     const bounds = hero?.bounds || modularRes?.bounds || getDefaultBounds(type, ph.key);
     let callouts = "";
-    if (o.showCallouts && Array.isArray(o.zones) && o.zones.length > 0) {
+    if (showCallouts && Array.isArray(o.zones) && o.zones.length > 0) {
       const zones = o.zones;
       const isModded = (zId) => {
         const z = zones.find((x) => x.id === zId);
@@ -1325,13 +1433,14 @@
             // Rakt ned från underbarrel och sedan horisontellt höger — korsar aldrig pipa eller tripod
             pts.push({ id: z.id, cx, cy, x2: cx, y2, x3: 896, tx: 892, ty: y2 - 6, anchor: "end" });
           } else if (z.id === "Stock") {
-            const anchorKey = modsResult.replacesStock ? "stockMount" : "grip";
-            const pt = modAnchors[anchorKey] || modAnchors.stock;
+            const isHandgun = ["holdout", "revolver", "taser", "pistol", "machine_pistol"].includes(ph.key);
+            const anchorKey = modsResult.replacesStock ? "stockMount" : (isHandgun ? "grip" : "stock");
+            const pt = modAnchors[anchorKey] || modAnchors.stock || modAnchors.grip;
             if (!pt) continue;
             const cx = pt[0] - (modded ? 6 : 0);
             const cy = pt[1] - (modded && !modsResult.replacesStock ? 4 : 0);
             const y2 = claimLaneY("left", 66);
-            const x2 = Math.max(210, Math.min(bounds.left - 22, cx - 26));
+            const x2 = Math.max(180, Math.min(bounds.left - 18, cx - 20));
             pts.push({ id: z.id, cx, cy, x2, y2, x3: 24, tx: 28, ty: y2 - 6, anchor: "start" });
           } else if (z.id === "Internal") {
             const pt = modAnchors.internal;
@@ -1381,17 +1490,23 @@
     }
 
     const patId = `swn-cad-grid-${String(o.uid || (type + "_" + ph.key)).replace(/[^a-z0-9_-]/gi, "_")}`;
-    const footerRight = ph.label;
-    const svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="${esc(m.name || ph.label)} Tactical Blueprint" data-swn-schematic-key="${esc(hero ? hero.key : ph.key)}" data-swn-schematic-mfr="${esc(mfr.key)}" data-swn-print-mode="${printMode ? "true" : "false"}">
+    const footerRight = modularRes?.label || ph.label;
+    const callsignStencil = callsign ? `
+      <g data-swn-callsign-stencil="true">
+        <rect x="748" y="16" width="148" height="22" rx="3" fill="${pal.fill2}" stroke="${pal.accent}" stroke-width="1.1" opacity="0.92" />
+        <text x="822" y="30.5" text-anchor="middle" fill="${pal.accent}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" letter-spacing="1.4">// ${esc(callsign)}</text>
+      </g>` : "";
+    const svg = `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block select-none" role="img" aria-label="${esc(m.name || ph.label)} Tactical Blueprint" data-swn-schematic-key="${esc(hero ? hero.key : ph.key)}" data-swn-schematic-mfr="${esc(mfr.key)}" data-swn-finish="${esc(finishKey)}" data-swn-print-mode="${printMode ? "true" : "false"}">
       <defs>
         <pattern id="${patId}" width="24" height="24" patternUnits="userSpaceOnUse">
           <path d="M 24 0 L 0 0 0 24" fill="none" stroke="${pal.gridStroke}" stroke-width="1" />
         </pattern>
       </defs>
       ${printMode ? `<rect width="${W}" height="${H}" fill="#ffffff" />` : ""}
-      <rect width="${W}" height="${H}" fill="url(#${patId})" />
+      ${showGrid ? `<rect width="${W}" height="${H}" fill="url(#${patId})" />` : ""}
       ${!compact ? `<path d="M 12 28 L 12 12 L 28 12 M 892 12 L 908 12 L 908 28 M 12 192 L 12 208 L 28 208 M 892 208 L 908 208 L 908 192" fill="none" stroke="${pal.bracket}" stroke-width="1.4" />` : ""}
       ${cornerBadge}
+      ${callsignStencil}
       ${baseSvg}
       ${mfrOverlay}
       ${modsResult.svg}

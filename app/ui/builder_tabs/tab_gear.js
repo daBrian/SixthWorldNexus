@@ -239,7 +239,7 @@ window.SR5BuilderTabs.gear = function renderArmoryGearTab(state, sheet) {
         <div class="md-card p-5 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div>
-              <h3 class="md-title">Contacts (CHA x 3 = ${cp.available} Free)</h3>
+              <h3 class="md-title">Contacts (CHA x ${state.gameplayLevel === "Prime Runner" ? 6 : 3} = ${cp.available} Free)</h3>
               <div class="md-body-sm mono">Spent: ${cp.spent} Pts (${sheet.budgets.karma.contactOverflowKarma}K overflow)</div>
             </div>
             <div class="flex items-center gap-1.5">
@@ -322,17 +322,29 @@ window.SR5BuilderTabs.gear = function renderArmoryGearTab(state, sheet) {
                       <input type="text" value="${esc(g.identityName || '')}" placeholder="Fake Identity Name (e.g. John Corbin - Wage Slave)..."
                         onchange="SR5OmniBuilder.setSinIdentity(${idx}, this.value)" class="md-input w-full py-1 px-2 text-xs" />
                       <div class="flex flex-wrap gap-1.5">
-                        ${lics.map((lic, lIdx) => `
-                          <span class="md-badge-tertiary px-2 py-0.5 text-xs font-medium mono flex items-center gap-1.5">
-                            <span>${esc(lic.name)} (R${lic.rating || g.rating || 1})</span>
-                            <button onclick="SR5OmniBuilder.removeSinLicense(${idx}, ${lIdx})" class="border-0 bg-transparent cursor-pointer font-bold" style="color: inherit;">x</button>
+                        ${lics.map((lic, lIdx) => {
+                          const sinR = Math.max(1, Number(g.rating || 1));
+                          const licR = Math.max(1, Math.min(sinR, Number(lic.rating || sinR)));
+                          return `
+                          <span class="md-badge-tertiary px-2 py-0.5 text-xs font-medium mono inline-flex items-center gap-1">
+                            <span>${esc(lic.name)}</span>
+                            <button type="button" onclick="SR5OmniBuilder.modSinLicenseRating(${idx}, ${lIdx}, -1)" class="border-0 bg-transparent cursor-pointer font-bold px-0.5 opacity-80 hover:opacity-100" style="color: inherit;" title="Decrease License Rating (min R1)">-</button>
+                            <span class="font-bold" title="License Rating (1-${sinR}) · ${(licR * 200).toLocaleString()}&yen;">R${licR}</span>
+                            <button type="button" onclick="SR5OmniBuilder.modSinLicenseRating(${idx}, ${lIdx}, 1)" class="border-0 bg-transparent cursor-pointer font-bold px-0.5 opacity-80 hover:opacity-100" style="color: inherit;" title="Increase License Rating (max SIN R${sinR})">+</button>
+                            <button type="button" onclick="SR5OmniBuilder.removeSinLicense(${idx}, ${lIdx})" class="border-0 bg-transparent cursor-pointer font-bold ml-0.5" style="color: inherit;" title="Remove License">x</button>
                           </span>
-                        `).join("")}
+                          `;
+                        }).join("")}
                       </div>
-                      <select onchange="SR5OmniBuilder.addSinLicense(${idx}, this.value); this.value='';" class="md-select text-xs w-full py-1">
-                        <option value="">+ Attach Fake License (R${g.rating || 1} -- ${(Number(g.rating || 1) * 200).toLocaleString()}&yen;)...</option>
-                        ${allLicNames.map(ln => `<option value="${esc(ln)}">${esc(ln)}</option>`).join("")}
-                      </select>
+                      <div class="flex items-center gap-1.5">
+                        <select id="swn-sin-lic-rating-${idx}" class="md-select text-xs w-20 py-1 mono" title="New Fake License Rating (max SIN Rating ${Math.max(1, Number(g.rating || 1))})">
+                          ${Array.from({ length: Math.max(1, Number(g.rating || 1)) }, (_, i) => i + 1).map(r => `<option value="${r}" ${r === Math.max(1, Number(g.rating || 1)) ? 'selected' : ''}>R${r} (${(r * 200).toLocaleString()}&yen;)</option>`).join("")}
+                        </select>
+                        <select onchange="SR5OmniBuilder.addSinLicense(${idx}, this.value, document.getElementById('swn-sin-lic-rating-${idx}')?.value); this.value='';" class="md-select text-xs flex-1 py-1">
+                          <option value="">+ Attach Fake License...</option>
+                          ${allLicNames.map(ln => `<option value="${esc(ln)}">${esc(ln)}</option>`).join("")}
+                        </select>
+                      </div>
                     </div>
                   ` : ''}
                 </div>

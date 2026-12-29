@@ -1029,6 +1029,7 @@ window.SR5GMMissionBriefing = (function() {
     f: "freehand",
     t: "text",
     p: "pin",
+    o: "fog",
     m: "measure",
     e: "erase"
   };
@@ -3837,8 +3838,8 @@ ${snap.mission.revealedClues.length ? `<ul>${snap.mission.revealedClues.map((c) 
     const canRedo = (redoMap.get(m.id)?.length || 0) > 0;
     const storage = getStorageStats();
 
-    return `
-      <div class="space-y-4">
+    const is3D = Boolean(window.SR5GMSiteMap3DHolo && window.SR5GMSiteMap3DHolo.is3DMode());
+    const contextBarHtml = `
         <!-- ACTIVE MISSION CONTEXT BAR -->
         <div class="md-card p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
           <div class="flex flex-wrap items-center gap-2 min-w-0">
@@ -3848,12 +3849,32 @@ ${snap.mission.revealedClues.length ? `<ul>${snap.mission.revealedClues.map((c) 
             </select>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            ${window.SR5GMSiteMap3DHolo ? `
+              <div class="inline-flex items-center rounded-lg overflow-hidden border md-divider mono" role="group" aria-label="Site Map View Mode">
+                <button type="button" onclick="SR5GMSiteMap3DHolo.set3DMode(false)" class="${!is3D ? 'md-btn-filled' : 'md-btn-outlined'} py-1 px-3 text-xs font-bold" style="border:0; border-radius:0;">2D CAD Edit</button>
+                <button type="button" onclick="SR5GMSiteMap3DHolo.set3DMode(true)" class="${is3D ? 'md-btn-filled' : 'md-btn-outlined'} py-1 px-3 text-xs font-bold" style="border:0; border-radius:0;">&#9635; 3D Holo View</button>
+              </div>
+            ` : ''}
             <button type="button" onclick="SR5GMMissionBriefing.togglePlayerSafe()" class="md-chip ${playerSafeMode ? 'selected' : ''}">
               ${playerSafeMode ? '&#10003; Player-Safe View ON' : 'GM Full View'}
             </button>
             <button type="button" onclick="SR5GMMissionBriefing.openMissionFilesTab()" class="md-btn-outlined py-1 px-2.5 text-xs">&larr; Open Mission File</button>
           </div>
         </div>
+    `;
+
+    if (is3D && window.SR5GMSiteMap3DHolo) {
+      return `
+        <div class="space-y-4">
+          ${contextBarHtml}
+          ${window.SR5GMSiteMap3DHolo.renderPanel(m, { playerSafe: playerSafeMode })}
+        </div>
+      `;
+    }
+
+    return `
+      <div class="space-y-4">
+        ${contextBarHtml}
 
         <!-- MULTI-FLOOR / LEVEL & ELEVATION VIEWS BAR -->
         <div class="md-card p-3 flex flex-wrap items-center justify-between gap-2 text-xs">

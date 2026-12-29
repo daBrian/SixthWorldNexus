@@ -245,8 +245,8 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
         ${window.SR5PanMatrixView ? `
           <details class="swn-hud-fold">
             <summary class="swn-hud-fold-sum">
-              <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>PAN &amp; Slaved Devices</span></span>
-              <span class="swn-fold-meta">Master / Slave Grid</span>
+              <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>PAN, Live Mesh &amp; Matrix Defense</span></span>
+              <span class="swn-fold-meta">Live Mesh / Master-Slave Grid</span>
             </summary>
             <div class="swn-hud-fold-body">${window.SR5PanMatrixView.renderPanel(state, sheet)}</div>
           </details>

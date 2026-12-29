@@ -549,6 +549,7 @@ window.SR5SyncBackup = (function() {
     "chummernext_gm_map_library_v1",
     "chummernext_gm_locations_v1",
     "chummernext_gm_hosts_v1",
+    "swn_matrix_mesh_v1",
     "chummernext_gm_dossiers_v1",
     "chummernext_gm_npcs_v1",
     "chummernext_gm_encounters_v1",

@@ -28,7 +28,8 @@ window.SR5CyberlimbAveraging = (function() {
 
       const strVal = Number(a.str ?? a.STR ?? (Number(a.customStr ?? 3) + Number(a.enhancedStr ?? 0)));
       const agiVal = Number(a.agi ?? a.AGI ?? (Number(a.customAgi ?? 3) + Number(a.enhancedAgi ?? 0)));
-      const isLeft = nm.includes("left");
+      const explicitSide = String(a.side || "").toLowerCase();
+      const isLeft = explicitSide === "left" || (explicitSide !== "right" && nm.includes("left"));
       if (nm.includes("leg")) {
         const slot = isLeft ? "leftLeg" : "rightLeg";
         limbs[slot] = { STR: strVal, AGI: agiVal, cyber: true };

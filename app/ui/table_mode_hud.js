@@ -37,6 +37,23 @@ window.SR5TableModeHud = (function () {
   let unsubscribeSync = null;
   /** @type {"all" | "physical" | "matrix" | "astral"} */
   let hudMapOverlayFilter = "all";
+  /** @type {"overview" | "matrix"} */
+  let activeHudView = "overview";
+
+  /**
+   * Byter mellan valbara vyer i Table Mode HUD (Tactical Overview / Site Map eller Matrix Mesh).
+   * @param {string} view
+   */
+  function setActiveView(view) {
+    if (view === "overview" || view === "matrix") {
+      activeHudView = view;
+      paint();
+    }
+  }
+
+  function getActiveView() {
+    return activeHudView;
+  }
 
   /**
    * Byter lokalt, spelarsäkert overlay-filter på den synkade Site Map-vyn i Table Mode HUD.
@@ -310,9 +327,18 @@ window.SR5TableModeHud = (function () {
       siteMap = win.SR5GMMissionBriefing.getPlayerSafeMapSnapshot();
     }
 
+    let matrixMesh = null;
+    if (win.SR5GMMatrixMesh && typeof win.SR5GMMatrixMesh.getLastPushedTablePayload === "function") {
+      const candidate = win.SR5GMMatrixMesh.getLastPushedTablePayload();
+      if (candidate && candidate.projection === "player_safe") {
+        matrixMesh = candidate;
+      }
+    }
+
     const projected = projectPlayerSafeState({ combat, security, mission });
     if (evidenceBoard) projected.evidenceBoard = evidenceBoard;
     if (siteMap) projected.siteMap = siteMap;
+    if (matrixMesh) projected.matrixMesh = matrixMesh;
     return projected;
   }
 
@@ -334,6 +360,9 @@ window.SR5TableModeHud = (function () {
     const pins = Array.isArray(p.handouts?.mapPins) ? p.handouts.mapPins : [];
     const env = p.combat?.env || { noise: 0, bgCount: 0, visibility: "Clear", light: "Full Light", glare: "None", wind: "Calm" };
     const transportLabel = meta.transportLabel || "TIER A // LOCAL";
+    const matrixMesh = (p.matrixMesh && p.matrixMesh.projection === "player_safe" && typeof p.matrixMesh.svg === "string")
+      ? p.matrixMesh
+      : null;
 
     return `
       <div class="min-h-screen p-5 md:p-7 space-y-5" style="background: var(--md-surface, #111318); color: var(--md-on-surface, #e2e2e9);">
@@ -349,6 +378,10 @@ window.SR5TableModeHud = (function () {
           </div>
 
           <div class="flex flex-wrap items-center gap-3 mono">
+            <div class="inline-flex items-center gap-1" role="tablist" aria-label="Table Mode View">
+              <button type="button" role="tab" aria-selected="${activeHudView === 'overview' ? 'true' : 'false'}" onclick="SR5TableModeHud.setActiveView('overview')" class="md-chip py-1 px-3 text-xs ${activeHudView === 'overview' ? 'selected' : ''}">Site Map &amp; Handouts</button>
+              <button type="button" role="tab" aria-selected="${activeHudView === 'matrix' ? 'true' : 'false'}" onclick="SR5TableModeHud.setActiveView('matrix')" class="md-chip py-1 px-3 text-xs ${activeHudView === 'matrix' ? 'selected' : ''}">Matrix Mesh${matrixMesh ? ' (LIVE)' : ''}</button>
+            </div>
             <div class="md-card-inner px-4 py-2.5 text-center">
               <div class="text-[11px] uppercase opacity-70">Combat Clock</div>
               <div class="text-xl md:text-2xl font-bold" style="font-variant-numeric: tabular-nums;">Turn ${Number(p.combat?.combatTurn || 1)} // Pass ${Number(p.combat?.currentPass || 1)}</div>
@@ -361,6 +394,31 @@ window.SR5TableModeHud = (function () {
           </div>
         </header>
 
+        ${activeHudView === "matrix" ? `
+          <!-- SELECTABLE MATRIX MESH VIEW (FAIL-CLOSED DECKER POV) -->
+          <section class="md-card p-5 space-y-4" data-swn-table-matrix-view="1">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b md-divider pb-3">
+              <div>
+                <span class="md-overline">Fail-Closed Player POV // Matrix Tactical Mesh</span>
+                <h2 class="text-xl font-bold">${matrixMesh ? `${esc(matrixMesh.hostName)} (R${Number(matrixMesh.hostRating || 1)})` : "Matrix Tactical Mesh"}</h2>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 mono text-xs">
+                ${matrixMesh ? `
+                  <span class="md-badge-primary px-2.5 py-0.5 font-bold">POV: ${esc(matrixMesh.deckerName || "Decker")}</span>
+                  <span class="md-badge-secondary px-2 py-0.5">WAN Def ${Number(matrixMesh.wanDef || 0)}d6</span>
+                  <span class="md-badge-tertiary px-2 py-0.5">${Number(matrixMesh.activeMarks || 0)} MARKed Nodes</span>
+                ` : ""}
+                <button type="button" onclick="SR5TableModeHud.setActiveView('overview')" class="md-btn-outlined py-1 px-2.5 text-xs">&larr; Back to Site Map</button>
+              </div>
+            </div>
+            ${matrixMesh
+              ? `<div class="rounded-xl overflow-hidden">${matrixMesh.svg}</div>`
+              : `<div class="md-card-inner p-8 text-center space-y-2">
+                  <div class="text-lg font-bold">No Matrix Mesh Pushed Yet</div>
+                  <div class="text-sm opacity-80">On the GM screen, open <b>Run Plan &rarr; Matrix Hosts</b> and click <b>Push Decker POV &rarr; Table Mode</b> to stream a player-safe Matrix topology here.</div>
+                </div>`}
+          </section>
+        ` : `
         <!-- MAIN 2-COLUMN LIVING ROOM GRID -->
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <!-- LEFT: INITIATIVE ORDER & TACTICAL MAP -->
@@ -525,6 +583,7 @@ window.SR5TableModeHud = (function () {
             </div>
           </aside>
         </div>
+        `}
       </div>
     `;
   }
@@ -589,6 +648,8 @@ window.SR5TableModeHud = (function () {
     projectPlayerSafeState,
     collectAndProjectCurrentState,
     setMapOverlayFilter,
+    setActiveView,
+    getActiveView,
     renderHtml,
     mount,
     unmount

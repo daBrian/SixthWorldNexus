@@ -26,7 +26,7 @@ window.SR5MissionVectorStudio = (function() {
     { id: "freehand", key: "F", label: "Freehand", tip: "[F] Click & drag to sketch freehand (auto-compressed)" },
     { id: "text",     key: "T", label: "Text",     tip: "[T] Click map to place a text label" },
     { id: "pin",      key: "P", label: "Pin",      tip: "[P] Click map to place Shadowrun tactical pins" },
-    { id: "fog",      key: "G", label: "Fog / Door", tip: "[G] 1-click any Room/Zone to toggle Fog-of-War, or click any Door to toggle Open/Closed (updates LOS cones)" },
+    { id: "fog",      key: "O", label: "Fog / Door", tip: "[O] 1-click any Room/Zone to toggle Fog-of-War, or click any Door to toggle Open/Closed (updates LOS cones)" },
     { id: "measure",  key: "M", label: "Measure",  tip: "[M] Click & drag anywhere to measure exact distance in meters & squares" },
     { id: "erase",    key: "E", label: "Erase",    tip: "[E] Click any drawn shape or pin to delete it" }
   ];

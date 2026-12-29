@@ -231,9 +231,29 @@ window.SR5GMHostBuilder = (function() {
     if (selectedNode && selectedNode.type === type && selectedNode.idx === idx) {
       selectedNode = null;
     } else {
-      selectedNode = { type, idx: Number(idx) };
+      selectedNode = { type, idx: Number(idx), nodeId: `${type}_${Number(idx)}` };
     }
     rerender();
+  }
+
+  function selectMeshNode(type, nodeId, actorId) {
+    if (selectedNode && selectedNode.type === type && selectedNode.nodeId === nodeId) {
+      selectedNode = null;
+    } else {
+      selectedNode = { type, nodeId: String(nodeId || ""), actorId: String(actorId || ""), idx: -1 };
+    }
+    rerender();
+  }
+
+  function pushMeshToTableMode() {
+    const h = getActiveHost();
+    if (!h || !window.SR5GMMatrixMesh?.pushDeckerPovToTableMode) return null;
+    const prefs = window.SR5GMMatrixMesh.getPrefs();
+    return window.SR5GMMatrixMesh.pushDeckerPovToTableMode(h, {
+      deckerId: prefs.activeDeckerId,
+      showPans: prefs.showPans,
+      hosts
+    });
   }
 
   function clearSelectedNode() {
@@ -643,16 +663,110 @@ window.SR5GMHostBuilder = (function() {
   }
 
   // =========================================================================
-  // NIVÅ 4A.1: MATRIX HOST SVG MINDMAP v3 (90° ORTHOGONAL + UNIQUE SHAPES + CANVAS)
+  // NIVÅ 4A.1: MATRIX HOST SVG MINDMAP v3 + LIVE MATRIX TACTICAL MESH (3.1.5)
   // =========================================================================
+  function getActiveMeshSnapshot(h) {
+    if (!window.SR5GMMatrixMesh?.buildMeshSnapshot) return null;
+    const prefs = window.SR5GMMatrixMesh.getPrefs();
+    return window.SR5GMMatrixMesh.buildMeshSnapshot(h, {
+      mode: prefs.viewMode,
+      deckerId: prefs.activeDeckerId,
+      showPans: prefs.showPans
+    });
+  }
+
+  function renderMeshControlBar(h) {
+    const mesh = window.SR5GMMatrixMesh;
+    if (!mesh) return "";
+    const prefs = mesh.getPrefs();
+    const deckers = mesh.getAvailableDeckers();
+    const isPov = prefs.viewMode === "player";
+    return `
+      <div class="md-card-inner p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs mono" data-swn-matrix-mesh-controls="1" style="${isPov ? 'outline: 1px solid var(--md-tertiary);' : ''}">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <div class="inline-flex items-center gap-1" role="group" aria-label="Matrix Mesh Perspective">
+            <button type="button" onclick="SR5GMMatrixMesh.setViewMode('gm')" class="md-chip py-0 px-2.5 text-xs ${!isPov ? 'selected' : ''}" style="height:26px;">GM Overview</button>
+            <button type="button" onclick="SR5GMMatrixMesh.setViewMode('player')" class="md-chip py-0 px-2.5 text-xs ${isPov ? 'selected' : ''}" style="height:26px;">Player POV</button>
+          </div>
+          <label class="inline-flex items-center gap-1 min-w-0 max-w-full">
+            <span class="opacity-70 shrink-0">Decker:</span>
+            <select onchange="SR5GMMatrixMesh.setActiveDecker(this.value)" class="md-select py-1 px-2 text-xs mono min-w-[140px] max-w-[220px] truncate" aria-label="Active Decker POV">
+              ${deckers.length
+                ? deckers.map(d => `<option value="${esc(d.id)}" ${prefs.activeDeckerId === d.id ? 'selected' : ''}>${esc(d.name)}${d.isDecker ? ' [MTX]' : ''}</option>`).join("")
+                : `<option value="decker_default">Default Decker</option>`}
+            </select>
+          </label>
+          <button type="button" onclick="SR5GMMatrixMesh.toggleShowPans()" class="md-chip py-0 px-2.5 text-xs ${prefs.showPans ? 'selected' : ''}" style="min-height:36px;">${prefs.showPans ? '&#10003; ' : ''}Actor PANs</button>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="SR5GMMatrixMesh.toggleSfx()" class="md-btn-outlined py-1.5 px-2.5 text-[11px]" title="Toggle subtle cyberdeck Web Audio SFX">SFX: ${prefs.sfxEnabled ? 'ON' : 'OFF'}</button>
+          <button type="button" onclick="SR5GMHostBuilder.pushMeshToTableMode()" class="md-btn-tonal py-1.5 px-3 text-xs font-semibold whitespace-nowrap" title="Push fail-closed Player POV Matrix Mesh to Table Mode">Push Decker POV &rarr; Table</button>
+        </div>
+      </div>
+    `;
+  }
+
   function renderNodeSvg(h) {
-    return window.SR5HostMindmap.renderNodeSvg(h, { hosts, selectedNode });
+    const meshSnapshot = getActiveMeshSnapshot(h);
+    return window.SR5HostMindmap.renderNodeSvg(h, { hosts, selectedNode, meshSnapshot });
+  }
+
+  function renderMeshTacticalControls(hostId, nodeId, opts) {
+    const mesh = window.SR5GMMatrixMesh;
+    if (!mesh || !nodeId) return "";
+    const prefs = mesh.getPrefs();
+    const ov = mesh.getOverlayState(hostId);
+    const deckerId = prefs.activeDeckerId;
+    const deckers = mesh.getAvailableDeckers();
+    const deckerName = deckers.find(d => d.id === deckerId)?.name || "Decker";
+    const isSilent = ov.silentNodes?.[nodeId] === true;
+    const isSpotted = ov.spottedBy?.[deckerId]?.[nodeId] === true;
+    const curMarks = Number(ov.marks?.[deckerId]?.[nodeId] || 0);
+    const safeH = esc(hostId).replace(/'/g, "\\'");
+    const safeN = esc(nodeId).replace(/'/g, "\\'");
+    const safeD = esc(deckerId).replace(/'/g, "\\'");
+    const actorId = opts?.actorId || "";
+    const safeA = esc(actorId).replace(/'/g, "\\'");
+    const isRemote = actorId ? ov.remoteActors?.[actorId] === true : false;
+    const icIdx = typeof opts?.icIdx === "number" ? opts.icIdx : -1;
+    const isIcRevealed = icIdx >= 0 ? ov.revealedIcIndices?.[String(icIdx)] === true : false;
+
+    return `
+      <div class="w-full pt-2 mt-2 border-t md-divider flex flex-wrap items-center justify-between gap-2 text-xs mono" data-swn-mesh-actions="1">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button type="button" onclick="SR5GMMatrixMesh.toggleNodeSilent('${safeH}', '${safeN}')" class="${isSilent ? 'md-badge-tertiary' : 'md-btn-outlined'} py-0.5 px-2 text-[11px] border-0 cursor-pointer">
+            Running Silent: ${isSilent ? 'ON' : 'OFF'}
+          </button>
+          <button type="button" onclick="SR5GMMatrixMesh.toggleNodeSpotted('${safeH}', '${safeD}', '${safeN}')" class="${isSpotted ? 'md-badge-primary' : 'md-btn-outlined'} py-0.5 px-2 text-[11px] border-0 cursor-pointer">
+            Spotted (${esc(deckerName)}): ${isSpotted ? 'YES' : 'NO'}
+          </button>
+          ${actorId ? `
+            <button type="button" onclick="SR5GMMatrixMesh.toggleActorRemote('${safeH}', '${safeA}')" class="${isRemote ? 'md-badge-tertiary' : 'md-btn-outlined'} py-0.5 px-2 text-[11px] border-0 cursor-pointer">
+              Off-Scene / Remote: ${isRemote ? 'ON' : 'OFF'}
+            </button>
+          ` : ""}
+          ${icIdx >= 0 ? `
+            <button type="button" onclick="SR5GMMatrixMesh.setIcRevealed('${safeH}', ${icIdx}, ${!isIcRevealed})" class="${isIcRevealed ? 'md-badge-error' : 'md-btn-outlined'} py-0.5 px-2 text-[11px] border-0 cursor-pointer">
+              Visible in Player POV: ${isIcRevealed ? 'YES' : 'HIDDEN'}
+            </button>
+          ` : ""}
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="opacity-70 mr-1">MARKs (${esc(deckerName)}):</span>
+          ${[0, 1, 2, 3].map(m => `
+            <button type="button" onclick="SR5GMMatrixMesh.setNodeMarks('${safeH}', '${safeD}', '${safeN}', ${m})"
+              class="${curMarks === m ? 'md-badge-tertiary font-bold' : 'md-btn-outlined'} py-0.5 px-2 text-[11px] border-0 cursor-pointer">${m}</button>
+          `).join("")}
+        </div>
+      </div>
+    `;
   }
 
   // Quick Inspector Bar directly under SVG when a node is clicked
   function renderSelectedNodeInspector(h) {
     if (!selectedNode) return "";
-    const { type, idx } = selectedNode;
+    const { type, idx, nodeId, actorId } = selectedNode;
+    const hostId = String(h.id || h.name || "default");
     const r = Number(h.rating || 5);
     const subOpts = (curId, fnCall) => `
       <select onchange="${fnCall}" class="md-select py-1 text-xs mono">
@@ -660,6 +774,51 @@ window.SR5GMHostBuilder = (function() {
         ${(h.subsystems || []).map(s => `<option value="${esc(s.id)}" ${curId === s.id ? 'selected' : ''}>Linked -> ${esc(s.name)}</option>`).join("")}
       </select>
     `;
+
+    if (type === "core") {
+      return `
+        <div class="md-card-high p-3.5 flex flex-wrap items-start justify-between gap-3 text-xs mono" style="outline: 1px solid var(--md-primary);">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div><span class="md-badge-primary px-2 py-0.5 font-bold mr-1.5">HOST CORE</span><b class="text-sm">${esc(h.name)}</b> (R${r})</div>
+            <div class="md-body-sm">ASDF: <b>A:${h.asdf.attack} S:${h.asdf.sleaze} D:${h.asdf.dataProc} F:${h.asdf.firewall}</b> | WAN Defense: <b>${r + h.asdf.firewall}d6</b></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
+          </div>
+          ${renderMeshTacticalControls(hostId, "core")}
+        </div>
+      `;
+    }
+
+    if ((type === "pan_master" || type === "pan_dev") && nodeId) {
+      const snap = getActiveMeshSnapshot(h);
+      const pan = snap?.pans?.find(p => p.actorId === actorId) || null;
+      const dev = type === "pan_dev" ? pan?.devices?.find(d => d.nodeId === nodeId) : null;
+      const title = type === "pan_master" ? (pan?.masterName || "PAN Master") : (dev?.name || "PAN Device");
+      const dr = type === "pan_master" ? (pan?.masterDr || 3) : (dev?.effectiveDr || 3);
+      const curStatus = type === "pan_master" ? (pan?.masterStatus || "Online") : (dev?.status || "Online");
+      const safeH = esc(hostId).replace(/'/g, "\\'");
+      const safeN = esc(nodeId).replace(/'/g, "\\'");
+      return `
+        <div class="md-card-high p-3.5 flex flex-wrap items-start justify-between gap-3 text-xs mono" style="outline: 1px solid var(--md-primary);">
+          <div class="space-y-1 min-w-0 flex-1">
+            <div>
+              <span class="md-badge-primary px-2 py-0.5 font-bold mr-1.5">${type === "pan_master" ? "PAN MASTER" : "PAN DEVICE"}</span>
+              <b class="text-sm">${esc(title)}</b> (DR ${dr})
+              <span class="md-badge-secondary px-1.5 py-0.5 ml-1">${esc(curStatus)}</span>
+            </div>
+            <div class="md-body-sm">Owner: <b>${esc(pan?.actorName || actorId)}</b> | Network: <b>${esc(dev?.network || "PAN")}</b>${pan?.osDisplay ? ` | G.O.D. OS: <b>${esc(pan.osDisplay)}</b>` : ""}</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button type="button" onclick="SR5GMMatrixMesh.setPanDeviceStatus('${safeH}', '${safeN}', 'Bricked')" class="md-btn-error py-1 px-2 text-xs">Brick</button>
+            <button type="button" onclick="SR5GMMatrixMesh.setPanDeviceStatus('${safeH}', '${safeN}', 'Spoofed / Off')" class="md-btn-tonal py-1 px-2 text-xs">Spoof</button>
+            <button type="button" onclick="SR5GMMatrixMesh.setPanDeviceStatus('${safeH}', '${safeN}', 'Online')" class="md-btn-outlined py-1 px-2 text-xs">Reboot / Online</button>
+            <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
+          </div>
+          ${renderMeshTacticalControls(hostId, nodeId, { actorId })}
+        </div>
+      `;
+    }
 
     if (type === "sub" && h.subsystems?.[idx]) {
       const s = h.subsystems[idx];
@@ -680,6 +839,7 @@ window.SR5GMHostBuilder = (function() {
             <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('sub', ${idx}, -99)" class="md-btn-outlined py-1 px-2 text-xs">Repair / Reboot</button>
             <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
+          ${renderMeshTacticalControls(hostId, `sub_${idx}`)}
         </div>
       `;
     }
@@ -702,6 +862,7 @@ window.SR5GMHostBuilder = (function() {
             <button type="button" onclick="SR5GMHostBuilder.modNodeMatrixDmg('dev', ${idx}, -99)" class="md-btn-outlined py-1 px-2 text-xs">Repair</button>
             <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
+          ${renderMeshTacticalControls(hostId, `dev_${idx}`)}
         </div>
       `;
     }
@@ -720,6 +881,7 @@ window.SR5GMHostBuilder = (function() {
             <button type="button" onclick="SR5GMHostBuilder.cycleFileStatus(${idx})" class="md-btn-tonal py-1 px-2.5 text-xs">${esc(f.status)}</button>
             <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
+          ${renderMeshTacticalControls(hostId, `file_${idx}`)}
         </div>
       `;
     }
@@ -740,6 +902,7 @@ window.SR5GMHostBuilder = (function() {
             <button type="button" onclick="SR5GMHostBuilder.launchIc(${idx})" class="md-btn-error py-1 px-3 text-xs">+ Launch into Matrix</button>
             <button aria-label="Remove" type="button" onclick="SR5GMHostBuilder.clearSelectedNode()" class="md-icon-btn w-7 h-7 text-xs">X</button>
           </div>
+          ${renderMeshTacticalControls(hostId, `ic_${idx}`, { icIdx: idx })}
         </div>
       `;
     }
@@ -791,6 +954,9 @@ window.SR5GMHostBuilder = (function() {
                   WAN MARK PROPAGATION (SR5 Core p. 233): At least one Slaved Device is Marked - Deckers with a Direct Connection Mark on a Slave automatically gain a Mark on the Master Host Core!
                 </div>
               ` : ''}
+
+              <!-- LIVE MATRIX TACTICAL MESH CONTROLS (GM / PLAYER POV / PANS / PUSH) -->
+              ${renderMeshControlBar(h)}
 
               <!-- INTERACTIVE INLINE SVG NODE GRAPH -->
               ${renderNodeSvg(h)}
@@ -1136,6 +1302,8 @@ window.SR5GMHostBuilder = (function() {
     jumpToLinkedHost,
     navBack,
     selectNode,
+    selectMeshNode,
+    pushMeshToTableMode,
     clearSelectedNode,
     getActiveHost,
     createNewHost,

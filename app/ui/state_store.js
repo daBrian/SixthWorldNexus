@@ -384,10 +384,10 @@ window.AppStore = (function() {
       qualities: [{ name: "Ambidextrous", rating: 1 }, { name: "High Pain Tolerance", rating: 1 }],
       lifeModules: [], martialArts: [],
       augmentations: [
-        { name: "Wired Reflexes", rating: 2, type: "cyberware", grade: "Alphaware", wireless: true },
-        { name: "Muscle Toner", rating: 2, type: "bioware", grade: "Standard", wireless: false },
-        { name: "Smartlink", rating: 1, type: "cyberware", grade: "Standard", wireless: true },
-        { name: "Orthoskin", rating: 2, type: "bioware", grade: "Standard", wireless: false }
+        { name: "Wired Reflexes", rating: 2, type: "cyberware", grade: "Alphaware", wireless: true, installOrder: 1 },
+        { name: "Muscle Toner", rating: 2, type: "bioware", grade: "Standard", wireless: false, installOrder: 2 },
+        { name: "Smartlink", rating: 1, type: "cyberware", grade: "Standard", wireless: true, installOrder: 3 },
+        { name: "Orthoskin", rating: 2, type: "bioware", grade: "Standard", wireless: false, installOrder: 4 }
       ],
       weapons: [{ name: "Ares Alpha", ammoType: "APDS", wireless: true }, { name: "Ares Predator V", ammoType: "Regular Ammo", wireless: true }, { name: "Katana", ammoType: "Regular Ammo", wireless: false }],
       armors: [{ name: "Armor Jacket", rating: 1, equipped: true }, { name: "Helmet", rating: 1, equipped: true }],
@@ -409,9 +409,9 @@ window.AppStore = (function() {
       qualities: [{ name: "Analytical Mind", rating: 1 }, { name: "Codeslinger", rating: 1 }],
       lifeModules: [], martialArts: [],
       augmentations: [
-        { name: "Cerebral Booster", rating: 2, type: "bioware", grade: "Standard", wireless: false },
-        { name: "Datajack", rating: 1, type: "cyberware", grade: "Standard", wireless: true },
-        { name: "Smartlink", rating: 1, type: "cyberware", grade: "Standard", wireless: true }
+        { name: "Cerebral Booster", rating: 2, type: "bioware", grade: "Standard", wireless: false, installOrder: 1 },
+        { name: "Datajack", rating: 1, type: "cyberware", grade: "Standard", wireless: true, installOrder: 2 },
+        { name: "Smartlink", rating: 1, type: "cyberware", grade: "Standard", wireless: true, installOrder: 3 }
       ],
       weapons: [{ name: "Ares Predator V", ammoType: "Stick-n-Shock", wireless: true }],
       armors: [{ name: "Actioneer Business Clothes", rating: 1, equipped: true }],
@@ -451,9 +451,9 @@ window.AppStore = (function() {
       knowledgeSkills: [{ name: "Drone Models", category: "Professional", rating: 5 }],
       qualities: [{ name: "Gearhead", rating: 1 }], lifeModules: [], martialArts: [],
       augmentations: [
-        { name: "Control Rig", rating: 2, type: "cyberware", grade: "Alphaware", wireless: true },
-        { name: "Cerebral Booster", rating: 2, type: "bioware", grade: "Standard", wireless: false },
-        { name: "Smartlink", rating: 1, type: "cyberware", grade: "Standard", wireless: true }
+        { name: "Control Rig", rating: 2, type: "cyberware", grade: "Alphaware", wireless: true, installOrder: 1 },
+        { name: "Cerebral Booster", rating: 2, type: "bioware", grade: "Standard", wireless: false, installOrder: 2 },
+        { name: "Smartlink", rating: 1, type: "cyberware", grade: "Standard", wireless: true, installOrder: 3 }
       ],
       weapons: [{ name: "Ares Alpha", ammoType: "Regular Ammo", wireless: true }],
       armors: [{ name: "Armor Jacket", rating: 1, equipped: true }], gear: [{ name: "Fake SIN", rating: 4, qty: 1 }],

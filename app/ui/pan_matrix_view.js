@@ -4,7 +4,8 @@
  */
 window.SR5PanMatrixView = (function() {
   let isExpanded = true;
-  let activeTab = "pan"; // pan | noise | trace | perception
+  let activeTab = "pan"; // pan | mesh | noise | trace | perception
+  let selectedMeshNodeId = null;
 
   const DIST_OPTIONS = [
     { val: 0, label: "Direct / <100m (0)" },
@@ -234,8 +235,61 @@ window.SR5PanMatrixView = (function() {
   }
 
   function setTab(tab) {
-    activeTab = ["pan", "noise", "trace", "perception"].includes(tab) ? tab : "pan";
+    activeTab = ["pan", "mesh", "noise", "trace", "perception"].includes(tab) ? tab : "pan";
     AppStore.update(() => {});
+  }
+
+  function selectMeshNode(nodeId) {
+    selectedMeshNodeId = (selectedMeshNodeId === nodeId) ? null : String(nodeId || "");
+    AppStore.update(() => {});
+  }
+
+  function onMeshSvgClick(ev) {
+    const nodeEl = ev?.target?.closest ? ev.target.closest("[data-swn-node]") : null;
+    if (!nodeEl) return;
+    const nid = nodeEl.getAttribute("data-swn-node");
+    if (nid) selectMeshNode(nid);
+  }
+
+  function targetMeshNode(nodeId) {
+    const meshMod = window.SR5GMMatrixMesh;
+    const st = window.AppStore?.state || null;
+    if (!meshMod || typeof meshMod.getPlayerMeshForCharacter !== "function" || !st) return;
+    const res = meshMod.getPlayerMeshForCharacter(st);
+    const nodes = Array.isArray(res?.payload?.visibleNodes) ? res.payload.visibleNodes : [];
+    const node = nodes.find((n) => n && n.nodeId === nodeId);
+    if (!node) return;
+    AppStore.update((s) => {
+      const ps = ensurePanState(s);
+      ps.activeTarget = {
+        nodeId: node.nodeId,
+        name: node.name,
+        ownerName: node.ownerName || "",
+        dr: Number(node.dr || 0),
+        defenseDice: Number(node.defenseDice || 0),
+        network: node.network || "WAN",
+        marks: Number(node.marks || 0),
+        remote: Boolean(node.remote),
+        status: node.status || "ONLINE"
+      };
+      if (node.remote && Number(ps.distanceNoise || 0) < 1) {
+        ps.distanceNoise = 1;
+      } else if (node.network === "WAN" && !node.remote) {
+        ps.distanceNoise = 0;
+      }
+      const nb = computeNoiseBreakdown(s, null);
+      s.matrixNoise = nb.netNoise + nb.gridPenalty;
+    });
+    if (window.SR5Toast && typeof window.SR5Toast.success === "function") {
+      window.SR5Toast.success(`Targeted ${node.name} (DR ${node.dr} · Def ${node.defenseDice}d6 · M${node.marks})`);
+    }
+  }
+
+  function clearMeshTarget() {
+    AppStore.update((s) => {
+      const ps = ensurePanState(s);
+      ps.activeTarget = null;
+    });
   }
 
   function toggleSilent() {
@@ -367,6 +421,16 @@ window.SR5PanMatrixView = (function() {
     const percPool = Number(mx.matrixActions?.matrixPerception?.pool ?? 0);
     const percLimit = Number(mx.matrixActions?.matrixPerception?.limit ?? asdf.dataProc ?? 0);
 
+    // 3.1.5 Extension: Fail-closed Player-Side Live Matrix Mesh (per-Decker POV matchning)
+    const meshMod = window.SR5GMMatrixMesh;
+    const meshLookup = (meshMod && typeof meshMod.getPlayerMeshForCharacter === "function")
+      ? meshMod.getPlayerMeshForCharacter(st)
+      : { payload: null, matchedSelf: false };
+    const meshPayload = (meshLookup?.payload && meshLookup.payload.projection === "player_safe") ? meshLookup.payload : null;
+    const meshNodes = Array.isArray(meshPayload?.visibleNodes) ? meshPayload.visibleNodes : [];
+    const selectedNode = meshNodes.find((n) => n && n.nodeId === selectedMeshNodeId) || null;
+    const activeTarget = ps.activeTarget || null;
+
     return `
       <div class="pt-3 mt-3 border-t md-divider space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -381,6 +445,7 @@ window.SR5PanMatrixView = (function() {
             ${ps.masterBricked ? '<span class="md-badge-error px-3 py-1.5 font-bold">MASTER BRICKED</span>' : ''}
             ${brickedCount > 0 ? `<span class="md-badge-error px-3 py-1.5 font-bold">${brickedCount} Bricked</span>` : ''}
             ${traceRisk ? `<span tabindex="0" class="md-badge-error px-3 py-1.5 font-bold" data-tip="2+ hostile Marks allow Trace Icon physical GPS lock!">TRACE (${hostileMarks}M)</span>` : ''}
+            ${activeTarget ? `<span class="md-badge-primary px-2.5 py-1 text-xs font-bold inline-flex items-center gap-1.5" title="Active Matrix Target: ${esc(activeTarget.name)} (DR ${activeTarget.dr} · Def ${activeTarget.defenseDice}d6)">TGT: ${esc(activeTarget.name)} (${activeTarget.defenseDice}d6 · M${activeTarget.marks}) <button type="button" onclick="SR5PanMatrixView.clearMeshTarget()" class="bg-transparent border-0 text-inherit cursor-pointer font-bold p-0 leading-none" aria-label="Clear Matrix Target">&times;</button></span>` : ''}
             <span tabindex="0" class="${nb.totalMatrixPenalty > 0 ? 'md-badge-tertiary' : 'md-badge-secondary'} px-3 py-1.5 font-bold" data-tip="Net Noise (${nb.netNoise}) + Grid (${nb.gridPenalty}) + Silent (${nb.silentPenalty})">Pen -${nb.totalMatrixPenalty}d6</span>
           </div>
         </div>
@@ -389,6 +454,7 @@ window.SR5PanMatrixView = (function() {
           <div class="flex flex-wrap gap-1.5">
             ${[
               { id: "pan", label: `PAN (${slavedCount}/${maxSlaved})`, tip: "Manage Master device, Slaved gear, Silent Running & 1-click Bricked state." },
+              { id: "mesh", label: meshPayload ? `Live Mesh (${meshNodes.length})` : "Live Mesh", tip: "Fail-closed Decker POV Matrix Topology synced live from GM Table Sync." },
               { id: "noise", label: `Noise (-${nb.netNoise + nb.gridPenalty})`, tip: "Calculate Distance, Spam/Static, Shielding & Cross-Grid penalties minus Noise Reduction." },
               { id: "trace", label: `Trace (${hostileMarks}M)`, tip: "Track hostile Marks on your Persona, GPS Trace alerts & Dumpshock resistance." },
               { id: "perception", label: "Perception (1-5+)", tip: "SR5 Matrix Perception 1-5+ Hits lookup table." }
@@ -445,6 +511,94 @@ window.SR5PanMatrixView = (function() {
                   `).join("")}
                 </div>
               ` : '<div class="md-body-sm">No wireless-capable gear, weapons, armor or augmentations found.</div>'}
+            </div>
+          ` : ''}
+
+          ${activeTab === "mesh" ? `
+            <div class="md-card-inner p-3 space-y-2.5 text-xs mono">
+              ${!meshPayload ? `
+                <div class="md-card-high p-4 rounded-lg text-center space-y-1.5">
+                  <div class="font-bold text-sm" style="color: var(--md-primary);">Awaiting Live Matrix Mesh</div>
+                  <div class="md-body-sm">No player-safe Matrix POV has been pushed yet. Ask your GM to click <b>Push POV &rarr; Table Mode</b> in <b>Matrix Hosts</b> — live updates (MARKs, Spotted Icons, Bricked Devices) sync automatically over Table Sync.</div>
+                </div>
+              ` : `
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b md-divider">
+                  <div class="min-w-0">
+                    <div class="font-bold truncate" style="color: var(--md-primary);">${esc(meshPayload.hostName || "Matrix Host")} (R${Number(meshPayload.hostRating || 0)})</div>
+                    <div class="md-body-sm">WAN Def <b>${Number(meshPayload.wanDef || 0)}d6</b> · ${meshLookup.matchedSelf ? `<span style="color: var(--md-primary);">Your POV (${esc(meshPayload.deckerName)})</span>` : `<span>Table Feed (${esc(meshPayload.deckerName)})</span>`}</div>
+                  </div>
+                  <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                    <span class="md-badge-secondary px-2 py-0.5">${Number(meshPayload.visibleDevices || 0)} Dev</span>
+                    <span class="md-badge-secondary px-2 py-0.5">${Number(meshPayload.visiblePans || 0)} PAN</span>
+                    <span class="md-badge-primary px-2 py-0.5">${Number(meshPayload.activeMarks || 0)} MARK</span>
+                  </div>
+                </div>
+
+                ${meshPayload.svg ? `
+                  <style>
+                    .swn-live-mesh-svg-wrap [data-swn-node] { cursor: pointer; transition: filter 120ms ease; }
+                    .swn-live-mesh-svg-wrap [data-swn-node]:hover polygon,
+                    .swn-live-mesh-svg-wrap [data-swn-node]:hover rect:first-of-type { stroke: #FFFFFF !important; stroke-width: 2.4px !important; }
+                    ${activeTarget && activeTarget.nodeId ? `
+                      .swn-live-mesh-svg-wrap [data-swn-node="${esc(activeTarget.nodeId)}"] polygon,
+                      .swn-live-mesh-svg-wrap [data-swn-node="${esc(activeTarget.nodeId)}"] rect:first-of-type {
+                        stroke: #F0C06E !important; stroke-width: 2.8px !important;
+                        filter: drop-shadow(0 0 6px rgba(240, 192, 110, 0.75));
+                      }
+                    ` : ''}
+                    ${selectedNode && selectedNode.nodeId ? `
+                      .swn-live-mesh-svg-wrap [data-swn-node="${esc(selectedNode.nodeId)}"] polygon,
+                      .swn-live-mesh-svg-wrap [data-swn-node="${esc(selectedNode.nodeId)}"] rect:first-of-type {
+                        stroke: #FFE09E !important; stroke-width: 3.4px !important; fill: #0E7490 !important;
+                        filter: drop-shadow(0 0 10px rgba(255, 224, 158, 0.95));
+                      }
+                    ` : ''}
+                  </style>
+                  <div class="rounded-lg border md-divider p-1.5" style="background: #070d16;">
+                    <div class="swn-live-mesh-svg-wrap" onclick="SR5PanMatrixView.onMeshSvgClick(event)">${meshPayload.svg}</div>
+                  </div>
+                ` : ''}
+
+                <div class="space-y-1.5">
+                  <div class="md-overline text-[10px]">Spotted &amp; Public Icons (Click to Inspect / Target)</div>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${meshNodes.map((n) => {
+                      const isSel = selectedNode && selectedNode.nodeId === n.nodeId;
+                      const isTgt = activeTarget && activeTarget.nodeId === n.nodeId;
+                      const isBricked = /brick|offline|spoof/i.test(String(n.status || ""));
+                      return `
+                        <button type="button"
+                          onclick="SR5PanMatrixView.selectMeshNode('${esc(n.nodeId).replace(/'/g, "\\'")}')"
+                          class="md-chip py-0.5 px-2 text-xs ${isSel ? 'selected' : ''}"
+                          style="${isBricked ? 'opacity: 0.6; text-decoration: line-through;' : ''}"
+                          title="${esc(`${n.name} · ${n.network} · DR ${n.dr} · Def ${n.defenseDice}d6 · M${n.marks}`)}">
+                          <span>${isTgt ? '&#9678; ' : ''}${esc(n.name)}</span>
+                          <span class="opacity-70">DR${n.dr}</span>
+                          ${n.marks > 0 ? `<span style="color: var(--md-primary); font-weight: 700;">M${n.marks}</span>` : ''}
+                        </button>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+
+                ${selectedNode ? `
+                  <div class="md-card-high p-2.5 rounded-lg flex flex-wrap items-center justify-between gap-2 border" style="border-color: var(--md-primary);">
+                    <div class="min-w-0 space-y-0.5">
+                      <div class="font-bold truncate">${esc(selectedNode.name)} <span class="opacity-70">(${esc(selectedNode.network)}${selectedNode.ownerName ? ` · ${esc(selectedNode.ownerName)}` : ''})</span></div>
+                      <div class="md-body-sm">
+                        DR <b>${selectedNode.dr}</b> · Defense <b>${selectedNode.defenseDice}d6</b> · Your MARKs: <b style="color: var(--md-primary);">M${selectedNode.marks}</b> · Status: <b>${esc(selectedNode.status)}</b>
+                        ${selectedNode.silent ? ' · <span style="color: var(--md-tertiary);">SILENT (SPOTTED)</span>' : ''}
+                        ${selectedNode.remote ? ' · <span style="color: var(--md-tertiary);">REMOTE</span>' : ''}
+                      </div>
+                    </div>
+                    <button type="button"
+                      onclick="SR5PanMatrixView.targetMeshNode('${esc(selectedNode.nodeId).replace(/'/g, "\\'")}')"
+                      class="md-btn-primary py-2 px-3 text-xs shrink-0" style="min-height: 44px;">
+                      Target in Matrix Helper
+                    </button>
+                  </div>
+                ` : ''}
+              `}
             </div>
           ` : ''}
 
@@ -581,6 +735,10 @@ window.SR5PanMatrixView = (function() {
     resolveMasterDeviceRating,
     togglePanel,
     setTab,
+    selectMeshNode,
+    onMeshSvgClick,
+    targetMeshNode,
+    clearMeshTarget,
     toggleSilent,
     toggleMasterBricked,
     toggleDeviceSlave,

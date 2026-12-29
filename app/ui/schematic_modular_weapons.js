@@ -404,7 +404,7 @@
     }
 
     const gripSvg = isShotgun
-      ? `<path d="M 342 120 L 386 120 L 380 136 L 336 136" fill="none" stroke="${p.outer}" stroke-width="1.5" /><path d="M 362 120 Q 356 127 360 132" fill="none" stroke="${p.accent}" stroke-width="1.3" />`
+      ? `<path d="M 332 118 L 338 136 Q 362 140 384 134 L 390 118 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.6" stroke-linejoin="round" /><path d="M 364 118 Q 356 127 362 133" fill="none" stroke="${p.accent}" stroke-width="1.4" />`
       : `<path d="M ${gripX} 118 L ${gripX + 30} 118 L ${gripX + 14} 166 L ${gripX - 16} 166 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.8" stroke-linejoin="round" />
          <polygon points="${gripX - 2},124 ${gripX + 20},124 ${gripX + 8},160 ${gripX - 12},160" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
          ${renderGripTexture(style === "monoblock" ? "stippled" : "crosshatch", gripX - 2, 124, gripX + 20, 160, p.panel, p.outer)}
@@ -457,19 +457,285 @@
   }
 
   /**
+   * Renderar taktisk militär CAD för tunga kulsprutor (LMG / MMG / HMG / Minigun) & Assault Cannons.
+   * @param {string} name
+   * @param {string} chassisKey
+   * @param {string} mfrKey
+   * @param {string} ammoStr
+   * @param {{ fill1: string, fill2: string, outer: string, panel: string, accent: string, teal: string }} p
+   */
+  function renderModularHeavyGun(name, chassisKey, mfrKey, ammoStr, p) {
+    const nmLow = String(name || "").toLowerCase();
+    const code = makeModelCode(name);
+    const isCannon = chassisKey === "assault_cannon";
+    const isRotary = /minigun|vindicator|rotary|gatling|vulcan/i.test(nmLow);
+    const isHMG = /heavy\s+machine|hmg|browning|m2|steyr\s+mag|ruhrmetall|sf-20|ultimax/i.test(nmLow) || /100\(belt\)/i.test(String(ammoStr || ""));
+
+    if (isRotary) {
+      return {
+        svg: `<g data-swn-modular-weapon="heavy" data-swn-modular-style="rotary">
+          <!-- Motorsågshandtag (D-handle) + bakre greppblock -->
+          <path d="M 332 82 L 348 56 L 486 56 L 502 82" fill="none" stroke="${p.outer}" stroke-width="2.4" stroke-linejoin="round" />
+          <path d="M 206 84 L 258 84 L 258 130 L 206 130 L 194 118 L 194 96 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.9" />
+          <rect x="200" y="94" width="10" height="26" rx="2" fill="${p.accent}" />
+          <!-- Elektriskt drivhus / växellåda -->
+          <polygon points="258,76 502,76 520,90 520,124 502,138 258,138" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <rect x="274" y="88" width="218" height="38" rx="3" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <line x1="286" y1="76" x2="488" y2="76" stroke="${p.teal}" stroke-width="1.8" stroke-dasharray="6 3" />
+          <!-- 6-pipigt roterande pipknippe + 3 klämringar -->
+          <g stroke="${p.outer}" stroke-width="1.7">
+            <line x1="520" y1="88" x2="778" y2="88" /><line x1="520" y1="98" x2="778" y2="98" />
+            <line x1="520" y1="108" x2="778" y2="108" /><line x1="520" y1="118" x2="778" y2="118" />
+            <line x1="520" y1="126" x2="778" y2="126" />
+          </g>
+          <rect x="582" y="83" width="12" height="48" rx="2" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.4" />
+          <rect x="674" y="83" width="12" height="48" rx="2" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.4" />
+          <rect x="754" y="83" width="16" height="48" rx="2" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.5" />
+          <!-- Bandmatad ammolåda -->
+          <rect x="332" y="138" width="118" height="40" rx="4" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.8" />
+          <polygon points="348,148 432,148 426,155 342,155" fill="${p.accent}" />
+          <text x="382" y="111" text-anchor="middle" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">${code} // ROTARY</text>
+        </g>`,
+        bounds: { left: 194, right: 778, top: 56, bottom: 180 },
+        modAnchors: { barrel: [778, 108], top: [418, 60], under: [568, 138], side: [506, 108], stock: [216, 108], stockMount: [258, 108], stockButt: [194, 108], grip: [336, 148], internal: [400, 108] }
+      };
+    }
+
+    if (isCannon) {
+      return {
+        svg: `<g data-swn-modular-weapon="assault_cannon" data-swn-modular-style="${mfrKey || "classic"}">
+          <!-- Hydraulisk rekylkolv -->
+          <g data-swn-default-stock="true">
+            <path d="M 134 90 L 274 84 L 274 124 L 182 142 L 134 142 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+            <rect x="156" y="100" width="96" height="18" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+            <rect x="136" y="92" width="7" height="48" fill="${p.accent}" />
+          </g>
+          <!-- 25mm grovkanonpipa + kompakt 2-kammar mynningsbroms -->
+          <g data-swn-default-barrel="true">
+            <path d="M 596 87 L 748 87 L 752 84 L 792 84 L 792 104 L 752 104 L 748 101 L 596 101 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.8" stroke-linejoin="round" />
+            <line x1="762" y1="86" x2="762" y2="102" stroke="${p.accent}" stroke-width="1.4" />
+            <line x1="776" y1="86" x2="776" y2="102" stroke="${p.accent}" stroke-width="1.4" />
+            <rect x="596" y="104" width="96" height="14" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.2" />
+          </g>
+          <!-- Monolitisk kanonlåda + bärhandtag + boxmagasin -->
+          <path d="M 274 78 L 596 78 L 604 86 L 604 118 L 596 124 L 382 124 L 364 172 L 330 172 L 346 124 L 274 124 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <rect x="290" y="86" width="298" height="30" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <line x1="304" y1="78" x2="580" y2="78" stroke="${p.teal}" stroke-width="2" stroke-dasharray="6 3" />
+          <polygon points="402,88 476,88 470,101 396,101" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+          <rect x="442" y="124" width="70" height="46" rx="2" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.8" />
+          <polygon points="452,136 502,136 498,142 448,142" fill="${p.accent}" />
+          <path d="M 374 124 L 430 124 L 422 146 L 368 146" fill="none" stroke="${p.outer}" stroke-width="1.6" />
+          <text x="404" y="112" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">${code} // CANNON</text>
+        </g>`,
+        bounds: { left: 134, right: 796, top: 74, bottom: 174 },
+        modAnchors: { barrel: [796, 94], top: [446, 76], under: [564, 124], side: [534, 102], stock: [176, 114], stockMount: [274, 106], stockButt: [134, 116], grip: [350, 152], internal: [418, 108] }
+      };
+    }
+
+    // Militär kulspruta (LMG / MMG / HMG) med perforerad kylmantel, patronband & infällt benstöd
+    return {
+      svg: `<g data-swn-modular-weapon="heavy" data-swn-modular-style="${mfrKey || "classic"}">
+        <!-- Förstärkt kulsprutekolv med axelstöd -->
+        <g data-swn-default-stock="true">
+          <path d="M 152 92 L 284 86 L 284 122 L 194 140 L 152 140 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <polygon points="172,102 264,96 264,114 172,124" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <rect x="154" y="94" width="6" height="44" fill="${p.accent}" />
+          ${isHMG ? `<path d="M 156 92 L 216 80 L 216 90" fill="none" stroke="${p.outer}" stroke-width="1.5" />` : ""}
+        </g>
+        <!-- Tung snabbbytespipa + perforerad kylmantel + flamdämpare -->
+        <g data-swn-default-barrel="true">
+          <path d="M 594 86 L 732 86 L 738 82 L 774 82 L 774 104 L 738 104 L 732 100 L 594 100 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.8" stroke-linejoin="round" />
+          <!-- Gasrör + infällt bipod-ben längs undersidan -->
+          <rect x="594" y="102" width="112" height="10" rx="2" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.3" />
+          <line x1="744" y1="84" x2="744" y2="102" stroke="${p.accent}" stroke-width="1.3" />
+          <line x1="756" y1="84" x2="756" y2="102" stroke="${p.accent}" stroke-width="1.3" />
+          <line x1="766" y1="84" x2="766" y2="102" stroke="${p.accent}" stroke-width="1.3" />
+        </g>
+        <!-- Topp-bärhandtag för pipbyte -->
+        <path d="M 464 78 L 474 64 L 568 64 L 578 78" fill="none" stroke="${p.outer}" stroke-width="1.9" />
+        <!-- Bandmatad militär kulsprutelåda + perforerad framstock -->
+        <path d="M 284 78 L 594 78 L 604 86 L 604 116 L 594 122 L 382 122 L 366 170 L 332 170 L 348 122 L 284 122 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+        <rect x="298" y="86" width="290" height="28" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+        <line x1="306" y1="78" x2="458" y2="78" stroke="${p.teal}" stroke-width="2" stroke-dasharray="5 3" />
+        <!-- Perforerade kylportar på framstocken -->
+        <g fill="#0d1118" stroke="${p.outer}" stroke-width="1">
+          <circle cx="516" cy="100" r="4" /><circle cx="534" cy="100" r="4" />
+          <circle cx="552" cy="100" r="4" /><circle cx="570" cy="100" r="4" />
+        </g>
+        <!-- Matarlucka + synligt mässingspatronband ned till 100-skotts ammolåda -->
+        <polygon points="396,88 470,88 466,102 392,102" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+        <rect x="424" y="124" width="84" height="52" rx="3" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.8" />
+        <g stroke="${p.accent}" stroke-width="2.2">
+          <line x1="438" y1="104" x2="438" y2="124" stroke-dasharray="3 2" />
+          <line x1="446" y1="104" x2="446" y2="124" stroke-dasharray="3 2" />
+          <line x1="454" y1="104" x2="454" y2="124" stroke-dasharray="3 2" />
+        </g>
+        <polygon points="436,138 496,138 492,144 432,144" fill="${p.accent}" />
+        <path d="M 374 122 L 420 122 L 412 144 L 368 144" fill="none" stroke="${p.outer}" stroke-width="1.6" />
+        <text x="312" y="106" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">${code}</text>
+      </g>`,
+      bounds: { left: 152, right: 774, top: 64, bottom: 178 },
+      modAnchors: {
+        barrel: [774, 93],
+        shortBarrel: [604, 93],
+        top: [396, 78],
+        under: [554, 118],
+        side: [544, 100],
+        stock: [192, 114],
+        stockMount: [284, 104],
+        stockButt: [152, 116],
+        grip: [350, 150],
+        internal: [420, 106]
+      }
+    };
+  }
+
+  /**
+   * Renderar futuristisk riktad-energi CAD för laservapen (Pistol/Carbine, MP Laser & Heavy Archon).
+   * @param {string} name
+   * @param {string} mfrKey
+   * @param {{ fill1: string, fill2: string, outer: string, panel: string, accent: string, teal: string }} p
+   */
+  function renderModularLaser(name, mfrKey, p) {
+    const nmLow = String(name || "").toLowerCase();
+    const code = makeModelCode(name);
+    const isPistol = /redline|armatus/i.test(nmLow);
+    const isHeavy = /archon|heavy/i.test(nmLow);
+
+    if (isPistol) {
+      return {
+        svg: `<g data-swn-modular-weapon="laser_pistol" data-swn-modular-style="${mfrKey || "ares"}">
+          <!-- Strömlinjeformat laserpistol-chassi med kylflänsar & fokuseringslins -->
+          <path d="M 342 82 L 408 74 L 584 74 L 614 82 L 614 106 L 584 114 L 424 114 L 410 174 L 356 174 L 376 116 L 342 110 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <!-- Kylflänsar (Heat-Sink Fins) längst fram -->
+          <g stroke="${p.teal}" stroke-width="1.4">
+            <line x1="518" y1="78" x2="518" y2="108" /><line x1="530" y1="78" x2="530" y2="108" />
+            <line x1="542" y1="78" x2="542" y2="108" /><line x1="554" y1="78" x2="554" y2="108" />
+            <line x1="566" y1="78" x2="566" y2="108" />
+          </g>
+          <!-- Energicell-fönster + emitterlins + riktstråle -->
+          <rect x="424" y="84" width="76" height="18" rx="3" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.4" />
+          <line x1="434" y1="93" x2="490" y2="93" stroke="${p.accent}" stroke-width="2" stroke-dasharray="10 4" />
+          <polygon points="614,82 634,86 634,102 614,106" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.6" />
+          <line x1="636" y1="94" x2="676" y2="94" stroke="${p.teal}" stroke-width="1.5" stroke-dasharray="8 4" opacity="0.85" />
+          <!-- Extern kraftport i greppets botten + varbygel -->
+          <path d="M 424 114 L 484 114 L 476 138 L 418 138" fill="none" stroke="${p.outer}" stroke-width="1.6" />
+          <circle cx="384" cy="166" r="4" fill="#0d1118" stroke="${p.teal}" stroke-width="1.3" />
+          <text x="462" y="111" text-anchor="middle" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700">${code} // LASER</text>
+        </g>`,
+        bounds: { left: 342, right: 642, top: 74, bottom: 176 },
+        modAnchors: { barrel: [634, 94], top: [484, 74], under: [544, 114], side: [516, 94], stock: [364, 168], stockMount: [364, 168], stockButt: [364, 168], grip: [390, 146], internal: [448, 102] }
+      };
+    }
+
+    // Man-Portable Laser Rifle / Heavy MP Laser (Lancer / Repeating / Archon)
+    const xL = isHeavy ? 172 : 204;
+    const xR = isHeavy ? 758 : 736;
+    return {
+      svg: `<g data-swn-modular-weapon="laser_rifle" data-swn-modular-style="${mfrKey || "ares"}">
+        <!-- Futuristisk kraftkolv med extern strömkabel-anslutning -->
+        <g data-swn-default-stock="true">
+          <path d="M ${xL} 92 L 314 84 L 314 122 L ${xL + 26} 140 L ${xL} 138 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <rect x="${xL + 24}" y="100" width="${276 - xL}" height="18" rx="3" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.2" />
+          <path d="M ${xL + 16} 138 C ${xL + 16} 166, ${xL + 68} 166, ${xL + 84} 132" fill="none" stroke="${p.teal}" stroke-width="2" stroke-dasharray="6 3" />
+        </g>
+        <!-- Huvudchassi + dubbla kryo-kylflänsar + fokuseringstub -->
+        <path d="M 314 78 L 626 78 L 636 86 L 636 118 L 626 124 L 404 124 L 388 168 L 354 168 L 370 124 L 314 124 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+        <line x1="334" y1="78" x2="612" y2="78" stroke="${p.teal}" stroke-width="2" stroke-dasharray="6 3" />
+        <!-- Dubbla kondensator-kraftceller -->
+        <rect x="444" y="124" width="38" height="44" rx="4" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.6" />
+        <rect x="488" y="124" width="38" height="44" rx="4" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.6" />
+        <line x1="454" y1="138" x2="472" y2="138" stroke="${p.accent}" stroke-width="1.6" />
+        <line x1="498" y1="138" x2="516" y2="138" stroke="${p.accent}" stroke-width="1.6" />
+        <!-- Emitter-pipa med kylflänsar & optisk fokuseringshuv -->
+        <g data-swn-default-barrel="true">
+          <rect x="636" y="${isHeavy ? 80 : 84}" width="${xR - 664}" height="${isHeavy ? 34 : 26}" rx="3" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" />
+          <g stroke="${p.teal}" stroke-width="1.5">
+            <line x1="654" y1="${isHeavy ? 82 : 86}" x2="654" y2="${isHeavy ? 112 : 108}" />
+            <line x1="668" y1="${isHeavy ? 82 : 86}" x2="668" y2="${isHeavy ? 112 : 108}" />
+            <line x1="682" y1="${isHeavy ? 82 : 86}" x2="682" y2="${isHeavy ? 112 : 108}" />
+            <line x1="696" y1="${isHeavy ? 82 : 86}" x2="696" y2="${isHeavy ? 112 : 108}" />
+          </g>
+          <polygon points="${xR - 28},${isHeavy ? 78 : 82} ${xR},${isHeavy ? 84 : 88} ${xR},${isHeavy ? 110 : 106} ${xR - 28},${isHeavy ? 116 : 112}" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.7" />
+          <line x1="${xR + 2}" y1="97" x2="${xR + 36}" y2="97" stroke="${p.teal}" stroke-width="1.6" stroke-dasharray="10 4" opacity="0.85" />
+        </g>
+        <!-- Plasmarör / energikanal längs lådan -->
+        <rect x="336" y="90" width="266" height="22" rx="3" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+        <line x1="354" y1="101" x2="588" y2="101" stroke="${p.teal}" stroke-width="1.8" stroke-dasharray="14 5" />
+        <text x="468" y="118" text-anchor="middle" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">${code} // ${isHeavy ? "HEAVY LASER" : "MP LASER"}</text>
+      </g>`,
+      bounds: { left: xL, right: xR, top: 76, bottom: 172 },
+      modAnchors: { barrel: [xR, 97], top: [460, 78], under: [564, 124], side: [554, 101], stock: [xL + 28, 114], stockMount: [314, 106], stockButt: [xL, 116], grip: [374, 148], internal: [436, 106] }
+    };
+  }
+
+  /**
+   * Renderar klassiskt jakt-/sportgevär (Sporting Rifles: Monte Carlo-kolv, ingen pistolkolv,
+   * infällt magasin, slutstyckeshandtag eller bygelrepeter-loop).
+   * @param {string} name
+   * @param {string} mfrKey
+   * @param {{ fill1: string, fill2: string, outer: string, panel: string, accent: string, teal: string }} p
+   */
+  function renderModularSportingRifle(name, mfrKey, p) {
+    const nmLow = String(name || "").toLowerCase();
+    const code = makeModelCode(name);
+    const isLever = /winchester|marlin|lever|henry|cowboy|2066/i.test(nmLow);
+
+    return {
+      svg: `<g data-swn-modular-weapon="sporting_rifle" data-swn-modular-style="${mfrKey || "classic"}">
+        <!-- Monte Carlo jaktkolv med höjt kindstöd & svängd kolvhals (ingen separat pistolkolv) -->
+        <g data-swn-default-stock="true">
+          <path d="M 142 104 L 222 94 L 284 96 Q 326 96 346 106 L 346 120 Q 320 116 286 126 L 148 148 L 142 142 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <path d="M 176 106 L 266 102 L 264 114 L 176 122 Z" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <rect x="142" y="106" width="6" height="38" fill="${p.accent}" />
+        </g>
+        <!-- Smäcker jaktframstock & låda (infällt magasin, inget bananmagasin!) -->
+        <path d="M 346 92 L 392 86 L 496 86 L 506 94 L 636 96 L 642 104 L 636 112 L 496 116 L 386 118 L 346 120 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+        <path d="M 504 98 L 630 100 L 630 109 L 504 111 Z" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+        <line x1="398" y1="86" x2="492" y2="86" stroke="${p.teal}" stroke-width="1.6" stroke-dasharray="5 3" />
+        <!-- Utkastarport + slutstyckeshandtag (Bolt) ELLER bygelrepeter-loop (Lever) -->
+        <polygon points="418,88 474,88 470,98 414,98" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+        ${isLever
+          ? `<path d="M 358 118 L 368 138 Q 396 142 424 134 L 430 118 Z" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.8" stroke-linejoin="round" />`
+          : `<path d="M 412 96 L 404 108 L 412 112" fill="none" stroke="${p.accent}" stroke-width="2" stroke-linecap="round" /><circle cx="412" cy="112" r="3.5" fill="${p.accent}" /><path d="M 360 118 L 366 134 Q 388 138 408 132 L 414 118" fill="none" stroke="${p.outer}" stroke-width="1.6" />`}
+        <path d="M 388 118 Q 382 126 387 131" fill="none" stroke="${p.accent}" stroke-width="1.3" />
+        <!-- Lång friliggande jaktpipa + korn -->
+        <g data-swn-default-barrel="true">
+          <path d="M 636 90 L 788 92 L 788 100 L 636 102 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.7" />
+          ${isLever ? `<rect x="636" y="102" width="136" height="6" rx="1" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.2" />` : ""}
+          <polygon points="768,92 776,82 782,92" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.2" />
+        </g>
+        <text x="556" y="108" text-anchor="middle" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">${code} // SPORT</text>
+      </g>`,
+      bounds: { left: 142, right: 788, top: 82, bottom: 148 },
+      modAnchors: { barrel: [788, 96], shortBarrel: [642, 96], top: [446, 86], under: [568, 114], side: [554, 102], stock: [192, 116], stockMount: [346, 108], stockButt: [142, 122], grip: [332, 114], internal: [446, 104] }
+    };
+  }
+
+  /**
    * Huvudingång: genererar modulär vapen-SVG om chassinyckeln ingår i modulär motor.
    * @param {string} name
    * @param {string} chassisKey
    * @param {string} mfrKey
    * @param {{ fill1: string, fill2: string, outer: string, panel: string, accent: string, teal: string }} palette
-   * @param {{ ammo?: string }} [extra]
+   * @param {{ ammo?: string, category?: string }} [extra]
    */
   function renderModularWeapon(name, chassisKey, mfrKey, palette, extra) {
+    const catLow = String(extra?.category || "").toLowerCase();
+    if (catLow.includes("laser") || /\blaser\b/i.test(String(name || ""))) {
+      return renderModularLaser(name, mfrKey, palette);
+    }
+    if (catLow.includes("sporting")) {
+      return renderModularSportingRifle(name, mfrKey, palette);
+    }
     if (["pistol", "holdout", "machine_pistol", "taser"].includes(chassisKey)) {
       return renderModularPistol(name, chassisKey, mfrKey, palette);
     }
     if (["smg", "carbine", "bullpup", "rifle", "shotgun", "sniper"].includes(chassisKey)) {
       return renderModularLongGun(name, chassisKey, mfrKey, extra?.ammo || "", palette);
+    }
+    if (["heavy", "assault_cannon"].includes(chassisKey)) {
+      return renderModularHeavyGun(name, chassisKey, mfrKey, extra?.ammo || "", palette);
     }
     return null;
   }

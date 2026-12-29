@@ -85,7 +85,21 @@ window.SR5CatalogModal = (function() {
     selectedGrade = "Standard";
     onlyRatedQualities = false;
     currentPage = 0;
-    allItems = window.SR5Registry.getCollection(config.domain, config.collection);
+    const baseItems = window.SR5Registry.getCollection(config.domain, config.collection);
+    if (Array.isArray(config.extraSources) && config.extraSources.length > 0) {
+      allItems = baseItems.map(it => ({ ...it, _augDomain: config.domain }));
+      for (const src of config.extraSources) {
+        const extra = window.SR5Registry.getCollection(src.domain, src.collection);
+        for (const it of extra) allItems.push({ ...it, _augDomain: src.domain });
+      }
+    } else {
+      allItems = baseItems;
+    }
+    if (Array.isArray(config.allowedCategories) && config.allowedCategories.length > 0) {
+      const allowRx = config.allowedCategories.map(c => new RegExp(c, "i"));
+      const matched = allItems.filter(it => allowRx.some(rx => rx.test(String(it.category || ""))));
+      if (matched.length > 0) allItems = matched;
+    }
 
     const state = window.AppStore.state;
     const cap = window.SR5ChargenSystems.getAvailabilityCap(state);
@@ -99,15 +113,30 @@ window.SR5CatalogModal = (function() {
     document.getElementById("cat-legality-select").value = "ALL";
     document.getElementById("cat-cost-select").value = "0";
 
+    const hasMergedDomains = Array.isArray(config.extraSources) && config.extraSources.length > 0;
     const cats = Array.from(new Set(allItems.map(i => i.category).filter(Boolean))).sort();
     let smartOpts = "";
+    let catOptsHtml = "";
     if (config.domain === "gear") {
       smartOpts = `<option value="__EXPLOSIVES__">[Smart] Grenades, Missiles &amp; Explosives</option>`;
     } else if (config.domain === "weapons") {
       smartOpts = `<option value="__THROWABLES__">[Smart] Throwables (Throwing Weapons)</option><option value="__LAUNCHERS__">[Smart] Launchers &amp; Flamethrowers</option>`;
+    } else if (hasMergedDomains) {
+      const cyberItems = allItems.filter(i => i._augDomain === "cyberware");
+      const bioItems = allItems.filter(i => i._augDomain === "bioware");
+      const nanoItems = allItems.filter(i => /nano|nanite/i.test(`${i.category || ""} ${i.name || ""}`));
+      const cyberCats = Array.from(new Set(cyberItems.map(i => i.category).filter(Boolean))).sort();
+      const bioCats = Array.from(new Set(bioItems.map(i => i.category).filter(Boolean))).sort();
+      smartOpts =
+        (cyberItems.length ? `<option value="__DOMAIN_cyberware__">[Type] Cyberware Only (${cyberItems.length})</option>` : "") +
+        (bioItems.length ? `<option value="__DOMAIN_bioware__">[Type] Bioware / Geneware Only (${bioItems.length})</option>` : "") +
+        (nanoItems.length ? `<option value="__NANOWARE__">[Type] Nanoware Only (${nanoItems.length})</option>` : "");
+      catOptsHtml =
+        (cyberCats.length ? `<optgroup label="Cyberware">${cyberCats.map(c => `<option value="__DCAT__cyberware::${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>` : "") +
+        (bioCats.length ? `<optgroup label="Bioware / Geneware">${bioCats.map(c => `<option value="__DCAT__bioware::${esc(c)}">${esc(c)}</option>`).join("")}</optgroup>` : "");
     }
     document.getElementById("cat-category-select").innerHTML =
-      `<option value="ALL">All Categories (${allItems.length})</option>` + smartOpts + cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("");
+      `<option value="ALL">All Categories (${allItems.length})</option>` + smartOpts + (catOptsHtml || cats.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join(""));
 
     const books = Array.from(new Set(allItems.map(i => String(i.source || "").toUpperCase()).filter(Boolean))).sort();
     document.getElementById("cat-book-select").innerHTML =
@@ -125,10 +154,14 @@ window.SR5CatalogModal = (function() {
     const gradeWrap = document.getElementById("cat-grade-wrap");
     if (config.domain === "cyberware" || config.domain === "bioware") {
       gradeWrap.classList.remove("hidden");
-      const grades = window.SR5Registry.getCollection(config.domain, "grades", true).filter(g => g.name && g.name !== "None");
-      document.getElementById("cat-grade-select").innerHTML = grades.map(g =>
-        `<option value="${esc(g.name)}" ${g.name === "Standard" ? "selected" : ""}>${esc(g.name)} (Ess x${g.ess} | Avail ${Number(g.avail||0) >= 0 ? '+' : ''}${g.avail || 0} | &yen; x${g.cost})</option>`
-      ).join("");
+      const hasAdapsin = Array.isArray(state?.augmentations) && state.augmentations.some(a => /adapsin/i.test(String(a?.name || "")));
+      const grades = window.SR5Registry.getCollection(config.domain, "grades", true)
+        .filter(g => g.name && g.name !== "None" && !/\(Adapsin\)|\(Burnout'?s Way\)/i.test(String(g.name)));
+      document.getElementById("cat-grade-select").innerHTML = grades.map(g => {
+        const avNum = parseInt(String(g.avail || 0), 10) || 0;
+        const avStr = avNum >= 0 ? `+${avNum}` : String(avNum);
+        return `<option value="${esc(g.name)}" ${g.name === "Standard" ? "selected" : ""}>${esc(g.name)} (Ess x${g.ess} | Avail ${avStr} | &yen; x${g.cost})${hasAdapsin && config.domain === "cyberware" ? " [Adapsin auto]" : ""}</option>`;
+      }).join("");
     } else {
       gradeWrap.classList.add("hidden");
     }
@@ -300,6 +333,17 @@ window.SR5CatalogModal = (function() {
         if (!isThrow) continue;
       } else if (selectedCategory === "__LAUNCHERS__") {
         if (!/grenade launcher|missile launcher|flamethrower/i.test(item.category || "")) continue;
+      } else if (selectedCategory === "__DOMAIN_cyberware__") {
+        if ((item._augDomain || activeConfig.domain) !== "cyberware") continue;
+      } else if (selectedCategory === "__DOMAIN_bioware__") {
+        if ((item._augDomain || activeConfig.domain) !== "bioware") continue;
+      } else if (selectedCategory === "__NANOWARE__") {
+        if (!/nano|nanite/i.test(`${item.category || ""} ${item.name || ""}`)) continue;
+      } else if (selectedCategory.startsWith("__DCAT__")) {
+        const sep = selectedCategory.indexOf("::");
+        const reqDom = selectedCategory.slice(8, sep);
+        const reqCat = selectedCategory.slice(sep + 2);
+        if ((item._augDomain || activeConfig.domain) !== reqDom || item.category !== reqCat) continue;
       } else if (selectedCategory !== "ALL" && item.category !== selectedCategory) {
         continue;
       }
@@ -369,6 +413,7 @@ window.SR5CatalogModal = (function() {
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
               ${renderAvailBadge(avInfo)}
+              ${item._augDomain ? `<span class="${item._augDomain === 'bioware' ? 'md-badge-tertiary' : 'md-badge-primary'} px-2 py-0.5 text-[10px] font-bold mono uppercase">${esc(item._augDomain)}</span>` : ''}
               <span class="${isQual && item.category === 'Negative' ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 text-xs">${esc(item.category || activeConfig.domain)}</span>
               ${isQual ? (qMaxR > 1
                 ? `<span class="md-badge-primary px-2 py-0.5 text-xs font-bold mono">RATED (Levels 1-${qMaxR})</span>`
@@ -389,7 +434,7 @@ window.SR5CatalogModal = (function() {
   }
 
   function pick(idOrName) {
-    const item = window.SR5Registry.getById(idOrName) || allItems.find(i => i.name === idOrName);
+    const item = allItems.find(i => i.id === idOrName || i.name === idOrName) || window.SR5Registry.getById(idOrName);
     if (item && activeConfig?.onSelect) {
       let finalRating = selectedRating;
       if (activeConfig.domain === "qualities") {
@@ -398,7 +443,7 @@ window.SR5CatalogModal = (function() {
         const maxP = Number(item.limit) > 1 ? Number(item.limit) : (item.levels ? 6 : 1);
         finalRating = item.levels ? Math.min(selectedRating, maxP) : 1;
       }
-      activeConfig.onSelect(item, { rating: finalRating, grade: selectedGrade });
+      activeConfig.onSelect(item, { rating: finalRating, grade: selectedGrade, augType: item._augDomain || activeConfig.domain });
       if (window.SR5Toast && typeof window.SR5Toast.success === "function") {
         window.SR5Toast.success(`Added ${item.name}`);
       }

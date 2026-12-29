@@ -355,10 +355,10 @@
             <rect x="658" y="89" width="82" height="18" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.8" />
             <line x1="666" y1="95" x2="732" y2="95" stroke="${p.teal}" stroke-width="1.1" />
             <line x1="666" y1="101" x2="732" y2="101" stroke="${p.panel}" stroke-width="1" />
-            <!-- Massiv pilspets-/trapetsformad 2-kammar mynningsbroms -->
-            <path d="M 740 84 L 758 72 L 816 74 L 816 122 L 758 124 L 740 112 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
-            <polygon points="760,80 780,80 772,116 752,116" fill="#0d1118" stroke="${p.accent}" stroke-width="1.4" />
-            <polygon points="788,80 808,80 800,116 780,116" fill="#0d1118" stroke="${p.accent}" stroke-width="1.4" />
+            <!-- Stram, proportionerlig 2-kammar anti-materiel mynningsbroms (nära pipprofilen) -->
+            <path d="M 740 88 L 746 85 L 798 85 L 804 88 L 804 108 L 798 111 L 746 111 L 740 108 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="752,89 767,89 763,107 748,107" fill="#0d1118" stroke="${p.accent}" stroke-width="1.2" />
+            <polygon points="775,89 790,89 786,107 771,107" fill="#0d1118" stroke="${p.accent}" stroke-width="1.2" />
           </g>
           <!-- Hög integrerad bär-/optikbrygga med lättningsurtag -->
           <path d="M 312 76 L 330 60 L 538 60 L 558 76 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.7" stroke-linejoin="round" />
@@ -524,6 +524,341 @@
           <circle cx="532" cy="146" r="12" fill="none" stroke="${p.panel}" stroke-width="1.2" />
           <circle cx="604" cy="146" r="12" fill="none" stroke="${p.accent}" stroke-width="1.3" />
           <circle cx="532" cy="85" r="4" fill="${p.teal}" />
+        </g>`
+    },
+
+    // 13. REMINGTON ROOMSWEEPER — ikonisk avsågad hagelpistol ("not-a-shotgun" Heavy Pistol, 8(m) tubmagasin)
+    {
+      key: "remington_roomsweeper",
+      name: "Remington Roomsweeper",
+      tag: "HP-SG // ROOMSWEEPER",
+      domain: "weapon",
+      mfrKey: "remington",
+      pattern: /\bremington\s+roomsweeper\b/i,
+      bounds: { left: 300, right: 648, top: 70, bottom: 174 },
+      modAnchors: { barrel: [648, 86], top: [464, 72], under: [564, 118], side: [544, 96], stock: [316, 152], stockMount: [338, 116], stockButt: [306, 162], grip: [348, 146], internal: [436, 102] },
+      render: (p) => `
+        <g data-swn-hero="remington_roomsweeper">
+          <!-- Tung grovkalibrig hagelpipa med övre kylribba + korn -->
+          <path d="M 516 74 L 642 74 L 648 80 L 648 96 L 642 98 L 516 98 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.8" stroke-linejoin="round" />
+          <line x1="522" y1="74" x2="634" y2="74" stroke="${p.teal}" stroke-width="1.6" stroke-dasharray="6 3" />
+          <circle cx="640" cy="72" r="2.4" fill="${p.accent}" />
+          <!-- Undre 8-skotts tubmagasin + räfflad framstock/pump-handtag -->
+          <path d="M 516 98 L 626 98 L 630 104 L 626 112 L 516 112 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.5" stroke-linejoin="round" />
+          <rect x="526" y="97" width="76" height="20" rx="3" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.4" />
+          <g stroke="${p.panel}" stroke-width="1.1">
+            <line x1="538" y1="99" x2="538" y2="115" /><line x1="550" y1="99" x2="550" y2="115" />
+            <line x1="562" y1="99" x2="562" y2="115" /><line x1="574" y1="99" x2="574" y2="115" />
+            <line x1="586" y1="99" x2="586" y2="115" />
+          </g>
+          <!-- Kraftig hagellåda + svept avsågat pistolgrepp (Raptor-grepp) -->
+          <path d="M 358 80 L 386 72 L 520 72 L 524 80 L 524 114 L 408 114 Q 382 118 368 158 L 326 172 Q 302 158 308 142 Q 332 118 354 100 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <path d="M 378 78 L 516 78 L 516 108 L 372 108 Z" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <!-- Stor hagelpatron-utkastarport + stämplad kod -->
+          <polygon points="434,82 496,82 492,95 430,95" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+          <text x="434" y="105" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.2" font-weight="700">REM-RSW // 12G</text>
+          <!-- Räfflad greppanel på det avsågade hagelgreppet -->
+          <polygon points="354,116 376,120 356,154 328,162 320,146" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+          <g stroke="${p.panel}" stroke-width="0.9">
+            <line x1="342" y1="126" x2="366" y2="132" /><line x1="336" y1="136" x2="360" y2="142" /><line x1="330" y1="146" x2="354" y2="152" />
+          </g>
+          <!-- Rundad varbygel + avtryckare -->
+          <path d="M 392 114 L 444 114 Q 440 138 416 138 L 386 138" fill="none" stroke="${p.outer}" stroke-width="1.6" />
+          <path d="M 416 114 Q 408 126 416 133" fill="none" stroke="${p.accent}" stroke-width="1.4" />
+          <!-- Remington amber-markör + skruvhuvud -->
+          <polygon points="384,96 420,96 416,101 380,101" fill="${p.accent}" />
+          <circle cx="388" cy="86" r="2.8" fill="#0d1118" stroke="${p.outer}" stroke-width="0.9" />
+          <circle cx="508" cy="86" r="2.8" fill="#0d1118" stroke="${p.outer}" stroke-width="0.9" />
+        </g>`
+    },
+
+    // 14. KRIME CANNON / KRIME BOMB — massiv trollskalad bultad stålkanon (Brutalist CAD)
+    {
+      key: "krime_cannon",
+      name: "Krime Cannon",
+      tag: "KRM-AC // KRIME CANNON",
+      domain: "weapon",
+      mfrKey: "krime",
+      pattern: /\bkrime\s+(cannon|bomb|confederate)\b/i,
+      bounds: { left: 158, right: 778, top: 64, bottom: 174 },
+      modAnchors: { barrel: [778, 96], top: [460, 68], under: [596, 126], side: [556, 102], stock: [192, 114], stockMount: [294, 106], stockButt: [158, 118], grip: [358, 152], internal: [430, 108] },
+      render: (p) => `
+        <g data-swn-hero="krime_cannon">
+          <!-- Förstärkt bultad troll-kolv med tung rekylplatta -->
+          <g data-swn-default-stock="true">
+            <path d="M 158 92 L 296 86 L 296 124 L 210 140 L 158 144 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+            <rect x="180" y="102" width="94" height="20" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.2" />
+            <rect x="160" y="94" width="8" height="48" fill="${p.accent}" />
+            <circle cx="190" cy="112" r="2.5" fill="${p.accent}" /><circle cx="264" cy="112" r="2.5" fill="${p.accent}" />
+          </g>
+          <!-- Grovkalibrig 25mm kanonpipa + kompakt mynningsbroms -->
+          <g data-swn-default-barrel="true">
+            <path d="M 624 87 L 736 87 L 740 84 L 776 84 L 776 106 L 740 106 L 736 103 L 624 103 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+            <line x1="750" y1="86" x2="750" y2="104" stroke="${p.accent}" stroke-width="1.4" />
+            <line x1="762" y1="86" x2="762" y2="104" stroke="${p.accent}" stroke-width="1.4" />
+            <circle cx="654" cy="95" r="4.5" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+            <circle cx="678" cy="95" r="4.5" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+            <circle cx="702" cy="95" r="4.5" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+          </g>
+          <!-- Svetsat bärhandtag / skena -->
+          <path d="M 374 78 L 386 64 L 542 64 L 554 78" fill="none" stroke="${p.outer}" stroke-width="2.2" />
+          <line x1="392" y1="68" x2="536" y2="68" stroke="${p.teal}" stroke-width="1.6" stroke-dasharray="6 3" />
+          <!-- Pansrad bultad kanonlåda + troll-grepp -->
+          <path d="M 296 78 L 624 78 L 634 86 L 634 114 L 624 124 L 392 124 L 372 172 L 336 172 L 352 124 L 296 124 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+          <rect x="312" y="86" width="302" height="30" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+          <!-- Varningsränder (Krime Hazard Stripes) -->
+          <g fill="${p.accent}">
+            <polygon points="544,90 554,90 546,112 536,112" />
+            <polygon points="562,90 572,90 564,112 554,112" />
+            <polygon points="580,90 590,90 582,112 572,112" />
+          </g>
+          <!-- Stor granat-/kanonutkastarport & stämpel -->
+          <polygon points="416,88 492,88 486,102 410,102" fill="#0d1118" stroke="${p.outer}" stroke-width="1.3" />
+          <text x="416" y="112" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">KRM-CN // 25MM</text>
+          <!-- Nitar / bultar längs lådan -->
+          <g fill="${p.accent}">
+            <circle cx="322" cy="92" r="2.2" /><circle cx="322" cy="110" r="2.2" />
+            <circle cx="604" cy="92" r="2.2" /><circle cx="604" cy="110" r="2.2" />
+          </g>
+          <!-- Boxmagasin + troll-varbygel -->
+          <rect x="444" y="124" width="66" height="44" rx="2" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.8" />
+          <line x1="454" y1="138" x2="500" y2="138" stroke="${p.accent}" stroke-width="1.4" />
+          <path d="M 382 124 L 434 124 L 426 148 L 374 148" fill="none" stroke="${p.outer}" stroke-width="1.8" />
+          <path d="M 406 124 L 398 138 L 406 144" fill="none" stroke="${p.accent}" stroke-width="1.5" />
+        </g>`
+    },
+
+    // 15. KRIME BOSS — ikonisk troll-hagelbössa med 15-skotts gigantiskt trummagasin
+    {
+      key: "krime_boss",
+      name: "Krime Boss",
+      tag: "KRM-SG // KRIME BOSS",
+      domain: "weapon",
+      mfrKey: "krime",
+      pattern: /\bkrime\s+(boss|boom)\b/i,
+      bounds: { left: 174, right: 744, top: 74, bottom: 184 },
+      modAnchors: { barrel: [744, 96], shortBarrel: [646, 96], top: [460, 76], under: [586, 126], side: [556, 102], stock: [204, 114], stockMount: [306, 106], stockButt: [174, 118], grip: [376, 152], internal: [438, 108] },
+      render: (p) => `
+        <g data-swn-hero="krime_boss">
+          <g data-swn-default-stock="true">
+            <path d="M 174 96 L 306 88 L 306 124 L 204 142 L 174 140 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+            <rect x="196" y="106" width="88" height="18" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+            <rect x="176" y="98" width="7" height="40" fill="${p.accent}" />
+          </g>
+          <!-- Tung hagelpipa med kylmantel & spikad breacher-mynning -->
+          <g data-swn-default-barrel="true">
+            <path d="M 632 84 L 732 84 L 744 80 L 744 108 L 732 104 L 632 104 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+            <line x1="646" y1="94" x2="722" y2="94" stroke="${p.accent}" stroke-width="1.5" stroke-dasharray="10 6" />
+          </g>
+          <!-- Pansrad hagellåda + framstock -->
+          <path d="M 306 82 L 632 82 L 640 90 L 640 116 L 632 124 L 402 124 L 386 170 L 352 170 L 368 124 L 306 124 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+          <rect x="320" y="90" width="302" height="26" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <line x1="336" y1="82" x2="616" y2="82" stroke="${p.teal}" stroke-width="2" stroke-dasharray="6 3" />
+          <!-- Gigantiskt 15(d) trummagasin -->
+          <circle cx="496" cy="148" r="34" fill="${p.fill2}" stroke="${p.outer}" stroke-width="2" />
+          <circle cx="496" cy="148" r="22" fill="none" stroke="${p.panel}" stroke-width="1.1" stroke-dasharray="5 3" />
+          <circle cx="496" cy="148" r="10" fill="#0d1118" stroke="${p.accent}" stroke-width="1.6" />
+          <!-- Krime Hazard Stripes på framstock -->
+          <g fill="${p.accent}">
+            <polygon points="562,94 570,94 564,112 556,112" />
+            <polygon points="578,94 586,94 580,112 572,112" />
+            <polygon points="594,94 602,94 596,112 588,112" />
+          </g>
+          <polygon points="418,92 486,92 480,104 412,104" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+          <text x="418" y="114" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700">KRM-BS // 10G</text>
+          <path d="M 396 124 L 448 124 L 442 146 L 390 146" fill="none" stroke="${p.outer}" stroke-width="1.7" />
+        </g>`
+    },
+
+    // 16. KRIME WAVE / MONSTER — tung bultad kulspruta (LMG/HMG) med perforerad pipmantel & 50-100 skotts kasettmagasin
+    {
+      key: "krime_wave",
+      name: "Krime Wave",
+      tag: "KRM-MG // KRIME WAVE",
+      domain: "weapon",
+      mfrKey: "krime",
+      pattern: /\bkrime\s+(wave|monster|happiness|kar-97)\b/i,
+      bounds: { left: 162, right: 774, top: 64, bottom: 180 },
+      modAnchors: { barrel: [774, 96], top: [452, 72], under: [592, 126], side: [560, 102], stock: [194, 114], stockMount: [298, 108], stockButt: [162, 118], grip: [358, 152], internal: [432, 110] },
+      render: (p) => `
+        <g data-swn-hero="krime_wave">
+          <g data-swn-default-stock="true">
+            <path d="M 162 94 L 298 88 L 298 124 L 204 142 L 162 142 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+            <rect x="184" y="104" width="90" height="18" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+            <rect x="164" y="96" width="7" height="44" fill="${p.accent}" />
+          </g>
+          <!-- Tung LMG-pipa med kylflänsar + mynningsdämpare -->
+          <g data-swn-default-barrel="true">
+            <path d="M 626 86 L 748 86 L 754 80 L 774 80 L 774 108 L 754 108 L 748 102 L 626 102 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+            <g stroke="${p.accent}" stroke-width="1.4">
+              <line x1="654" y1="86" x2="654" y2="102" /><line x1="672" y1="86" x2="672" y2="102" />
+              <line x1="690" y1="86" x2="690" y2="102" /><line x1="708" y1="86" x2="708" y2="102" />
+            </g>
+          </g>
+          <!-- Svetsat bärhandtag -->
+          <path d="M 412 80 L 424 64 L 548 64 L 560 80" fill="none" stroke="${p.outer}" stroke-width="2" />
+          <!-- Grov LMG-låda + perforerad kylmantel -->
+          <path d="M 298 80 L 626 80 L 636 88 L 636 116 L 626 124 L 388 124 L 372 172 L 338 172 L 352 124 L 298 124 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+          <rect x="312" y="88" width="306" height="28" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <g fill="#0d1118" stroke="${p.outer}" stroke-width="1">
+            <circle cx="536" cy="102" r="4.5" /><circle cx="554" cy="102" r="4.5" />
+            <circle cx="572" cy="102" r="4.5" /><circle cx="590" cy="102" r="4.5" />
+          </g>
+          <!-- Stort kulsprute-boxmagasin med patronband-markör -->
+          <rect x="438" y="124" width="76" height="52" rx="3" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.9" />
+          <polygon points="448,134 504,134 500,141 444,141" fill="${p.accent}" />
+          <line x1="452" y1="152" x2="498" y2="152" stroke="${p.teal}" stroke-width="1.2" stroke-dasharray="5 3" />
+          <text x="382" y="106" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">KRM-WV // LMG</text>
+          <path d="M 382 124 L 432 124 L 424 146 L 374 146" fill="none" stroke="${p.outer}" stroke-width="1.7" />
+        </g>`
+    },
+
+    // 17. KRIME MINIGUN / RIPPER — 6-pipig roterande gatling med motorsågshandtag & ammotrumma
+    {
+      key: "krime_minigun",
+      name: "Krime Triple-Troll Minigun",
+      tag: "KRM-RT // MINIGUN",
+      domain: "weapon",
+      mfrKey: "krime",
+      pattern: /\bkrime\s+(triple[- ]?(troll|ork|dwarf)\s+minigun|ripper)\b/i,
+      bounds: { left: 204, right: 778, top: 56, bottom: 184 },
+      modAnchors: { barrel: [778, 106], top: [460, 62], under: [560, 146], side: [520, 106], stock: [224, 106], stockMount: [256, 106], stockButt: [204, 106], grip: [330, 148], internal: [414, 106] },
+      render: (p) => `
+        <g data-swn-hero="krime_minigun">
+          <!-- Motorsågshandtag upptill (Chainsaw D-Handle) + bakre grepp -->
+          <path d="M 346 84 L 360 58 L 492 58 L 506 84" fill="none" stroke="${p.outer}" stroke-width="2.6" stroke-linejoin="round" />
+          <path d="M 218 82 L 266 82 L 266 130 L 218 130 L 206 116 L 206 96 Z" fill="${p.fill2}" stroke="${p.outer}" stroke-width="2" />
+          <rect x="212" y="92" width="12" height="28" rx="2" fill="${p.accent}" />
+          <!-- Roterande motorhus / drivblock -->
+          <polygon points="266,76 496,76 514,90 514,124 496,138 266,138" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+          <rect x="284" y="88" width="206" height="38" rx="3" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+          <!-- 6-pipigt roterande pipknippe + 3 klämringar -->
+          <g stroke="${p.outer}" stroke-width="1.9">
+            <line x1="514" y1="88" x2="774" y2="88" />
+            <line x1="514" y1="98" x2="774" y2="98" />
+            <line x1="514" y1="108" x2="774" y2="108" />
+            <line x1="514" y1="118" x2="774" y2="118" />
+            <line x1="514" y1="126" x2="774" y2="126" />
+          </g>
+          <rect x="576" y="83" width="14" height="48" rx="2" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.5" />
+          <rect x="668" y="83" width="14" height="48" rx="2" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.5" />
+          <rect x="748" y="83" width="18" height="48" rx="2" fill="${p.fill2}" stroke="${p.teal}" stroke-width="1.6" />
+          <!-- Undre 100-skotts ammotrumma & matarkanal -->
+          <rect x="336" y="138" width="112" height="42" rx="6" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.9" />
+          <polygon points="354,148 430,148 424,156 348,156" fill="${p.accent}" />
+          <text x="386" y="111" text-anchor="middle" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="7" font-weight="700">KRM-MG // ROTARY</text>
+        </g>`
+    },
+
+    // 18. KRIME HEATER / STOPPER-II — tegelstenstung bultad trollpistol med överdimensionerad varbygel
+    {
+      key: "krime_heater",
+      name: "Krime Heater",
+      tag: "KRM-HP // KRIME HEATER",
+      domain: "weapon",
+      mfrKey: "krime",
+      pattern: /\bkrime\s+(heater|varmint|stopper-ii)\b/i,
+      bounds: { left: 326, right: 642, top: 68, bottom: 180 },
+      modAnchors: { barrel: [642, 92], top: [478, 72], under: [564, 122], side: [534, 96], stock: [358, 174], stockMount: [358, 174], stockButt: [358, 174], grip: [392, 146], internal: [442, 108] },
+      render: (p) => `
+        <g data-swn-hero="krime_heater">
+          <!-- Överbyggd kantig bultad stålmantel + tung integrerad kompensator -->
+          <path d="M 336 72 L 626 72 L 642 82 L 642 110 L 628 118 L 494 118 L 486 110 L 424 110 L 410 178 L 352 178 L 372 114 L 332 108 L 332 82 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2" stroke-linejoin="round" />
+          <rect x="346" y="79" width="276" height="28" rx="2" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.1" />
+          <!-- Nitar + Krime Hazard Stripes -->
+          <g fill="${p.accent}">
+            <polygon points="564,83 572,83 566,103 558,103" />
+            <polygon points="580,83 588,83 582,103 574,103" />
+            <polygon points="596,83 604,83 598,103 590,103" />
+            <circle cx="356" cy="93" r="2.5" /><circle cx="614" cy="93" r="2.5" />
+          </g>
+          <!-- Utkastarport & stämpel -->
+          <polygon points="434,82 496,82 490,94 428,94" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+          <text x="434" y="103" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.5" font-weight="700">KRM-HT // .50</text>
+          <!-- Extra stor fyrkantig troll-varbygel + avtryckare -->
+          <path d="M 424 110 L 502 110 L 494 142 L 418 142" fill="none" stroke="${p.outer}" stroke-width="1.8" />
+          <path d="M 460 110 L 450 126 L 458 134" fill="none" stroke="${p.accent}" stroke-width="1.5" />
+          <!-- Bultad greppanel -->
+          <polygon points="376,118 408,118 394,172 362,172" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1.2" />
+          <circle cx="390" cy="126" r="2.4" fill="${p.accent}" /><circle cx="378" cy="164" r="2.4" fill="${p.accent}" />
+        </g>`
+    },
+
+    // 19. KRIME TROLLBOW — massiv stålförstärkt stridsbåge med vassa metallhorn i spetsarna
+    {
+      key: "krime_trollbow",
+      name: "Krime Trollbow",
+      tag: "KRM-BW // TROLLBOW",
+      domain: "weapon",
+      mfrKey: "krime",
+      pattern: /\bkrime\s+trollbow\b/i,
+      bounds: { left: 320, right: 626, top: 20, bottom: 200 },
+      modAnchors: { top: [496, 80], barrel: [614, 108], side: [496, 110], under: [552, 134], stock: [396, 110], grip: [478, 122], internal: [478, 108] },
+      render: (p) => `
+        <g data-swn-hero="krime_trollbow">
+          <!-- Pansrad bultad stålriser -->
+          <path d="M 462 52 L 494 50 L 502 84 L 490 108 L 494 136 L 502 158 L 494 170 L 462 168 L 472 134 L 464 110 L 472 86 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="2.1" stroke-linejoin="round" />
+          <circle cx="480" cy="64" r="2.5" fill="${p.accent}" /><circle cx="480" cy="156" r="2.5" fill="${p.accent}" />
+          <!-- Grova stålförstärkta lemmar + vassa Trollbow-horn i ändarna -->
+          <path d="M 476 54 Q 442 38, 396 32" fill="none" stroke="${p.outer}" stroke-width="5.2" stroke-linecap="round" />
+          <path d="M 476 166 Q 442 182, 396 188" fill="none" stroke="${p.outer}" stroke-width="5.2" stroke-linecap="round" />
+          <!-- Vassa stridshorn (Krime Trollbow Horns) -->
+          <polygon points="396,32 426,20 408,42" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.6" />
+          <polygon points="396,188 426,200 408,178" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.6" />
+          <!-- Hydrauliska spänningskammar -->
+          <circle cx="396" cy="34" r="11" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.8" />
+          <circle cx="396" cy="186" r="11" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.8" />
+          <!-- Stålkabelsträng + överdimensionerad krigspil -->
+          <line x1="388" y1="34" x2="388" y2="186" stroke="${p.teal}" stroke-width="2" />
+          <line x1="402" y1="42" x2="412" y2="178" stroke="${p.panel}" stroke-width="1.4" stroke-dasharray="5 3" />
+          <line x1="384" y1="108" x2="604" y2="108" stroke="${p.accent}" stroke-width="2.8" />
+          <polygon points="622,108 594,99 600,108 594,117" fill="${p.accent}" />
+          <polygon points="396,108 418,99 426,108" fill="${p.teal}" />
+          <polygon points="396,108 418,117 426,108" fill="${p.teal}" />
+          <text x="536" y="96" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="7.2" font-weight="700">KRM-TB // HV</text>
+        </g>`
+    },
+
+    // 20. M1 GARAND — klassisk WWII halvautomat (hel träkolv, internt 8-skotts en-bloc-klipp, underliggande gascylinder, inget utstickande magasin!)
+    {
+      key: "m1_garand",
+      name: "M1 Garand",
+      tag: "VNT-RF // M1 GARAND",
+      domain: "weapon",
+      mfrKey: "classic",
+      pattern: /\bm1\s+garand\b/i,
+      bounds: { left: 136, right: 794, top: 76, bottom: 148 },
+      modAnchors: { barrel: [794, 92], shortBarrel: [676, 92], top: [446, 84], under: [596, 114], side: [564, 98], stock: [188, 116], stockMount: [336, 108], stockButt: [136, 120], grip: [332, 114], internal: [446, 100] },
+      render: (p) => `
+        <g data-swn-hero="m1_garand">
+          <!-- Klassisk hel träkolv + svängd halv-pistolgreppshals + stål-bakkappa (ingen separat pistolkolv!) -->
+          <g data-swn-default-stock="true">
+            <path d="M 138 104 L 298 98 Q 328 96 346 106 L 346 120 Q 320 116 286 124 L 146 146 L 138 140 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+            <rect x="138" y="105" width="6" height="36" fill="${p.accent}" />
+            <circle cx="196" cy="134" r="3.5" fill="none" stroke="${p.panel}" stroke-width="1.2" />
+          </g>
+          <!-- Hel träframstock + främre handskydd + dubbla pipband -->
+          <path d="M 346 92 L 386 86 L 474 86 L 484 90 L 668 90 L 674 96 L 674 108 L 668 112 L 484 114 L 468 118 L 386 118 L 346 120 Z" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.9" stroke-linejoin="round" />
+          <path d="M 488 92 L 664 92 L 664 106 L 488 108 Z" fill="${p.fill2}" stroke="${p.panel}" stroke-width="1" />
+          <!-- Pipband (Lower Band & Front Ferrule) + rembygel -->
+          <rect x="572" y="89" width="8" height="24" rx="1" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.2" />
+          <rect x="664" y="89" width="10" height="22" rx="1" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.2" />
+          <circle cx="670" cy="116" r="4" fill="none" stroke="${p.panel}" stroke-width="1.2" />
+          <!-- Öppen övre låda + laddhandtag (Op-Rod) + bakre dioptersikte -->
+          <polygon points="396,86 462,86 458,96 392,96" fill="#0d1118" stroke="${p.outer}" stroke-width="1.2" />
+          <rect x="374" y="81" width="14" height="6" rx="1" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.2" />
+          <rect x="444" y="96" width="38" height="5" rx="1" fill="${p.accent}" />
+          <!-- Rundad klassisk varbygel + avtryckare (helt inbäddat 8-skotts magasin, inget boxmag!) -->
+          <path d="M 358 118 L 364 134 Q 388 138 410 132 L 416 118" fill="none" stroke="${p.outer}" stroke-width="1.6" />
+          <path d="M 386 118 Q 380 126 385 131" fill="none" stroke="${p.accent}" stroke-width="1.4" />
+          <!-- Främre pipa + distinkt underliggande M1-gascylinder + bajonettklack + vingskyddat korn -->
+          <g data-swn-default-barrel="true">
+            <rect x="674" y="90" width="120" height="7" fill="${p.fill1}" stroke="${p.outer}" stroke-width="1.7" />
+            <rect x="674" y="98" width="102" height="9" rx="2" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.5" />
+            <rect x="742" y="107" width="18" height="5" fill="${p.fill2}" stroke="${p.accent}" stroke-width="1.1" />
+            <polygon points="758,90 764,79 770,90" fill="${p.fill2}" stroke="${p.outer}" stroke-width="1.3" />
+          </g>
+          <text x="530" y="103" text-anchor="middle" fill="${p.panel}" font-family="JetBrains Mono, monospace" font-size="6.8" font-weight="700">M1 GARAND // .30-06</text>
         </g>`
     }
   ];

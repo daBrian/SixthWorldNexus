@@ -70,6 +70,22 @@ window.SR5WorkshopView = (function() {
     return acc + mods + children;
   }
 
+  function renderWorkshopThumb(type, item, idx) {
+    if (!window.SR5Schematics || typeof window.SR5Schematics.renderCompositeSvg !== "function") return "";
+    try {
+      const res = window.SR5Schematics.renderCompositeSvg(type, item || {}, {
+        compact: true,
+        showGrid: false,
+        schematicStyle: item?.schematicStyle || {},
+        uid: `ws_${type}_${idx}`
+      });
+      if (!res?.svg) return "";
+      return `<div class="swn-ws-thumb shrink-0 rounded overflow-hidden flex items-center justify-center" style="width: 78px; height: 36px; background: #0e141e; border: 1px solid rgba(122,212,230,0.34);">${res.svg}</div>`;
+    } catch (_) {
+      return "";
+    }
+  }
+
   function renderModWorkbenchTab(state, sheet) {
     const groups = [
       {
@@ -165,11 +181,15 @@ window.SR5WorkshopView = (function() {
                   <div class="space-y-1.5">
                     ${g.items.map((item, idx) => {
                       const modCount = countInstalledMods(item);
+                      const thumbHtml = renderWorkshopThumb(g.type, item, idx);
                       return `
-                        <div class="md-card-inner px-3 py-2 flex items-center justify-between gap-2 text-xs mono">
-                          <div class="min-w-0">
-                            <div class="font-bold truncate">${esc(item.name || item.id || "Unnamed Item")}</div>
-                            <div class="md-body-sm text-[11px]">${modCount > 0 ? `${modCount} mod${modCount === 1 ? "" : "s"} installed` : "Stock configuration"}</div>
+                        <div class="md-card-inner px-3 py-2 flex items-center justify-between gap-2.5 text-xs mono">
+                          <div class="flex items-center gap-2.5 min-w-0">
+                            ${thumbHtml}
+                            <div class="min-w-0">
+                              <div class="font-bold truncate">${esc(item.name || item.id || "Unnamed Item")}</div>
+                              <div class="md-body-sm text-[11px]">${modCount > 0 ? `${modCount} mod${modCount === 1 ? "" : "s"} installed` : "Stock configuration"}</div>
+                            </div>
                           </div>
                           <button type="button" onclick="if(window.SR5Workbench) SR5Workbench.open('${g.type}', ${idx})" class="md-btn-tonal py-1 px-2.5 text-xs shrink-0">
                             Mod &rarr;
@@ -303,6 +323,11 @@ window.SR5WorkshopView = (function() {
     else if (activeTab === "homebrew") body = renderHomebrewTab();
 
     return `
+      <style>
+        .swn-ws-thumb svg { width: 100%; height: 100%; display: block; transform: scale(1.45); transform-origin: center; filter: brightness(1.3) drop-shadow(0 0 2px rgba(122,212,230,0.45)); }
+        .swn-ws-thumb svg path, .swn-ws-thumb svg polygon, .swn-ws-thumb svg rect, .swn-ws-thumb svg circle, .swn-ws-thumb svg ellipse, .swn-ws-thumb svg line, .swn-ws-thumb svg polyline { vector-effect: non-scaling-stroke; stroke-width: 1.25px; }
+        .swn-ws-thumb svg text { display: none; }
+      </style>
       <div class="space-y-4">
         <div class="md-card p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">

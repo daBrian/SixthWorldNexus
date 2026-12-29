@@ -36,7 +36,7 @@
       aesthetic: "CLINICAL",
       dossierQuery: "Saeder-Krupp",
       glyph: `<polygon points="0,3 3,0 12,0 12,9 9,12 0,12" fill="none" stroke="currentColor" stroke-width="1.6"/><line x1="3" y1="6" x2="9" y2="6" stroke="currentColor" stroke-width="1.4"/>`,
-      patterns: [/\bhk[-\s]?\d/i, /\bheckler/i, /\bsaeder/i, /\bkrupp\b/i, /\bwalther\b/i, /\bruhr/i, /\bmesser/i, /\bg12a\b/i]
+      patterns: [/\bhk[-\s]?\d/i, /\bheckler/i, /\bsaeder/i, /\bkrupp\b/i, /\bonotari\b/i, /\bwalther\b/i, /\bruhr/i, /\brheinmetall\b/i, /\bmesser/i, /\bg12a\b/i]
     },
     classic: {
       key: "classic",
@@ -115,6 +115,7 @@
     const brandMap = [
       [/\bares\b|\bpredator\b|\balpha\b|\broadmaster\b|\bcrusader\b/i, "Ares", "Ares"],
       [/\bsaeder\b|\bkrupp\b/i, "Saeder-Krupp", "Saeder-Krupp"],
+      [/\bonotari\b/i, "Onotari Arms (S-K)", "Saeder-Krupp"],
       [/\bhk[-\s]?\d|\bheckler/i, "Heckler & Koch", "Saeder-Krupp"],
       [/\bwalther\b/i, "Walther", ""],
       [/\bcolt\b/i, "Colt", ""],

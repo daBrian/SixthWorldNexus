@@ -474,7 +474,7 @@ window.SR5ChargenSystems = (function() {
     if (!state.careerMode) {
       const hasBornRich = (state.qualities || []).some(q => /born rich/i.test(q.name || ""));
       const crK2N = Number(window.SR5CampaignRules?.getRules?.()?.k2nCapOverride || 0);
-      const baseK2N = state.gameplayLevel === "Street Level" ? 5 : (state.gameplayLevel === "Prime Runner" ? 25 : 15);
+      const baseK2N = state.gameplayLevel === "Street Level" ? 5 : (state.gameplayLevel === "Prime Runner" ? 25 : 10);
       const maxK2N = crK2N > 0 ? crK2N : ((method === "priority" || method === "sum10") ? (hasBornRich ? Math.max(40, baseK2N) : baseK2N) : 200);
       if (Number(state.karmaToNuyen || 0) > maxK2N) {
         errors.push(`Karma-to-Nuyen exceeds ${maxK2N} Karma cap (${state.karmaToNuyen}/${maxK2N} Karma).`);
