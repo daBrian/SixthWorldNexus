@@ -59,9 +59,9 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
         </div>
 
         <div class="md-card-inner p-3 flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap gap-1.5">
-            ${[{ id: "ar", label: "AR", tip: "Augmented Reality: Physical Initiative, no biofeedback risk." }, { id: "coldsim", label: "Cold VR", tip: "Cold-Sim VR: DP + INT + 3d6 Init; biofeedback deals Stun damage." }, { id: "hotsim", label: "Hot VR (+2d6)", tip: "Hot-Sim VR: DP + INT + 4d6 Init and +2d6 to Matrix actions; biofeedback deals Physical damage." }].map(m => `
-              <button onclick="SR5AdaptivePlaySheet.setVR('${m.id}')" data-tip="${m.tip}" class="md-chip ${mx.vrMode === m.id ? 'selected' : ''}">${mx.vrMode === m.id ? '&#10003; ' : ''}${m.label}</button>
+          <div class="swn-hud-capsule">
+            ${[{ id: "ar", label: "AR", tip: "Augmented Reality: Physical Initiative, no biofeedback risk." }, { id: "coldsim", label: "Cold VR", tip: "Cold-Sim VR: DP + INT + 3d6 Init; biofeedback deals Stun damage." }, { id: "hotsim", label: "Hot VR (4d6)", tip: "Hot-Sim VR: DP + INT + 4d6 Init and +2d6 bonus to all Matrix actions; biofeedback deals Physical damage." }].map(m => `
+              <button type="button" onclick="SR5AdaptivePlaySheet.setVR('${m.id}')" data-tip="${m.tip}" class="swn-hud-capsule-btn ${mx.vrMode === m.id ? 'is-active' : ''}">${m.label}</button>
             `).join("")}
           </div>
           <!-- NIVA2A_MATRIX_INIT_DISPLAY -->
@@ -109,9 +109,13 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
             <div><div class="text-sm font-semibold">Matrix Perception</div><div class="md-body-sm">Limit: DP (${act.matrixPerception?.limit || 0})</div></div>
             <div class="md-badge-secondary px-2.5 py-1 mono text-sm font-bold shrink-0">${act.matrixPerception?.pool || 0}d6</div>
           </div>
-          <div tabindex="0" data-tip="Matrix Defense (INT + Firewall), Matrix Damage Soak (Device Rating + Firewall) &amp; Biofeedback Soak (WIL + Firewall)." class="md-card-inner p-3 flex justify-between items-center gap-2">
-            <div><div class="text-sm font-semibold">Matrix Defense / Soak</div><div class="md-body-sm mono">Soak: <b>${act.matrixDamageSoak?.pool || 0}d6</b> | Bio: ${act.biofeedbackSoak?.pool || 0}d6</div></div>
-            <div class="md-badge-tertiary px-2.5 py-1 mono text-sm font-bold shrink-0">${act.matrixDefense?.pool || 0}d6</div>
+          <div tabindex="0" data-tip="Matrix Defense (INT + Firewall), Matrix Damage Soak (Device Rating + Firewall) &amp; Biofeedback Soak (WIL + Firewall)." class="md-card-inner p-3 space-y-1.5">
+            <div class="text-sm font-semibold">Matrix Defense &amp; Soak</div>
+            <div class="flex flex-wrap items-center gap-1.5 mono text-[11px]">
+              <span class="md-badge-tertiary px-2 py-0.5 font-bold">Def ${act.matrixDefense?.pool || 0}d6</span>
+              <span class="md-badge-secondary px-2 py-0.5 font-semibold">Mtx Soak ${act.matrixDamageSoak?.pool || 0}d6</span>
+              <span class="md-badge-secondary px-2 py-0.5">Bio ${act.biofeedbackSoak?.pool || 0}d6</span>
+            </div>
           </div>
           <div tabindex="0" data-tip="Brute Force (Attack): Cybercombat + LOG [Attack] vs WIL + Firewall. Loud Mark placement + optional damage." class="md-card-inner p-3 flex justify-between items-center gap-2">
             <div><div class="text-sm font-semibold">Brute Force</div><div class="md-body-sm">Limit: Attack (${act.bruteForce?.limit || 0})</div></div>
@@ -174,23 +178,41 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
           </div>
         </div>
 
-        ${progs.length > 0 ? `
+        ${progs.length > 0 ? (() => {
+          const kit = window.SR5HudTileKit;
+          const esc = (v) => (kit?.esc || window.escHtml || ((s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")))(v);
+          if (kit?.ensureStyles) kit.ensureStyles();
+          return `
           <div class="pt-3 border-t md-divider space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="md-overline">Running Matrix Programs</span>
+              <span class="md-overline">Running Matrix Programs (Click Tile to Load / Unload)</span>
               <span class="${overSlots ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 mono font-semibold">
                 Slots: ${mx.runningProgramsCount || 0} / ${mx.maxProgramSlots || 3}
               </span>
             </div>
-            <div class="flex flex-wrap gap-1.5">
-              ${progs.map((pr, idx) => `
-                <button onclick="SR5AdaptivePlaySheet.toggleProgram(${idx})" class="md-chip ${pr.running ? 'selected' : ''}">
-                  ${pr.running ? '&#10003; ' : ''}${pr.name}
-                </button>
-              `).join("")}
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              ${progs.map((pr, idx) => {
+                const icon = kit ? kit.renderProgramIcon(pr.name) : "";
+                const code = kit ? kit.getShortCode(pr.name) : "";
+                return `
+                  <button type="button" onclick="SR5AdaptivePlaySheet.toggleProgram(${idx})"
+                    class="swn-hud-tile p-2.5 flex items-center gap-2 text-left ${pr.running ? 'is-active' : 'is-dim'}"
+                    aria-pressed="${pr.running ? 'true' : 'false'}"
+                    title="${esc(pr.name)} — ${pr.running ? 'Running (click to unload)' : 'Loaded (click to run)'}">
+                    <span class="shrink-0" style="color: ${pr.running ? 'var(--md-primary)' : '#9ce6f5'};">${icon}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-xs font-bold truncate" style="color: #e6f4f8;">${esc(pr.name)}</div>
+                      <div class="flex items-center gap-1 mt-0.5">
+                        ${code ? `<span class="swn-hud-tile-code">${esc(code)}</span>` : ""}
+                        <span class="swn-hud-tile-tag" style="${pr.running ? '' : 'color:#8b95a5;'}">${pr.running ? 'RUN' : 'IDLE'}</span>
+                      </div>
+                    </div>
+                  </button>
+                `;
+              }).join("")}
             </div>
-          </div>
-        ` : ''}
+          </div>`;
+        })() : ''}
 
         ${showTechno ? `
           <div class="pt-3 border-t md-divider space-y-3">

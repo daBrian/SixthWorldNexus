@@ -1,7 +1,7 @@
 window.SR5PlayPanels = window.SR5PlayPanels || {};
 (function(P) {
   let isEquippedSectionExpanded = true;
-  let combatSubTab = "arsenal"; // arsenal | tactics
+  let combatSubTab = "arsenal"; // arsenal | tactics | med
 
   function renderFiringButtons(w, idx) {
     const modeStr = String(w.mode || "SA").toUpperCase();
@@ -63,20 +63,78 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
   };
 
   P.setCombatSubTab = function(tab) {
-    combatSubTab = tab === "tactics" ? "tactics" : "arsenal";
+    combatSubTab = ["arsenal", "tactics", "med"].includes(tab) ? tab : "arsenal";
     if (window.AppStore && typeof window.AppStore.update === "function") {
       window.AppStore.update(() => {});
     }
   };
 
+  function renderMedicalRecoveryCard(state, sheet) {
+    const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const bod = Number(sheet?.attrs?.BOD?.total ?? 1);
+    const wil = Number(sheet?.attrs?.WIL?.total ?? 1);
+    const log = Number(sheet?.attrs?.LOG?.total ?? 1);
+    const findSkill = (name) => {
+      const sk = (sheet?.computedSkills || []).find((s) => String(s?.name || "").toLowerCase() === name);
+      if (sk && typeof sk.pool === "number") return sk.pool;
+      const r = Number(sheet?.skillRatings?.[name] ?? sheet?.skillRatings?.[name.replace(/\b\w/g, c => c.toUpperCase())] ?? 0);
+      return r > 0 ? Math.max(0, log + r) : Math.max(0, log - 1);
+    };
+    const firstAidPool = findSkill("first aid");
+    const medicinePool = findSkill("medicine");
+    const medGear = (Array.isArray(state?.gear) ? state.gear : []).filter((g) =>
+      /medkit|stim\s*patch|trauma\s*patch|tranq\s*patch|antidote|autodoc|valkyrie/i.test(String(g?.name || g?.category || ""))
+    );
+    const bestMedkit = medGear.reduce((mx, g) => /medkit/i.test(String(g?.name || "")) ? Math.max(mx, Number(g?.rating || 1)) : mx, 0);
+    return `
+      <div class="md-card-inner p-3.5 space-y-2.5 text-xs mono">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="md-overline">Medical &amp; Natural Recovery (SR5 pp. 205&ndash;208)</span>
+          ${bestMedkit > 0 ? `<span class="md-badge-primary px-2 py-0.5 text-[10px] font-bold">Medkit R${bestMedkit} (+${bestMedkit}d6 / Auto ${bestMedkit * 2}d6)</span>` : `<span class="text-[10px] opacity-80">No Medkit equipped</span>`}
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+          <div tabindex="0" class="md-card-high p-2 rounded-lg" data-tip="First Aid + LOG [Mental] (Threshold 2). Heals 1 box per net hit within 1 hour of injury.${bestMedkit > 0 ? ` Medkit R${bestMedkit} adds +${bestMedkit}d6 and raises Limit to ${bestMedkit}.` : ""}">
+            <div class="text-[10px] uppercase opacity-80">First Aid</div>
+            <div class="text-sm font-bold mt-0.5" style="color: var(--md-primary);">${firstAidPool + bestMedkit}d6</div>
+          </div>
+          <div tabindex="0" class="md-card-high p-2 rounded-lg" data-tip="Medicine + LOG [Mental] (Extended): Adds hits as bonus dice to patient's next Natural Recovery test.">
+            <div class="text-[10px] uppercase opacity-80">Medicine</div>
+            <div class="text-sm font-bold mt-0.5">${medicinePool}d6</div>
+          </div>
+          <div tabindex="0" class="md-card-high p-2 rounded-lg" data-tip="Natural Physical Healing: BOD x 2 (1 day interval).">
+            <div class="text-[10px] uppercase opacity-80">Phys Heal</div>
+            <div class="text-sm font-bold mt-0.5">${bod * 2}d6 / 1d</div>
+          </div>
+          <div tabindex="0" class="md-card-high p-2 rounded-lg" data-tip="Natural Stun Recovery: BOD + WIL (1 hour interval).">
+            <div class="text-[10px] uppercase opacity-80">Stun Heal</div>
+            <div class="text-sm font-bold mt-0.5">${bod + wil}d6 / 1h</div>
+          </div>
+        </div>
+        ${medGear.length > 0 ? `
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t md-divider">
+            <span class="text-[10px] uppercase opacity-75">Medical Supplies:</span>
+            ${medGear.map((g) => `<span class="md-badge-secondary px-2 py-0.5 text-[10px]">${esc(g.name)}${g.rating ? ` R${g.rating}` : ""}${g.qty > 1 ? ` x${g.qty}` : ""}</span>`).join("")}
+          </div>
+        ` : ""}
+      </div>
+    `;
+  }
+
   function renderCombatDashboard(state, sheet) {
+    if (window.SR5HudTileKit && typeof window.SR5HudTileKit.ensureStyles === "function") {
+      window.SR5HudTileKit.ensureStyles();
+    }
     const d = sheet.derived;
     const ammoTypes = Object.keys(window.SR5EquipmentMechanics.AMMO_MODIFIERS);
     const hasMartialArts = Array.isArray(state.martialArts) && state.martialArts.length > 0;
-    const hasDrugs = Array.isArray(state.drugs) && state.drugs.length > 0;
     const bio = d.biomonitor || {};
-    const hasBioImplants = Boolean(bio.hasAny);
     const vitalAlert = Boolean(bio.hasBiomonitor && (state.toxinAlert || (Number(state.damage?.physical || 0) >= Number(d.monitors?.maxPhysical || 10)) || (Number(state.damage?.stun || 0) >= Number(d.monitors?.maxStun || 10))));
+    const chemMods = window.SR5ChemTracker && typeof window.SR5ChemTracker.getActiveDrugModifiers === "function"
+      ? window.SR5ChemTracker.getActiveDrugModifiers(state)
+      : { activeCount: 0, crashingCount: 0 };
+    const activeToxins = Array.isArray(state.activeToxins) ? state.activeToxins : [];
+    const medAlertCount = (chemMods.activeCount || 0) + (chemMods.crashingCount || 0) + activeToxins.length;
+    const medUrgent = Boolean(vitalAlert || chemMods.crashingCount > 0 || activeToxins.some((t) => t && t.triggered));
 
     return `
       <section class="md-card p-5 space-y-4">
@@ -86,17 +144,21 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
               <span class="md-overline">Weapons &amp; Arsenal</span>
               <h3 class="md-title">Weapons &amp; Defense Pools</h3>
             </div>
-            <div class="flex flex-wrap items-center gap-1.5">
-              <button type="button" onclick="SR5PlayPanels.setCombatSubTab('arsenal')" data-tip="Initiative tracker, equipped weapons, ammo, recoil, drugs &amp; martial arts." class="md-chip ${combatSubTab === "arsenal" ? "selected" : ""}">
-                ${combatSubTab === "arsenal" ? "<span>&#10003;</span>" : ""}<span>Arsenal</span>
+            <div class="swn-hud-capsule">
+              <button type="button" onclick="SR5PlayPanels.setCombatSubTab('arsenal')" data-tip="Initiative tracker, equipped weapons, ammo, recoil &amp; martial arts." class="swn-hud-capsule-btn ${combatSubTab === "arsenal" ? "is-active" : ""}">
+                Arsenal
               </button>
-              <button type="button" onclick="SR5PlayPanels.setCombatSubTab('tactics')" data-tip="Cover defense bonuses, Suppressive Fire, Knockdown &amp; combat implant status." class="md-chip ${combatSubTab === "tactics" ? "selected" : ""}">
-                ${combatSubTab === "tactics" ? "<span>&#10003;</span>" : ""}<span>${hasBioImplants ? "Tactics &amp; Vitals" : "Cover &amp; Tactics"}</span>
-                ${vitalAlert ? '<span class="md-badge-error px-1.5 py-0 text-[10px] font-bold mono">!</span>' : (bio.painEditorActive ? '<span class="md-badge-tertiary px-1.5 py-0 text-[10px] font-bold mono">PE</span>' : '')}
+              <button type="button" onclick="SR5PlayPanels.setCombatSubTab('tactics')" data-tip="Cover defense bonuses, Suppressive Fire, Knockdown &amp; combat modes." class="swn-hud-capsule-btn ${combatSubTab === "tactics" ? "is-active" : ""}">
+                Cover &amp; Tactics
+              </button>
+              <button type="button" onclick="SR5PlayPanels.setCombatSubTab('med')" data-tip="First Aid / Medkit recovery pools, 3-state Combat Drugs, Toxin onset countdown &amp; Biomonitor status." class="swn-hud-capsule-btn ${combatSubTab === "med" ? "is-active" : ""}">
+                Med &amp; Chems${medAlertCount > 0 ? ` <span class="${medUrgent ? 'md-badge-error' : 'md-badge-tertiary'} px-1 py-0 ml-1 text-[9px] font-bold">${medAlertCount}</span>` : (vitalAlert ? ' <span class="md-badge-error px-1 py-0 ml-1 text-[9px] font-bold">!</span>' : '')}
               </button>
             </div>
           </div>
+        </div>
 
+        ${combatSubTab === "arsenal" ? `
           <div class="grid grid-cols-3 gap-2 text-center mono">
             <div tabindex="0" class="md-card-inner p-2.5" data-tip="Defense Test: REA (${sheet.attrs.REA.total}) + INT (${sheet.attrs.INT.total}) + modifiers (Wound ${d.woundPenalty}, Enc ${d.armor.encumbrancePenalty}).">
               <div class="md-overline">Dodge</div>
@@ -111,9 +173,6 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
               <div class="text-base font-bold mt-0.5">${d.soakPool}d6</div>
             </div>
           </div>
-        </div>
-
-        ${combatSubTab === "arsenal" ? `
           ${window.SR5InterruptEconomy ? window.SR5InterruptEconomy.renderDefenseInitInterruptCard(state, sheet) : ""}
           ${(() => {
             if (!window.SR5CombatMechanics) return "";
@@ -284,22 +343,6 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
             ` : ''}
           </div>
 
-          ${hasDrugs ? `
-            <details class="swn-hud-fold">
-              <summary class="swn-hud-fold-sum">
-                <span class="swn-fold-left"><span class="swn-fold-chevron">&gt;</span><span>Stimulants &amp; Drugs</span></span>
-                <span class="swn-fold-meta">${state.drugs.filter(d => d.active).length} active / ${state.drugs.length}</span>
-              </summary>
-              <div class="swn-hud-fold-body flex flex-wrap gap-1.5">
-                ${state.drugs.map((dr, idx) => `
-                  <button onclick="SR5OmniBuilder.toggleDrugActive(${idx})" class="md-chip ${dr.active ? 'selected' : ''}">
-                    ${dr.active ? '&#10003; ACTIVE: ' : ''}${escHtml(dr.name)} (x${dr.qty || 1})
-                  </button>
-                `).join("")}
-              </div>
-            </details>
-          ` : ''}
-
           ${hasMartialArts && window.SR5MartialCalledShots ? `
             <details class="swn-hud-fold">
               <summary class="swn-hud-fold-sum">
@@ -309,7 +352,7 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
               <div class="swn-hud-fold-body">${window.SR5MartialCalledShots.renderPanel(state, sheet)}</div>
             </details>
           ` : ""}
-        ` : `
+        ` : (combatSubTab === "tactics" ? `
           <div class="space-y-3">
             ${window.SR5LeadershipCommand ? window.SR5LeadershipCommand.renderQuickBar({ leaderName: state.name || "Leader", targets: [{ id: state.uid || "active_runner", name: state.name || "Active Runner" }] }) : ""}
             ${window.SR5CoverSuppressionKnockdown ? window.SR5CoverSuppressionKnockdown.renderPanel(state, sheet) : ""}
@@ -347,9 +390,14 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
                 </div>
               `;
             })()}
-            ${window.SR5BiomonitorStatus ? window.SR5BiomonitorStatus.renderPanel(state, sheet) : ""}
           </div>
-        `}
+        ` : `
+          <div class="space-y-3">
+            ${renderMedicalRecoveryCard(state, sheet)}
+            ${window.SR5BiomonitorStatus ? window.SR5BiomonitorStatus.renderPanel(state, sheet) : ""}
+            ${window.SR5ChemTracker ? window.SR5ChemTracker.renderPanel(state, { alwaysShow: true, embedded: true }) : ""}
+          </div>
+        `)}
       </section>
     `;
   }

@@ -278,13 +278,16 @@ window.SR5BiomonitorStatus = (function() {
     `;
   }
 
-  // Koppla Acid-rustningsnedbrytning direkt på SR5Calculator.compute (utan att röra engine/core/)
+  // Koppla Acid, Electricity, Nauseated, Stunned, Prone & Blinded direkt på SR5Calculator.compute (utan att röra engine/core/)
   if (window.SR5Calculator && typeof window.SR5Calculator.compute === "function" && !window.SR5Calculator.__swnAcidWrapped) {
     const origCompute = window.SR5Calculator.compute.bind(window.SR5Calculator);
     window.SR5Calculator.compute = function(st, ...rest) {
       const sheet = origCompute(st, ...rest);
       const mods = evaluateStatusModifiers(st);
-      if (mods.armorLoss > 0 && sheet && sheet.derived) {
+      if (!sheet || !sheet.derived) return sheet;
+
+      // 1. Acid: -1 Armor per Combat Turn på både Armor och Soak
+      if (mods.armorLoss > 0) {
         if (sheet.derived.armor && typeof sheet.derived.armor.total === "number") {
           const appliedLoss = Math.min(sheet.derived.armor.total, mods.armorLoss);
           sheet.derived.armor.total = Math.max(0, sheet.derived.armor.total - appliedLoss);
@@ -295,6 +298,59 @@ window.SR5BiomonitorStatus = (function() {
           sheet.derived.soakPool = Math.max(0, sheet.derived.soakPool - mods.armorLoss);
         }
       }
+
+      // 2. Electricity / Nauseated / Stunned / Prone: Defense & Full Defense
+      const defDelta = Number(mods.allActionPenalty || 0) + Number(mods.rangedDefPenalty || 0);
+      if (defDelta !== 0) {
+        if (typeof sheet.derived.defensePool === "number") {
+          sheet.derived.defensePool = Math.max(0, sheet.derived.defensePool + defDelta);
+        }
+        if (typeof sheet.derived.fullDefensePool === "number") {
+          sheet.derived.fullDefensePool = Math.max(0, sheet.derived.fullDefensePool + defDelta);
+        }
+      }
+
+      // 3. Electricity (-5 Initiative)
+      if (mods.initPenalty !== 0 && sheet.derived.initiative && typeof sheet.derived.initiative.score === "number") {
+        const nextScore = Math.max(1, sheet.derived.initiative.score + mods.initPenalty);
+        const dice = Number(sheet.derived.initiative.dice || 1);
+        sheet.derived.initiative.score = nextScore;
+        sheet.derived.initiative.display = `${nextScore} + ${dice}d6`;
+        if (sheet.derived.initiatives && typeof sheet.derived.initiatives.physical === "string") {
+          sheet.derived.initiatives.physical = `${nextScore} + ${dice}d6`;
+        }
+      }
+
+      // 4. Vapenpooler (allActionPenalty + Prone -2 på närstrid)
+      if ((mods.allActionPenalty !== 0 || mods.meleePenalty !== 0) && Array.isArray(sheet.computedWeapons)) {
+        for (const w of sheet.computedWeapons) {
+          if (!w || typeof w.dicePool !== "number") continue;
+          const isMelee = String(w.type || "").toLowerCase() === "melee" || (!w.mode && Number(w.ammoLoaded || 0) === 0 && String(w.ammoCapacity || "—") === "—");
+          const wDelta = mods.allActionPenalty + (isMelee ? mods.meleePenalty : 0);
+          if (wDelta !== 0) w.dicePool = Math.max(0, w.dicePool + wDelta);
+        }
+      }
+
+      // 5. Färdighetspooler (allActionPenalty + Blinded -6 på Perception)
+      if ((mods.allActionPenalty !== 0 || mods.visualPenalty !== 0) && Array.isArray(sheet.computedSkills)) {
+        for (const sk of sheet.computedSkills) {
+          if (!sk || typeof sk.pool !== "number") continue;
+          const isPerc = /^perception$/i.test(String(sk.name || sk.skill || "").trim());
+          const sDelta = mods.allActionPenalty + (isPerc ? mods.visualPenalty : 0);
+          if (sDelta !== 0) sk.pool = Math.max(0, sk.pool + sDelta);
+        }
+      }
+
+      // 6. Besvärjelser (allActionPenalty)
+      if (mods.allActionPenalty !== 0 && Array.isArray(sheet.magic?.spells)) {
+        for (const sp of sheet.magic.spells) {
+          if (sp && typeof sp.dicePool === "number") {
+            sp.dicePool = Math.max(0, sp.dicePool + mods.allActionPenalty);
+          }
+        }
+      }
+
+      sheet.derived.activeStatusMods = mods;
       return sheet;
     };
     window.SR5Calculator.__swnAcidWrapped = true;

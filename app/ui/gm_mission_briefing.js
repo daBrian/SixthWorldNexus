@@ -4050,61 +4050,54 @@ ${snap.mission.revealedClues.length ? `<ul>${snap.mission.revealedClues.map((c) 
                     if (!t) return "";
                     return `<button type="button" onclick="SR5GMMissionBriefing.setDrawTool('${t.id}')" title="${esc(t.tip)}" class="md-chip py-0.5 px-2.5 text-xs ${drawTool === t.id ? 'selected' : ''} ${extraCls}" style="height:28px;">${esc(t.label)}${t.key ? `<span class="mono text-[9px] opacity-60 ml-1">${esc(t.key)}</span>` : ''}</button>`;
                   };
+                  const secondaryIds = ["zone", "route", "freehand", "text", "fog", "measure", "erase"];
+                  const activeSecondary = secondaryIds.includes(drawTool) ? DRAW_TOOLS.find(t => t.id === drawTool) : null;
                   return `
-                    <!-- ROW 1: GROUPED DRAWING & NAVIGATION TOOLS -->
+                    <!-- ROW 1: PRIMARY TOOLS + MORE DRAWER + ACTIONS -->
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                      <div class="flex flex-wrap items-center gap-2">
-                        <div class="swn-draw-group" title="Navigate, Select &amp; Measure">
-                          ${btn("pan")}${btn("measure")}
+                      <div class="flex flex-wrap items-center gap-1.5">
+                        <div class="swn-draw-group" title="Primary CAD Tools (Select, Wall, Room, Door, Pin)">
+                          ${btn("pan")}${btn("wall")}${btn("room")}${btn("door")}${btn("pin")}
                         </div>
-                        <div class="swn-draw-group" title="Architecture">
-                          ${btn("wall")}${btn("room")}${btn("zone")}${btn("door")}
-                        </div>
-                        <div class="swn-draw-group" title="Routes, Sketch, Pins &amp; Fog">
-                          ${btn("route")}${btn("freehand")}${btn("text")}${btn("pin")}${btn("fog")}
+                        <details class="relative inline-block">
+                          <summary class="md-chip py-0.5 px-2.5 text-xs cursor-pointer list-none ${activeSecondary ? 'selected' : ''}" style="height:28px;" title="More CAD tools: Zone, Route/Duct, Freehand, Text, Fog, Measure, Erase">
+                            <span>${activeSecondary ? `More: ${esc(activeSecondary.label)}` : "More Tools"} &#9662;</span>
+                          </summary>
+                          <div class="md-card-high p-2 rounded-xl shadow-xl flex flex-wrap gap-1.5" style="position:absolute; top:32px; left:0; z-index:40; min-width:300px; border:1px solid var(--md-outline-variant);">
+                            ${secondaryIds.map(id => btn(id)).join("")}
+                            <div class="w-full pt-1.5 mt-1 border-t md-divider flex flex-wrap items-center gap-1.5">
+                              <button type="button" onclick="SR5GMMissionBriefing.toggleWiringLayer()" class="swn-chip-tonal ${showWiringLayer ? 'is-active' : ''}" style="height:24px;" title="Toggle GM-only logical alarm &amp; security wiring overlay">GM Wiring</button>
+                              <button type="button" onclick="SR5GMMissionBriefing.setAllRoomsFogged(false)" class="md-btn-outlined py-0 px-2 text-[11px]" style="height:24px;">Reveal All</button>
+                              <button type="button" onclick="SR5GMMissionBriefing.setAllRoomsFogged(true)" class="md-btn-outlined py-0 px-2 text-[11px]" style="height:24px;">Fog All</button>
+                            </div>
+                          </div>
+                        </details>
+                        <div class="swn-draw-group">
+                          ${DRAW_COLORS.map(c => `
+                            <button type="button" onclick="SR5GMMissionBriefing.setDrawColor('${c.id}')" title="${esc(c.label)}"
+                              class="swn-color-dot ${drawColor === c.id ? 'is-active' : ''}" style="background-color:${c.id};"></button>
+                          `).join("")}
                         </div>
                       </div>
+
                       <div class="flex flex-wrap items-center gap-1.5">
-                        <button type="button" onclick="SR5GMMissionBriefing.syncTokensFromCombat()" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:28px;" title="Sync live HP/Stun/Initiative tokens from Combat Tracker">Sync Tokens (${(m.mapTokens || []).length})</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.addToken()" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:28px;" title="Add a custom token to this floor">+ Token</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.toggleWiringLayer()" class="swn-chip-tonal ${showWiringLayer ? 'is-active' : ''}" style="height:28px;" title="Toggle GM-only logical alarm &amp; security wiring overlay">GM Wiring</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.setAllRoomsFogged(false)" class="md-btn-outlined py-0.5 px-2 text-[11px]" style="height:28px;" title="Reveal all fogged rooms on this floor">Reveal All</button>
-                        <button type="button" onclick="SR5GMMissionBriefing.setAllRoomsFogged(true)" class="md-btn-outlined py-0.5 px-2 text-[11px]" style="height:28px;" title="Fog all rooms on this floor">Fog All</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.toggleSnapGrid()" title="[G] Toggle 10px grid snapping" class="swn-chip-tonal ${snapGrid ? 'is-active' : ''}" style="height:26px;">Snap<span class="mono text-[9px] opacity-60 ml-0.5">G</span></button>
                         <div class="swn-draw-group">
-                          ${btn("erase")}
+                          <button type="button" onclick="SR5GMMissionBriefing.undoDraw()" ${canUndo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:26px;">Undo</button>
+                          <button type="button" onclick="SR5GMMissionBriefing.redoDraw()" ${canRedo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:26px;">Redo</button>
                         </div>
+                        <div class="swn-draw-group mono">
+                          <button type="button" onclick="SR5GMMissionBriefing.zoomMap(0.83)" title="Zoom Out" class="md-icon-btn w-6 h-6 text-xs">&minus;</button>
+                          <button type="button" onclick="SR5GMMissionBriefing.resetMapZoom()" id="swn-mb-zoom-lbl" title="Reset Zoom to 100%" class="md-btn-outlined py-0.5 px-1.5 text-[11px] font-bold" style="height:26px;">${Math.round(mapView.scale * 100)}%</button>
+                          <button type="button" onclick="SR5GMMissionBriefing.zoomMap(1.2)" title="Zoom In" class="md-icon-btn w-6 h-6 text-xs">+</button>
+                          <button type="button" onclick="SR5GMMissionBriefing.fitMapToContent()" title="[0] Fit all map objects in view" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:26px;">Fit</button>
+                        </div>
+                        <button type="button" onclick="SR5GMMissionBriefing.syncTokensFromCombat()" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:26px;" title="Sync live HP/Stun/Initiative tokens from Combat Tracker">Tokens (${(m.mapTokens || []).length})</button>
+                        <button type="button" onclick="SR5GMMissionBriefing.addToken()" class="md-btn-outlined py-0.5 px-2 text-xs" style="height:26px;" title="Add a custom token to this floor">+</button>
                       </div>
                     </div>
                   `;
                 })()}
-
-                <!-- ROW 2: STYLE, HISTORY & VIEWPORT -->
-                <div class="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t md-divider">
-                  <div class="flex flex-wrap items-center gap-2">
-                    <div class="swn-draw-group">
-                      ${DRAW_COLORS.map(c => `
-                        <button type="button" onclick="SR5GMMissionBriefing.setDrawColor('${c.id}')" title="${esc(c.label)}"
-                          class="swn-color-dot ${drawColor === c.id ? 'is-active' : ''}" style="background-color:${c.id};"></button>
-                      `).join("")}
-                    </div>
-                    <div class="swn-draw-group">
-                      <button type="button" onclick="SR5GMMissionBriefing.toggleSnapGrid()" title="[G] Toggle 10px grid snapping" class="swn-chip-tonal ${snapGrid ? 'is-active' : ''}" style="height:26px;">Snap 10px<span class="mono text-[9px] opacity-60">G</span></button>
-                    </div>
-                  </div>
-
-                  <div class="flex flex-wrap items-center gap-2">
-                    <div class="swn-draw-group">
-                      <button type="button" onclick="SR5GMMissionBriefing.undoDraw()" ${canUndo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:26px;">Undo</button>
-                      <button type="button" onclick="SR5GMMissionBriefing.redoDraw()" ${canRedo ? '' : 'disabled'} class="md-btn-outlined py-0.5 px-2 text-xs disabled:opacity-35" style="height:26px;">Redo</button>
-                    </div>
-                    <div class="swn-draw-group mono">
-                      <button type="button" onclick="SR5GMMissionBriefing.zoomMap(0.83)" title="Zoom Out" class="md-icon-btn w-7 h-7 text-xs">&minus;</button>
-                      <button type="button" onclick="SR5GMMissionBriefing.resetMapZoom()" id="swn-mb-zoom-lbl" title="Reset Zoom to 100%" class="md-btn-outlined py-0.5 px-2 text-[11px] font-bold" style="height:26px;">${Math.round(mapView.scale * 100)}%</button>
-                      <button type="button" onclick="SR5GMMissionBriefing.zoomMap(1.2)" title="Zoom In" class="md-icon-btn w-7 h-7 text-xs">+</button>
-                      <button type="button" onclick="SR5GMMissionBriefing.fitMapToContent()" title="[0] Fit all map objects in view" class="md-btn-tonal py-0.5 px-2 text-xs" style="height:26px;">Fit</button>
-                    </div>
-                  </div>
-                </div>
               </div>
 
               <!-- FIXED-HEIGHT SINGLE-ROW TOOL OPTIONS BAR (PREVENTS CANVAS JUMP) -->

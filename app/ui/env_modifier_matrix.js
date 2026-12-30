@@ -3,7 +3,7 @@
  * 100% Offline (file:///), calculates Visibility, Light, Glare, Wind & Range penalties.
  */
 window.SR5EnvModifierMatrix = (function() {
-  let isExpanded = true;
+  let isExpanded = false;
   const envState = {};
   const VIS_OPTIONS = ["Clear (0)", "Light Rain/Fog (1)", "Mod. Rain/Fog (2)", "Heavy Rain/Fog (3)"];
   const LIGHT_OPTIONS = ["Full Light (0)", "Partial Light (1)", "Dim Light (2)", "Total Darkness (3)"];

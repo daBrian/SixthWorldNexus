@@ -832,8 +832,15 @@ window.SR5EvidenceBoard = (function() {
     return `<rect x="0" y="0" width="${w}" height="${h}" rx="7" fill="${meta.fill}" stroke="${meta.color}" stroke-width="${sw}" ${dash} />`;
   }
 
-  function renderLegend() {
-    const legendKeys = [
+  let showFullLegend = false;
+
+  function toggleFullLegend() {
+    showFullLegend = !showFullLegend;
+    rerender();
+  }
+
+  function renderLegend(visibleNodes) {
+    const allKeys = [
       ["poi", "POI"],
       ["clue", "Clue"],
       ["location", "Location"],
@@ -845,13 +852,24 @@ window.SR5EvidenceBoard = (function() {
       ["drone", "Drone"],
       ["suspect", "Suspect"]
     ];
+    const usedSet = new Set((Array.isArray(visibleNodes) ? visibleNodes : []).map(n => String(n?.type || "clue")));
+    const filterActive = usedSet.size > 0 && !showFullLegend;
+    const legendKeys = filterActive ? allKeys.filter(([k]) => usedSet.has(k)) : allKeys;
+    const displayKeys = legendKeys.length ? legendKeys : allKeys;
     return `
-      <div class="swn-map-legend mono">
-        <span class="swn-map-legend-title">Legend:</span>
-        ${legendKeys.map(([k, lbl]) => {
-          const meta = NODE_TYPES[k] || NODE_TYPES.clue;
-          return `<span class="swn-map-legend-item">${renderPinGlyph(k, meta.color)}<span>${lbl}</span></span>`;
-        }).join("")}
+      <div class="swn-map-legend mono flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="swn-map-legend-title">Legend:</span>
+          ${displayKeys.map(([k, lbl]) => {
+            const meta = NODE_TYPES[k] || NODE_TYPES.clue;
+            return `<span class="swn-map-legend-item">${renderPinGlyph(k, meta.color)}<span>${lbl}</span></span>`;
+          }).join("")}
+        </div>
+        ${usedSet.size > 0 && usedSet.size < allKeys.length ? `
+          <button type="button" onclick="SR5EvidenceBoard.toggleFullLegend()" class="md-btn-outlined py-0 px-1.5 text-[10px] shrink-0">
+            ${showFullLegend ? `Active Only (${usedSet.size})` : `+ All Types (${allKeys.length})`}
+          </button>
+        ` : ""}
       </div>
     `;
   }
@@ -1051,8 +1069,10 @@ window.SR5EvidenceBoard = (function() {
         </pattern>
       </defs>
       <rect x="-1200" y="-800" width="4000" height="3000" fill="url(#ev-tactical-grid)" />
-      ${linksSvg}
-      ${nodesSvg}
+      <g data-swn-fit-bounds="true">
+        ${linksSvg}
+        ${nodesSvg}
+      </g>
     `;
 
     let canvasHtml = "";
@@ -1060,7 +1080,7 @@ window.SR5EvidenceBoard = (function() {
       setTimeout(bindInteractiveCanvas, 0);
       canvasHtml = `
         <div class="space-y-2">
-          ${renderLegend()}
+          ${renderLegend(viewData.nodes)}
           ${w.SR5SvgCanvas.renderShell(CANVAS_ID, innerSvg, {
             title: "Evidence Corkboard (Drag cards to move • Drag canvas to pan • Wheel / +/- to zoom)",
             height: 440,
@@ -1072,7 +1092,7 @@ window.SR5EvidenceBoard = (function() {
     } else {
       canvasHtml = `
         <div class="space-y-2">
-          ${renderLegend()}
+          ${renderLegend(viewData.nodes)}
           <div class="rounded overflow-hidden border" style="border-color:var(--md-outline-variant); background: radial-gradient(circle at 50% 45%, rgba(22,28,40,0.96), rgba(10,13,20,0.99));">
             <svg viewBox="0 0 960 420" class="w-full h-auto block select-none" role="img" aria-label="Evidence Corkboard Graph">${innerSvg}</svg>
           </div>
@@ -1443,6 +1463,7 @@ window.SR5EvidenceBoard = (function() {
     removeLink,
     toggleReveal,
     resetLayout,
+    toggleFullLegend,
     removeNode,
     startEditNode,
     cancelEditNode,

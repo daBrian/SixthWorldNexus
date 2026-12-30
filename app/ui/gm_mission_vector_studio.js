@@ -1222,11 +1222,11 @@ window.SR5MissionVectorStudio = (function() {
     const gridLayer = `
       <defs>
         <pattern id="${gridPatternId}-minor" width="20" height="20" patternUnits="userSpaceOnUse">
-          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#292D36" stroke-width="0.45" />
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="${standalone ? '#292D36' : 'rgba(122,212,230,0.08)'}" stroke-width="0.5" />
         </pattern>
         <pattern id="${gridPatternId}" width="40" height="40" patternUnits="userSpaceOnUse">
           <rect width="40" height="40" fill="url(#${gridPatternId}-minor)" />
-          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#2F3542" stroke-width="0.9" />
+          <path d="M 40 0 L 0 0 0 40" fill="none" stroke="${standalone ? '#2F3542' : 'rgba(122,212,230,0.16)'}" stroke-width="0.9" />
         </pattern>
         <pattern id="${gridPatternId}-matrix-hatch" width="12" height="12" patternUnits="userSpaceOnUse">
           <rect width="12" height="12" fill="rgba(122,212,230,0.08)" />
@@ -1352,9 +1352,25 @@ window.SR5MissionVectorStudio = (function() {
     const wiringHtml = renderWiringLayer(m.wiringLinks, m, { hideGmOnly, showWiringLayer: Boolean(o.showWiringLayer) });
     const tokensHtml = renderTokensLayer(m.mapTokens, { interactive, standalone, hideGmOnly, drawTool, selectedObj, shapes: m.drawShapes });
 
-    return `<svg${xmlns} viewBox="${vbStr}" data-swn-overlay-mode="${overlayMode}" class="swn-mb-svg w-full h-auto rounded-xl ${cursorCls}" ${events} style="background-color: #0C0E13; border: 1px solid ${interactive ? 'var(--md-primary)' : '#444750'};" role="img" aria-label="Mission Tactical Blueprint Sketch">
+    const svgBgStyle = standalone
+      ? "background-color: #0C0E13;"
+      : "background: radial-gradient(circle at 50% 48%, rgba(122,212,230,0.085) 0%, rgba(11,14,20,0.97) 72%);";
+
+    const isBlankFloor = interactive && !standalone && (m.drawShapes || []).length === 0 && (m.mapPins || []).length === 0;
+    const emptyGuideSvg = isBlankFloor ? `
+      <g pointer-events="none" opacity="0.88">
+        <rect x="${Math.round(BASE_W / 2 - 210)}" y="${Math.round(BASE_H / 2 - 58)}" width="420" height="116" rx="10" fill="rgba(11,14,20,0.84)" stroke="rgba(122,212,230,0.38)" stroke-width="1.2" stroke-dasharray="6 4" />
+        <text x="${Math.round(BASE_W / 2)}" y="${Math.round(BASE_H / 2 - 28)}" text-anchor="middle" fill="#7AD4E6" font-size="13" font-weight="700" letter-spacing="1.2">YOUR FIRST TACTICAL MAP</text>
+        <text x="${Math.round(BASE_W / 2)}" y="${Math.round(BASE_H / 2 - 4)}" text-anchor="middle" fill="#E2E2E9" font-size="11">1. Pick Room (R) or Wall (W) and drag directly on the grid</text>
+        <text x="${Math.round(BASE_W / 2)}" y="${Math.round(BASE_H / 2 + 16)}" text-anchor="middle" fill="#C4C6D0" font-size="11">2. Place a Door (D) &amp; Security Pin (P) — cameras, hosts, guards</text>
+        <text x="${Math.round(BASE_W / 2)}" y="${Math.round(BASE_H / 2 + 36)}" text-anchor="middle" fill="#F0C06E" font-size="11">3. Switch to 3D Holo or load a Multi-Floor Preset above</text>
+      </g>
+    ` : "";
+
+    return `<svg${xmlns} viewBox="${vbStr}" data-swn-overlay-mode="${overlayMode}" class="swn-mb-svg w-full h-auto rounded-xl ${cursorCls}" ${events} style="${svgBgStyle} border: 1px solid ${interactive ? 'var(--md-primary)' : '#444750'};" role="img" aria-label="Mission Tactical Blueprint Sketch">
       ${standalone ? `<rect x="${expBounds.x}" y="${expBounds.y}" width="${expBounds.w}" height="${expBounds.h}" fill="#0C0E13" />` : ''}
       ${gridLayer}
+      ${emptyGuideSvg}
       <g id="swn-mb-shapes">${shapesHtml}</g>
       ${wiringHtml}
       ${interactive ? '<g id="swn-mb-preview" style="pointer-events:none; opacity:0.85;"></g>' : ''}

@@ -915,35 +915,43 @@ window.SR5GMSecurityEngine = (function() {
                 <h3 class="md-title">Deploy Facility Reinforcements</h3>
               </div>
               <div class="space-y-2">
-                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('guards')" class="md-btn-tonal w-full justify-between py-2 px-3.5">
-                  <span>+ On-Site Patrol (2x PR ${z.guardPR} Guards)</span><span class="mono text-[11px]">MEATSPACE</span>
+                <!-- PRIMARY ESCALATION ACTIONS -->
+                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('htr')" class="md-btn-error w-full justify-between gap-2 py-2.5 px-3.5">
+                  <span class="text-left font-bold">+ DEPLOY HTR BREACH TEAM (Lead + 2x)</span><span class="mono text-[11px] shrink-0">HTR BREACH</span>
                 </button>
-                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('drones')" class="md-btn-outlined w-full justify-between py-2 px-3.5">
-                  <span>+ Automated Turrets / Drones (2x)</span><span class="mono text-[11px]">MEATSPACE</span>
-                </button>
-                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('matrix')" class="md-btn-tonal w-full justify-between py-2 px-3.5">
-                  <span>+ Host IC (R${secState.hostRating}) &amp; Security Spider</span><span class="mono text-[11px]">MATRIX</span>
-                </button>
-                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('astral')" class="md-btn-outlined w-full justify-between py-2 px-3.5">
-                  <span>+ Facility Security Spirit (Force ${Math.max(2, secState.wardForce)})</span><span class="mono text-[11px]">ASTRAL</span>
-                </button>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button type="button" onclick="SR5GMSecurityEngine.spawnWave('astral_mage')" class="md-btn-tonal py-1.5 px-2.5 text-xs justify-between" title="Spawn On-Call Astral Security Mage (ETA ${secState.astralMage?.etaTurns || 2}T)">
-                    <span class="truncate">+ Astral Mage (M${secState.astralMage?.rating || 4})</span><span class="mono text-[10px]">${esc(secState.astralMage?.tradition || "Hermetic").slice(0, 4).toUpperCase()}</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                  <button type="button" onclick="SR5GMSecurityEngine.spawnWave('guards')" class="md-btn-tonal justify-between gap-1.5 py-2 px-3 text-xs">
+                    <span class="truncate">+ Patrol (2x PR ${z.guardPR})</span><span class="mono text-[10px] shrink-0">PHY</span>
                   </button>
-                  <button type="button" onclick="SR5GMSecurityEngine.spawnWave('watcher')" class="md-btn-outlined py-1.5 px-2.5 text-xs justify-between">
-                    <span>+ Watcher (F2)</span><span class="mono text-[10px]">TRIPWIRE</span>
+                  <button type="button" onclick="SR5GMSecurityEngine.launchExfilChase()" class="md-btn-tonal justify-between gap-1.5 py-2 px-3 text-xs" title="Open Chase Tracker pre-loaded with Zone ${esc(secState.zone)} pursuers, active Location terrain &amp; hazards">
+                    <span class="truncate">Exfil Chase (Z-${esc(secState.zone)}) &rarr;</span><span class="mono text-[10px] shrink-0">CHASE</span>
                   </button>
                 </div>
-                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('critter')" class="md-btn-outlined w-full justify-between py-1.5 px-3.5 text-xs">
-                  <span>+ Dual-Natured Critters (2x Hellhound/Barghest)</span><span class="mono text-[10px]">DUAL</span>
-                </button>
-                <button type="button" onclick="SR5GMSecurityEngine.spawnWave('htr')" class="md-btn-error w-full justify-between py-2.5 px-3.5">
-                  <span>+ DEPLOY HTR BREACH TEAM (Lead + 2x)</span><span class="mono text-[11px]">HTR BREACH</span>
-                </button>
-                <button type="button" onclick="SR5GMSecurityEngine.launchExfilChase()" class="md-btn-tonal w-full justify-between py-2 px-3.5 text-xs" title="Open Chase Tracker pre-loaded with Zone ${esc(secState.zone)} pursuers, active Location terrain &amp; hazards">
-                  <span>Launch Exfil Chase (Zone ${esc(secState.zone)} Pursuit) &rarr;</span><span class="mono text-[10px]">CHASE</span>
-                </button>
+
+                <!-- SECONDARY / SITUATIONAL SUPPORT SPAWNS -->
+                <div class="pt-1.5 border-t md-divider space-y-1.5">
+                  <span class="md-overline block text-[10px] opacity-80">Secondary / Specialist Reinforcements</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                    <button type="button" onclick="SR5GMSecurityEngine.spawnWave('drones')" class="md-btn-outlined justify-between gap-1.5 py-1.5 px-2.5 text-xs">
+                      <span class="truncate">+ Turrets / Drones (2x)</span><span class="mono text-[10px] opacity-80 shrink-0">PHY</span>
+                    </button>
+                    <button type="button" onclick="SR5GMSecurityEngine.spawnWave('matrix')" class="md-btn-outlined justify-between gap-1.5 py-1.5 px-2.5 text-xs">
+                      <span class="truncate">+ Host IC R${secState.hostRating} &amp; Spider</span><span class="mono text-[10px] opacity-80 shrink-0">MTX</span>
+                    </button>
+                    <button type="button" onclick="SR5GMSecurityEngine.spawnWave('astral')" class="md-btn-outlined justify-between gap-1.5 py-1.5 px-2.5 text-xs">
+                      <span class="truncate">+ Sec Spirit (F${Math.max(2, secState.wardForce)})</span><span class="mono text-[10px] opacity-80 shrink-0">AST</span>
+                    </button>
+                    <button type="button" onclick="SR5GMSecurityEngine.spawnWave('astral_mage')" class="md-btn-outlined justify-between gap-1.5 py-1.5 px-2.5 text-xs" title="Spawn On-Call Astral Security Mage (ETA ${secState.astralMage?.etaTurns || 2}T)">
+                      <span class="truncate">+ Astral Mage (M${secState.astralMage?.rating || 4})</span><span class="mono text-[10px] opacity-80 shrink-0">${esc(secState.astralMage?.tradition || "Hermetic").slice(0, 4).toUpperCase()}</span>
+                    </button>
+                    <button type="button" onclick="SR5GMSecurityEngine.spawnWave('watcher')" class="md-btn-outlined justify-between gap-1.5 py-1.5 px-2.5 text-xs">
+                      <span class="truncate">+ Watcher (F2)</span><span class="mono text-[10px] opacity-80 shrink-0">TRIP</span>
+                    </button>
+                    <button type="button" onclick="SR5GMSecurityEngine.spawnWave('critter')" class="md-btn-outlined justify-between gap-1.5 py-1.5 px-2.5 text-xs">
+                      <span class="truncate">+ Critters (2x Dual)</span><span class="mono text-[10px] opacity-80 shrink-0">DUAL</span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </section>
           </div>
@@ -1016,11 +1024,14 @@ window.SR5GMSecurityEngine = (function() {
                 </div>
               ` : ''}
 
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              ${window.SR5HudTileKit && typeof window.SR5HudTileKit.ensureStyles === "function" ? window.SR5HudTileKit.ensureStyles() : ""}
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                 ${ensureCountermeasuresList().map(cm => {
                   const on = Boolean(secState.countermeasures[cm.id]);
                   const isEdit = editingCmId === cm.id;
                   const planeBadge = cm.plane === "astral" ? "md-badge-tertiary" : (cm.plane === "matrix" ? "md-badge-primary" : "md-badge-secondary");
+                  const planeShort = cm.plane === "astral" ? "AST" : (cm.plane === "matrix" ? "MTX" : "PHY");
+                  const cmIcon = window.SR5HudTileKit ? window.SR5HudTileKit.renderCountermeasureIcon(cm) : "";
                   if (isEdit) {
                     return `
                       <div class="md-card-high p-3 space-y-2 text-xs" style="outline: 1px solid var(--md-primary);">
@@ -1053,22 +1064,27 @@ window.SR5GMSecurityEngine = (function() {
                     `;
                   }
                   return `
-                    <div class="${on ? 'md-card-high' : 'md-card-inner'} p-3.5 flex flex-col justify-between gap-2" style="${on ? 'outline: 1px solid var(--md-error);' : ''}">
-                      <button type="button" onclick="SR5GMSecurityEngine.toggleCountermeasure('${esc(cm.id)}')" class="text-left border-0 bg-transparent p-0 cursor-pointer flex items-start justify-between gap-2.5 w-full" style="color: inherit;">
-                        <div class="min-w-0">
-                          <div class="text-sm font-semibold">${on ? '&#10003; ' : ''}${esc(cm.label)}</div>
-                          <div class="md-body-sm mt-0.5">${esc(cm.detail)}</div>
+                    <div class="swn-hud-tile ${on ? 'is-alert' : 'is-dim'} p-3 flex flex-col justify-between gap-2">
+                      <button type="button" onclick="SR5GMSecurityEngine.toggleCountermeasure('${esc(cm.id)}')" class="text-left border-0 bg-transparent p-0 cursor-pointer flex items-start gap-2.5 w-full" style="color: inherit;">
+                        <div class="shrink-0 flex items-center justify-center rounded" style="width:34px;height:34px;background:rgba(10,14,22,0.72);border:1px solid ${on ? 'rgba(239,68,68,0.55)' : 'rgba(122,212,230,0.28)'};color:${on ? '#fca5a5' : '#9ce6f5'};">
+                          ${cmIcon}
                         </div>
-                        <span class="${on ? 'md-badge-error' : 'md-badge-secondary'} px-2 py-0.5 mono text-[10px] font-bold shrink-0">${on ? 'ACTIVE' : 'OFF'}</span>
+                        <div class="min-w-0 flex-1">
+                          <div class="flex items-start justify-between gap-1.5">
+                            <div class="text-xs font-bold leading-snug" style="color:#eef8fc;">${esc(cm.label)}</div>
+                            <span class="${on ? 'md-badge-error' : 'md-badge-secondary'} px-1.5 py-0.5 mono text-[9px] font-bold shrink-0">${on ? 'ACTIVE' : 'OFF'}</span>
+                          </div>
+                          <div class="text-[11px] opacity-80 mt-0.5 leading-snug">${esc(cm.detail)}</div>
+                        </div>
                       </button>
-                      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t md-divider text-[10px] mono">
+                      <div class="flex flex-wrap items-center justify-between gap-1.5 pt-1.5 border-t border-white/10 text-[10px] mono">
                         <div class="flex flex-wrap items-center gap-1">
-                          <span class="${planeBadge} px-1.5 py-0.5 font-bold">${cm.plane.toUpperCase()}</span>
-                          ${cm.triggerStage > 0 ? `<span class="md-badge-secondary px-1.5 py-0.5">S${cm.triggerStage}+</span>` : ''}
-                          ${cm.noiseMod > 0 ? `<span class="md-badge-primary px-1.5 py-0.5">+${cm.noiseMod} Noise</span>` : ''}
+                          <span class="${planeBadge} px-1.5 py-0.5 font-bold">${planeShort}</span>
+                          ${cm.triggerStage > 0 ? `<span class="swn-hud-tile-code">S${cm.triggerStage}+</span>` : ''}
+                          ${cm.noiseMod > 0 ? `<span class="swn-hud-tile-tag">+${cm.noiseMod}N</span>` : ''}
                           ${cm.bgcMod > 0 ? `<span class="md-badge-tertiary px-1.5 py-0.5">+${cm.bgcMod} BGC</span>` : ''}
-                          ${cm.linkedMapRef ? `<span class="md-badge-secondary px-1.5 py-0.5" title="Linked to Site Map device">MAP</span>` : ''}
-                          ${cm.linkedHostId || cm.linkedSubId ? `<span class="md-badge-primary px-1.5 py-0.5" title="Linked to Matrix Host">HOST</span>` : ''}
+                          ${cm.linkedMapRef ? `<span class="swn-hud-tile-code" title="Linked to Site Map device">MAP</span>` : ''}
+                          ${cm.linkedHostId || cm.linkedSubId ? `<span class="swn-hud-tile-tag" title="Linked to Matrix Host">HOST</span>` : ''}
                         </div>
                         <div class="flex items-center gap-1">
                           ${cm.spawnKind ? `<button type="button" onclick="SR5GMSecurityEngine.spawnWave('${esc(cm.spawnKind)}')" class="md-btn-tonal py-0 px-1.5 text-[10px]">+Spawn</button>` : ''}

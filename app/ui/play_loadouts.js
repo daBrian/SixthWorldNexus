@@ -221,7 +221,10 @@ window.SR5PlayLoadouts = (function() {
           ${kits.map(k => {
             const isSel = k.id === activeId;
             const wCount = (state?.weapons || []).filter(w => Array.isArray(w?.loadouts) && w.loadouts.includes(k.label)).length;
-            const aCount = (k.armors || []).filter(a => a.equipped).length;
+            const ownedArmors = Array.isArray(state?.armors) ? state.armors : [];
+            const aCount = ownedArmors.length
+              ? (k.armors || []).filter((a, i) => a.equipped && Boolean(ownedArmors[i])).length
+              : 0;
             return `
               <div class="md-card-inner p-3 space-y-2" style="${isSel ? 'outline: 1px solid var(--md-primary);' : ''}">
                 <div class="flex flex-wrap items-center justify-between gap-2">

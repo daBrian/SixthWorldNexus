@@ -354,8 +354,7 @@ window.SR5AdaptivePlaySheet = (function() {
             if (modId === "combat") {
               buildGroup("combat", [
                 renderCombatDashboard(state, sheet),
-                window.SR5RetinueManager ? window.SR5RetinueManager.renderPanel(state, sheet) : "",
-                hasChemOrAddiction ? foldExtra("Chem & Addiction Tracker", "Doses / Crash", window.SR5ChemTracker ? window.SR5ChemTracker.renderPanel(state, sheet) : "") : ""
+                window.SR5RetinueManager ? window.SR5RetinueManager.renderPanel(state, sheet) : ""
               ]);
             } else if (modId === "matrix") {
               buildGroup("matrix", [
@@ -498,6 +497,20 @@ window.SR5AdaptivePlaySheet = (function() {
     });
   }
   function modReagents(d) { AppStore.update(c => { c.reagents = Math.max(0, Number(c.reagents || 0) + d); }); }
+  function setReagentLimitOverride(val) {
+    const n = Math.max(0, Math.min(20, parseInt(String(val || 0), 10) || 0));
+    AppStore.update(c => { c.reagentLimitOverride = n; });
+  }
+  function spendReagentsForLimit() {
+    AppStore.update(c => {
+      const lim = Math.max(0, parseInt(String(c.reagentLimitOverride || 0), 10) || 0);
+      if (lim <= 0) return;
+      const cur = Math.max(0, Number(c.reagents || 0));
+      if (cur >= lim) {
+        c.reagents = cur - lim;
+      }
+    });
+  }
   function previewForce(val) {
     const f = Math.max(1, Math.min(12, parseInt(val, 10) || 6));
     const el = document.getElementById("ps-magic-force-val");
@@ -784,5 +797,5 @@ window.SR5AdaptivePlaySheet = (function() {
     document.body.appendChild(overlay);
   }
 
-  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, toggleAdeptPowerActive, setAdeptPowerBoostHits, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, buildTraceReport, showTrace };
+  return { render, setMobileTab, setShifterForm, toggleMod, modEdge, toggleEdgePush, toggleEdgeBlitz, toggleEdgeHelp, toggleProgram, previewCFLevel, setCFLevel, modSustainedCF, modSpriteTasks, toggleFocusActive, toggleAdeptPowerActive, setAdeptPowerBoostHits, modSpiritServices, setDmg, healAll, spendAmmo, reloadAmmo, swapASDF, setVR, modNoise, modOS, previewForce, setForce, setBGC, toggleBgcAspected, modReagents, setReagentLimitOverride, spendReagentsForLimit, modSustained, setRiggerMode, modRccDR, previewRccNoiseSplit, setRccNoiseSplit, toggleDroneSwarm, modVehicleDmg, addMatrixMark, setMatrixMark, buildTraceReport, showTrace };
 })();

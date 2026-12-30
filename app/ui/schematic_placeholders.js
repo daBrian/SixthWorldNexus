@@ -1522,7 +1522,9 @@
       mfr,
       hero,
       renderedMods: modsResult.rendered,
-      backgroundStyle: printMode ? "background: #ffffff; border: 1px solid #cbd5e1;" : `background: ${pal.bg}; border: 1px solid var(--md-outline-variant);`
+      backgroundStyle: printMode
+        ? "background: #ffffff; border: 1px solid #cbd5e1;"
+        : `background: radial-gradient(circle at 50% 48%, rgba(122,212,230,0.11) 0%, rgba(11,14,20,0.96) 72%), ${pal.bg}; border: 1px solid rgba(122,212,230,0.28);`
     };
   }
 

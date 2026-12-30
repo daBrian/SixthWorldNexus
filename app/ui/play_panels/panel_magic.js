@@ -142,6 +142,18 @@ window.SR5PlayMagicPanel = (function() {
               </div>
               <input type="range" min="1" max="12" value="${selForce}" oninput="SR5AdaptivePlaySheet.previewForce(this.value)" onchange="SR5AdaptivePlaySheet.setForce(this.value)" class="w-full accent-cyan-400" />
             </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t md-divider text-xs">
+              <span class="md-body-sm" tabindex="0" data-tip="SR5 p. 317: Spend drams of reagents to set the Spell Limit instead of Force (1 dram per Limit point) without increasing Drain Force.">Reagent Limit Override:</span>
+              <div class="flex items-center gap-1.5 mono">
+                <button type="button" onclick="SR5AdaptivePlaySheet.setReagentLimitOverride(${Math.max(0, Number(st.reagentLimitOverride || 0) - 1)})" class="md-icon-btn w-6 h-6">-</button>
+                <span class="min-w-[46px] text-center font-bold" style="color: ${Number(st.reagentLimitOverride || 0) > 0 ? 'var(--md-tertiary)' : 'var(--md-on-surface-variant)'};">${Number(st.reagentLimitOverride || 0) > 0 ? `Lim ${Number(st.reagentLimitOverride)}` : "OFF"}</span>
+                <button type="button" onclick="SR5AdaptivePlaySheet.setReagentLimitOverride(${Math.min(20, Number(st.reagentLimitOverride || 0) + 1)})" class="md-icon-btn w-6 h-6">+</button>
+                ${Number(st.reagentLimitOverride || 0) > 0 ? `
+                  <button type="button" onclick="SR5AdaptivePlaySheet.spendReagentsForLimit()" ${Number(st.reagents || 0) < Number(st.reagentLimitOverride || 0) ? "disabled" : ""} class="md-btn-tonal py-0.5 px-2 text-[11px]" title="Deduct ${Number(st.reagentLimitOverride)} drams from Reagent inventory">Spend -${Number(st.reagentLimitOverride)}</button>
+                  <button type="button" onclick="SR5AdaptivePlaySheet.setReagentLimitOverride(0)" class="md-btn-outlined py-0.5 px-1.5 text-[10px]">Off</button>
+                ` : ""}
+              </div>
+            </div>
             <div class="flex items-center justify-between pt-2 border-t md-divider text-xs">
               <span class="md-body-sm">Sustained Spells (<b class="mono">${Number(mg.sustainPenalty || 0)}d6</b>):</span>
               <div class="flex items-center gap-1.5 mono">
@@ -170,7 +182,7 @@ window.SR5PlayMagicPanel = (function() {
                   </div>
                   <div class="flex items-center gap-2 mono shrink-0">
                     <span tabindex="0" data-spell-dv="${escAttr(sp.dvFormula || "F")}" data-spell-fetish="${sp.fetish ? "1" : "0"}" data-tip="${escAttr(drainTip)}" class="${sp.drainTrack === "P" ? "md-badge-error" : "md-badge-tertiary"} px-3 py-1 text-sm font-bold">DV ${escAttr(sp.drainValue)}${escAttr(sp.drainTrack)}</span>
-                    <span tabindex="0" data-spell-pool="${Number(sp.dicePool || 0)}" data-tip="${escAttr(poolTip)}" class="md-badge-primary px-3 py-1 text-sm font-bold">${Number(sp.dicePool || 0)}d6 [L${Number(sp.forceLimit || selForce)}]</span>
+                    <span tabindex="0" data-spell-pool="${Number(sp.dicePool || 0)}" data-tip="${escAttr(poolTip)}" class="md-badge-primary px-3 py-1 text-sm font-bold">${Number(sp.dicePool || 0)}d6 [${sp.limitSource === "reagents" ? `Lim ${Number(sp.forceLimit || selForce)} (Reag)` : `L${Number(sp.forceLimit || selForce)}`}]</span>
                   </div>
                 </div>
               `;

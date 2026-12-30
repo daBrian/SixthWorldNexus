@@ -71,6 +71,12 @@ window.SR5WorkshopView = (function() {
   }
 
   function renderWorkshopThumb(type, item, idx) {
+    if (type === "aug" && window.SR5CharacterRigOverview && typeof window.SR5CharacterRigOverview.renderCyberIcon === "function") {
+      return `<span class="flex items-center justify-center" style="color:#9ce6f5;">${window.SR5CharacterRigOverview.renderCyberIcon(item, 30)}</span>`;
+    }
+    if (window.SR5HudTileKit && typeof window.SR5HudTileKit.renderCadThumb === "function") {
+      return window.SR5HudTileKit.renderCadThumb(type, item, `ws_${type}_${idx}`, item?.accessories || item?.mods || []);
+    }
     if (!window.SR5Schematics || typeof window.SR5Schematics.renderCompositeSvg !== "function") return "";
     try {
       const res = window.SR5Schematics.renderCompositeSvg(type, item || {}, {
@@ -80,7 +86,7 @@ window.SR5WorkshopView = (function() {
         uid: `ws_${type}_${idx}`
       });
       if (!res?.svg) return "";
-      return `<div class="swn-ws-thumb shrink-0 rounded overflow-hidden flex items-center justify-center" style="width: 78px; height: 36px; background: #0e141e; border: 1px solid rgba(122,212,230,0.34);">${res.svg}</div>`;
+      return `<span class="swn-hud-cad-thumb" aria-hidden="true">${res.svg}</span>`;
     } catch (_) {
       return "";
     }
@@ -178,23 +184,30 @@ window.SR5WorkshopView = (function() {
               </summary>
               <div class="swn-fold-body space-y-2">
                 ${g.items.length > 0 ? `
-                  <div class="space-y-1.5">
+                  <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     ${g.items.map((item, idx) => {
                       const modCount = countInstalledMods(item);
                       const thumbHtml = renderWorkshopThumb(g.type, item, idx);
+                      const code = window.SR5HudTileKit ? window.SR5HudTileKit.getShortCode(item.name || item.id) : "";
+                      const finish = item?.schematicStyle?.finish && item.schematicStyle.finish !== "default" ? item.schematicStyle.finish : "";
                       return `
-                        <div class="md-card-inner px-3 py-2 flex items-center justify-between gap-2.5 text-xs mono">
-                          <div class="flex items-center gap-2.5 min-w-0">
-                            ${thumbHtml}
-                            <div class="min-w-0">
-                              <div class="font-bold truncate">${esc(item.name || item.id || "Unnamed Item")}</div>
-                              <div class="md-body-sm text-[11px]">${modCount > 0 ? `${modCount} mod${modCount === 1 ? "" : "s"} installed` : "Stock configuration"}</div>
-                            </div>
+                        <button type="button"
+                                onclick="if(window.SR5Workbench) SR5Workbench.open('${g.type}', ${idx})"
+                                title="Open Mod Workbench for ${esc(item.name || item.id || "Unnamed Item")}"
+                                class="swn-hud-tile p-2 flex flex-col justify-between gap-1.5 text-left ${modCount > 0 ? "is-active" : ""}"
+                                style="min-height: 92px;">
+                          <div class="flex items-center justify-between gap-1 w-full">
+                            <span class="swn-hud-tile-code">${esc(code || g.type.slice(0, 3).toUpperCase())}</span>
+                            <span class="${modCount > 0 ? "swn-hud-tile-tag" : "swn-hud-tile-code"}" style="${modCount > 0 ? "" : "opacity:0.75;"}">${modCount > 0 ? `${modCount} MOD${modCount === 1 ? "" : "S"}` : "STOCK"}</span>
                           </div>
-                          <button type="button" onclick="if(window.SR5Workbench) SR5Workbench.open('${g.type}', ${idx})" class="md-btn-tonal py-1 px-2.5 text-xs shrink-0">
-                            Mod &rarr;
-                          </button>
-                        </div>
+                          <div class="w-full overflow-hidden flex items-center justify-center" style="height: 38px;">
+                            ${thumbHtml || `<span class="text-[10px] mono opacity-60">CAD</span>`}
+                          </div>
+                          <div class="w-full flex items-center justify-between gap-1 pt-1 border-t border-white/10">
+                            <span class="text-[11px] mono font-bold truncate" style="color: #e6f6fb;">${esc(item.name || item.id || "Unnamed Item")}</span>
+                            ${finish ? `<span class="swn-hud-tile-code shrink-0" style="opacity:0.8;">${esc(finish.slice(0, 4).toUpperCase())}</span>` : `<span class="text-[10px] mono shrink-0" style="color: var(--md-primary);">Mod &rarr;</span>`}
+                          </div>
+                        </button>
                       `;
                     }).join("")}
                   </div>
@@ -322,12 +335,11 @@ window.SR5WorkshopView = (function() {
     else if (activeTab === "safehouses") body = renderSafehousesTab(state, sheet);
     else if (activeTab === "homebrew") body = renderHomebrewTab();
 
+    if (window.SR5HudTileKit && typeof window.SR5HudTileKit.ensureStyles === "function") {
+      window.SR5HudTileKit.ensureStyles();
+    }
+
     return `
-      <style>
-        .swn-ws-thumb svg { width: 100%; height: 100%; display: block; transform: scale(1.45); transform-origin: center; filter: brightness(1.3) drop-shadow(0 0 2px rgba(122,212,230,0.45)); }
-        .swn-ws-thumb svg path, .swn-ws-thumb svg polygon, .swn-ws-thumb svg rect, .swn-ws-thumb svg circle, .swn-ws-thumb svg ellipse, .swn-ws-thumb svg line, .swn-ws-thumb svg polyline { vector-effect: non-scaling-stroke; stroke-width: 1.25px; }
-        .swn-ws-thumb svg text { display: none; }
-      </style>
       <div class="space-y-4">
         <div class="md-card p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">

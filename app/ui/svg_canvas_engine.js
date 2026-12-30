@@ -230,12 +230,13 @@ window.SR5SvgCanvas = (function() {
     const vp = inst?._vp || document.getElementById(canvasId + "-vp");
     if (!inst || !vp) return;
     try {
-      const box = vp.getBBox();
+      const target = vp.querySelector("[data-swn-fit-bounds='true']") || vp;
+      const box = target.getBBox();
       if (box.width > 0 && box.height > 0) {
         const pad = 36;
         const sx = (inst.cw - pad * 2) / box.width;
         const sy = (inst.ch - pad * 2) / box.height;
-        inst.scale = clamp(Math.min(sx, sy), 0.4, 2.0);
+        inst.scale = clamp(Math.min(sx, sy), 0.4, 1.85);
         inst.tx = (inst.cw - box.width * inst.scale) / 2 - box.x * inst.scale;
         inst.ty = (inst.ch - box.height * inst.scale) / 2 - box.y * inst.scale;
         scheduleApply(inst);

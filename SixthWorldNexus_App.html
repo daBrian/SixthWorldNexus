@@ -52,6 +52,7 @@
   <script src="app/ui/schematic_modular_armor_cyber.js"></script>
   <script src="app/ui/schematic_modular_electronics.js"></script>
   <script src="app/ui/schematic_placeholders.js"></script>
+  <script src="app/ui/hud_tile_kit.js"></script>
   <script src="app/ui/mod_workbench.js"></script>
   <script src="app/ui/builder_modals.js"></script>
   <script src="app/ui/aug_synergy_links.js"></script>
@@ -179,7 +180,7 @@
     <!-- LEFT: M3 NAVIGATION RAIL (DESKTOP 84px / MOBILE BOTTOM BAR) -->
     <aside class="md-rail" aria-label="Main Navigation">
       <div class="flex flex-col items-center gap-3">
-        <button type="button" onclick="AppStore.setView('dashboard')" class="w-11 h-11 p-0 border-0 bg-transparent cursor-pointer shrink-0 flex items-center justify-center" title="Sixth World Nexus // Dashboard">
+        <button type="button" onclick="AppStore.setView('dashboard')" class="w-11 h-11 p-0 border-0 bg-transparent cursor-pointer shrink-0 flex items-center justify-center" aria-label="Sixth World Nexus Dashboard">
           <img src="app/assets/brand/logo_icon.png" alt="Sixth World Nexus" class="w-10 h-10" style="object-fit: contain; filter: drop-shadow(0 0 6px rgba(176, 132, 255, 0.35));" />
         </button>
 
@@ -236,9 +237,11 @@
             <span>Group</span>
           </button>
 
-          <button type="button" id="rail-gm-toggle" onclick="AppStore.toggleGmTools()" class="md-rail-item" aria-pressed="false" title="Show GM Tools (GM Mode, Run Plan, World)">
-            <div class="md-rail-pill">
-              <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4zm0 10.99h7c-.53 4.12-3.28 7.79-7 8.94V12H5V6.3l7-3.11v8.8z"/></svg>
+          <div class="w-8 my-1 border-t md-divider swn-rail-desktop-only" aria-hidden="true"></div>
+
+          <button type="button" id="rail-gm-toggle" onclick="AppStore.toggleGmTools()" class="md-rail-item" aria-pressed="false" title="Toggle GM Tools (GM Mode, Run Plan, World)">
+            <div class="md-rail-pill" style="border: 1px dashed var(--md-outline-variant);">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3" fill="currentColor"/></svg>
             </div>
             <span>GM Tools</span>
           </button>
@@ -323,7 +326,7 @@
         </div>
 
         <!-- CENTER ZONE: DEAD-CENTER BRAND WORDMARK -->
-        <button type="button" onclick="AppStore.setView('dashboard')" class="hidden lg:inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer shrink-0 justify-self-center" title="Sixth World Nexus">
+        <button type="button" onclick="AppStore.setView('dashboard')" class="hidden lg:inline-flex items-center justify-center bg-transparent border-0 p-0 cursor-pointer shrink-0 justify-self-center" aria-label="Sixth World Nexus Dashboard">
           <img src="app/assets/brand/Banner.svg" alt="Sixth World Nexus" style="height: 32px; width: auto; object-fit: contain; filter: drop-shadow(0 0 8px rgba(176, 132, 255, 0.28));" />
         </button>
 

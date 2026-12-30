@@ -2,6 +2,10 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
 (function(P) {
   let gearSubTab = "loadouts"; // loadouts | stash | body
 
+  function esc(s) {
+    return (window.escHtml || (v => String(v ?? "")))(s);
+  }
+
   P.setGearSubTab = function(tab) {
     gearSubTab = ["loadouts", "stash", "body"].includes(tab) ? tab : "loadouts";
     if (window.AppStore && typeof window.AppStore.update === "function") {
@@ -10,10 +14,15 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
   };
 
   function renderGearDashboard(state, sheet) {
+    if (window.SR5HudTileKit && typeof window.SR5HudTileKit.ensureStyles === "function") {
+      window.SR5HudTileKit.ensureStyles();
+    }
     const d = (sheet && sheet.derived) || {};
     const str = Number(sheet?.attrs?.STR?.total ?? 1);
     const freeCarryKg = Math.max(0, str * 10);
-    const activeKitLabel = state?.activeLoadoutLabel || "Loadouts";
+    const activeKitSuffix = state?.activeLoadoutLabel && state.activeLoadoutLabel !== "Loadouts"
+      ? ` (${state.activeLoadoutLabel})`
+      : "";
     const armorTotal = d.armor?.total ?? 0;
 
     return `
@@ -30,18 +39,20 @@ window.SR5PlayPanels = window.SR5PlayPanels || {};
           </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-1.5 pb-3 border-b md-divider">
-          ${[
-            { id: "loadouts", label: `Loadouts & Equip (${activeKitLabel})`, tip: "Switch equipment presets, link Fake SINs and toggle individual equipped weapons." },
-            { id: "stash", label: "Stash & Movement", tip: "Carry weight, armor encumbrance, movement speeds and storage places (vehicles/safehouses)." },
-            { id: "body", label: "Paper Doll & Cyber", tip: "Unified anatomical silhouette (all metatypes, CYBER/BIO/NANO layers, Cranial HUD) & Cyberlimb averaging." }
-          ].map(t => `
-            <button type="button"
-                    onclick="SR5PlayPanels.setGearSubTab('${t.id}')" data-tip="${t.tip}"
-                    class="md-chip ${gearSubTab === t.id ? "selected" : ""}">
-              <span>${(window.escHtml || (s => String(s ?? "")))(t.label)}</span>
-            </button>
-          `).join("")}
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b md-divider">
+          <div class="swn-hud-capsule">
+            ${[
+              { id: "loadouts", label: `Loadouts & Equip${activeKitSuffix}`, tip: "Switch equipment presets, link Fake SINs and toggle individual equipped weapons." },
+              { id: "stash", label: "Stash & Movement", tip: "Carry weight, armor encumbrance, movement speeds and storage places (vehicles/safehouses)." },
+              { id: "body", label: "Body & Cyberware", tip: "Unified anatomical silhouette (all metatypes, CYBER/BIO/NANO layers, Cranial HUD) & Cyberlimb averaging." }
+            ].map(t => `
+              <button type="button"
+                      onclick="SR5PlayPanels.setGearSubTab('${t.id}')" data-tip="${t.tip}"
+                      class="swn-hud-capsule-btn ${gearSubTab === t.id ? "is-active" : ""}">
+                <span>${esc(t.label)}</span>
+              </button>
+            `).join("")}
+          </div>
         </div>
 
         ${gearSubTab === "loadouts" ? `

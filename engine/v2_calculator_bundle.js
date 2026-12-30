@@ -10499,10 +10499,25 @@ function resolveDomainBonuses(c, registry) {
     }
   }
 
-  // 5. Active Drugs (drugcomponents/drugs + custom drugs)
+  // 5. Active & Crashing Drugs (drugcomponents/drugs + custom drugs + SR5 s. 411-412 kraschavdrag)
   for (const d of (Array.isArray(c.drugs) ? c.drugs : [])) {
-    if (!d || !d.active) continue;
+    if (!d) continue;
     const dName = String(d.name || d.id || "");
+    const phase = d.phase === "CRASHING" ? "CRASHING" : ((d.active || d.phase === "ACTIVE") ? "ACTIVE" : "INACTIVE");
+    if (phase === "CRASHING") {
+      if (d.crashEffects && typeof d.crashEffects === "object" && d.crashEffects.attribute) {
+        const cAttrs = Array.isArray(d.crashEffects.attribute) ? d.crashEffects.attribute : [d.crashEffects.attribute];
+        for (const a of cAttrs) {
+          if (a && a.name) addAttrAug(a.name, extractQualityBonusScalar(a.value ?? a.val, 1));
+        }
+      } else if (/kamikaze/i.test(dName)) {
+        // SR5 Core s. 412: Kamikaze crash ger -1 AGI, -1 WIL (+ 6S Stun vid triggerCrash)
+        addAttrAug("AGI", -1);
+        addAttrAug("WIL", -1);
+      }
+      continue;
+    }
+    if (phase !== "ACTIVE") continue;
     const dDef = (hasReg && dName) ? registry.getByName("drugcomponents", "drugs", dName) : null;
     const eff = (d.effects && typeof d.effects === "object") ? d.effects : (dDef?.bonus || dDef?.effects);
     if (!eff || typeof eff !== "object") continue;
@@ -11360,10 +11375,18 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
   const sustainedSpells = Math.max(0, Number(c.sustainedSpellsCount || 0));
   const sustainedComplexForms = Math.max(0, Number(c.sustainedComplexFormsCount || 0));
   const sustainedCount = sustainedSpells + sustainedComplexForms;
+  const psycheActive = (Array.isArray(c.drugs) ? c.drugs : []).some(
+    (d) => d && (d.active || d.phase === "ACTIVE") && d.phase !== "CRASHING" && /psyche/i.test(String(d.name || d.id || ""))
+  );
   const susAnchor = v2Anchors?.["ANC.MAGIC.SUSTAINING.PENALTY"];
-  const sustainPenalty = (susAnchor?.status === "ok" && typeof susAnchor.value === "number"
+  const rawSpellSustainPen = susAnchor?.status === "ok" && typeof susAnchor.value === "number"
     ? susAnchor.value
-    : -(sustainedSpells * 2)) - (sustainedComplexForms * 2);
+    : -(sustainedSpells * 2);
+  // SR5 Core s. 412: Psyche halverar sustaining-avdraget för besvärjelser från -2 till -1 per besvärjelse
+  const effectiveSpellSustainPen = psycheActive
+    ? Math.min(0, rawSpellSustainPen + sustainedSpells)
+    : rawSpellSustainPen;
+  const sustainPenalty = effectiveSpellSustainPen - (sustainedComplexForms * 2);
 
   const rawBgc = Math.max(-24, Math.min(24, parseInt(c.backgroundCount, 10) || 0));
   const bgcAbs = Math.abs(rawBgc);
@@ -11381,6 +11404,8 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
 
   const maxForce = Math.max(12, magEff * 2);
   const selForce = Math.max(1, Math.min(maxForce, parseInt(c.selectedForce, 10) || 6));
+  // SR5 Core s. 317: Reagents kan sätta ny Limit i stället för Force (1 dram per Limit-nivå) utan att höja Drain-Force
+  const reagentLimitOverride = Math.max(0, Math.min(20, parseInt(c.reagentLimitOverride, 10) || 0));
   const evalDeterministicDrain = (formula, force, fetish) => {
     const raw = String(formula || "F").trim().toUpperCase().replace(/\s+/g, "");
     let dv = force;
@@ -11439,7 +11464,8 @@ function resolveMagicMatrixVehicles(c, magicType, selectedSpec, magEff, resEff, 
       drainMod,
       damageMod,
       drainTrack,
-      forceLimit: selForce + bgCountLimitBonus,
+      forceLimit: (reagentLimitOverride > 0 ? reagentLimitOverride : selForce) + bgCountLimitBonus,
+      limitSource: reagentLimitOverride > 0 ? "reagents" : "force",
       dicePool: pool,
       castForm: castForm,
       fetish: isFetish

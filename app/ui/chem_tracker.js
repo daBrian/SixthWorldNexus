@@ -67,11 +67,31 @@ window.SR5ChemTracker = (function() {
     window.AppStore?.update(() => {});
   }
 
+  function msToIsoDate(ms) {
+    try {
+      return new Date(ms).toISOString().slice(0, 10);
+    } catch (_) {
+      return "";
+    }
+  }
+
+  function markCalendarEvent(isoDate, title) {
+    if (!isoDate || !title || !window.SR5Calendar || typeof window.SR5Calendar.addCustomEvent !== "function") return;
+    try {
+      const existing = typeof window.SR5Calendar.getCustomEvents === "function"
+        ? (window.SR5Calendar.getCustomEvents(isoDate) || [])
+        : [];
+      if (existing.some(ev => String(ev?.title || "") === title)) return;
+      window.SR5Calendar.addCustomEvent(isoDate, title);
+    } catch (_) {}
+  }
+
   /**
-   * Steg 1 -> 2: Aktiverar dos (INACTIVE -> ACTIVE) och loggar datum mot SR5Calendar.
+   * Steg 1 -> 2: Aktiverar dos (INACTIVE -> ACTIVE) och loggar datum + renperiod mot SR5Calendar.
    */
   function activateDose(origIdx) {
     const nowMs = getNowMs();
+    let calInfo = null;
     window.AppStore?.update(c => {
       if (!Array.isArray(c.drugs) || !c.drugs[origIdx]) return;
       const d = c.drugs[origIdx];
@@ -80,7 +100,40 @@ window.SR5ChemTracker = (function() {
       d.doseDates = Array.isArray(d.doseDates) ? d.doseDates : [];
       d.doseDates.push(nowMs);
       d.lastDoseMs = nowMs;
+      const prof = getDrugProfile(d);
+      const rating = Math.max(1, Math.min(10, Number(prof.addictionRating || 4)));
+      const cleanWeeks = Math.max(1, 11 - rating);
+      calInfo = {
+        runner: String(c.name || "Runner").trim(),
+        drugName: String(d.name || "Chem").trim(),
+        cleanWeeks,
+        cleanEndIso: msToIsoDate(nowMs + cleanWeeks * WEEK_MS)
+      };
     });
+    if (calInfo && calInfo.cleanEndIso) {
+      markCalendarEvent(calInfo.cleanEndIso, `${calInfo.runner}: ${calInfo.drugName} Clean Window (${calInfo.cleanWeeks}w)`);
+    }
+  }
+
+  /**
+   * Markerar att spelaren rullat sitt Addiction Test för senaste dosen och loggar på SR5Calendar.
+   */
+  function resolveAddictionTest(origIdx) {
+    const nowMs = getNowMs();
+    let calInfo = null;
+    window.AppStore?.update(c => {
+      if (!Array.isArray(c.drugs) || !c.drugs[origIdx]) return;
+      const d = c.drugs[origIdx];
+      d.lastAddictionTestMs = nowMs;
+      calInfo = {
+        runner: String(c.name || "Runner").trim(),
+        drugName: String(d.name || "Chem").trim(),
+        isoDate: msToIsoDate(nowMs)
+      };
+    });
+    if (calInfo && calInfo.isoDate) {
+      markCalendarEvent(calInfo.isoDate, `${calInfo.runner}: ${calInfo.drugName} Addiction Test resolved`);
+    }
   }
 
   /**
@@ -194,7 +247,8 @@ window.SR5ChemTracker = (function() {
     const dates = Array.isArray(drug?.doseDates) ? drug.doseDates : (Number.isFinite(drug?.lastDoseMs) ? [drug.lastDoseMs] : []);
     const lastMs = dates.length ? Math.max(...dates) : null;
     const cleanWeeksElapsed = lastMs === null ? cleanWeeksRequired : Math.max(0, Math.floor((now - lastMs) / WEEK_MS));
-    const testDue = lastMs !== null && cleanWeeksElapsed < cleanWeeksRequired;
+    const testedLatest = Number.isFinite(drug?.lastAddictionTestMs) && lastMs !== null && drug.lastAddictionTestMs >= lastMs;
+    const testDue = lastMs !== null && cleanWeeksElapsed < cleanWeeksRequired && !testedLatest;
 
     const aType = String(prof.addictionType || "Both").toLowerCase();
     let testPrompt = "Physical (BOD+WIL) & Psychological (LOG+WIL)";
@@ -215,14 +269,16 @@ window.SR5ChemTracker = (function() {
     };
   }
 
-  function renderPanel(state) {
+  function renderPanel(state, opts) {
+    const o = opts || {};
     const drugs = (state?.drugs || []).map((d, idx) => ({ d, idx })).filter(({ d }) => Boolean(d));
     const toxins = Array.isArray(state?.activeToxins) ? state.activeToxins : [];
-    if (!drugs.length && !toxins.length) return "";
+    if (!o.alwaysShow && !drugs.length && !toxins.length) return "";
     const nowMs = getNowMs();
+    const wrapCls = o.embedded ? "md-card-inner p-3.5 space-y-2.5" : "md-card p-4 space-y-2.5";
 
     return `
-      <section class="md-card p-4 space-y-2.5">
+      <section class="${wrapCls}">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <button type="button" onclick="SR5ChemTracker.togglePanel()" class="flex items-center gap-2.5 text-left bg-transparent border-0 cursor-pointer py-0.5 px-0 text-inherit min-w-0">
             <span class="md-icon-btn w-6 h-6 mono text-xs font-bold shrink-0">${isExpanded ? "v" : ">"}</span>
@@ -235,14 +291,14 @@ window.SR5ChemTracker = (function() {
         </div>
 
         ${isExpanded ? `
-          <div class="md-card-inner p-3 space-y-2.5 text-xs mono">
-            ${drugs.map(({ d, idx }) => {
+          <div class="${o.embedded ? 'space-y-2.5 text-xs mono' : 'md-card-inner p-3 space-y-2.5 text-xs mono'}">
+            ${drugs.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-2">${drugs.map(({ d, idx }) => {
               const phase = getDrugPhase(d);
               const prof = getDrugProfile(d);
               const add = evaluateAddictionStatus(d, nowMs);
               const badgeCls = phase === "ACTIVE" ? "md-badge-primary" : (phase === "CRASHING" ? "md-badge-error" : "md-badge-secondary");
               return `
-                <div class="md-card-high p-2.5 rounded-xl space-y-1.5">
+                <div class="md-card-high p-2.5 rounded-xl space-y-1.5 flex flex-col justify-between">
                   <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1.5">
                       <span class="font-bold text-sm" style="color: var(--md-primary);">${esc(d.name)}</span>
@@ -250,6 +306,7 @@ window.SR5ChemTracker = (function() {
                       ${add.testDue ? `<span class="md-badge-error px-1.5 py-0.5 text-[10px] font-bold">ADDICTION TEST DUE</span>` : ""}
                     </div>
                     <div class="flex items-center gap-1.5">
+                      ${add.testDue ? `<button type="button" onclick="SR5ChemTracker.resolveAddictionTest(${idx})" class="md-btn-outlined py-1 px-2 text-[11px]" title="Mark Addiction Test as rolled for this dose &amp; log on Campaign Calendar">Test Done</button>` : ""}
                       ${phase === "INACTIVE" ? `<button type="button" onclick="SR5ChemTracker.activateDose(${idx})" class="md-btn-tonal py-1 px-2.5 text-xs">Take Dose</button>` : ""}
                       ${phase === "ACTIVE" ? `<button type="button" onclick="SR5ChemTracker.triggerCrash(${idx})" class="md-btn-error py-1 px-2.5 text-xs">Trigger Crash</button>` : ""}
                       ${phase === "CRASHING" ? `<button type="button" onclick="SR5ChemTracker.clearCrash(${idx})" class="md-btn-outlined py-1 px-2.5 text-xs">Clear Crash</button>` : ""}
@@ -261,7 +318,7 @@ window.SR5ChemTracker = (function() {
                   </div>
                 </div>
               `;
-            }).join("")}
+            }).join("")}</div>` : `<div class="md-body-sm">No combat drugs in inventory. Add drugs in Builder &rarr; Gear or synthesize custom compounds in Workshop &rarr; Chem.</div>`}
 
             <div class="pt-2 border-t md-divider space-y-2">
               <div class="flex flex-wrap items-center justify-between gap-2">
@@ -318,6 +375,7 @@ window.SR5ChemTracker = (function() {
     takeDose: activateDose,
     triggerCrash,
     clearCrash,
+    resolveAddictionTest,
     logAddiction,
     getActiveDrugModifiers,
     addToxinExposure,

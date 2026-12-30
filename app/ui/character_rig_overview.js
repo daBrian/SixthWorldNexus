@@ -1516,10 +1516,11 @@ window.SR5CharacterRigOverview = (function() {
     if (slot === "eyeware" || /eye|ocular|retinal|vision|smartlink|flare|low-light|thermo/i.test(nm)) return "eye";
     if (slot === "earware" || /ear|audio|hearing|sound|spatial|balance/i.test(nm)) return "ear";
     if (slot === "weapons" || /spur|razor|blade|claw|fang|cybergun|shock hand|stinger|grapple/i.test(nm)) return "weapon";
-    if (slot === "neural" || /wired|synaptic|move-by-wire|reaction|reflex|spine|pain editor|trauma|mnemonic|cerebral|skillwire/i.test(nm)) return "spine";
     if (/datajack|chipjack|skilljack/i.test(nm)) return "datajack";
     if (/control rig|simrig|simmodule/i.test(nm)) return "control_rig";
-    if (slot === "headware" || /skull|math spu|voice|headware/i.test(nm)) return "brain";
+    if (/cerebral|cerebellum|mnemonic|math spu|encephalon|sleep regulator|neocortical|attention coprocessor/i.test(nm)) return "brain";
+    if (slot === "neural" || /wired|synaptic|move-by-wire|reaction|reflex|spine|pain editor|trauma|skillwire/i.test(nm)) return "spine";
+    if (slot === "headware" || /skull|voice|headware/i.test(nm)) return "brain";
     if (slot === "right_arm" || slot === "left_arm" || /cyberarm|full arm|lower arm|upper arm/i.test(nm)) return "arm";
     if (slot === "cyberhands" || /hand|finger/i.test(nm)) return "hand";
     if (slot === "cyberlegs" || /cyberleg|full leg|lower leg|hydraulic/i.test(nm)) return "leg";
@@ -1533,6 +1534,13 @@ window.SR5CharacterRigOverview = (function() {
     if (/lung|tracheal|air|gill|respir/i.test(nm)) return "lungs";
     if (slot === "torso" || slot === "suites" || /torso|suite|smuggling|compartment/i.test(nm)) return "torso";
     return "organ";
+  }
+
+  function renderCyberIcon(aug, size) {
+    const px = Number(size || 30);
+    const cKey = resolveCyberIconKey({ aug: aug || {} });
+    const pathSvg = CYBER_ARCH_ICONS[cKey] || CYBER_ARCH_ICONS.organ;
+    return `<svg class="swn-hud-tile-icon" data-swn-cyber-icon="${cKey}" viewBox="0 0 24 24" width="${px}" height="${px}" fill="none" stroke="currentColor" stroke-width="1.95" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${pathSvg}</svg>`;
   }
 
   function renderTileThumb(entry, isCyber) {
@@ -1841,12 +1849,14 @@ window.SR5CharacterRigOverview = (function() {
       <div class="swn-rig-shell">
         <style>
           .swn-rig-shell {
+            container-type: inline-size;
+            container-name: swn-rig;
             display: flex;
             flex-direction: column;
             gap: 0.5rem;
             color: var(--md-on-surface);
           }
-          @media (min-width: 1024px) {
+          @container swn-rig (min-width: 780px) {
             .swn-rig-shell {
               height: calc(100vh - 142px);
               min-height: 480px;
@@ -1934,50 +1944,62 @@ window.SR5CharacterRigOverview = (function() {
             flex: 1;
             min-height: 0;
             display: grid;
-            grid-template-columns: 1fr;
-            gap: 1rem;
-            align-items: stretch;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.85rem;
+            align-items: start;
           }
-          @media (min-width: 1024px) {
+          @container swn-rig (max-width: 440px) {
             .swn-rig-stage-wrap {
-              grid-template-columns: minmax(210px, 1fr) minmax(300px, 1.55fr) minmax(210px, 1fr);
+              grid-template-columns: 1fr;
+            }
+          }
+          @container swn-rig (min-width: 780px) {
+            .swn-rig-stage-wrap {
+              grid-template-columns: minmax(190px, 1fr) minmax(280px, 1.55fr) minmax(190px, 1fr);
               gap: 0.75rem;
+              align-items: stretch;
             }
           }
           .swn-rig-col {
             display: flex;
             flex-direction: column;
-            justify-content: space-around;
-            gap: 0.65rem;
+            justify-content: flex-start;
+            gap: 0.75rem;
+            min-width: 0;
             min-height: 0;
             z-index: 2;
+          }
+          @container swn-rig (min-width: 780px) {
+            .swn-rig-col { justify-content: space-around; gap: 0.65rem; }
           }
           .swn-rig-center {
             position: relative;
             display: flex;
             flex-direction: column;
+            grid-column: 1 / -1;
             min-height: 360px;
             height: 100%;
             order: -1;
             z-index: 1;
           }
-          @media (min-width: 1024px) {
-            .swn-rig-center { order: 0; min-height: 0; }
+          @container swn-rig (min-width: 780px) {
+            .swn-rig-center { grid-column: auto; order: 0; min-height: 0; }
           }
           .swn-rig-canvas-wrap {
             position: relative;
             flex: 1;
             min-height: 320px;
           }
-          @media (min-width: 1024px) {
+          @container swn-rig (min-width: 780px) {
             .swn-rig-canvas-wrap { min-height: 0; }
           }
           .swn-rig-group {
             display: flex;
             flex-direction: column;
             gap: 0.3rem;
+            min-width: 0;
           }
-          @media (min-width: 1024px) {
+          @container swn-rig (min-width: 780px) {
             .swn-rig-group-left { align-items: flex-end; text-align: right; }
             .swn-rig-group-left .swn-rig-tiles { justify-content: flex-end; }
             .swn-rig-group-right { align-items: flex-start; text-align: left; }
@@ -2264,7 +2286,7 @@ window.SR5CharacterRigOverview = (function() {
             background: var(--md-surface-container-low);
             width: 100%;
           }
-          @media (min-width: 768px) {
+          @container swn-rig (min-width: 560px) {
             .swn-rig-readout {
               position: absolute;
               top: 4px;
@@ -2286,7 +2308,7 @@ window.SR5CharacterRigOverview = (function() {
             opacity: 0;
             transition: opacity 120ms ease;
           }
-          @media (min-width: 1024px) {
+          @container swn-rig (min-width: 780px) {
             .swn-rig-leader-svg { display: block; }
           }
         </style>
@@ -2376,6 +2398,7 @@ window.SR5CharacterRigOverview = (function() {
 
   return {
     render,
+    renderCyberIcon,
     setMode,
     toggleHideEmptySlots,
     setFrameOverride,
